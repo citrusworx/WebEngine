@@ -189,11 +189,12 @@ function compileUpdate(query: Record<string, unknown>): string {
     assertIdentifier(query.table, "table");
 
     const cols = normalizeColumns(query.set, "set", false);
+    const values = query.values;
 
-    if (!Array.isArray(query.values) || query.values.length === 0) {
+    if (!Array.isArray(values) || values.length === 0) {
         throw new QueryCompileError("UPDATE requires values");
     }
-    if (cols.length !== query.values.length) {
+    if (cols.length !== values.length) {
         throw new QueryCompileError("UPDATE set and values must have the same length");
     }
     if (query.where === undefined) {
@@ -201,7 +202,7 @@ function compileUpdate(query: Record<string, unknown>): string {
     }
 
     const assignments = cols.map(
-        (column, index) => `${column} = ${compileValue(query.values[index])}`,
+        (column, index) => `${column} = ${compileValue(values[index])}`,
     );
 
     return `UPDATE ${query.table} SET ${assignments.join(", ")} WHERE ${compileWhere(query.where)}`;
