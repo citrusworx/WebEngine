@@ -20,7 +20,17 @@ They follow a live smoke-test path: tag and VPC first (no droplet cost), then a 
    export DO_TOKEN=dop_v1_...
    ```
 
-3. Validate, then apply:
+3. Copy a starter into the current directory, or validate a file in place:
+
+   ```bash
+   grape init --list
+   grape init 01                    # writes ./grape.config.yaml
+   grape validate -c ./grape.config.yaml
+   grape plan -c ./grape.config.yaml
+   grape apply -c ./grape.config.yaml
+   ```
+
+   Or:
 
    ```bash
    grape validate -c ./01-vpc-and-tag.yaml
