@@ -32,8 +32,14 @@ export function guessMediaContentType(filename: string, explicit?: string): stri
     return CONTENT_TYPES_BY_EXTENSION[extension] ?? "application/octet-stream";
 }
 
+export function mediaUploadBasename(filename: string): string {
+    const normalized = filename.replace(/\\/g, "/").replace(/[\r\n]/g, "");
+    const basename = normalized.split("/").filter(Boolean).pop() ?? normalized;
+    return basename || "upload";
+}
+
 export function contentDispositionHeader(filename: string): string {
-    const basename = filename.replace(/[/\\]/g, "").replace(/[\r\n]/g, "");
+    const basename = mediaUploadBasename(filename);
     const escaped = basename.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     return `attachment; filename="${escaped}"`;
 }
@@ -77,7 +83,7 @@ function appendUploadField(form: FormData, key: string, value: unknown): void {
  * Do not set `Content-Type` for multipart — fetch must supply the boundary.
  */
 export function createMediaUploadInit(payload: MediaUploadPayload): MediaUploadInit {
-    const filename = payload.filename.replace(/[/\\]/g, "").replace(/[\r\n]/g, "");
+    const filename = mediaUploadBasename(payload.filename);
     const contentType = guessMediaContentType(filename, payload.contentType);
     const fields = mediaUploadFields(payload);
 
