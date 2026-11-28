@@ -107,6 +107,7 @@ services:
       S3_FORCE_PATH_STYLE: "true"
       INVITE_CODE: ${INVITE_CODE:?Set INVITE_CODE in .env}
       COOKIE_SECURE: "1"
+      SEED_DEMO: ${SEED_DEMO:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3010/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 10s

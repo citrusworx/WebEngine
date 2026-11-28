@@ -1,0 +1,10 @@
+# Local-only override: publish the API on the LAN for the Expo app.
+# The production stack keeps the API internal behind Traefik.
+#
+#   docker compose -f docker-compose.yml -f compose.local.yml up -d api
+#
+# Then point EXPO_PUBLIC_API_URL at http://<host-lan-ip>:3010.
+services:
+  api:
+    ports:
+      - "3010:3010"

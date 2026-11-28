@@ -72,6 +72,30 @@ EXPO_PUBLIC_API_URL=https://<MM_HOST>
 The API returns the bearer token for `X-Client: mobile`; cookies are only for the
 web front.
 
+### Local mobile testing (LAN)
+
+The production stack keeps the API internal. To test the Expo app against the
+same Postgres and MinIO containers:
+
+1. Set `SEED_DEMO=1` in `.env` if you want the demo account on an empty database.
+   Leave it unset for production.
+2. Publish the API on the LAN with the local override:
+   ```bash
+   docker compose -f docker-compose.yml -f compose.local.yml up -d api
+   ```
+3. Point the mobile `.env` at the LAN API and restart Expo with a cleared cache:
+   ```bash
+   EXPO_PUBLIC_API_URL=http://<host-lan-ip>:3010
+   yarn workspace @citrusworx/miamakes-mobile start --clear
+   ```
+
+The override publishes only `3010`, bypassing Traefik for the phone. Postgres,
+MinIO, and the API stay the production containers and volumes. The web front
+still goes through `https://<MM_HOST>`.
+
+If the database already has users, `SEED_DEMO` does not re-seed; register with
+the `INVITE_CODE` instead.
+
 ## Notes
 
 - Production requires `INVITE_CODE`; the API refuses to boot without it.
