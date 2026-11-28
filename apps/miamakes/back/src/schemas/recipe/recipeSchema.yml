@@ -1,11 +1,10 @@
 Recipe:
   table: recipes
   description: >
-    Mia's recipes. Ingredients and steps are JSONB lists so the add-recipe
-    form can grow without a join table. photo_url, author_id, and cookbook_id
-    are empty seams for photo uploads, accounts, and cookbooks. They are not
-    foreign keys yet — those tables are later weeks. relationships below are
-    documentation only; Nectarine does not compile them to DDL.
+    Mia's recipes and the recipes other people share. owner_id is the account
+    that may edit or delete the row. visibility is shared (any signed-in
+    person can read it) or private (only the owner). Ingredients and steps are
+    JSONB lists so the form can grow without a join table.
   fields:
     id: string PRIMARY KEY
     slug: string UNIQUE NOT NULL
@@ -18,13 +17,12 @@ Recipe:
     ingredients: jsonb NOT NULL
     steps: jsonb NOT NULL
     photo_url: string
-    author_id: string
-    cookbook_id: string
+    owner_id: string FOREIGN KEY REFERENCES users(id) NOT NULL
     # Short slug, not a closed enum. salads, entrees, and appetizers are the
-    # starter set. A new category is a value, not a schema change. Existing
-    # databases pick this up as ADD COLUMN IF NOT EXISTS when migrations run.
+    # starter set. A new category is a value, not a schema change.
     category: string NOT NULL DEFAULT 'entrees'
     before_you_begin: text NOT NULL DEFAULT ''
+    visibility: enum(shared, private) NOT NULL DEFAULT 'shared'
     created_at: timestamp NOT NULL DEFAULT NOW()
     updated_at: timestamp NOT NULL DEFAULT NOW()
   indexes:
@@ -32,7 +30,10 @@ Recipe:
       columns: [created_at]
     recipes_category_idx:
       columns: [category]
+    recipes_owner_id_idx:
+      columns: [owner_id]
+    recipes_visibility_idx:
+      columns: [visibility]
   relationships:
-    author: User
-    cookbook: Cookbook
-    photos: Photo[]
+    owner: User
+    memories: Memory[]

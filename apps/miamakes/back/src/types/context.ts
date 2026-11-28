@@ -1,10 +1,10 @@
 import type { NectarineConfig } from "@citrusworx/nectarine/config";
 import type { RequestContext } from "@citrusworx/seltzer";
-import type { Recipe } from "../domain/recipe.js";
+import type { StoreHandle } from "../store/index.js";
 
 export type AppLocals = {
-  recipes: Recipe[];
+  store: StoreHandle;
   nectarine: NectarineConfig;
 };
 
-export type MiaContext = RequestContext<AppLocals>;
+export type AppContext = RequestContext<AppLocals>;

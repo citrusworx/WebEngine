@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadNectarineConfig } from "@citrusworx/nectarine/config";
 import { resolveBootCredentials } from "./context.js";
-import { closeDatabase, configureDatabase, connectDatabase, migrate } from "./db/postgres.js";
+import { createStore } from "./store/index.js";
 
 const configPath =
   process.env.NECTARINE_CONFIG?.trim() ||
@@ -16,16 +16,18 @@ if (!creds) {
   process.exit(1);
 }
 
-configureDatabase(creds);
+const store = createStore(creds);
 
 try {
-  await connectDatabase();
-  const result = await migrate();
-  console.log(`MiaMakes migrations applied. Ledger versions: ${(result?.applied ?? []).join(", ") || "(none pending)"}`);
+  await store.connect();
+  const result = await store.migrate();
+  console.log(
+    `MiaMakes migrations applied. Ledger versions: ${result.applied.join(", ") || "(none pending)"}`,
+  );
 } catch (error) {
   const message = error instanceof Error ? error.stack ?? error.message : String(error);
   console.error(`MiaMakes migrate failed: ${message}`);
   process.exitCode = 1;
 } finally {
-  await closeDatabase();
+  await store.close();
 }

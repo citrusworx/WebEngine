@@ -41,10 +41,9 @@ recipe:
           steps: json
           slug: string
           photo_url: string
-          author_id: string
-          cookbook_id: string
           category: string
           before_you_begin: string
+          visibility: string
 
   update:
     updateRecipe:
@@ -63,10 +62,9 @@ recipe:
           steps: json
           slug: string
           photo_url: string
-          author_id: string
-          cookbook_id: string
           category: string
           before_you_begin: string
+          visibility: string
 
   delete:
     deleteRecipe:

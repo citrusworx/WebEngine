@@ -1,0 +1,58 @@
+user:
+  read:
+    byEmail:
+      type: SELECT
+      table: users
+      fields: '*'
+      where: email = $1
+
+    byId:
+      type: SELECT
+      table: users
+      fields: '*'
+      where: id = $1
+
+    countUsers:
+      type: SELECT
+      table: users
+      count: true
+
+  create:
+    createUser:
+      type: INSERT
+      table: users
+      fields: [id, email, display_name, password_hash]
+      returning: '*'
+
+session:
+  read:
+    # Expiry is part of the lookup, so a stale row reads as signed out.
+    liveByTokenHash:
+      type: SELECT
+      table: sessions
+      fields: '*'
+      where:
+        and:
+          - { column: token_hash, operator: eq, value: $1 }
+          - { column: expires_at, operator: gt, value: { fn: now } }
+
+  create:
+    createSession:
+      type: INSERT
+      table: sessions
+      fields: [id, token_hash, user_id, expires_at]
+      returning: '*'
+
+  delete:
+    deleteSession:
+      type: DELETE
+      table: sessions
+      where: token_hash = $1
+
+    deleteExpiredSessions:
+      type: DELETE
+      table: sessions
+      where:
+        column: expires_at
+        operator: lt
+        value: { fn: now }

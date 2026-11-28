@@ -1,0 +1,38 @@
+memory:
+  read:
+    listByRecipe:
+      type: SELECT
+      table: recipe_memories
+      fields: '*'
+      where: recipe_id = $1
+      orderBy: created_at DESC
+
+  create:
+    createMemory:
+      type: INSERT
+      table: recipe_memories
+      fields: [id, recipe_id, author_id, author_name, body]
+      returning: '*'
+
+  update:
+    updateMemory:
+      type: UPDATE
+      table: recipe_memories
+      fields: [body, updated_at]
+      values:
+        - $1
+        - { fn: now }
+      where:
+        and:
+          - { column: id, operator: eq, value: $2 }
+          - { column: author_id, operator: eq, value: $3 }
+      returning: '*'
+
+  delete:
+    deleteMemory:
+      type: DELETE
+      table: recipe_memories
+      where:
+        and:
+          - { column: id, operator: eq, value: $1 }
+          - { column: author_id, operator: eq, value: $2 }

@@ -1,23 +1,31 @@
-import type { Recipe } from "../domain/recipe.js";
+import type { RecipeWrite } from "@citrusworx/miamakes-shared";
 
-const created = "2026-10-01T15:00:00.000Z";
+export type SeedRecipe = RecipeWrite & {
+  id: string;
+};
 
-function sample(
-  recipe: Omit<Recipe, "photo_url" | "author_id" | "cookbook_id" | "created_at" | "updated_at"> & {
-    created_at?: string;
-    photo_url?: string | null;
-  },
-): Recipe {
-  const stamp = recipe.created_at ?? created;
+type SeedInput = Omit<RecipeWrite, "photo_url" | "visibility"> & {
+  id: string;
+  photo_url?: string | null;
+  /** Kept on the old fixtures for reference; the store stamps real timestamps. */
+  created_at?: string;
+};
+
+function sample({ created_at: _createdAt, ...recipe }: SeedInput): SeedRecipe {
   return {
-    photo_url: null,
-    author_id: null,
-    cookbook_id: null,
-    updated_at: stamp,
+    visibility: "shared",
     ...recipe,
-    created_at: stamp,
+    photo_url: recipe.photo_url ?? null,
   };
 }
+
+export const SEED_USER = {
+  id: "usr_mia",
+  email: "mia@example.com",
+  display_name: "Mia",
+  /** Development only. Documented in the README; never seeded in production. */
+  password: "miamakes-demo",
+} as const;
 
 const saladNote =
   "Rinse the greens and let them dry. A wet salad dilutes the dressing, and this one is worth tasting as written.";
@@ -29,7 +37,7 @@ const appetizerNote =
   "Set the bowls out before you cook. These are meant to land on the table while everything else is still coming together.";
 
 /** A few recipes on each shelf so the kitchen isn't empty the first time Mia opens it. */
-export const SEED_RECIPES: Recipe[] = [
+export const SEED_RECIPES: SeedRecipe[] = [
   sample({
     id: "rec_quinoa_salad",
     slug: "quinoa-salad",
@@ -270,10 +278,28 @@ export const SEED_RECIPES: Recipe[] = [
   }),
 ];
 
-export function cloneSeedRecipes(): Recipe[] {
-  return SEED_RECIPES.map((recipe) => ({
-    ...recipe,
-    ingredients: [...recipe.ingredients],
-    steps: [...recipe.steps],
-  }));
-}
+export type SeedMemory = {
+  id: string;
+  recipe_id: string;
+  body: string;
+};
+
+/** Memories that show what the feature is for. */
+export const SEED_MEMORIES: SeedMemory[] = [
+  {
+    id: "mem_soup_porch",
+    recipe_id: "rec_garden_tomato_soup",
+    body: "We made this the first cold night on the porch, with the last tomatoes from the side bed. Dad had two bowls and said nothing, which is how you know it worked.",
+  },
+  {
+    id: "mem_rolls_sunday",
+    recipe_id: "rec_sunday_cinnamon_rolls",
+    body: "The rolls are really an excuse to sit in the kitchen while the coffee finishes. Grandma used to cut them too thick on purpose.",
+  },
+  {
+    id: "mem_bread_table",
+    recipe_id: "rec_herbed_bread_and_dip",
+    body: "This is the thing to put out when people arrive early and stand around the counter talking.",
+  },
+];
+

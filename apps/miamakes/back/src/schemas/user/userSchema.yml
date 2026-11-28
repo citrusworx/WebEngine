@@ -1,0 +1,33 @@
+User:
+  table: users
+  description: >
+    MiaMakes accounts. password_hash is a scrypt hash string produced by the
+    host; Nectarine stores it and never sees plaintext.
+  fields:
+    id: string PRIMARY KEY
+    email: string UNIQUE NOT NULL
+    display_name: string NOT NULL
+    password_hash: text NOT NULL
+    created_at: timestamp NOT NULL DEFAULT NOW()
+    updated_at: timestamp NOT NULL DEFAULT NOW()
+  indexes:
+    users_display_name_idx:
+      columns: [display_name]
+
+Session:
+  table: sessions
+  description: >
+    Opaque login sessions. Only the SHA-256 hash of the bearer token is stored,
+    so a database leak does not yield a usable token. expires_at is checked on
+    every lookup.
+  fields:
+    id: string PRIMARY KEY
+    token_hash: string UNIQUE NOT NULL
+    user_id: string FOREIGN KEY REFERENCES users(id) NOT NULL
+    expires_at: timestamp NOT NULL
+    created_at: timestamp NOT NULL DEFAULT NOW()
+  indexes:
+    sessions_user_id_idx:
+      columns: [user_id]
+    sessions_expires_at_idx:
+      columns: [expires_at]

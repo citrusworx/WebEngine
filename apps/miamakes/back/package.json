@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@citrusworx/miamakes-shared": "workspace:*",
     "@citrusworx/nectarine": "workspace:*",
     "@citrusworx/seltzer": "workspace:*",
     "@citrusworx/webengine": "workspace:*",

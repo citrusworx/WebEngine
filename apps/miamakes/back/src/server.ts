@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { loadNectarineConfig } from "@citrusworx/nectarine/config";
 import { Seltzer } from "@citrusworx/seltzer";
 import { createAppContext } from "./context.js";
-import { closeDatabase, isDatabaseConnected } from "./db/postgres.js";
 import { createRoutes } from "./routes/index.js";
 import type { AppLocals } from "./types/context.js";
 
@@ -32,30 +31,43 @@ for (const route of createRoutes(nectarine)) {
 }
 
 const corsMethods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"];
-const corsHeaders = ["Content-Type"];
+const corsHeaders = ["Content-Type", "Authorization", "X-Client"];
+const corsOptions = {
+  methods: corsMethods,
+  headers: corsHeaders,
+  credentials: true,
+};
+
+// Cookie sessions need an explicit origin plus credentials. In production
+// without CORS_ORIGIN the web app is expected to be served same-origin, so no
+// CORS headers are sent at all.
+const cors = corsOrigin
+  ? { ...corsOptions, origin: corsOrigin }
+  : process.env.NODE_ENV === "production"
+    ? undefined
+    : { ...corsOptions, origin: "http://localhost:5174" };
 
 const server = app.listen(port, {
   // Seltzer defaults to 127.0.0.1. This process is the public API.
   host: "0.0.0.0",
   locals,
-  cors: corsOrigin
-    ? { origin: corsOrigin, methods: corsMethods, headers: corsHeaders }
-    : { methods: corsMethods, headers: corsHeaders },
+  cors,
   onListening: (listeningPort) => {
-    const dbStatus = isDatabaseConnected()
-      ? `Nectarine DB → ${nectarine.getVendor()} (${nectarine.getEnvKeys().database})`
-      : "Nectarine DB → seed recipes in memory";
+    const storeStatus =
+      locals.store.kind === "postgres"
+        ? `Nectarine Postgres → ${nectarine.getEnvKeys().database}`
+        : "in-process store (no PG_* set)";
 
     console.log(`MiaMakes API listening on http://localhost:${listeningPort}`);
     console.log(`Seltzer + Nectarine ${nectarine.version} (${nectarine.resources.size} resources)`);
-    console.log(dbStatus);
+    console.log(`Store → ${storeStatus}`);
   },
 });
 
 function shutdown(signal: string) {
   console.log(`${signal}: shutting down MiaMakes API`);
   server.close(() => {
-    void closeDatabase().finally(() => {
+    void locals.store.close().finally(() => {
       process.exit(0);
     });
   });

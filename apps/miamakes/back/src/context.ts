@@ -1,14 +1,6 @@
 import type { DatabaseCredentials, NectarineConfig } from "@citrusworx/nectarine/config";
-import { cloneSeedRecipes } from "./data/seed-recipes.js";
-import {
-  closeDatabase,
-  configureDatabase,
-  connectDatabase,
-  isDatabaseConnected,
-  loadRecipesFromDb,
-  migrate,
-  seedRecipesIfEmpty,
-} from "./db/postgres.js";
+import { seedStoreIfEmpty } from "./seed.js";
+import { createStore } from "./store/index.js";
 import type { AppLocals } from "./types/context.js";
 
 function envFlag(name: string): boolean {
@@ -28,7 +20,7 @@ function processRequiresDatabase(): boolean {
  * Complete PG_* → credentials.
  * Partial PG_* → throw.
  * Empty PG_* in production / REQUIRE_DATABASE → throw.
- * Empty PG_* locally → null, and the API keeps seed recipes in memory.
+ * Empty PG_* locally → null, and the API runs an in-process store.
  */
 export function resolveBootCredentials(config: NectarineConfig): DatabaseCredentials | null {
   const status = config.credentialStatus();
@@ -41,38 +33,39 @@ export function resolveBootCredentials(config: NectarineConfig): DatabaseCredent
 
   if (status.present.length > 0) {
     throw new Error(
-      `Nectarine ${status.vendor} env is incomplete (partially set). Present: ${status.present.join(", ")}. Missing: ${missing}. Set all of ${keyNames}, or unset them all to use seed fallback.`,
+      `Nectarine ${status.vendor} env is incomplete (partially set). Present: ${status.present.join(", ")}. Missing: ${missing}. Set all of ${keyNames}, or unset them all to use the in-process store.`,
     );
   }
 
   if (processRequiresDatabase() || !config.seedFallback) {
     const nodeEnv = process.env.NODE_ENV ?? "(unset)";
     throw new Error(
-      `Nectarine ${status.vendor} env is incomplete and this process requires a database (NODE_ENV=${nodeEnv}, fallback.seed=${config.seedFallback}). Missing: ${missing}. Set ${keyNames}. For local seed fallback, omit those vars and run with NODE_ENV unset or ALLOW_SEED_FALLBACK=1.`,
+      `Nectarine ${status.vendor} env is incomplete and this process requires a database (NODE_ENV=${nodeEnv}, fallback.seed=${config.seedFallback}). Missing: ${missing}. Set ${keyNames}. For local development, omit those vars and run with NODE_ENV unset or ALLOW_SEED_FALLBACK=1.`,
     );
   }
 
   console.warn(
-    `Nectarine ${status.vendor} env is incomplete; using seed recipes in memory. Missing: ${missing}. Not for production.`,
+    `Nectarine ${status.vendor} env is incomplete; using the in-process store. Missing: ${missing}. Not for production.`,
   );
   return null;
 }
 
+/** The demo account is development-only unless SEED_DEMO=1 is explicit. */
+function demoSeedAllowed(): boolean {
+  return process.env.NODE_ENV !== "production" || envFlag("SEED_DEMO");
+}
+
 export async function createAppContext(nectarine: NectarineConfig): Promise<AppLocals> {
   const creds = resolveBootCredentials(nectarine);
-  configureDatabase(creds);
+  const store = createStore(creds);
 
   try {
-    if (creds) {
-      await connectDatabase();
-      await migrate();
-      await seedRecipesIfEmpty(cloneSeedRecipes());
-    }
-
-    const recipes = isDatabaseConnected() ? await loadRecipesFromDb() : cloneSeedRecipes();
-    return { recipes, nectarine };
+    await store.connect();
+    await store.migrate();
+    await seedStoreIfEmpty(store, { allowDemo: demoSeedAllowed() });
+    return { store, nectarine };
   } catch (error) {
-    await closeDatabase();
+    await store.close();
     throw error;
   }
 }

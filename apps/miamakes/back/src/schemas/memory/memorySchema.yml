@@ -1,0 +1,22 @@
+Memory:
+  table: recipe_memories
+  description: >
+    A memory or story someone attaches to a recipe: who made it, what it
+    tasted like, why it matters. author_name is denormalized so listing a
+    recipe's memories does not need a join.
+  fields:
+    id: string PRIMARY KEY
+    recipe_id: string FOREIGN KEY REFERENCES recipes(id) NOT NULL
+    author_id: string FOREIGN KEY REFERENCES users(id) NOT NULL
+    author_name: string NOT NULL
+    body: text NOT NULL
+    created_at: timestamp NOT NULL DEFAULT NOW()
+    updated_at: timestamp NOT NULL DEFAULT NOW()
+  indexes:
+    recipe_memories_recipe_idx:
+      columns: [recipe_id, created_at]
+    recipe_memories_author_idx:
+      columns: [author_id]
+  relationships:
+    recipe: Recipe
+    author: User

@@ -1,0 +1,32 @@
+memory:
+  read:
+    listByRecipe:
+      api:
+        method: GET
+        endpoint: /api/recipes/:recipeId/memories
+        query: listByRecipe
+
+  create:
+    createMemory:
+      api:
+        method: POST
+        endpoint: /api/recipes/:recipeId/memories
+        query: createMemory
+        body:
+          body: string.required
+
+  update:
+    updateMemory:
+      api:
+        method: PUT
+        endpoint: /api/memories/:id
+        query: updateMemory
+        body:
+          body: string.required
+
+  delete:
+    deleteMemory:
+      api:
+        method: DELETE
+        endpoint: /api/memories/:id
+        query: deleteMemory

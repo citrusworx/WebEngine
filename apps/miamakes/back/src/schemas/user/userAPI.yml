@@ -1,0 +1,7 @@
+user:
+  read:
+    byId:
+      api:
+        method: GET
+        endpoint: /api/users/:id
+        query: byId

@@ -14,15 +14,16 @@ const migrationsDir = path.join(packageRoot, "src/db/migrations");
 const compiler = new CCompiler();
 
 /**
- * Recipe DDL comes from recipeSchema.yml via Nectarine `applyMigrations`.
- * New columns (category, before_you_begin) are additive: the runner emits
- * `ADD COLUMN IF NOT EXISTS` from that schema after versioned migrations.
- * Nectarine's versioned grammar is rename / drop / type change, so those
- * additions are not a hand-written SQL file. Later renames, drops, and type
- * changes belong in src/db/migrations/*.yml. ingredients and steps are
- * protected so a migration cannot drop the JSONB lists by accident.
+ * DDL comes from the schema files via Nectarine `applyMigrations`. New columns
+ * are additive: the runner emits `ADD COLUMN IF NOT EXISTS` from these schemas
+ * after versioned migrations. Renames, drops, and type changes belong in
+ * src/db/migrations/*.yml.
  */
-export const SCHEMA_FILES = ["recipe/recipeSchema.yml"] as const;
+export const SCHEMA_FILES = [
+  "user/userSchema.yml",
+  "recipe/recipeSchema.yml",
+  "memory/memorySchema.yml",
+] as const;
 
 function schemaDocs(files: readonly string[]) {
   return files.map((file) => compiler.parse_config(path.join(schemaDir, file)));
@@ -37,8 +38,11 @@ export function namedDdl(name: keyof typeof namedDdlSql): string {
 }
 
 const PROTECTED_COLUMNS = [
+  { table: "users", column: "password_hash" },
+  { table: "sessions", column: "token_hash" },
   { table: "recipes", column: "ingredients" },
   { table: "recipes", column: "steps" },
+  { table: "recipe_memories", column: "body" },
 ] as const;
 
 export async function applyNamedMigrations(execute: MigrationExecutor) {
