@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Mia Makes",
+    "slug": "miamakes",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "miamakes",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.citrusworx.miamakes"
+    },
+    "android": {
+      "package": "com.citrusworx.miamakes",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
