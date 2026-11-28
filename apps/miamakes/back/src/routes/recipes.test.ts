@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { loadNectarineConfig, type NectarineConfig } from "@citrusworx/nectarine/config";
 import { Seltzer } from "@citrusworx/seltzer";
 import { afterEach, describe, expect, it } from "vitest";
+import { createMemoryMediaStore } from "../media/index.js";
 import { createMemoryStore } from "../store/index.js";
 import type { AppLocals } from "../types/context.js";
 import { createRoutes } from "./index.js";
@@ -31,7 +32,12 @@ function loadConfig(): NectarineConfig {
 }
 
 async function listen(nectarine: NectarineConfig) {
-  const locals: AppLocals = { store: createMemoryStore(), nectarine };
+  const locals: AppLocals = {
+    store: createMemoryStore(),
+    media: createMemoryMediaStore(),
+    nectarine,
+    inviteCode: null,
+  };
   const app = Seltzer.init();
   for (const route of createRoutes(nectarine)) {
     app.route(route);

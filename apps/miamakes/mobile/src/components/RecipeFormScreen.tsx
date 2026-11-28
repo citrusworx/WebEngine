@@ -7,13 +7,18 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { Image } from "expo-image";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import type { Recipe, Visibility } from "@citrusworx/miamakes-shared";
+import { uploadImage } from "@/api/media";
 import { createRecipe, getRecipeBySlug, updateRecipe, type RecipeInput } from "@/api/recipes";
 import { Button } from "./Button";
 import { Field, inputStyle } from "./Field";
 import { Screen } from "./Screen";
 import { CATEGORIES } from "@/lib/categories";
+import { mediaUrl } from "@/lib/media";
 import { useSession } from "@/session/SessionProvider";
 import { colors, fonts, radii, spacing } from "@/theme";
 
@@ -119,6 +124,12 @@ export function RecipeFormScreen({ slug }: { slug?: string }) {
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoBase64, setPhotoBase64] = useState("");
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [photoRemoved, setPhotoRemoved] = useState(false);
 
   useEffect(() => {
     if (!slug || !ready) {
@@ -152,6 +163,11 @@ export function RecipeFormScreen({ slug }: { slug?: string }) {
         setCookUnit(recipe.cook_minutes >= 60 && recipe.cook_minutes % 60 === 0 ? "hr" : "min");
         setIngredients(recipe.ingredients.length ? recipe.ingredients : [""]);
         setSteps(recipe.steps.length ? recipe.steps : [""]);
+        setPhotoUrl(recipe.photo_url);
+        setPhotoPreview("");
+        setPhotoBase64("");
+        setPhotoRemoved(false);
+        setPhotoError("");
         setLoading(false);
       })
       .catch((reason: unknown) => {
@@ -165,6 +181,61 @@ export function RecipeFormScreen({ slug }: { slug?: string }) {
       active = false;
     };
   }, [slug, ready, user]);
+
+  async function choosePhoto(): Promise<void> {
+    if (photoBusy) {
+      return;
+    }
+
+    setPhotoError("");
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setPhotoError("Photo access is needed to choose a picture.");
+      return;
+    }
+
+    setPhotoBusy(true);
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.9,
+      });
+      if (picked.canceled || !picked.assets[0]) {
+        return;
+      }
+
+      const context = ImageManipulator.manipulate(picked.assets[0].uri);
+      context.resize({ width: 1600 });
+      const rendered = await context.renderAsync();
+      const saved = await rendered.saveAsync({
+        compress: 0.8,
+        format: SaveFormat.JPEG,
+        base64: true,
+      });
+
+      if (!saved.base64) {
+        setPhotoError("Could not prepare that image.");
+        return;
+      }
+
+      setPhotoBase64(saved.base64);
+      setPhotoPreview(saved.uri);
+      setPhotoRemoved(false);
+    } catch {
+      setPhotoError("Could not read that image.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  function removePhoto(): void {
+    setPhotoUrl(null);
+    setPhotoBase64("");
+    setPhotoPreview("");
+    setPhotoRemoved(true);
+  }
 
   async function save(): Promise<void> {
     if (saving) {
@@ -184,23 +255,36 @@ export function RecipeFormScreen({ slug }: { slug?: string }) {
       return;
     }
 
-    const payload: RecipeInput = {
-      name: recipeName,
-      author: author.trim(),
-      description: description.trim(),
-      nutrition: nutrition.trim(),
-      category: category.trim() || "entrees",
-      before_you_begin: before.trim(),
-      prep_minutes: prepMinutes,
-      cook_minutes: cookMinutes,
-      ingredients: ingredients.map((item) => item.trim()).filter(Boolean),
-      steps: steps.map((item) => item.trim()).filter(Boolean),
-      visibility,
-    };
-
     setSaving(true);
     setError("");
     try {
+      let finalPhotoUrl = photoUrl;
+      if (photoRemoved) {
+        finalPhotoUrl = null;
+      }
+      if (photoBase64) {
+        const uploaded = await uploadImage({
+          data: photoBase64,
+          contentType: "image/jpeg",
+        });
+        finalPhotoUrl = uploaded.url;
+      }
+
+      const payload: RecipeInput = {
+        name: recipeName,
+        author: author.trim(),
+        description: description.trim(),
+        nutrition: nutrition.trim(),
+        category: category.trim() || "entrees",
+        before_you_begin: before.trim(),
+        prep_minutes: prepMinutes,
+        cook_minutes: cookMinutes,
+        ingredients: ingredients.map((item) => item.trim()).filter(Boolean),
+        steps: steps.map((item) => item.trim()).filter(Boolean),
+        visibility,
+        photo_url: finalPhotoUrl,
+      };
+
       const saved = recipeId ? await updateRecipe(recipeId, payload) : await createRecipe(payload);
       router.replace(`/recipe/${saved.slug}`);
     } catch (reason) {
@@ -255,8 +339,36 @@ export function RecipeFormScreen({ slug }: { slug?: string }) {
     );
   }
 
+  const photoSource = photoPreview || mediaUrl(photoUrl);
+
   return (
     <Screen avoidKeyboard>
+      <View style={styles.photoField}>
+        <Text style={styles.legend}>Photo</Text>
+        {photoSource ? (
+          <Image source={{ uri: photoSource }} style={styles.photoPreview} contentFit="cover" />
+        ) : (
+          <Text style={styles.note}>
+            No photo yet. A good photo makes the card and the recipe page.
+          </Text>
+        )}
+        <View style={styles.row}>
+          <Button
+            label={photoBusy ? "Preparing…" : "Choose photo"}
+            tone="ghost"
+            small
+            disabled={photoBusy}
+            onPress={() => {
+              void choosePhoto();
+            }}
+          />
+          {photoSource ? (
+            <Button label="Remove photo" tone="ghost" small onPress={removePhoto} />
+          ) : null}
+        </View>
+        {photoError ? <Text style={styles.error}>{photoError}</Text> : null}
+      </View>
+
       <Field label="Name of recipe">
         <TextInput
           style={inputStyle.input}
@@ -553,5 +665,19 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.sm,
     paddingTop: spacing.sm,
+  },
+  photoField: {
+    gap: spacing.sm,
+  },
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+  },
+  photoPreview: {
+    width: "100%",
+    aspectRatio: 4 / 3,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceMuted,
   },
 });

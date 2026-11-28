@@ -14,6 +14,7 @@ export type RecipeInput = {
   category?: string;
   before_you_begin?: string;
   visibility?: Visibility;
+  photo_url?: string | null;
 };
 
 export function listRecipes(): Promise<Recipe[]> {

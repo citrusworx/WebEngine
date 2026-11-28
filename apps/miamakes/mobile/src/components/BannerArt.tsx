@@ -1,4 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { banners, type BannerSpec } from "@/theme";
@@ -26,6 +27,7 @@ export function BannerArt(props: {
   surface: string;
   height?: number;
   radius?: number;
+  photo?: string | null;
   scrim?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
@@ -64,6 +66,9 @@ export function BannerArt(props: {
           ]}
         />
       ))}
+      {props.photo ? (
+        <Image source={{ uri: props.photo }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      ) : null}
       {props.scrim === false ? null : (
         <LinearGradient
           colors={["rgba(20, 10, 10, 0.18)", "rgba(20, 10, 10, 0.58)"]}

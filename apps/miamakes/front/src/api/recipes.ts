@@ -2,8 +2,8 @@ import type { Recipe, Visibility } from "@citrusworx/miamakes-shared";
 import { request } from "./client";
 
 /**
- * The form sends only the fields it owns. photo_url is omitted so an update
- * keeps a photo that a later upload flow sets.
+ * The form sends only the fields it owns. photo_url is included so a picked
+ * image can be attached, or cleared with null.
  */
 export type RecipeInput = {
   name: string;
@@ -18,6 +18,7 @@ export type RecipeInput = {
   category?: string;
   before_you_begin?: string;
   visibility?: Visibility;
+  photo_url?: string | null;
 };
 
 export function listRecipes(): Promise<Recipe[]> {

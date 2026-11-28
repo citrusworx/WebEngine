@@ -16,6 +16,7 @@ export type Registration = {
   email: string;
   display_name: string;
   password: string;
+  invite_code?: string;
 };
 
 export type Login = {
@@ -34,6 +35,7 @@ const EMAIL_MAX = 254;
 const NAME_MAX = 80;
 const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 200;
+const INVITE_MAX = 200;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function payloadRecord(body: unknown): Record<string, unknown> {
@@ -90,7 +92,25 @@ export function parseRegistration(body: unknown): Registration {
     email: normalizeEmail(payload.email),
     display_name: displayName(payload.display_name),
     password: password(payload.password),
+    invite_code: inviteCode(payload.invite_code),
   };
+}
+
+function inviteCode(value: unknown): string | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== "string") {
+    throw new UserInputError("invite_code must be a string");
+  }
+  const text = value.trim();
+  if (!text) {
+    return undefined;
+  }
+  if (text.length > INVITE_MAX) {
+    throw new UserInputError(`invite_code must be ${INVITE_MAX} characters or fewer`);
+  }
+  return text;
 }
 
 export function parseLogin(body: unknown): Login {

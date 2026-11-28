@@ -52,6 +52,8 @@ const server = app.listen(port, {
   host: "0.0.0.0",
   locals,
   cors,
+  // Photos arrive as base64 JSON; 12 MB covers a 5 MB image after encoding.
+  bodyLimit: 12 * 1024 * 1024,
   onListening: (listeningPort) => {
     const storeStatus =
       locals.store.kind === "postgres"

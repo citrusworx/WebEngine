@@ -13,6 +13,7 @@ export default function RegisterScreen() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -28,7 +29,12 @@ export default function RegisterScreen() {
     setPending(true);
     setError("");
     try {
-      await signUp({ display_name: displayName.trim(), email: email.trim(), password });
+      await signUp({
+        display_name: displayName.trim(),
+        email: email.trim(),
+        password,
+        ...(inviteCode.trim() ? { invite_code: inviteCode.trim() } : {}),
+      });
       router.replace("/recipes");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not make that account.");
@@ -81,6 +87,17 @@ export default function RegisterScreen() {
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
+          />
+        </Field>
+        <Field label="Invite code" hint="Only needed when the kitchen is invite-only.">
+          <TextInput
+            style={inputStyle.input}
+            value={inviteCode}
+            onChangeText={setInviteCode}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="Ask Mia for the code"
+            placeholderTextColor={colors.textSoft}
           />
         </Field>
 

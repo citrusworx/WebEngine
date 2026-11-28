@@ -394,6 +394,14 @@ body {
   gap: 0.5rem;
 }
 
+.mm-card-photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--jx-surface-muted);
+}
+
 .mm-card-category {
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -493,7 +501,16 @@ body {
 
 .mm-banner-copy {
   position: relative;
+  z-index: 2;
+}
+
+.mm-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(20, 10, 10, 0.16), rgba(20, 10, 10, 0.56));
 }
 
 .mm-banner h1,
@@ -797,6 +814,22 @@ body {
   margin: 0;
   color: var(--jx-text-soft);
   font-size: 0.9rem;
+}
+
+.mm-photo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mm-photo-preview img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border: 1px solid var(--jx-border);
+  border-radius: 10px;
+  background: var(--jx-surface-muted);
 }
 
 .mm-text-button {

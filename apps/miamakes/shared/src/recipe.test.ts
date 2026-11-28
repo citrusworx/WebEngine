@@ -60,13 +60,29 @@ describe("parseRecipeWrite", () => {
   it("keeps an omitted photo and visibility from the saved recipe", () => {
     const parsed = parseRecipeWrite(
       { name: "Peach cobbler", prep_minutes: "20", cook_minutes: 45 },
-      { photo_url: "photos/cobbler.jpg", visibility: "private" },
+      { photo_url: "/media/cobbler.jpg", visibility: "private" },
     );
 
     expect(parsed.prep_minutes).toBe(20);
     expect(parsed.cook_minutes).toBe(45);
-    expect(parsed.photo_url).toBe("photos/cobbler.jpg");
+    expect(parsed.photo_url).toBe("/media/cobbler.jpg");
     expect(parsed.visibility).toBe("private");
+  });
+
+  it("accepts uploaded and http photos, and rejects other relative paths", () => {
+    expect(parseRecipeWrite({ name: "Soup", photo_url: "/media/a1.jpg" }).photo_url).toBe(
+      "/media/a1.jpg",
+    );
+    expect(
+      parseRecipeWrite({ name: "Soup", photo_url: "https://example.com/soup.jpg" }).photo_url,
+    ).toBe("https://example.com/soup.jpg");
+    expect(parseRecipeWrite({ name: "Soup", photo_url: null }).photo_url).toBeNull();
+    expect(() => parseRecipeWrite({ name: "Soup", photo_url: "photos/soup.jpg" })).toThrow(
+      /photo_url/,
+    );
+    expect(() => parseRecipeWrite({ name: "Soup", photo_url: "javascript:alert(1)" })).toThrow(
+      /photo_url/,
+    );
   });
 
   it("accepts a shared or private visibility and rejects anything else", () => {

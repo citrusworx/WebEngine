@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
     "@citrusworx/miamakes-shared": "workspace:*",
     "@citrusworx/nectarine": "workspace:*",
     "@citrusworx/seltzer": "workspace:*",

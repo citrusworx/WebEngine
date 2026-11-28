@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash, timingSafeEqual } from "node:crypto";
 import {
   authUserFromRow,
   parseLogin,
@@ -35,6 +35,17 @@ function unauthorized(): ResponseData {
 
 function conflict(field: string): ResponseData {
   return response({ status: 409, body: { error: `${field} is already taken` } });
+}
+
+function forbidden(): ResponseData {
+  return response({ status: 403, body: { error: "That invite code is not valid" } });
+}
+
+/** Hash both sides so the comparison is length-independent and constant time. */
+function inviteMatches(provided: string, expected: string): boolean {
+  const left = createHash("sha256").update(provided).digest();
+  const right = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(left, right);
 }
 
 function publicAuthUser(row: UserRow): AuthUser {
@@ -87,6 +98,10 @@ async function register(ctx: AppContext): Promise<ResponseData> {
   }
 
   const store = ctx.locals.store;
+  if (ctx.locals.inviteCode && !inviteMatches(input.invite_code ?? "", ctx.locals.inviteCode)) {
+    return forbidden();
+  }
+
   if (await store.users.byEmail(input.email)) {
     return conflict("email");
   }

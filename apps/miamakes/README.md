@@ -26,8 +26,8 @@ account pages, recipe CRUD, and the memory thread. The mobile client
 - `/recipes` — the shared recipe box plus your private drafts, with shelf filters.
 - `/recipes/category/:category` — one shelf.
 - `/recipes/:slug` — the recipe, its ingredients, steps, and memories.
-- `/recipes/new`, `/recipes/:slug/edit` — the form with a live preview; only the
-  owner can edit.
+- `/recipes/new`, `/recipes/:slug/edit` — the form with a live preview and photo
+  picker; only the owner can edit.
 - `/login`, `/register` — cookie sessions, no token in browser JavaScript.
 
 The header uses the brand as the Home link and **Recipes** as the primary tab.
@@ -51,6 +51,8 @@ are stack screens with a themed header.
 - Auth uses bearer tokens. The API includes the token in the login response when
   the request sends `X-Client: mobile`; the app stores it in `expo-secure-store`
   (the web preview falls back to `localStorage`).
+- Photos come from the library, are edited to 4:3, resized to 1600px, and
+  uploaded as JPEG.
 - The theme bridge is generated: `design/miamakes.theme.yaml` produces the web
   CSS and `mobile/src/theme/generated.ts`. Run
   `yarn workspace @citrusworx/miamakes-mobile theme:native`; `theme:native:check`
@@ -73,6 +75,27 @@ The Android bundle exports cleanly and `expo-doctor` passes 20/20. A device or
 emulator pass is still the next step; this environment has no simulator. Expo's
 dev-mode web HMR currently hits a monorepo `pretty-format` interop bug, so use
 `npx expo export --platform web` for a web preview instead of `expo start --web`.
+
+## Photos
+
+Recipe photos are uploaded, not just linked.
+
+- `POST /api/media` takes base64 JSON (`{ data }`), requires a session, and
+  accepts JPEG, PNG, or WebP up to 5 MB decoded. The server sniffs the magic
+  bytes; the client filename and MIME type are not trusted.
+- The local store writes to `MEDIA_DIR` (default `back/media`); the container
+  stack uses `MEDIA_DRIVER=s3` with MinIO. Both serve `/media/<uuid>.<ext>` with
+  immutable caching.
+- The web form resizes to 1600px and encodes JPEG at 0.82 before upload. The
+  Expo form picks from the library, edits to 4:3, resizes to 1600px, and uploads
+  the same way.
+- `photo_url` accepts `/media/...` or an absolute http(s) URL. Removing a photo
+  clears the recipe field; the old file is left in the store.
+- The media URL is a public capability URL: the random name is unguessable, but
+  anyone with the link can read the image. A recipe-scoped authenticated media
+  route is the stricter follow-up.
+- `MediaStore` in `back/src/media/` is the seam: local disk, S3/MinIO, and an
+  in-memory adapter for tests.
 
 ## Local dev
 
@@ -121,7 +144,16 @@ the key names from `back/nectarine.config.yaml`:
 | `REQUIRE_DATABASE` | Set to `1` to refuse the in-process store |
 | `ALLOW_SEED_FALLBACK` | Set to `1` to allow the in-process store when `NODE_ENV=production` |
 | `SEED_DEMO` | Set to `1` to seed the demo account in production |
+| `INVITE_CODE` | Registration code; required in production |
 | `COOKIE_SECURE` | Set to `0` to drop `Secure` in production, or `1` to force it |
+| `MEDIA_DIR` | Uploaded photo directory for the local store, default `back/media` |
+| `MEDIA_DRIVER` | `local` (default) or `s3` |
+| `S3_ENDPOINT` | MinIO/S3 endpoint when `MEDIA_DRIVER=s3` |
+| `S3_REGION` | S3 region, default `us-east-1` |
+| `S3_BUCKET` | Media bucket |
+| `S3_ACCESS_KEY` | S3 access key |
+| `S3_SECRET_KEY` | S3 secret key |
+| `S3_FORCE_PATH_STYLE` | `true` for MinIO (default), `false` for virtual-host S3 |
 | `NECTARINE_CONFIG` | Optional path to the YAML config |
 | `MIAMAKES_API_URL` | Optional Vite proxy target, default `http://localhost:3010` |
 | `VITE_API_BASE` | Optional absolute API prefix for the browser. Leave empty when Vite proxies `/api`. |
@@ -176,10 +208,15 @@ shelf), not a closed enum, so a new shelf does not need a migration.
   may edit or delete it.
 - Explicit per-person sharing (a share list) is not built yet; sharing is
   app-wide among signed-in people, with private drafts for work in progress.
+- Friends and direct messages are not built. The social feature is the memory
+  thread on a recipe, not an inbox.
 
 ## Accounts
 
 - `POST /api/auth/register` creates an account and signs it in.
+- Production requires `INVITE_CODE`; registration is invite-only and the server
+  refuses to boot without it. In development an unset code leaves registration
+  open for testing.
 - `POST /api/auth/login` and `POST /api/auth/logout`.
 - `GET /api/auth/me` returns the current account.
 - Passwords are hashed with Node's `scrypt`; plaintext is never stored.
@@ -209,11 +246,13 @@ shelf), not a closed enum, so a new shelf does not need a migration.
 | PUT | `/api/memories/:id` | Edit a memory (author) |
 | DELETE | `/api/memories/:id` | Delete a memory (author) |
 | GET | `/api/users/:id` | Public profile (no email) |
+| POST | `/api/media` | Upload a recipe photo (auth) |
+| GET | `/media/:name` | Serve an uploaded photo |
 
 `name` is required. Ingredients and steps are JSON arrays of strings, stored as
 JSONB. Times are whole minutes. `category` defaults to `entrees`. `visibility`
 defaults to `shared`. `before_you_begin` is the note above the steps.
-`photo_url` is an optional seam for uploads.
+`photo_url` accepts an uploaded `/media/...` path or an absolute http(s) URL.
 
 ## Checks
 
@@ -230,10 +269,26 @@ yarn workspace @citrusworx/miamakes-mobile typecheck
 yarn workspace @citrusworx/miamakes-mobile theme:native:check
 ```
 
+## Deployment
+
+`docker/` is the WebEngine container stack: Traefik, nginx front, the Seltzer
+API, Postgres, MinIO, a one-shot bucket init, and a scheduled `pg_dump` + media
+mirror.
+
+- One host: `/` to the front, `/api` and `/media` to the API. Same origin, so
+  cookies stay first-party and CORS stays off.
+- Production requires `INVITE_CODE`; the demo account is not seeded.
+- Migrations run on API boot; run one API replica.
+- `MEDIA_DRIVER=s3`; MinIO holds the photos. Backups mirror the bucket and dump
+  Postgres into `docker/backups`.
+- The Expo app is built separately with `EXPO_PUBLIC_API_URL=https://<host>`.
+
+See [docker/README.md](docker/README.md) for the runbook.
+
 ## Seams left for later
 
-- `photo_url` — uploads, not a file pipeline
 - Explicit share lists — app-wide sharing is the current model
+- Friends and direct messages — not modeled; the app is a shared recipe box, not a social inbox
 - Cookbooks — no `cookbook_id` until that table exists
 - Decorative things (gardening, crafts) — named in the home hero, not a resource yet
 - Stories / posts — memories cover the recipe stories; a separate feed is later
@@ -241,12 +296,13 @@ yarn workspace @citrusworx/miamakes-mobile theme:native:check
 
 ## Roadmap to Christmas 2026
 
-1. **Done** — accounts, sharing, memories, the desktop web client, and the Expo client.
-2. **Mobile pass** — run the Android/iOS build on a device or emulator.
-3. **Photos** — upload into `photo_url`.
-4. **Cookbooks** — real groupings of recipes.
-5. **Decorative things** — gardening and crafts as their own resource.
-6. **Polish** — search, a print-friendly recipe page, empty states.
-7. **Deploy** — hosting, domain, and backups.
-8. **Mia's recipes** — real dishes and her words, replacing the samples.
-9. **Freeze** — no new features the week of Christmas.
+1. **Done** — accounts, sharing, memories, the desktop web client, the Expo client, photo uploads, and the invite gate.
+2. **Device pass** — verified on iPhone; Android still to try.
+3. **Deploy** — point DNS at the `docker/` stack, set `INVITE_CODE`, and let Traefik issue the certificate.
+4. **Friends and messages** — a friend graph and direct messages if the kitchen needs an inbox.
+5. **Cookbooks** — real groupings of recipes.
+6. **Decorative things** — gardening and crafts as their own resource.
+7. **Polish** — search, a print-friendly recipe page, empty states.
+8. **Hosting polish** — monitoring, off-host backup copies, Android pass.
+9. **Mia's recipes** — real dishes and her words, replacing the samples.
+10. **Freeze** — no new features the week of Christmas.

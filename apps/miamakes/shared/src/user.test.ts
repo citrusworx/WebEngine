@@ -32,7 +32,27 @@ describe("parseRegistration", () => {
       email: "mia@example.com",
       display_name: "Mia",
       password: "a-long-enough-password",
+      invite_code: undefined,
     });
+  });
+
+  it("keeps an invite code and rejects a non-string", () => {
+    expect(
+      parseRegistration({
+        email: "a@b.co",
+        display_name: "Mia",
+        password: "a-long-enough-password",
+        invite_code: "  family-table  ",
+      }).invite_code,
+    ).toBe("family-table");
+    expect(() =>
+      parseRegistration({
+        email: "a@b.co",
+        display_name: "Mia",
+        password: "a-long-enough-password",
+        invite_code: 42,
+      }),
+    ).toThrow(/invite_code/);
   });
 
   it("rejects a short password and a missing name", () => {

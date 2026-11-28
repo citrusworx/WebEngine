@@ -10,6 +10,7 @@ export function Register() {
   let nameInput: HTMLInputElement | null = null;
   let emailInput: HTMLInputElement | null = null;
   let passwordInput: HTMLInputElement | null = null;
+  let inviteInput: HTMLInputElement | null = null;
 
   async function submit(event: Event): Promise<void> {
     event.preventDefault();
@@ -20,6 +21,7 @@ export function Register() {
     const displayName = (nameInput?.value ?? "").trim();
     const email = (emailInput?.value ?? "").trim();
     const password = passwordInput?.value ?? "";
+    const invite = (inviteInput?.value ?? "").trim();
     if (!displayName || !email || !password) {
       status.set("Name, email, and password are all required.");
       return;
@@ -28,7 +30,12 @@ export function Register() {
     pending.set(true);
     status.set("");
     try {
-      await signUp({ display_name: displayName, email, password });
+      await signUp({
+        display_name: displayName,
+        email,
+        password,
+        ...(invite ? { invite_code: invite } : {}),
+      });
       router.navigate("/recipes");
     } catch (reason) {
       status.set(reason instanceof Error ? reason.message : "Could not make that account.");
@@ -91,6 +98,18 @@ export function Register() {
               }}
             />
             <span class="mm-field-hint">At least 10 characters.</span>
+          </label>
+          <label class="mm-field">
+            <span>Invite code</span>
+            <input
+              type="text"
+              autocomplete="off"
+              placeholder="Ask Mia for the code"
+              ref={(node: HTMLInputElement) => {
+                inviteInput = node;
+              }}
+            />
+            <span class="mm-field-hint">Only needed when the kitchen is invite-only.</span>
           </label>
           <div row gap="snug" class="mm-form-actions">
             <button

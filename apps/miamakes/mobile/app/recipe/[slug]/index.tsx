@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import type { Recipe } from "@citrusworx/miamakes-shared";
 import { deleteRecipe, getRecipeBySlug } from "@/api/recipes";
 import { BannerArt } from "@/components/BannerArt";
@@ -10,6 +9,7 @@ import { MemoryThread } from "@/components/MemoryThread";
 import { Screen } from "@/components/Screen";
 import { categoryLabel, categorySurface } from "@/lib/categories";
 import { formatTotal } from "@/lib/format";
+import { mediaUrl } from "@/lib/media";
 import { useSession } from "@/session/SessionProvider";
 import { colors, fonts, radii, spacing } from "@/theme";
 
@@ -96,19 +96,18 @@ export default function RecipeDetailScreen() {
   }
 
   const owner = Boolean(user && user.id === recipe.owner_id);
+  const photo = mediaUrl(recipe.photo_url);
 
   return (
     <Screen>
       <Stack.Screen options={{ title: recipe.name }} />
 
-      <BannerArt surface={categorySurface(recipe.category)} height={230} radius={radii.lg}>
-        {recipe.photo_url ? (
-          <Image
-            source={{ uri: recipe.photo_url }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-          />
-        ) : null}
+      <BannerArt
+        surface={categorySurface(recipe.category)}
+        height={230}
+        radius={radii.lg}
+        photo={photo}
+      >
         <View style={styles.bannerCopy}>
           <Text style={styles.bannerMeta}>{categoryLabel(recipe.category)}</Text>
           <Text style={styles.bannerTitle}>{recipe.name}</Text>

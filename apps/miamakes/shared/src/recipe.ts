@@ -113,6 +113,35 @@ function optionalNullable(value: unknown, field: string, fallback: string | null
   return text;
 }
 
+/** Uploaded media paths or absolute http(s) URLs. No other schemes or relative paths. */
+function photoUrl(value: unknown, fallback: string | null): string | null {
+  if (value === undefined) {
+    return fallback;
+  }
+  if (value === null || value === "") {
+    return null;
+  }
+  if (typeof value !== "string") {
+    throw new RecipeInputError("photo_url must be a string");
+  }
+
+  const text = value.trim();
+  if (!text) {
+    return null;
+  }
+  if (text.length > 500) {
+    throw new RecipeInputError("photo_url must be 500 characters or fewer");
+  }
+  if (/^\/media\/[A-Za-z0-9._-]+$/.test(text)) {
+    return text;
+  }
+  if (/^https?:\/\/[^\s]+$/i.test(text)) {
+    return text;
+  }
+
+  throw new RecipeInputError("photo_url must be an http(s) URL or an uploaded /media path");
+}
+
 function minutes(value: unknown, field: string): number {
   if (value === undefined || value === null || value === "") {
     return 0;
@@ -221,7 +250,7 @@ export function parseRecipeWrite(
     cook_minutes: minutes(payload.cook_minutes, "cook_minutes"),
     ingredients: stringList(payload.ingredients, "ingredients"),
     steps: stringList(payload.steps, "steps"),
-    photo_url: optionalNullable(payload.photo_url, "photo_url", defaults.photo_url ?? null),
+    photo_url: photoUrl(payload.photo_url, defaults.photo_url ?? null),
     category: categorySlug(payload.category, defaults.category || DEFAULT_CATEGORY),
     before_you_begin: optionalText(
       payload.before_you_begin,

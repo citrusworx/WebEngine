@@ -7,6 +7,7 @@ import { Banner } from "../components/Banner";
 import { LinkButton } from "../components/LinkButton";
 import { MemoryThread } from "../components/MemoryThread";
 import { formatTotal } from "../format";
+import { mediaUrl } from "../lib/media";
 import { Render } from "../render";
 import { router } from "../router";
 
@@ -70,7 +71,7 @@ export function RecipeDetail(props: { slug: string }) {
               <Banner
                 title={current.name}
                 surface={categorySurface(current.category)}
-                photoUrl={current.photo_url}
+                photoUrl={mediaUrl(current.photo_url)}
                 heading="h1"
                 meta={categoryLabel(current.category)}
               />

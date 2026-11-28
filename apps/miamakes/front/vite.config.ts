@@ -15,6 +15,10 @@ export default defineConfig(({ mode }) => {
           target,
           changeOrigin: true,
         },
+        "/media": {
+          target,
+          changeOrigin: true,
+        },
       },
     },
   };

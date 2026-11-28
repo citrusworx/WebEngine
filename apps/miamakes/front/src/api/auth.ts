@@ -15,6 +15,7 @@ export type RegisterInput = {
   email: string;
   display_name: string;
   password: string;
+  invite_code?: string;
 };
 
 export function login(input: LoginInput): Promise<AuthResponse> {

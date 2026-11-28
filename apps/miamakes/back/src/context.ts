@@ -1,4 +1,5 @@
 import type { DatabaseCredentials, NectarineConfig } from "@citrusworx/nectarine/config";
+import { createMediaStore } from "./media/index.js";
 import { seedStoreIfEmpty } from "./seed.js";
 import { createStore } from "./store/index.js";
 import type { AppLocals } from "./types/context.js";
@@ -55,15 +56,31 @@ function demoSeedAllowed(): boolean {
   return process.env.NODE_ENV !== "production" || envFlag("SEED_DEMO");
 }
 
+/**
+ * Production must set an invite code; registration is invite-only. In
+ * development an unset code leaves registration open for testing.
+ */
+function resolveInviteCode(): string | null {
+  const code = process.env.INVITE_CODE?.trim();
+  if (process.env.NODE_ENV === "production" && !code) {
+    throw new Error(
+      "INVITE_CODE is required in production. Set it to the code you will share, or run with NODE_ENV unset for local open registration.",
+    );
+  }
+  return code || null;
+}
+
 export async function createAppContext(nectarine: NectarineConfig): Promise<AppLocals> {
   const creds = resolveBootCredentials(nectarine);
+  const inviteCode = resolveInviteCode();
   const store = createStore(creds);
+  const media = createMediaStore();
 
   try {
     await store.connect();
     await store.migrate();
     await seedStoreIfEmpty(store, { allowDemo: demoSeedAllowed() });
-    return { store, nectarine };
+    return { store, media, nectarine, inviteCode };
   } catch (error) {
     await store.close();
     throw error;

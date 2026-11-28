@@ -19,7 +19,13 @@
       "output": "single"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Mia Makes uses your photo library to add pictures to recipes."
+        }
+      ]
     ]
   }
 }

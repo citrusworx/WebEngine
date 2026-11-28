@@ -4,6 +4,8 @@ import * as SecureStore from "expo-secure-store";
 const TOKEN_KEY = "miamakes.session";
 const API_BASE = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3010").replace(/\/+$/, "");
 
+export { API_BASE };
+
 export class ApiError extends Error {
   readonly status: number;
 

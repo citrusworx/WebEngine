@@ -1,10 +1,12 @@
 import { Signal } from "@citrusworx/sigjs";
 import type { Visibility } from "@citrusworx/miamakes-shared";
+import { uploadImage } from "../api/media";
 import { createRecipe, getRecipeBySlug, updateRecipe, type RecipeInput } from "../api/recipes";
 import { currentUser } from "../auth/session";
 import { CATEGORIES } from "../categories";
 import { LinkButton } from "../components/LinkButton";
 import { RecipePreview } from "../components/RecipePreview";
+import { mediaUrl } from "../lib/media";
 import { Render } from "../render";
 import { router } from "../router";
 import type { Sig } from "../signal";
@@ -31,6 +33,33 @@ function fromMinutes(total: number): { amount: string; unit: Unit } {
 
 function messageOf(reason: unknown, fallback: string): string {
   return reason instanceof Error ? reason.message : fallback;
+}
+
+/** Resize to max 1600px and encode JPEG so the upload stays small. */
+async function prepareImage(file: File): Promise<{ dataUrl: string; base64: string }> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    bitmap.close();
+    throw new Error("Canvas is unavailable");
+  }
+
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+  const base64 = dataUrl.split(",")[1];
+  if (!base64) {
+    throw new Error("Could not encode the image");
+  }
+  return { dataUrl, base64 };
 }
 
 function LineEditor(props: {
@@ -111,6 +140,12 @@ export function RecipeForm(props: { slug?: string }) {
   const previewTick = Signal(0);
   const ingredientTick = Signal(0);
   const stepTick = Signal(0);
+  const photoUrl = Signal<string | null>(null);
+  const photoPreview = Signal("");
+  const photoBase64 = Signal("");
+  const photoBusy = Signal(false);
+  const photoError = Signal("");
+  const photoRemoved = Signal(false);
   const ingredients = [""];
   const steps = [""];
 
@@ -126,6 +161,7 @@ export function RecipeForm(props: { slug?: string }) {
   let cookInput: HTMLInputElement | null = null;
   let prepUnit: HTMLSelectElement | null = null;
   let cookUnit: HTMLSelectElement | null = null;
+  let photoInput: HTMLInputElement | null = null;
 
   function touch(): void {
     previewTick.set(previewTick.get() + 1);
@@ -144,6 +180,7 @@ export function RecipeForm(props: { slug?: string }) {
     cook_minutes: number;
     ingredients: string[];
     steps: string[];
+    photo_url: string | null;
   }): void {
     recipeId = recipe.id;
     name.set(recipe.name);
@@ -153,6 +190,11 @@ export function RecipeForm(props: { slug?: string }) {
     category.set(recipe.category || "entrees");
     visibility.set(recipe.visibility);
     beforeYouBegin.set(recipe.before_you_begin || "");
+    photoUrl.set(recipe.photo_url);
+    photoPreview.set("");
+    photoBase64.set("");
+    photoRemoved.set(false);
+    photoError.set("");
 
     const prep = fromMinutes(recipe.prep_minutes);
     const cook = fromMinutes(recipe.cook_minutes);
@@ -201,6 +243,39 @@ export function RecipeForm(props: { slug?: string }) {
     return select?.value === "hr" ? "hr" : "min";
   }
 
+  async function choosePhoto(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) {
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      photoError.set("Choose an image file.");
+      return;
+    }
+
+    photoBusy.set(true);
+    photoError.set("");
+    try {
+      const prepared = await prepareImage(file);
+      photoBase64.set(prepared.base64);
+      photoPreview.set(prepared.dataUrl);
+      photoRemoved.set(false);
+    } catch {
+      photoError.set("Could not read that image.");
+    } finally {
+      photoBusy.set(false);
+    }
+  }
+
+  function removePhoto(): void {
+    photoUrl.set(null);
+    photoPreview.set("");
+    photoBase64.set("");
+    photoRemoved.set(true);
+  }
+
   async function save(event: Event): Promise<void> {
     event.preventDefault();
     if (saving.get() || !ready.get() || forbidden.get()) {
@@ -220,23 +295,36 @@ export function RecipeForm(props: { slug?: string }) {
       return;
     }
 
-    const payload: RecipeInput = {
-      name: recipeName,
-      author: (authorInput?.value ?? "").trim(),
-      description: (descriptionInput?.value ?? "").trim(),
-      nutrition: (nutritionInput?.value ?? "").trim(),
-      category: (categoryInput?.value ?? "").trim() || "entrees",
-      before_you_begin: (beforeInput?.value ?? "").trim(),
-      prep_minutes: prep,
-      cook_minutes: cook,
-      ingredients: ingredients.map((item) => item.trim()).filter(Boolean),
-      steps: steps.map((item) => item.trim()).filter(Boolean),
-      visibility: visibilityInput?.value === "private" ? "private" : "shared",
-    };
-
     saving.set(true);
     status.set("");
     try {
+      let finalPhotoUrl = photoUrl.get();
+      if (photoRemoved.get()) {
+        finalPhotoUrl = null;
+      }
+      if (photoBase64.get()) {
+        const uploaded = await uploadImage({
+          data: photoBase64.get(),
+          contentType: "image/jpeg",
+        });
+        finalPhotoUrl = uploaded.url;
+      }
+
+      const payload: RecipeInput = {
+        name: recipeName,
+        author: (authorInput?.value ?? "").trim(),
+        description: (descriptionInput?.value ?? "").trim(),
+        nutrition: (nutritionInput?.value ?? "").trim(),
+        category: (categoryInput?.value ?? "").trim() || "entrees",
+        before_you_begin: (beforeInput?.value ?? "").trim(),
+        prep_minutes: prep,
+        cook_minutes: cook,
+        ingredients: ingredients.map((item) => item.trim()).filter(Boolean),
+        steps: steps.map((item) => item.trim()).filter(Boolean),
+        visibility: visibilityInput?.value === "private" ? "private" : "shared",
+        photo_url: finalPhotoUrl,
+      };
+
       const saved = recipeId
         ? await updateRecipe(recipeId, payload)
         : await createRecipe(payload);
@@ -287,6 +375,67 @@ export function RecipeForm(props: { slug?: string }) {
       <form hidden={() => !ready.get() || forbidden.get()} onsubmit={(event: Event) => void save(event)}>
         <div class="mm-form-layout">
           <div class="mm-form-fields" stack gap="cozy">
+            <fieldset class="mm-fieldset">
+              <legend>Photo</legend>
+              <div class="mm-photo-field" stack gap="snug">
+                <Render>
+                  {() => {
+                    const preview = photoPreview.get() || mediaUrl(photoUrl.get());
+                    return preview ? (
+                      <div class="mm-photo-preview">
+                        <img src={preview} alt="" />
+                      </div>
+                    ) : (
+                      <p class="mm-note">
+                        No photo yet. A good photo makes the card and the recipe page.
+                      </p>
+                    );
+                  }}
+                </Render>
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  ref={(node: HTMLInputElement) => {
+                    photoInput = node;
+                  }}
+                  onchange={(event: Event) => void choosePhoto(event)}
+                />
+                <Render>
+                  {() => {
+                    const hasPhoto = Boolean(photoPreview.get() || photoUrl.get());
+                    return (
+                      <div row gap="snug">
+                        <button
+                          type="button"
+                          surface="mm-purple"
+                          scale="sm"
+                          disabled={() => (photoBusy.get() ? true : undefined)}
+                          onclick={() => photoInput?.click()}
+                        >
+                          {() => (photoBusy.get() ? "Preparing…" : "Choose photo")}
+                        </button>
+                        {hasPhoto ? (
+                          <button type="button" class="mm-text-button" onclick={removePhoto}>
+                            Remove photo
+                          </button>
+                        ) : null}
+                      </div>
+                    );
+                  }}
+                </Render>
+                <Render>
+                  {() =>
+                    photoError.get() ? (
+                      <p class="mm-error" role="alert">
+                        {photoError.get()}
+                      </p>
+                    ) : null
+                  }
+                </Render>
+              </div>
+            </fieldset>
+
             <fieldset class="mm-fieldset">
               <legend>Basic</legend>
               <div stack gap="snug">
