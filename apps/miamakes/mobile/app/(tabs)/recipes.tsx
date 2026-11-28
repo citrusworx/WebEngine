@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Recipe } from "@citrusworx/miamakes-shared";
 import { listRecipes } from "@/api/recipes";
@@ -28,32 +28,33 @@ export default function RecipesScreen() {
     }
   }, [params.category]);
 
-  useEffect(() => {
-    if (!user) {
-      setRecipes(null);
-      return;
-    }
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) {
+        setRecipes(null);
+        return;
+      }
 
-    let active = true;
-    setRecipes(null);
-    setError("");
+      let active = true;
+      setError("");
 
-    void listRecipes()
-      .then((rows) => {
-        if (active) {
-          setRecipes(rows);
-        }
-      })
-      .catch((reason: unknown) => {
-        if (active) {
-          setError(messageOf(reason, "Could not load the recipe box."));
-        }
-      });
+      void listRecipes()
+        .then((rows) => {
+          if (active) {
+            setRecipes(rows);
+          }
+        })
+        .catch((reason: unknown) => {
+          if (active) {
+            setError(messageOf(reason, "Could not load the recipe box."));
+          }
+        });
 
-    return () => {
-      active = false;
-    };
-  }, [user]);
+      return () => {
+        active = false;
+      };
+    }, [user]),
+  );
 
   if (!ready) {
     return (
