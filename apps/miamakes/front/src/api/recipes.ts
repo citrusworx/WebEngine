@@ -1,23 +1,10 @@
-export type Recipe = {
-  id: string;
-  slug: string;
-  name: string;
-  author: string;
-  description: string;
-  nutrition: string;
-  prep_minutes: number;
-  cook_minutes: number;
-  ingredients: string[];
-  steps: string[];
-  photo_url: string | null;
-  author_id: string | null;
-  cookbook_id: string | null;
-  category: string;
-  before_you_begin: string;
-  created_at: string;
-  updated_at: string;
-};
+import type { Recipe, Visibility } from "@citrusworx/miamakes-shared";
+import { request } from "./client";
 
+/**
+ * The form sends only the fields it owns. photo_url is omitted so an update
+ * keeps a photo that a later upload flow sets.
+ */
 export type RecipeInput = {
   name: string;
   author: string;
@@ -30,52 +17,27 @@ export type RecipeInput = {
   slug?: string;
   category?: string;
   before_you_begin?: string;
+  visibility?: Visibility;
 };
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "";
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, init);
-  const text = await response.text();
-  const payload: unknown = text ? JSON.parse(text) : undefined;
-
-  if (!response.ok) {
-    const message =
-      payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-        ? payload.error
-        : text || `Request failed (${response.status})`;
-    throw new Error(message);
-  }
-
-  return payload as T;
-}
-
-function jsonInit(method: string, body: unknown): RequestInit {
-  return {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  };
-}
-
 export function listRecipes(): Promise<Recipe[]> {
-  return request<Recipe[]>("/api/recipes");
+  return request("/api/recipes");
 }
 
 export function listRecipesByCategory(category: string): Promise<Recipe[]> {
-  return request<Recipe[]>(`/api/recipes/category/${encodeURIComponent(category)}`);
+  return request(`/api/recipes/category/${encodeURIComponent(category)}`);
 }
 
 export function getRecipeBySlug(slug: string): Promise<Recipe> {
-  return request<Recipe>(`/api/recipes/slug/${encodeURIComponent(slug)}`);
+  return request(`/api/recipes/slug/${encodeURIComponent(slug)}`);
 }
 
 export function createRecipe(input: RecipeInput): Promise<Recipe> {
-  return request<Recipe>("/api/recipes", jsonInit("POST", input));
+  return request("/api/recipes", { method: "POST", body: input });
 }
 
 export function updateRecipe(id: string, input: RecipeInput): Promise<Recipe> {
-  return request<Recipe>(`/api/recipes/${encodeURIComponent(id)}`, jsonInit("PUT", input));
+  return request(`/api/recipes/${encodeURIComponent(id)}`, { method: "PUT", body: input });
 }
 
 export function deleteRecipe(id: string): Promise<{ ok: boolean; id: string }> {

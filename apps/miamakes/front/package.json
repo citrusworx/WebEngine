@@ -7,10 +7,13 @@
     "dev": "vite --host 0.0.0.0 --port 5174",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 5174",
+    "theme": "node ../../../libraries/juice/src/tools/theme-generator/cli.ts --config ../design/miamakes.theme.yaml --css-out src/generated/miamakes-theme.css --yaml-out src/generated/miamakes-theme.yaml",
+    "theme:check": "node ../design/check-theme.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@citrusworx/juiceui": "workspace:*",
+    "@citrusworx/miamakes-shared": "workspace:*",
     "@citrusworx/sigjs": "workspace:*"
   },
   "devDependencies": {

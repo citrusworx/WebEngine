@@ -4,6 +4,7 @@ export function Banner(props: {
   href?: string;
   photoUrl?: string | null;
   heading?: "h1" | "h2";
+  meta?: string;
 }) {
   const title =
     props.heading === "h1" ? (
@@ -18,8 +19,11 @@ export function Banner(props: {
 
   const banner = (
     <section class="mm-banner" surface={props.surface}>
-      {props.photoUrl ? <img src={props.photoUrl} alt="" /> : null}
-      {title}
+      {props.photoUrl ? <img src={props.photoUrl} alt="" loading="lazy" /> : null}
+      <div class="mm-banner-copy">
+        {props.meta ? <p class="mm-banner-meta">{props.meta}</p> : null}
+        {title}
+      </div>
     </section>
   );
 

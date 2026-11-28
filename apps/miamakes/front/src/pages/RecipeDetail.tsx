@@ -1,162 +1,165 @@
 import { Signal } from "@citrusworx/sigjs";
-import { deleteRecipe, getRecipeBySlug, type Recipe } from "../api/recipes";
+import type { Recipe } from "@citrusworx/miamakes-shared";
+import { deleteRecipe, getRecipeBySlug } from "../api/recipes";
+import { currentUser } from "../auth/session";
+import { categoryLabel, categorySurface } from "../categories";
 import { Banner } from "../components/Banner";
-import { categorySurface } from "../categories";
-import { takeFocus } from "../focus";
+import { LinkButton } from "../components/LinkButton";
+import { MemoryThread } from "../components/MemoryThread";
+import { formatTotal } from "../format";
 import { Render } from "../render";
 import { router } from "../router";
+
+function messageOf(reason: unknown, fallback: string): string {
+  return reason instanceof Error ? reason.message : fallback;
+}
 
 export function RecipeDetail(props: { slug: string }) {
   const recipe = Signal<Recipe | null>(null);
   const error = Signal("");
-  const pending = Signal(false);
-  let didFocus = false;
+  const deleting = Signal(false);
 
   void getRecipeBySlug(props.slug)
     .then((row) => recipe.set(row))
-    .catch((reason: unknown) => {
-      error.set(reason instanceof Error ? reason.message : "That recipe isn't on the shelf.");
-    });
+    .catch((reason: unknown) => error.set(messageOf(reason, "That recipe isn't on the shelf.")));
 
-  function maybeFocus() {
-    if (didFocus) {
-      return;
-    }
-    const target = takeFocus();
-    didFocus = true;
-    if (!target) {
-      return;
-    }
-    requestAnimationFrame(() => {
-      document.getElementById(target)?.scrollIntoView({ block: "start" });
-    });
-  }
-
-  async function remove(current: Recipe) {
+  async function remove(current: Recipe): Promise<void> {
     if (!window.confirm(`Take “${current.name}” off the shelf?`)) {
       return;
     }
-    pending.set(true);
+
+    deleting.set(true);
     try {
       await deleteRecipe(current.id);
       router.navigate("/recipes");
     } catch (reason) {
-      error.set(reason instanceof Error ? reason.message : "Could not delete that recipe.");
-      pending.set(false);
+      error.set(messageOf(reason, "Could not delete that recipe."));
+      deleting.set(false);
     }
   }
 
   return (
-    <main class="mm-detail">
+    <div class="mm-page">
       <Render>
         {() => {
-          const message = error.get();
           const current = recipe.get();
-          if (!current && message) {
-            return (
-              <div class="mm-sheet" stack gap="cozy">
-                <h1 font="playfair-display">Recipe not found</h1>
-                <p font="poppins">{message}</p>
-                <a href="/">Back home</a>
-              </div>
-            );
-          }
+          const message = error.get();
+
           if (!current) {
-            return (
-              <p class="mm-sheet" font="poppins">
-                Setting a place at the table…
-              </p>
-            );
+            if (message) {
+              return (
+                <section class="mm-gate" stack gap="cozy">
+                  <p class="mm-eyebrow">Not on the shelf</p>
+                  <h1 font="playfair-display">Recipe not found</h1>
+                  <p>{message}</p>
+                  <div row gap="snug">
+                    <LinkButton href="/recipes" label="Back to recipes" />
+                    <LinkButton href="/" label="Back home" tone="ghost" />
+                  </div>
+                </section>
+              );
+            }
+            return <p class="mm-note">Setting a place at the table…</p>;
           }
 
-          maybeFocus();
+          const user = currentUser.get();
+          const owner = Boolean(user && user.id === current.owner_id);
 
           return (
-            <article>
+            <article class="mm-detail">
               <Banner
                 title={current.name}
                 surface={categorySurface(current.category)}
                 photoUrl={current.photo_url}
                 heading="h1"
+                meta={categoryLabel(current.category)}
               />
 
-              <div id="ingredients">
-                <div surface="mm-section" class="mm-section-bar">
-                  <h2 font="playfair-display" fontColor="white-100" fontSize="lg">
-                    What You Will Need
-                  </h2>
-                  <button
-                    type="button"
-                    surface="mm-green"
-                    scale="sm"
-                    onclick={() => {
-                      document.getElementById("steps")?.scrollIntoView({ block: "start" });
-                    }}
-                  >
-                    Go To Steps
-                  </button>
+              <div class="mm-detail-meta">
+                <span>{current.author || "Mia"}</span>
+                <span>{formatTotal(current.prep_minutes, current.cook_minutes)}</span>
+                {current.visibility === "private" ? <span class="mm-badge">Private</span> : null}
+              </div>
+
+              <div class="mm-detail-layout">
+                <aside class="mm-detail-aside" stack gap="cozy">
+                  <section class="mm-panel">
+                    <div surface="mm-section" class="mm-panel-bar">
+                      <h2 font="playfair-display">What you will need</h2>
+                    </div>
+                    {current.ingredients.length === 0 ? (
+                      <p class="mm-notes">No ingredients written down.</p>
+                    ) : (
+                      <ul class="mm-ingredients">
+                        {current.ingredients.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+
+                  <section class="mm-panel mm-panel-plain">
+                    <h2 font="playfair-display">Before you begin</h2>
+                    <p class="mm-notes">
+                      {current.before_you_begin || "No notes for this one yet."}
+                    </p>
+                  </section>
+                </aside>
+
+                <div class="mm-detail-body" stack gap="cozy">
+                  <p class="mm-lede">{current.description || "No note written down yet."}</p>
+
+                  <section class="mm-panel">
+                    <div surface="mm-section" class="mm-panel-bar">
+                      <h2 font="playfair-display">Steps</h2>
+                    </div>
+                    {current.steps.length === 0 ? (
+                      <p class="mm-notes">No steps yet.</p>
+                    ) : (
+                      <ol class="mm-steps">
+                        {current.steps.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ol>
+                    )}
+                  </section>
+
+                  {current.nutrition ? <p class="mm-nutrition">{current.nutrition}</p> : null}
+
+                  <Render>
+                    {() =>
+                      message ? (
+                        <p class="mm-error" role="alert">{message}</p>
+                      ) : null
+                    }
+                  </Render>
+
+                  {owner ? (
+                    <div class="mm-actions">
+                      <LinkButton
+                        href={`/recipes/${current.slug}/edit`}
+                        label="Edit recipe"
+                        tone="ghost"
+                        size="sm"
+                      />
+                      <button
+                        type="button"
+                        class="mm-text-button"
+                        disabled={() => (deleting.get() ? true : undefined)}
+                        onclick={() => void remove(current)}
+                      >
+                        {() => (deleting.get() ? "Taking it off…" : "Delete recipe")}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
-                {current.ingredients.length === 0 ? (
-                  <p class="mm-notes" font="poppins">
-                    No ingredients written down.
-                  </p>
-                ) : (
-                  <ul class="mm-ingredients">
-                    {current.ingredients.map((item) => (
-                      <li font="poppins">{item}</li>
-                    ))}
-                  </ul>
-                )}
               </div>
 
-              <div id="before">
-                <div surface="mm-section" class="mm-section-bar">
-                  <h2 font="playfair-display" fontColor="white-100" fontSize="lg">
-                    Before You Begin
-                  </h2>
-                </div>
-                <p class="mm-notes" font="poppins">
-                  {current.before_you_begin || "No notes for this one yet."}
-                </p>
-              </div>
-
-              <div id="steps">
-                <div surface="mm-section" class="mm-section-bar">
-                  <h2 font="playfair-display" fontColor="white-100" fontSize="lg">
-                    Steps
-                  </h2>
-                </div>
-                {current.steps.length === 0 ? (
-                  <p class="mm-notes" font="poppins">
-                    No steps yet.
-                  </p>
-                ) : (
-                  <ol class="mm-steps">
-                    {current.steps.map((item) => (
-                      <li font="poppins">{item}</li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-
-              {message ? <p class="mm-sheet">{message}</p> : null}
-
-              <div class="mm-manage">
-                <a href={`/recipes/${current.slug}/edit`}>Edit</a>
-                <button
-                  type="button"
-                  disabled={() => (pending.get() ? true : undefined)}
-                  onclick={() => {
-                    void remove(current);
-                  }}
-                >
-                  {() => (pending.get() ? "Taking it off…" : "Delete")}
-                </button>
-              </div>
+              <MemoryThread recipeId={current.id} />
             </article>
           );
         }}
       </Render>
-    </main>
+    </div>
   );
 }

@@ -1,42 +1,26 @@
-import type { Recipe } from "../api/recipes";
-import { showsIngredientsButton } from "../categories";
-import { armFocus } from "../focus";
-import { router } from "../router";
+import type { Recipe } from "@citrusworx/miamakes-shared";
+import { categoryLabel } from "../categories";
+import { formatPair } from "../format";
 
 export function RecipeCard(props: { recipe: Recipe }) {
   const recipe = props.recipe;
-  const ingredients = showsIngredientsButton(recipe.category);
 
   return (
-    <article surface="mm-card" class="mm-recipe-card">
+    <article class="mm-recipe-card">
+      <div class="mm-card-top">
+        <span class="mm-card-category">{categoryLabel(recipe.category)}</span>
+        {recipe.visibility === "private" ? <span class="mm-badge">Private</span> : null}
+      </div>
       <h2 font="playfair-display" fontSize="lg">
-        {recipe.name}
+        <a href={`/recipes/${recipe.slug}`}>{recipe.name}</a>
       </h2>
-      <p font="poppins">{recipe.description}</p>
-      <div class={ingredients ? "mm-card-actions mm-card-actions-split" : "mm-card-actions"}>
-        {ingredients ? (
-          <button
-            type="button"
-            surface="mm-purple"
-            scale="sm"
-            onclick={() => {
-              armFocus("ingredients");
-              router.navigate(`/recipes/${recipe.slug}`);
-            }}
-          >
-            Get Ingreds
-          </button>
-        ) : null}
-        <button
-          type="button"
-          surface="mm-coral"
-          scale="sm"
-          onclick={() => {
-            router.navigate(`/recipes/${recipe.slug}`);
-          }}
-        >
-          Read Recipe
-        </button>
+      <p class="mm-card-author">{recipe.author || "Mia"}</p>
+      <p class="mm-card-description">{recipe.description || "No note written down yet."}</p>
+      <div class="mm-card-foot">
+        <span>{formatPair(recipe.prep_minutes, recipe.cook_minutes)}</span>
+        <a class="mm-card-link" href={`/recipes/${recipe.slug}`}>
+          Read recipe
+        </a>
       </div>
     </article>
   );

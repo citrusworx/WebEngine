@@ -1,6 +1,6 @@
 import { effect } from "@citrusworx/sigjs";
 
-type Renderable = Node | string | number | null | undefined | Renderable[];
+export type Renderable = Node | string | number | null | undefined | Renderable[];
 
 function normalize(value: Renderable): Node[] {
   if (value == null) {

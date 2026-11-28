@@ -8,6 +8,7 @@ export type PreviewDraft = {
   description: Sig<string>;
   nutrition: Sig<string>;
   category: Sig<string>;
+  visibility: Sig<string>;
   beforeYouBegin: Sig<string>;
   prep: Sig<string>;
   cook: Sig<string>;
@@ -16,7 +17,7 @@ export type PreviewDraft = {
   tick: Sig<number>;
 };
 
-function lines(read: () => string[], tick: Sig<number>) {
+function lines(read: () => string[], tick: Sig<number>, ordered: boolean) {
   return (
     <Render>
       {() => {
@@ -25,14 +26,23 @@ function lines(read: () => string[], tick: Sig<number>) {
           .map((item) => item.trim())
           .filter(Boolean);
         if (items.length === 0) {
-          return <p subtle>Add a line and it will show up here.</p>;
+          return <p class="mm-note">Add a line and it will show up here.</p>;
+        }
+        if (ordered) {
+          return (
+            <ol>
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ol>
+          );
         }
         return (
-          <ol>
+          <ul>
             {items.map((item) => (
               <li>{item}</li>
             ))}
-          </ol>
+          </ul>
         );
       }}
     </Render>
@@ -41,29 +51,42 @@ function lines(read: () => string[], tick: Sig<number>) {
 
 export function RecipePreview(props: PreviewDraft) {
   return (
-    <article card class="mm-preview">
-      <div header stack gap="snug">
-        <p subtle>Live preview</p>
+    <aside class="mm-preview" aria-label="Live recipe preview">
+      <div class="mm-preview-head">
+        <p class="mm-eyebrow">Live preview</p>
         <h2>{() => props.name.get().trim() || "Your recipe"}</h2>
-        <p>{() => props.author.get().trim() || "Mia"}</p>
-        <p subtle>{() => props.category.get().trim() || "entrees"}</p>
-      </div>
-      <div body stack gap="cozy">
-        <p>{() => props.description.get().trim() || "A short note about the dish will land here."}</p>
-        <p>{() => props.beforeYouBegin.get().trim() || "Before-you-begin notes show up here."}</p>
-        <p subtle>{() => props.nutrition.get().trim() || "Nutrition notes are optional."}</p>
-        <p>
-          {() => formatPair(Number(props.prep.get()) || 0, Number(props.cook.get()) || 0)}
+        <p class="mm-preview-by">
+          {() => props.author.get().trim() || "Mia"} ·{" "}
+          {() => props.category.get().trim() || "entrees"}
         </p>
-        <div stack gap="snug">
-          <h3>Ingredients</h3>
-          {lines(props.ingredients, props.tick)}
-        </div>
-        <div stack gap="snug">
-          <h3>Steps</h3>
-          {lines(props.steps, props.tick)}
+        <div class="mm-badge-line">
+          <Render>
+            {() =>
+              props.visibility.get() === "private" ? (
+                <span class="mm-badge">Private</span>
+              ) : (
+                <span class="mm-badge mm-badge-shared">Shared</span>
+              )
+            }
+          </Render>
         </div>
       </div>
-    </article>
+      <div class="mm-preview-body">
+        <p>{() => props.description.get().trim() || "A short note about the dish will land here."}</p>
+        <p class="mm-preview-note">
+          {() => props.beforeYouBegin.get().trim() || "Before-you-begin notes show up here."}
+        </p>
+        <p class="mm-note">
+          {() => props.nutrition.get().trim() || "Nutrition notes are optional."}
+        </p>
+        <p>{() => formatPair(Number(props.prep.get()) || 0, Number(props.cook.get()) || 0)}</p>
+        <div class="mm-preview-lists">
+          <h3>Ingredients</h3>
+          {lines(props.ingredients, props.tick, false)}
+          <h3>Steps</h3>
+          {lines(props.steps, props.tick, true)}
+        </div>
+      </div>
+    </aside>
   );
 }

@@ -1,16 +1,30 @@
-export type CategoryId = "salads" | "entrees" | "appetizers";
-
 export type CategoryShelf = {
   id: string;
   label: string;
   surface: string;
+  blurb: string;
 };
 
-/** Starter shelves, in the order Drew's home screen stacks them. */
+/** Starter shelves. The API treats a category as a short slug, not an enum. */
 export const CATEGORIES: readonly CategoryShelf[] = [
-  { id: "salads", label: "Salads", surface: "mm-photo-salads" },
-  { id: "entrees", label: "Entrees", surface: "mm-photo-entrees" },
-  { id: "appetizers", label: "Appetizers", surface: "mm-photo-appetizers" },
+  {
+    id: "salads",
+    label: "Salads",
+    surface: "mm-photo-salads",
+    blurb: "Bright bowls, cold plates, and whatever the garden gave up that morning.",
+  },
+  {
+    id: "entrees",
+    label: "Entrees",
+    surface: "mm-photo-entrees",
+    blurb: "The center of the table. Weeknights and slow Sundays both live here.",
+  },
+  {
+    id: "appetizers",
+    label: "Appetizers",
+    surface: "mm-photo-appetizers",
+    blurb: "Small plates to put out while the rest of dinner is still on the stove.",
+  },
 ];
 
 const KNOWN = new Set(CATEGORIES.map((category) => category.id));
@@ -29,11 +43,6 @@ export function categoryLabel(id: string): string {
 
 export function categorySurface(id: string): string {
   return CATEGORIES.find((category) => category.id === id)?.surface ?? "mm-photo-extra";
-}
-
-/** Drew's salad cards are the only ones with Get Ingreds. */
-export function showsIngredientsButton(category: string): boolean {
-  return category === "salads";
 }
 
 export function extraCategories(ids: readonly string[]): string[] {
