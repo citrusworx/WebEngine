@@ -37,6 +37,23 @@ kiwipress-docker-compose.yml
 apps/*
 !apps/.gitkeep
 !apps/README.md
+!apps/miamakes/
+!apps/miamakes/**
+!apps/juice/
+apps/juice/*
+!apps/juice/.yarnrc.yml
+!apps/juice/yarn.lock
+!apps/kiwipress/
+apps/kiwipress/*
+!apps/kiwipress/front/
+apps/kiwipress/front/*
+!apps/kiwipress/front/src/
+apps/kiwipress/front/src/*
+!apps/kiwipress/front/src/pages/
+apps/kiwipress/front/src/pages/*
+!apps/kiwipress/front/src/pages/site/
+!apps/trivia-royale/
+!apps/trivia-royale/front/
 
 ./kiwipresser/*
 kiwipresser/*
