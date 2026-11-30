@@ -16,6 +16,12 @@ export interface CdnBlueprint {
     certificate_id?: string;
     custom_domain?: string;
 }
+/** Fields DigitalOcean accepts on `PUT /cdn/endpoints/{id}`. Origin is immutable. */
+export interface CdnUpdate {
+    ttl?: CdnTtl | number;
+    certificate_id?: string;
+    custom_domain?: string;
+}
 export interface CdnOriginInput {
     origin?: string;
     space?: string;
@@ -28,3 +34,10 @@ export declare function listCdnEndpoints(): Promise<CdnEndpoint[]>;
 export declare function getCdnEndpoint(id: string): Promise<CdnEndpoint>;
 export declare function createCdnEndpoint(blueprint: CdnBlueprint): Promise<CdnEndpoint>;
 export declare function deleteCdnEndpoint(id: string): Promise<void>;
+/** PUT only the mutable fields; omitted fields keep their live values. */
+export declare function updateCdnEndpoint(id: string, update: CdnUpdate): Promise<CdnEndpoint>;
+/**
+ * DELETE `/cache`. Passing no files purges the whole endpoint; passing files
+ * purges only those paths.
+ */
+export declare function purgeCdnCache(id: string, files?: string[]): Promise<void>;

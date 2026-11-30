@@ -23,7 +23,7 @@ config (already validated)
  return ApplyResult
 ```
 
-Most loops are **create**. Tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes (unique name in the region), Kubernetes clusters, and reserved IPs also adopt an existing identity and skip create. Adoption lists use `doList`, so they follow `links.pages.next` across the whole account. Domains reconcile one live record per type/name: create when none exists, update the sole match, and error when several match. Adopting a cluster does not reconcile node pools, and other adopted resources are not updated: ACL, TTL, custom domain, droplet size, volume size, and firewall rules are unchanged. There is no state file and no rollback.
+Most loops are **create**. Tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes (unique name in the region), Kubernetes clusters, and reserved IPs also adopt an existing identity and skip create. Adoption lists use `doList`, so they follow `links.pages.next` across the whole account. Domains reconcile one live record per type/name: create when none exists, update the sole match, and error when several match. A declared Space ACL and a declared CDN TTL/custom domain/certificate reconcile in place. Adopting a cluster does not reconcile node pools, and other adopted resources are not updated: droplet size and volume size are unchanged. There is no state file and no rollback.
 
 ## 0. Preconditions
 
@@ -191,7 +191,7 @@ If a `resources.cdn` entry references the certificate by name and `wait` is not 
 
 ### CDN endpoints
 
-Origin is `origin`, or `{space}.{region}.digitaloceanspaces.com` using the CDN region, the same-apply Space region, or `config.region`. Apply lists `GET /cdn/endpoints` and adopts a unique origin without updating TTL or custom domain. Otherwise `POST /cdn/endpoints` with optional `ttl`, `certificate_id`, and `custom_domain`.
+Origin is `origin`, or `{space}.{region}.digitaloceanspaces.com` using the CDN region, the same-apply Space region, or `config.region`. Apply lists `GET /cdn/endpoints` and adopts a unique origin. For an adopted endpoint, a declared `ttl`, `custom_domain`, or resolved `certificate_id` is compared with the live value and `PUT /cdn/endpoints/{id}` sends only the differing fields. Otherwise `POST /cdn/endpoints` with optional `ttl`, `certificate_id`, and `custom_domain`. The `purgeCdnCache(id, files?)` helper purges all or selected paths; apply does not purge.
 
 Destroy removes CDN endpoints before certificates and Spaces. DigitalOcean will not delete a certificate or a Space that a CDN endpoint still references. Space delete also fails while the bucket has objects; destroy does not empty it.
 
@@ -228,7 +228,7 @@ The CLI prints this as JSON after `Applied grape config`. `grape destroy -c` can
 
 | Expectation | Reality |
 |---|---|
-| Full idempotent apply | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs. One live DNS record per type/name is updated in place; multiple is an error. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Other adopted resources are not updated |
+| Full idempotent apply | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs. One live DNS record per type/name is updated in place; multiple is an error. Space ACL and CDN TTL/custom domain/certificate reconcile. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Other adopted resources are not updated |
 | Update an existing droplet | No PUT in this function |
 | Empty a Space, then delete it | Destroy deletes an empty bucket only |
 | Rollback | Partial failure leaves earlier creates |

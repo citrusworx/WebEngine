@@ -4,7 +4,9 @@ import {
     createCdnEndpoint,
     deleteCdnEndpoint,
     listCdnEndpoints,
-    resolveCdnOrigin
+    purgeCdnCache,
+    resolveCdnOrigin,
+    updateCdnEndpoint
 } from "./cdn.js";
 
 vi.mock("../client.js", () => ({
@@ -66,6 +68,37 @@ describe("digitalocean cdn", () => {
         expect(mockedRequest).toHaveBeenCalledWith({
             method: "DELETE",
             url: "/cdn/endpoints/cdn-1"
+        });
+    });
+
+    it("updates mutable fields and purges cache", async () => {
+        const updated = {
+            id: "cdn-1",
+            origin: "juice-static.nyc3.digitaloceanspaces.com",
+            endpoint: "juice-static.nyc3.cdn.digitaloceanspaces.com",
+            ttl: 600
+        };
+        mockedRequest.mockResolvedValueOnce({ endpoint: updated });
+        await expect(updateCdnEndpoint("cdn-1", { ttl: 600 })).resolves.toEqual(updated);
+        expect(mockedRequest).toHaveBeenCalledWith({
+            method: "PUT",
+            url: "/cdn/endpoints/cdn-1",
+            data: { ttl: 600 }
+        });
+
+        mockedRequest.mockResolvedValueOnce(undefined);
+        await purgeCdnCache("cdn-1");
+        expect(mockedRequest).toHaveBeenCalledWith({
+            method: "DELETE",
+            url: "/cdn/endpoints/cdn-1/cache"
+        });
+
+        mockedRequest.mockResolvedValueOnce(undefined);
+        await purgeCdnCache("cdn-1", ["/index.html"]);
+        expect(mockedRequest).toHaveBeenCalledWith({
+            method: "DELETE",
+            url: "/cdn/endpoints/cdn-1/cache",
+            data: { files: ["/index.html"] }
         });
     });
 });

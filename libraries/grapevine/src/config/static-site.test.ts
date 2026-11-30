@@ -53,6 +53,12 @@ vi.mock("../providers/digitalocean/cdn/cdn.js", async () => {
             custom_domain: spec.custom_domain,
             ttl: 3600,
             certificate_id: "cert-1"
+        })),
+        updateCdnEndpoint: vi.fn(async (id: string, update: Record<string, unknown>) => ({
+            id,
+            origin: "replace-space-name.nyc3.digitaloceanspaces.com",
+            endpoint: "replace-space-name.nyc3.cdn.digitaloceanspaces.com",
+            ...update
         }))
     };
 });
@@ -147,7 +153,10 @@ describe("apply spaces, certificates, and cdn", () => {
             {
                 id: "cdn-live",
                 origin: "replace-space-name.nyc3.digitaloceanspaces.com",
-                endpoint: "replace-space-name.nyc3.cdn.digitaloceanspaces.com"
+                endpoint: "replace-space-name.nyc3.cdn.digitaloceanspaces.com",
+                ttl: 3600,
+                custom_domain: "static.example.com",
+                certificate_id: "cert-1"
             }
         ]);
 
@@ -158,6 +167,34 @@ describe("apply spaces, certificates, and cdn", () => {
         expect(result.cdn[0]?.id).toBe("cdn-live");
         expect(result.warnings.some((warning) => warning.includes("Adopting existing Space"))).toBe(true);
         expect(result.warnings.some((warning) => warning.includes("Adopting existing CDN"))).toBe(true);
+    });
+
+    it("updates an adopted CDN endpoint when TTL, custom domain, or certificate differ", async () => {
+        const { listSpaces } = await import("../providers/digitalocean/spaces/spaces.js");
+        const { listCdnEndpoints, updateCdnEndpoint } = await import(
+            "../providers/digitalocean/cdn/cdn.js"
+        );
+        vi.mocked(listSpaces).mockResolvedValueOnce([{ name: "replace-space-name" }]);
+        vi.mocked(listCdnEndpoints).mockResolvedValueOnce([
+            {
+                id: "cdn-live",
+                origin: "replace-space-name.nyc3.digitaloceanspaces.com",
+                endpoint: "replace-space-name.nyc3.cdn.digitaloceanspaces.com",
+                ttl: 600,
+                custom_domain: "old.example.com",
+                certificate_id: "cert-old"
+            }
+        ]);
+
+        const result = await applyGrapeConfig(validateGrapeConfig(staticSite));
+
+        expect(updateCdnEndpoint).toHaveBeenCalledWith("cdn-live", {
+            ttl: 3600,
+            custom_domain: "static.example.com",
+            certificate_id: "cert-1"
+        });
+        expect(result.cdn[0]?.id).toBe("cdn-live");
+        expect(result.warnings.some((warning) => warning.includes("Updated existing CDN"))).toBe(true);
     });
 
     it("does not wait for a certificate that no CDN endpoint references", async () => {

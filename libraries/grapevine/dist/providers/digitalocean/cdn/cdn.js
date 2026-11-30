@@ -42,4 +42,29 @@ export async function deleteCdnEndpoint(id) {
         url: `/cdn/endpoints/${encodeURIComponent(id)}`
     });
 }
+/** PUT only the mutable fields; omitted fields keep their live values. */
+export async function updateCdnEndpoint(id, update) {
+    const response = await doRequest({
+        method: "PUT",
+        url: `/cdn/endpoints/${encodeURIComponent(id)}`,
+        data: cleanPayload({
+            ttl: update.ttl,
+            certificate_id: update.certificate_id,
+            custom_domain: update.custom_domain
+        })
+    });
+    return response.endpoint;
+}
+/**
+ * DELETE `/cache`. Passing no files purges the whole endpoint; passing files
+ * purges only those paths.
+ */
+export async function purgeCdnCache(id, files) {
+    const data = files && files.length > 0 ? { files } : undefined;
+    await doRequest({
+        method: "DELETE",
+        url: `/cdn/endpoints/${encodeURIComponent(id)}/cache`,
+        ...(data ? { data } : {})
+    });
+}
 //# sourceMappingURL=cdn.js.map

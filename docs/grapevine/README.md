@@ -319,7 +319,7 @@ Convenience fields `networking.vpc`, `networking.domain`, `firewall`, `ssh` are 
 | `DigitalOcean.VPC.create` class | Functions, not a namespace class |
 | Apply `services.frontend.type: app` | Warning only |
 | SSH into the box and run commands | Not implemented (`user_data` at create only) |
-| State file / full update | No state file. `grape destroy` matches unique names. Re-apply adopts unique names for many types but does not update them |
+| State file / full update | No state file. `grape destroy` matches unique names. Re-apply adopts unique names for many types, reconciles Space ACLs and CDN fields, and does not update the rest |
 | Drift / reconcile | `grape status` overlap is not a diff |
 | Live dry-run | `grape plan` does not call DigitalOcean |
 | Volumes / DOKS as grape resources | No first-class apply types. Spaces, CDN, and certificates are `resources.spaces`, `resources.cdn`, and `resources.certificates` |

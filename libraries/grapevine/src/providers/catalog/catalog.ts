@@ -119,7 +119,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Spaces CDN endpoints. Unique-origin adopt. No purge and no update of TTL or custom domain after create."
+            notes: "Spaces CDN endpoints. Unique-origin adopt; reconciles a declared TTL, custom domain, or certificate on re-apply; purge helper. No CDN edge wait."
         },
         {
             id: "certificates",

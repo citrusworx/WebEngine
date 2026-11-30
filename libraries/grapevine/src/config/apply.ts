@@ -1,5 +1,12 @@
 import { createApp, listApps, type AppSpec } from "../providers/digitalocean/apps/apps.js";
-import { createCdnEndpoint, listCdnEndpoints, resolveCdnOrigin, type CdnEndpoint } from "../providers/digitalocean/cdn/cdn.js";
+import {
+    createCdnEndpoint,
+    listCdnEndpoints,
+    resolveCdnOrigin,
+    updateCdnEndpoint,
+    type CdnEndpoint,
+    type CdnUpdate
+} from "../providers/digitalocean/cdn/cdn.js";
 import {
     createCertificate,
     listCertificates,
@@ -1208,16 +1215,9 @@ export async function applyGrapeConfig(
                 spaceRegion: endpoint.space ? spaceRegions.get(endpoint.space) : undefined,
                 fallbackRegion: config.region
             });
-            const existing = adoptCdnByOrigin(liveCdn, origin);
-            if (existing) {
-                result.cdn.push(toAppliedCdn(existing));
-                warnings.push(
-                    `Adopting existing CDN endpoint for origin "${origin}" (id ${existing.id}); TTL and custom domain are not updated`
-                );
-                continue;
-            }
-
-            let certificateId = endpoint.certificate_id ?? (endpoint.certificate ? certificateIds.get(endpoint.certificate) : undefined);
+            let certificateId =
+                endpoint.certificate_id ??
+                (endpoint.certificate ? certificateIds.get(endpoint.certificate) : undefined);
             if (endpoint.certificate && !certificateId) {
                 const match = findUniqueByName("Certificate", endpoint.certificate, await loadCertificates());
                 if (!match) {
@@ -1230,6 +1230,36 @@ export async function applyGrapeConfig(
                     const ready = await waitForCertificate(match.id);
                     certificateId = ready.id;
                 }
+            }
+
+            const existing = adoptCdnByOrigin(liveCdn, origin);
+            if (existing) {
+                const update: CdnUpdate = {};
+                if (endpoint.ttl !== undefined && existing.ttl !== endpoint.ttl) {
+                    update.ttl = endpoint.ttl;
+                }
+                if (
+                    endpoint.custom_domain !== undefined &&
+                    existing.custom_domain !== endpoint.custom_domain
+                ) {
+                    update.custom_domain = endpoint.custom_domain;
+                }
+                if (certificateId !== undefined && existing.certificate_id !== certificateId) {
+                    update.certificate_id = certificateId;
+                }
+                if (Object.keys(update).length > 0) {
+                    const updated = await updateCdnEndpoint(existing.id, update);
+                    result.cdn.push(toAppliedCdn(updated));
+                    warnings.push(
+                        `Updated existing CDN endpoint for origin "${origin}" (id ${existing.id})`
+                    );
+                } else {
+                    result.cdn.push(toAppliedCdn(existing));
+                    warnings.push(
+                        `Adopting existing CDN endpoint for origin "${origin}" (id ${existing.id})`
+                    );
+                }
+                continue;
             }
 
             const created = await createCdnEndpoint({

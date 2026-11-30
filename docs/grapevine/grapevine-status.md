@@ -47,7 +47,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Function CRUD (list/get/update/delete) | Emerging | Broad HTTP surface; `destroy` uses unique-name / tag matching. |
 | `grape status` | Emerging | Live tables (droplets/VPCs/firewalls/domains) plus optional config overlap. **Not drift.** |
 | App Platform / LB / alerts / databases in apply | Early | Create-only. Apply lists the live resource first and refuses a duplicate name before creating anything. Domains adopt a unique name and update one live record per type/name; multiple is an explicit error. |
-| Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply; a declared bucket ACL is reconciled. Provider helpers add object put/list/delete. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
+| Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply; a declared bucket ACL and CDN TTL/custom domain/certificate are reconciled. Provider helpers add object put/list/delete and CDN purge. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
 | Managed databases + `stack` | Emerging | `resources.databases` POST `/databases`; `trusted_sources` reconciles the database firewall after droplets; `stack` generates droplet cloud-init. |
 | Provider catalog | Emerging | `digitalOceanCatalog` plus `catalog/digitalocean.json`. Honest maturity per product. `grape catalog` does not call the API. |
 | Offerings | Emerging | `grape offerings` lists regions, sizes, public images, database options, and Kubernetes versions. Requires `DO_TOKEN`. Mocked tests only. |
@@ -123,7 +123,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | WebEngine dashboard | Not this package |
 | `DigitalOcean` class with `.Droplet.create` | Flat function exports |
 | SSH provisioning (run scripts over SSH) | `user_data` on droplet create only |
-| State / plan / destroy | `grape plan` is a local dry-run. `grape destroy` matches unique live names. There is still no state file. Re-apply adopts tags, domains, Spaces, CDN origins, and certificate names, and updates one live DNS record per type/name; it does not update ACL, TTL, or custom domains |
+| State / plan / destroy | `grape plan` is a local dry-run. `grape destroy` matches unique live names. There is still no state file. Re-apply adopts tags, domains, Spaces, CDN origins, and certificate names; it updates one live DNS record per type/name and reconciles a declared Space ACL or CDN TTL/custom domain/certificate |
 | Drift detection | `grape status` overlap is name presence, not a diff |
 | Dry-run | `grape plan` and `grape apply --dry-run` are local. They do not GET DigitalOcean |
 | Cost estimation | No |

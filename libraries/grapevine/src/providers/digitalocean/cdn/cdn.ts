@@ -23,6 +23,13 @@ export interface CdnBlueprint {
     custom_domain?: string;
 }
 
+/** Fields DigitalOcean accepts on `PUT /cdn/endpoints/{id}`. Origin is immutable. */
+export interface CdnUpdate {
+    ttl?: CdnTtl | number;
+    certificate_id?: string;
+    custom_domain?: string;
+}
+
 export interface CdnOriginInput {
     origin?: string;
     space?: string;
@@ -72,5 +79,32 @@ export async function deleteCdnEndpoint(id: string): Promise<void> {
     await doRequest<void>({
         method: "DELETE",
         url: `/cdn/endpoints/${encodeURIComponent(id)}`
+    });
+}
+
+/** PUT only the mutable fields; omitted fields keep their live values. */
+export async function updateCdnEndpoint(id: string, update: CdnUpdate): Promise<CdnEndpoint> {
+    const response = await doRequest<{ endpoint: CdnEndpoint }>({
+        method: "PUT",
+        url: `/cdn/endpoints/${encodeURIComponent(id)}`,
+        data: cleanPayload({
+            ttl: update.ttl,
+            certificate_id: update.certificate_id,
+            custom_domain: update.custom_domain
+        })
+    });
+    return response.endpoint;
+}
+
+/**
+ * DELETE `/cache`. Passing no files purges the whole endpoint; passing files
+ * purges only those paths.
+ */
+export async function purgeCdnCache(id: string, files?: string[]): Promise<void> {
+    const data = files && files.length > 0 ? { files } : undefined;
+    await doRequest<void>({
+        method: "DELETE",
+        url: `/cdn/endpoints/${encodeURIComponent(id)}/cache`,
+        ...(data ? { data } : {})
     });
 }

@@ -18,7 +18,7 @@ The dashboard contract is the provider catalog (`grape catalog --json` and `cata
 
 The weakest areas are still:
 
-- apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules and one DNS record per type/name reconcile; most other adopted resources are still not updated
+- apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules, one DNS record per type/name, Space ACLs, and CDN TTL/custom domain/certificate reconcile; most other adopted resources are still not updated
 - `grape status` is not drift
 - several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and an apply-driven static sync are not
 - tests beyond mocked HTTP
@@ -67,7 +67,7 @@ The product story is a file plus a token, and a catalog a dashboard can trust. T
 
 Re-apply as converge is the first habit from Terraform. Duplicate creates and partial failures are the first production scars.
 
-The first workflow is now re-runnable: tags and domains adopt a unique live name, one live DNS record per type/name is updated in place, a same-apply volume can attach by name, and reserved IPs adopt by explicit address or assigned droplet. Droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters also adopted. Firewall rules reconcile in place, and databases, apps, load balancers, and alert policies refuse a duplicate identity instead of POSTing again, but most other adopted resources are not updated. That is the remaining gap before “apply twice” is boring.
+The first workflow is now re-runnable: tags and domains adopt a unique live name, one live DNS record per type/name is updated in place, a same-apply volume can attach by name, and reserved IPs adopt by explicit address or assigned droplet. Droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters also adopted. Firewall rules, Space ACLs, and CDN TTL/custom domain/certificate reconcile in place, and databases, apps, load balancers, and alert policies refuse a duplicate identity instead of POSTing again, but most other adopted resources are not updated. That is the remaining gap before "apply twice" is boring.
 
 ### 2. Generated SSH keys need an operator habit
 
@@ -153,7 +153,7 @@ What would be a mistake: `grape status` that *looks* like `terraform plan` but s
 
 Shipped: loose `services`, top-level `monitoring`, and boolean `networking.ssl` / `networking.cdn` are rejected at validation. `services` is still accepted when stack-shaped (`droplet` + `compose`).
 
-Remaining: idempotent CDN updates, CDN-edge wait, and an apply-driven build-and-sync of a Vite `dist/` (Spaces object helpers exist).
+Remaining: CDN-edge wait and an apply-driven build-and-sync of a Vite `dist/` (Spaces object helpers exist).
 
 ### Priority 6. Secure recipes and audit
 
