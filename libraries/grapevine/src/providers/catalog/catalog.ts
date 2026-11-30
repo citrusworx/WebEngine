@@ -110,7 +110,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: SPACES_KEYS,
-            notes: "Bucket create, list, and delete via the S3 API. No object upload, no GetBucket, no ACL update on re-apply. Does not use DO_TOKEN."
+            notes: "Bucket create, list, and delete; object put/list/delete; bucket ACL read/update. Apply reconciles a declared bucket ACL on re-apply. No object copy, multipart, presigned URLs, or GetBucket. Does not use DO_TOKEN."
         },
         {
             id: "cdn",

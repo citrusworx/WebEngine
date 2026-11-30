@@ -20,7 +20,7 @@ The weakest areas are still:
 
 - apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules and one DNS record per type/name reconcile; most other adopted resources are still not updated
 - `grape status` is not drift
-- several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and static upload are not
+- several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and an apply-driven static sync are not
 - tests beyond mocked HTTP
 
 Active development is the honest label. The DigitalOcean create path is real enough to teach in depth; it is not Terraform and not frozen.
@@ -153,7 +153,7 @@ What would be a mistake: `grape status` that *looks* like `terraform plan` but s
 
 Shipped: loose `services`, top-level `monitoring`, and boolean `networking.ssl` / `networking.cdn` are rejected at validation. `services` is still accepted when stack-shaped (`droplet` + `compose`).
 
-Remaining: idempotent updates, CDN-edge wait, and uploading a Vite `dist/` (Juice follow-ups).
+Remaining: idempotent CDN updates, CDN-edge wait, and an apply-driven build-and-sync of a Vite `dist/` (Spaces object helpers exist).
 
 ### Priority 6. Secure recipes and audit
 

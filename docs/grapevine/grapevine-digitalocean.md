@@ -174,7 +174,7 @@ Emerging, and the chosen path for a public static site such as Juice (`apps/juic
 
 | Product | YAML | Notes |
 |---|---|---|
-| Space | `resources.spaces[]` with `name`, `region`, optional `acl` (`private` or `public-read`) | Create is `PUT /` with `x-amz-acl`. List is `GET /` on `{region}.digitaloceanspaces.com` (account-wide). Delete requires an empty bucket; Grapevine does not delete objects. |
+| Space | `resources.spaces[]` with `name`, `region`, optional `acl` (`private` or `public-read`) | Create is `PUT /` with `x-amz-acl`. List is `GET /` on `{region}.digitaloceanspaces.com` (account-wide). Re-apply reconciles a declared ACL. Delete requires an empty bucket; Grapevine does not delete objects. Provider helpers add object put/list/delete. |
 | Certificate | `resources.certificates[]` | `lets_encrypt` needs `dns_names`. `custom` needs PEM material inline or via `private_key_env` / `leaf_certificate_env` / `certificate_chain_env`. Key material is not copied onto `ApplyResult`. |
 | CDN | `resources.cdn[]` | `origin`, or `space` plus region. Optional `ttl` (60, 600, 3600, 86400, 604800), `custom_domain`, and `certificate` (name) or `certificate_id`. |
 
@@ -243,7 +243,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Droplet resize, rename, snapshot actions | Not wrapped. |
 | Database users, pools, replicas | Cluster lifecycle only. A second apply refuses a duplicate database name. |
 | Billing payments / invoice PDF | Balance and invoice list only. A token without billing scope returns `billing.error`. |
-| Object upload / static sync | Spaces exist; putting files in them does not. |
+| Object upload / static sync | `putSpaceObject` / `listSpaceObjects` / `deleteSpaceObject` exist; `grape apply` still does not upload or build `dist/`. |
 | Other clouds | Schema rejects anything but `digitalocean`. The catalog shape is the extension point; there is no second implementation. |
 
 ## Client primitives

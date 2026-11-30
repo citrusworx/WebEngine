@@ -47,7 +47,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Function CRUD (list/get/update/delete) | Emerging | Broad HTTP surface; `destroy` uses unique-name / tag matching. |
 | `grape status` | Emerging | Live tables (droplets/VPCs/firewalls/domains) plus optional config overlap. **Not drift.** |
 | App Platform / LB / alerts / databases in apply | Early | Create-only. Apply lists the live resource first and refuses a duplicate name before creating anything. Domains adopt a unique name and update one live record per type/name; multiple is an explicit error. |
-| Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
+| Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply; a declared bucket ACL is reconciled. Provider helpers add object put/list/delete. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
 | Managed databases + `stack` | Emerging | `resources.databases` POST `/databases`; `trusted_sources` reconciles the database firewall after droplets; `stack` generates droplet cloud-init. |
 | Provider catalog | Emerging | `digitalOceanCatalog` plus `catalog/digitalocean.json`. Honest maturity per product. `grape catalog` does not call the API. |
 | Offerings | Emerging | `grape offerings` lists regions, sizes, public images, database options, and Kubernetes versions. Requires `DO_TOKEN`. Mocked tests only. |
@@ -196,7 +196,7 @@ Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/
 
 **Kiwi.** Optional. The `kiwi` CLI can delegate to `grape` on `PATH`. Grapevine does not import Kiwi.
 
-**Nectarine / Juice / Sig.js / Seltzer.** No special clients. `05-static-site-spaces.yaml` can provision the DigitalOcean side of a public Juice static site (Space + CDN + certificate). Grapevine still does not build `@citrusworx/juiceapp` or upload `dist/`. What's next for Juice: idempotent re-apply across resource types, a general certificate/CDN wait (today's wait only covers Let's Encrypt when a same-apply CDN entry needs the id), and a build-and-sync step. App Platform is a different path and is not the Juice static-site choice.
+**Nectarine / Juice / Sig.js / Seltzer.** No special clients. `05-static-site-spaces.yaml` can provision the DigitalOcean side of a public Juice static site (Space + CDN + certificate). Grapevine still does not build `@citrusworx/juiceapp` or run a build-and-sync, though Spaces object helpers can upload a `dist/`. What's next for Juice: idempotent re-apply across resource types, a general certificate/CDN wait (today's wait only covers Let's Encrypt when a same-apply CDN entry needs the id), and a build-and-sync step. App Platform is a different path and is not the Juice static-site choice.
 
 **`@citrusworx/types`.** Declared dependency. Unused in `libraries/grapevine/src`. Shared deployment types are not a second config format.
 

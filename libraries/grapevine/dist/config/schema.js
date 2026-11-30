@@ -174,7 +174,7 @@ const spaceNameSchema = z
 export const spaceResourceSchema = z.object({
     name: spaceNameSchema,
     region: z.string().min(1).optional(),
-    /** Canned ACL sent as `x-amz-acl` on create. Omitted means private. Not updated on re-apply. */
+    /** Canned ACL sent as `x-amz-acl` on create; re-applied when it differs. Omitted preserves the live ACL. */
     acl: z.enum(["private", "public-read"]).optional()
 });
 export const certificateResourceSchema = z

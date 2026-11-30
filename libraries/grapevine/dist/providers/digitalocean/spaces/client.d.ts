@@ -24,12 +24,15 @@ export interface SpacesRequestOptions extends SpacesCredentialEnv {
     method: "GET" | "PUT" | "DELETE" | "HEAD";
     region: string;
     bucket?: string;
+    /** Object key path. Defaults to `/` (bucket/regional endpoint). */
+    path?: string;
     query?: Record<string, string | undefined>;
     headers?: Record<string, string>;
-    body?: string;
+    body?: string | Buffer;
     credentials?: SpacesCredentials;
 }
 export declare function spacesRequest(options: SpacesRequestOptions): Promise<{
     status: number;
     body: string;
+    headers: Record<string, string>;
 }>;

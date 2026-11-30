@@ -28,7 +28,7 @@ There is no marketplace, no `grape blueprint pull`, and no GUI picker.
 | `02-droplet-in-vpc.yaml` | Tag, generated SSH key, VPC, droplet `grapevine-web-01` | Droplet (`s-1vcpu-1gb`) | `generate: true` |
 | `03-web-firewall.yaml` | Firewall on an **existing** droplet | Free | Numeric `droplet_ids` |
 | `04-full-web-stack.yaml` | Tag + SSH + VPC + droplet + firewall | Droplet | `droplets: [grapevine-web-01]` |
-| `05-static-site-spaces.yaml` | Space + certificate + CDN for a static site | Space + CDN | Placeholders; does not upload `dist/` |
+| `05-static-site-spaces.yaml` | Space + certificate + CDN for a static site | Space + CDN | Placeholders; provider helpers can upload, but this blueprint does not sync `dist/` |
 | `06-citrode-secure-host.yaml` | VPC, SSH key, volume, droplet, reserved IP, backups, SSH-only firewall | Droplet + volume + backups | `grape audit --strict` passes |
 | `07-citrode-secure-web.yaml` | VPC, SSH key, volume, droplet, reserved IP, DNS, Traefik/Let's Encrypt stack | Droplet + volume + backups | `security.tls: app-managed`; replace placeholders |
 | `kiwipress-compose/` | Droplet + Compose (Traefik, MinIO, WP, MariaDB, Postgres) | Droplet (`s-2vcpu-4gb`) | `stack:` + assets; `security.secrets: external`; `security.tls: app-managed` |

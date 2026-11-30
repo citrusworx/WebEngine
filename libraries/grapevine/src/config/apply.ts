@@ -6,7 +6,14 @@ import {
     waitForCertificate,
     type CertificateResource
 } from "../providers/digitalocean/certificates/certificates.js";
-import { createSpace, listSpaces, spaceOriginHostname, type SpaceCallOptions } from "../providers/digitalocean/spaces/spaces.js";
+import {
+    createSpace,
+    getSpaceAcl,
+    listSpaces,
+    putSpaceAcl,
+    spaceOriginHostname,
+    type SpaceCallOptions
+} from "../providers/digitalocean/spaces/spaces.js";
 import {
     createDatabase,
     getDatabaseFirewall,
@@ -1089,13 +1096,29 @@ export async function applyGrapeConfig(
             spaceRegions.set(space.name, region);
             const existing = findUniqueByName("Space", space.name, liveSpaces);
             if (existing) {
-                result.spaces.push({
-                    name: existing.name,
-                    region,
-                    origin: spaceOriginHostname(existing.name, region),
-                    acl: space.acl
-                });
-                warnings.push(`Adopting existing Space "${existing.name}"; region and ACL are not changed`);
+                const origin = spaceOriginHostname(existing.name, region);
+                if (space.acl) {
+                    const liveAcl = await getSpaceAcl(space.name, region, spaceOptions);
+                    if (liveAcl === space.acl) {
+                        warnings.push(
+                            `Adopting existing Space "${existing.name}"; ACL already ${space.acl}`
+                        );
+                    } else {
+                        await putSpaceAcl(space.name, region, space.acl, spaceOptions);
+                        warnings.push(
+                            `Updated ACL for Space "${existing.name}" from ${liveAcl} to ${space.acl}`
+                        );
+                    }
+                    result.spaces.push({
+                        name: existing.name,
+                        region,
+                        origin,
+                        acl: space.acl
+                    });
+                } else {
+                    result.spaces.push({ name: existing.name, region, origin });
+                    warnings.push(`Adopting existing Space "${existing.name}"; skipping create`);
+                }
                 continue;
             }
             const created = await createSpace({ name: space.name, region, acl: space.acl }, spaceOptions);

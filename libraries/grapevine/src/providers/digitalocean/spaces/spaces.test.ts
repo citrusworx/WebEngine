@@ -2,7 +2,19 @@ import axios from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DigitalOceanError } from "../client.js";
 import { spacesRequest } from "./client.js";
-import { createSpace, deleteSpace, listSpaces, parseListBuckets } from "./spaces.js";
+import {
+    createSpace,
+    deleteSpace,
+    deleteSpaceObject,
+    getSpaceAcl,
+    listSpaceObjects,
+    listSpaces,
+    parseListBuckets,
+    parseListObjects,
+    parseSpaceAcl,
+    putSpaceAcl,
+    putSpaceObject
+} from "./spaces.js";
 
 vi.mock("axios", () => {
     const request = vi.fn();
@@ -106,5 +118,140 @@ describe("digitalocean spaces", () => {
     it("refuses to call Spaces without access keys", async () => {
         await expect(spacesRequest({ method: "GET", region: "nyc3" })).rejects.toThrow(/DO_SPACES_ACCESS_KEY_ID/);
         expect(mockedAxios.request).not.toHaveBeenCalled();
+    });
+
+    it("parses ListObjectsV2 XML with decoded keys and a continuation token", () => {
+        const list = parseListObjects(`<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult>
+  <Name>juice-static</Name>
+  <IsTruncated>true</IsTruncated>
+  <NextContinuationToken>tok/1</NextContinuationToken>
+  <Contents>
+    <Key>index.html</Key>
+    <LastModified>2026-01-01T00:00:00.000Z</LastModified>
+    <ETag>&quot;abc&quot;</ETag>
+    <Size>70</Size>
+  </Contents>
+  <Contents>
+    <Key>assets/a&amp;b.js</Key>
+    <Size>5</Size>
+  </Contents>
+</ListBucketResult>`);
+
+        expect(list.truncated).toBe(true);
+        expect(list.next_token).toBe("tok/1");
+        expect(list.objects).toEqual([
+            {
+                key: "index.html",
+                size: 70,
+                last_modified: "2026-01-01T00:00:00.000Z",
+                etag: "abc"
+            },
+            { key: "assets/a&b.js", size: 5 }
+        ]);
+    });
+
+    it("parses public-read and private bucket ACLs", () => {
+        const publicAcl = `<AccessControlPolicy><AccessControlList>
+            <Grant>
+                <Grantee><URI>http://acs.amazonaws.com/groups/global/AllUsers</URI></Grantee>
+                <Permission>READ</Permission>
+            </Grant>
+        </AccessControlList></AccessControlPolicy>`;
+        const privateAcl = `<AccessControlPolicy><AccessControlList>
+            <Grant>
+                <Grantee><ID>owner</ID></Grantee>
+                <Permission>FULL_CONTROL</Permission>
+            </Grant>
+        </AccessControlList></AccessControlPolicy>`;
+
+        expect(parseSpaceAcl(publicAcl)).toBe("public-read");
+        expect(parseSpaceAcl(privateAcl)).toBe("private");
+    });
+
+    it("puts an object with a signed path, content type, and optional ACL", async () => {
+        mockedAxios.request.mockResolvedValueOnce({
+            status: 200,
+            data: "",
+            headers: { etag: '"etag-1"' }
+        });
+
+        const written = await putSpaceObject(
+            "juice-static",
+            "nyc3",
+            "assets/app.js",
+            "console.log(1)",
+            { credentials, content_type: "text/javascript", acl: "public-read" }
+        );
+
+        expect(written).toEqual({
+            bucket: "juice-static",
+            key: "assets/app.js",
+            bytes: 14,
+            acl: "public-read",
+            etag: "etag-1"
+        });
+        expect(mockedAxios.request).toHaveBeenCalledWith(
+            expect.objectContaining({
+                method: "PUT",
+                url: "https://juice-static.nyc3.digitaloceanspaces.com/assets/app.js",
+                data: "console.log(1)"
+            })
+        );
+        expect(mockedAxios.request.mock.calls.at(-1)?.[0].headers).toEqual(
+            expect.objectContaining({
+                "content-type": "text/javascript",
+                "x-amz-acl": "public-read"
+            })
+        );
+    });
+
+    it("lists and deletes objects on the bucket host", async () => {
+        mockedAxios.request.mockResolvedValueOnce({
+            status: 200,
+            data: "<ListBucketResult><IsTruncated>false</IsTruncated><Contents><Key>assets/a&amp;b.js</Key><Size>5</Size></Contents></ListBucketResult>"
+        });
+
+        const list = await listSpaceObjects("juice-static", "nyc3", {
+            credentials,
+            prefix: "assets/",
+            max_keys: 10
+        });
+        expect(list.objects).toEqual([{ key: "assets/a&b.js", size: 5 }]);
+        const listUrl = String(mockedAxios.request.mock.calls.at(-1)?.[0].url ?? "");
+        expect(listUrl).toContain("https://juice-static.nyc3.digitaloceanspaces.com/?");
+        expect(listUrl).toContain("list-type=2");
+        expect(listUrl).toContain("max-keys=10");
+        expect(listUrl).toContain("prefix=assets%2F");
+
+        mockedAxios.request.mockResolvedValueOnce({ status: 204, data: "" });
+        await deleteSpaceObject("juice-static", "nyc3", "old/file.png", { credentials });
+        expect(mockedAxios.request).toHaveBeenCalledWith(
+            expect.objectContaining({
+                method: "DELETE",
+                url: "https://juice-static.nyc3.digitaloceanspaces.com/old/file.png"
+            })
+        );
+    });
+
+    it("reads and updates a bucket ACL", async () => {
+        mockedAxios.request.mockResolvedValueOnce({
+            status: 200,
+            data: `<AccessControlPolicy><AccessControlList><Grant><Grantee><URI>http://acs.amazonaws.com/groups/global/AllUsers</URI></Grantee><Permission>READ</Permission></Grant></AccessControlList></AccessControlPolicy>`
+        });
+        await expect(getSpaceAcl("juice-static", "nyc3", { credentials })).resolves.toBe("public-read");
+        expect(String(mockedAxios.request.mock.calls.at(-1)?.[0].url ?? "")).toContain("?acl=");
+
+        mockedAxios.request.mockResolvedValueOnce({ status: 200, data: "" });
+        await putSpaceAcl("juice-static", "nyc3", "private", { credentials });
+        expect(mockedAxios.request).toHaveBeenCalledWith(
+            expect.objectContaining({
+                method: "PUT",
+                url: "https://juice-static.nyc3.digitaloceanspaces.com/?acl="
+            })
+        );
+        expect(mockedAxios.request.mock.calls.at(-1)?.[0].headers).toEqual(
+            expect.objectContaining({ "x-amz-acl": "private" })
+        );
     });
 });

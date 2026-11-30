@@ -18,6 +18,8 @@ vi.mock("../providers/digitalocean/spaces/spaces.js", () => ({
         origin: `${spec.name}.${spec.region}.digitaloceanspaces.com`,
         acl: spec.acl ?? "private"
     })),
+    getSpaceAcl: vi.fn(async () => "private"),
+    putSpaceAcl: vi.fn(async () => undefined),
     spaceOriginHostname: (name: string, region: string) => `${name}.${region}.digitaloceanspaces.com`
 }));
 
@@ -135,9 +137,12 @@ describe("apply spaces, certificates, and cdn", () => {
     });
 
     it("adopts a uniquely named Space and CDN endpoint instead of creating them again", async () => {
-        const { listSpaces, createSpace } = await import("../providers/digitalocean/spaces/spaces.js");
+        const { getSpaceAcl, listSpaces, createSpace } = await import(
+            "../providers/digitalocean/spaces/spaces.js"
+        );
         const { listCdnEndpoints, createCdnEndpoint } = await import("../providers/digitalocean/cdn/cdn.js");
         vi.mocked(listSpaces).mockResolvedValueOnce([{ name: "replace-space-name" }]);
+        vi.mocked(getSpaceAcl).mockResolvedValueOnce("public-read");
         vi.mocked(listCdnEndpoints).mockResolvedValueOnce([
             {
                 id: "cdn-live",

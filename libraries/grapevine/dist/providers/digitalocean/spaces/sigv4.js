@@ -20,7 +20,7 @@ export function canonicalQueryString(query = {}) {
         .join("&");
 }
 function sha256Hex(value) {
-    return createHash("sha256").update(value, "utf8").digest("hex");
+    return createHash("sha256").update(value).digest("hex");
 }
 function hmac(key, value) {
     return createHmac("sha256", key).update(value, "utf8").digest();

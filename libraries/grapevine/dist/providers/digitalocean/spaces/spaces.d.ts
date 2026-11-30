@@ -18,9 +18,42 @@ export interface SpaceBlueprint {
 export interface SpaceCallOptions extends SpacesCredentialEnv {
     credentials?: SpacesCredentials;
 }
+export interface SpaceObject {
+    key: string;
+    size?: number;
+    last_modified?: string;
+    etag?: string;
+}
+export interface SpaceObjectList {
+    objects: SpaceObject[];
+    truncated: boolean;
+    next_token?: string;
+}
+export interface ListSpaceObjectsOptions extends SpaceCallOptions {
+    prefix?: string;
+    max_keys?: number;
+    continuation_token?: string;
+}
+export interface PutSpaceObjectOptions extends SpaceCallOptions {
+    content_type?: string;
+    acl?: SpaceAcl;
+}
+export interface SpaceObjectWrite {
+    bucket: string;
+    key: string;
+    bytes: number;
+    acl?: SpaceAcl;
+    etag?: string;
+}
 /** `{name}.{region}.digitaloceanspaces.com` — the CDN `origin` hostname. */
 export declare function spaceOriginHostname(name: string, region: string): string;
 export declare function parseListBuckets(xml: string): SpaceBucket[];
+export declare function parseListObjects(xml: string): SpaceObjectList;
+/**
+ * Read a bucket ACL XML document. `public-read` means the AllUsers group has
+ * READ; anything else is treated as private.
+ */
+export declare function parseSpaceAcl(xml: string): SpaceAcl;
 /**
  * GET / on `{region}.digitaloceanspaces.com`.
  * DigitalOcean documents this as listing every bucket in the account.
@@ -30,7 +63,21 @@ export declare function listSpaces(region?: string, options?: SpaceCallOptions):
 /** PUT / on `{bucket}.{region}.digitaloceanspaces.com` with optional `x-amz-acl`. */
 export declare function createSpace(blueprint: SpaceBlueprint, options?: SpaceCallOptions): Promise<SpaceResource>;
 /**
+ * PUT `/{key}` on the bucket host. `body` may be text or binary; the caller
+ * supplies `content_type` (default `application/octet-stream`). An explicit
+ * object `acl` is sent as `x-amz-acl`; omitted means the bucket default.
+ */
+export declare function putSpaceObject(bucket: string, region: string, key: string, body: string | Buffer, options?: PutSpaceObjectOptions): Promise<SpaceObjectWrite>;
+/** GET `/?list-type=2` on the bucket host. */
+export declare function listSpaceObjects(bucket: string, region: string, options?: ListSpaceObjectsOptions): Promise<SpaceObjectList>;
+/** DELETE `/{key}` on the bucket host. */
+export declare function deleteSpaceObject(bucket: string, region: string, key: string, options?: SpaceCallOptions): Promise<void>;
+/** GET `/?acl` and parse the bucket's canned ACL. */
+export declare function getSpaceAcl(bucket: string, region: string, options?: SpaceCallOptions): Promise<SpaceAcl>;
+/** PUT `/?acl` with `x-amz-acl`. */
+export declare function putSpaceAcl(bucket: string, region: string, acl: SpaceAcl, options?: SpaceCallOptions): Promise<void>;
+/**
  * DELETE / on the bucket host. The bucket must already be empty.
- * Grapevine does not delete objects.
+ * Grapevine does not empty it; delete objects explicitly first.
  */
 export declare function deleteSpace(name: string, region: string, options?: SpaceCallOptions): Promise<void>;

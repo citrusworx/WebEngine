@@ -332,7 +332,7 @@ cdn:
 
 Spaces calls need `DO_SPACES_ACCESS_KEY_ID` and `DO_SPACES_SECRET_ACCESS_KEY` (or `credentials.spaces_access_key_env` / `spaces_secret_key_env`). CDN and certificates use `DO_TOKEN`. Custom certificates take `private_key` / `leaf_certificate` / `certificate_chain`, or the same fields with an `_env` suffix. Apply does not print that PEM material.
 
-This does not upload objects. A public Juice Vite build still needs a later sync of `dist/`.
+Grapevine's Spaces provider helpers (`putSpaceObject`, `listSpaceObjects`, `deleteSpaceObject`) can upload or remove files, but `grape apply` does not upload objects. A public Juice Vite build still needs a separate build-and-sync step.
 
 ## Top-level shortcuts (folded into `resources`)
 

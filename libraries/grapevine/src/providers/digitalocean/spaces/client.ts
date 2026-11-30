@@ -1,6 +1,6 @@
 import axios from "axios";
 import { DigitalOceanError, wrapDoError } from "../client.js";
-import { signSpacesRequest } from "./sigv4.js";
+import { canonicalUri, signSpacesRequest } from "./sigv4.js";
 
 export const SPACES_HOST_SUFFIX = "digitaloceanspaces.com";
 export const DEFAULT_SPACES_ACCESS_KEY_ENV = "DO_SPACES_ACCESS_KEY_ID";
@@ -62,13 +62,17 @@ export interface SpacesRequestOptions extends SpacesCredentialEnv {
     method: "GET" | "PUT" | "DELETE" | "HEAD";
     region: string;
     bucket?: string;
+    /** Object key path. Defaults to `/` (bucket/regional endpoint). */
+    path?: string;
     query?: Record<string, string | undefined>;
     headers?: Record<string, string>;
-    body?: string;
+    body?: string | Buffer;
     credentials?: SpacesCredentials;
 }
 
-export async function spacesRequest(options: SpacesRequestOptions): Promise<{ status: number; body: string }> {
+export async function spacesRequest(
+    options: SpacesRequestOptions
+): Promise<{ status: number; body: string; headers: Record<string, string> }> {
     const credentials =
         options.credentials ??
         getSpacesCredentials({
@@ -76,10 +80,11 @@ export async function spacesRequest(options: SpacesRequestOptions): Promise<{ st
             secretKeyEnv: options.secretKeyEnv
         });
     const host = spacesHost(options.region, options.bucket);
+    const path = options.path ?? "/";
     const signed = signSpacesRequest({
         method: options.method,
         host,
-        path: "/",
+        path,
         query: options.query,
         headers: options.headers,
         body: options.body,
@@ -88,7 +93,7 @@ export async function spacesRequest(options: SpacesRequestOptions): Promise<{ st
         region: options.region
     });
     const query = signed.queryString ? `?${signed.queryString}` : "";
-    const url = `https://${host}/${query}`;
+    const url = `https://${host}${canonicalUri(path)}${query}`;
 
     try {
         const response = await axios.request<string>({
@@ -101,8 +106,14 @@ export async function spacesRequest(options: SpacesRequestOptions): Promise<{ st
             validateStatus: () => true
         });
         const body = typeof response.data === "string" ? response.data : String(response.data ?? "");
+        const headers = Object.fromEntries(
+            Object.entries(response.headers ?? {}).map(([name, value]) => [
+                name.toLowerCase(),
+                String(value)
+            ])
+        );
         if (response.status >= 200 && response.status < 300) {
-            return { status: response.status, body };
+            return { status: response.status, body, headers };
         }
         const parsed = parseSpacesError(body);
         throw new DigitalOceanError(parsed.message ?? `Spaces API request failed (${response.status})`, {

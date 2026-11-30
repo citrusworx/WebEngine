@@ -10,7 +10,7 @@ export interface SpacesSignatureInput {
     path?: string;
     query?: Record<string, string | undefined>;
     headers?: Record<string, string>;
-    body?: string;
+    body?: string | Buffer;
     accessKeyId: string;
     secretAccessKey: string;
     region: string;
@@ -47,8 +47,8 @@ export function canonicalQueryString(query: Record<string, string | undefined> =
         .join("&");
 }
 
-function sha256Hex(value: string): string {
-    return createHash("sha256").update(value, "utf8").digest("hex");
+function sha256Hex(value: string | Buffer): string {
+    return createHash("sha256").update(value).digest("hex");
 }
 
 function hmac(key: Buffer | string, value: string): Buffer {

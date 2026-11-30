@@ -111,6 +111,24 @@ vi.mock("../providers/digitalocean/apps/apps.js", () => ({
     listApps: vi.fn(async () => [])
 }));
 
+vi.mock("../providers/digitalocean/spaces/spaces.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../providers/digitalocean/spaces/spaces.js")>();
+    return {
+        ...actual,
+        listSpaces: vi.fn(async () => []),
+        createSpace: vi.fn(
+            async (blueprint: { name: string; region: string; acl?: "private" | "public-read" }) => ({
+                name: blueprint.name,
+                region: blueprint.region,
+                origin: `${blueprint.name}.${blueprint.region}.digitaloceanspaces.com`,
+                acl: blueprint.acl ?? "private"
+            })
+        ),
+        getSpaceAcl: vi.fn(async () => "private" as const),
+        putSpaceAcl: vi.fn(async () => undefined)
+    };
+});
+
 vi.mock("../providers/digitalocean/projects/projects.js", () => ({
     listProjects: vi.fn(async () => []),
     createProject: vi.fn(async (spec: { name: string; purpose?: string; environment?: string }) => ({
@@ -1964,5 +1982,49 @@ describe("apply grape config", () => {
                 features: ["buildpack-stack=ubuntu-22"]
             })
         });
+    });
+
+    it("reconciles a declared Space ACL on re-apply", async () => {
+        const { getSpaceAcl, listSpaces, putSpaceAcl } = await import(
+            "../providers/digitalocean/spaces/spaces.js"
+        );
+        vi.mocked(listSpaces).mockResolvedValueOnce([{ name: "site" }]);
+        vi.mocked(getSpaceAcl).mockResolvedValueOnce("private");
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    spaces: [{ name: "site", acl: "public-read" }]
+                }
+            })
+        );
+
+        expect(getSpaceAcl).toHaveBeenCalledWith("site", "nyc3", expect.anything());
+        expect(putSpaceAcl).toHaveBeenCalledWith("site", "nyc3", "public-read", expect.anything());
+        expect(result.spaces[0]).toMatchObject({ name: "site", acl: "public-read" });
+        expect(result.warnings).toContainEqual(expect.stringMatching(/Updated ACL for Space "site"/));
+    });
+
+    it("leaves an existing Space ACL alone when none is declared", async () => {
+        const { getSpaceAcl, listSpaces, putSpaceAcl } = await import(
+            "../providers/digitalocean/spaces/spaces.js"
+        );
+        vi.mocked(listSpaces).mockResolvedValueOnce([{ name: "site" }]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    spaces: [{ name: "site" }]
+                }
+            })
+        );
+
+        expect(getSpaceAcl).not.toHaveBeenCalled();
+        expect(putSpaceAcl).not.toHaveBeenCalled();
+        expect(result.spaces[0]).toMatchObject({ name: "site" });
     });
 });

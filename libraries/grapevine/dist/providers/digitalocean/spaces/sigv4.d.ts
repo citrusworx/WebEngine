@@ -6,7 +6,7 @@ export interface SpacesSignatureInput {
     path?: string;
     query?: Record<string, string | undefined>;
     headers?: Record<string, string>;
-    body?: string;
+    body?: string | Buffer;
     accessKeyId: string;
     secretAccessKey: string;
     region: string;
