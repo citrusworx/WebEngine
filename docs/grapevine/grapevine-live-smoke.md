@@ -4,6 +4,12 @@ An opt-in, destructive integration test for the first Citrode-style DigitalOcean
 
 Source: `libraries/grapevine/src/live/smoke.live.test.ts`.
 
+## Recorded contract harness (no spend)
+
+`libraries/grapevine/src/contract/` replays hand-maintained DigitalOcean v2 response fixtures through the real provider functions. It runs in normal `yarn test`, fails on any request without a recorded exchange, and asserts the create payloads for App Platform, managed databases, load balancers, alert policies, and the VPC → droplet → firewall chain.
+
+It verifies request/response shape, not live acceptance. Use the live smoke test below when a change needs a real account.
+
 ## What it creates
 
 One uniquely named stack in a sandbox region:

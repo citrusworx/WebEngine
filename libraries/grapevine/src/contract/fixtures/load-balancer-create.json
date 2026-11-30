@@ -1,0 +1,12 @@
+{
+    "load_balancer": {
+        "id": "lb-contract-1",
+        "name": "contract-lb",
+        "ip": "203.0.113.10",
+        "status": "new",
+        "region": "nyc3",
+        "droplet_ids": [424242],
+        "forwarding_rules": [],
+        "health_check": {}
+    }
+}

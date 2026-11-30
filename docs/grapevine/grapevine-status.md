@@ -190,7 +190,7 @@ yarn workspace @citrusworx/grapevine test
 yarn workspace @citrusworx/grapevine test:live   # opt-in; creates real DigitalOcean resources
 ```
 
-Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/validate, several provider HTTP payloads. The live smoke harness is opt-in and excluded from `yarn test`; see [Live smoke](./grapevine-live-smoke.md). Docs examples were checked against source, not billed from this change.
+Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/validate, several provider HTTP payloads, and a fixture-replayed contract harness (`src/contract/`) that fails on any unrecorded request. The live smoke harness is opt-in and excluded from `yarn test`; see [Live smoke](./grapevine-live-smoke.md). Docs examples were checked against source, not billed from this change.
 
 ## Integration (what is real)
 

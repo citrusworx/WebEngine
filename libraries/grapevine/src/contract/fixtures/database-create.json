@@ -1,0 +1,28 @@
+{
+    "database": {
+        "id": "db-contract-1",
+        "name": "contract-db",
+        "engine": "pg",
+        "version": "16",
+        "status": "online",
+        "region": "nyc3",
+        "size": "db-s-1vcpu-1gb",
+        "num_nodes": 1,
+        "connection": {
+            "host": "public-db.example.com",
+            "port": 25060,
+            "user": "doadmin",
+            "password": "secret",
+            "database": "defaultdb",
+            "uri": "postgresql://doadmin:secret@public-db.example.com:25060/defaultdb"
+        },
+        "private_connection": {
+            "host": "private-db.example.com",
+            "port": 25060,
+            "user": "doadmin",
+            "password": "secret",
+            "database": "defaultdb",
+            "uri": "postgresql://doadmin:secret@private-db.example.com:25060/defaultdb"
+        }
+    }
+}

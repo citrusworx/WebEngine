@@ -85,7 +85,7 @@ Shipped: the schema now rejects `services` unless it is stack-shaped, top-level 
 
 ### 5. Tests do not cover live DigitalOcean
 
-`apply.test.ts` and provider tests mock HTTP. That is correct for CI. A 1.0 claim that “apply provisions a VPC” cannot rest on mocks alone — at least one optional integration job (or a recorded contract) belongs on the far side of this list.
+`apply.test.ts` and provider tests mock HTTP. A fixture-replayed contract harness now asserts create payloads and recorded response parsing in normal CI (`src/contract/`), but it is still not a live account. A 1.0 claim that “apply provisions a VPC” cannot rest on fixtures alone — at least one optional integration job belongs on the far side of this list.
 
 Docs can be honest without those tests. A 1.0 claim cannot.
 

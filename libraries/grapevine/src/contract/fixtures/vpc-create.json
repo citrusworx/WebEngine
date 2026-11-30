@@ -1,0 +1,12 @@
+{
+    "vpc": {
+        "id": "vpc-contract-1",
+        "urn": "do:vpc:vpc-contract-1",
+        "name": "contract-vpc",
+        "description": "",
+        "region": "nyc3",
+        "ip_range": "10.10.0.0/16",
+        "default": false,
+        "created_at": "2026-01-01T00:00:00Z"
+    }
+}

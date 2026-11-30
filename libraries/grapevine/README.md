@@ -303,4 +303,4 @@ yarn workspace @citrusworx/grapevine test
 yarn workspace @citrusworx/grapevine test:live   # opt-in; creates and destroys real resources
 ```
 
-`test:live` is excluded from `test` and requires `GRAPEVINE_LIVE=1`, a sandbox token, and `GRAPEVINE_LIVE_DOMAIN`. See [docs/grapevine/grapevine-live-smoke.md](../../docs/grapevine/grapevine-live-smoke.md).
+`test:live` is excluded from `test` and requires `GRAPEVINE_LIVE=1`, a sandbox token, and `GRAPEVINE_LIVE_DOMAIN`. See [docs/grapevine/grapevine-live-smoke.md](../../docs/grapevine/grapevine-live-smoke.md). The normal suite also includes a fixture-replayed contract harness under `src/contract/` that fails on unrecorded requests.

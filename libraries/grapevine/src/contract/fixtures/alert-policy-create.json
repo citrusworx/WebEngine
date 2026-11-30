@@ -1,0 +1,14 @@
+{
+    "policy": {
+        "uuid": "alert-contract-1",
+        "alerts": {
+            "email": ["ops@example.com"]
+        },
+        "compare": "GreaterThan",
+        "description": "High CPU",
+        "enabled": true,
+        "type": "v1/insights/droplet/cpu",
+        "value": 80,
+        "window": "5m"
+    }
+}

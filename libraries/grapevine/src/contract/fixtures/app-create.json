@@ -1,0 +1,17 @@
+{
+    "app": {
+        "id": "app-contract-1",
+        "spec": {
+            "name": "mm-contract",
+            "region": "nyc"
+        },
+        "live_url": "https://mm-contract.ondigitalocean.app",
+        "default_ingress": "https://mm-contract.ondigitalocean.app",
+        "active_deployment": {
+            "id": "dep-contract-1",
+            "phase": "ACTIVE"
+        },
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+    }
+}

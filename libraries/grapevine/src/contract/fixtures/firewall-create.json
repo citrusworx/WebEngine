@@ -1,0 +1,12 @@
+{
+    "firewall": {
+        "id": "fw-contract-1",
+        "name": "contract-fw",
+        "status": "succeeded",
+        "inbound_rules": [],
+        "outbound_rules": [],
+        "droplet_ids": [424242],
+        "tags": [],
+        "created_at": "2026-01-01T00:00:00Z"
+    }
+}
