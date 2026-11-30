@@ -46,12 +46,12 @@ Empty files throw. JSON that fails `JSON.parse` falls through to YAML, so some `
 | `security` | `{ tls?, secrets? }` | no | — | audit + apply; `tls`: `app-managed` / `managed` / `none`; `secrets`: `user-data` / `external` |
 | `blueprint` | `{ name?, droplet?, vpc?, firewall? }` | no | — | hoisted into `resources` |
 | `resources` | see below | no | `{}` | yes |
-| `networking` | `{ vpc?, domain?, ssl?, cdn? }` | no | — | vpc/domain folded; ssl/cdn not applied |
+| `networking` | `{ vpc?, domain?, ssl?, cdn? }` | no | — | vpc/domain folded; `ssl`/`cdn` are rejected at validation |
 | `firewall` | partial firewall | no | — | folded if it has rules |
 | `ssh` | ssh key object | no | — | folded into `ssh_keys` |
-| `monitoring` | `{ enabled?, alerts? }` | no | — | **schema only** |
+| `monitoring` | `{ enabled?, alerts? }` | no | — | rejected at validation; use `resources.alert_policies` |
 | `stack` | object or array | no | — | **yes** — compose/env/bootstrap → droplet `user_data` |
-| `services` | `Record<string, unknown>` | no | — | warning, unless stack-shaped (`droplet` + `compose`) |
+| `services` | `Record<string, unknown>` | no | — | applied only when stack-shaped (`droplet` + `compose`); loose maps are rejected |
 
 Grapevine does not validate DigitalOcean slugs (`nyc1`, `s-1vcpu-1gb`, `ubuntu-24-04-x64`) beyond “non-empty string.” Wrong values fail at the API.
 
@@ -341,8 +341,8 @@ networking:
   vpc: true                       # creates { name: digitalocean-vpc, region }
   # vpc: { name: main, ip_range: 10.10.0.0/16 }
   domain: example.com             # appends resources.domains unless already present
-  ssl: true                       # deprecated; warns; use resources.certificates
-  cdn: true                       # deprecated; warns; use resources.cdn
+  # ssl: true                     # rejected; use resources.certificates
+  # cdn: true                     # rejected; use resources.cdn
 
 firewall:
   name: main
@@ -383,7 +383,7 @@ blueprint:
 
 Hoist is not recursive into WordPress-shaped YAML. A file with `runtime:` and `services.database` is not this `blueprint` object and will not become a grape config.
 
-## Fields that do not provision
+## Fields that are rejected
 
 ```yaml
 services:
@@ -392,11 +392,11 @@ services:
     entry: apps/front
 ```
 
-Valid enough to parse. Loose `services` maps warn and are not applied. A stack-shaped object (`droplet` + `compose`) is applied as `stack`.
+Loose `services` maps fail validation: they parse, but apply would ignore them, so the schema rejects them with a message pointing at `stack`. A stack-shaped object (`droplet` + `compose`) is accepted and applied as `stack`.
 
 Do not write `type: postgres` under a loose `services` map and expect a managed database. Use `resources.databases` or a compose service on a droplet.
 
-Top-level `monitoring.enabled` / `monitoring.alerts` are also unused. Alert policies belong under `resources.alert_policies`.
+Top-level `monitoring` is rejected; alert policies belong under `resources.alert_policies`. Boolean `networking.ssl` / `networking.cdn` are rejected too; use `resources.certificates` and `resources.cdn`.
 
 ## JSON is allowed
 

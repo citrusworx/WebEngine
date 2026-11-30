@@ -176,7 +176,7 @@ new GrapevineClient().listServices();
 ```
 
 ```yaml
-# Not applied
+# Rejected at validation
 services:
   database:
     type: postgres

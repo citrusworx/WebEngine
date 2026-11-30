@@ -445,6 +445,23 @@ export const resourcesSchema = z.object({
     reserved_ips: z.array(reservedIpResourceSchema).optional()
 });
 
+function isStackShapedServices(value: unknown): boolean {
+    const rec = asRecord(value);
+    if (!rec) {
+        return false;
+    }
+    const compose = asRecord(rec.compose);
+    if (typeof rec.droplet !== "string" || rec.droplet.length === 0 || !compose) {
+        return false;
+    }
+    return Boolean(
+        (typeof compose.file === "string" && compose.file.length > 0) ||
+            (typeof compose.inline === "string" && compose.inline.length > 0) ||
+            (Array.isArray(compose.files) &&
+                compose.files.some((item) => typeof item === "string" && item.length > 0))
+    );
+}
+
 export const grapeConfigSchema = z.object({
     version: z.string().optional().default("0.1"),
     grapevine: z.string().optional(),
@@ -487,10 +504,44 @@ export const grapeConfigSchema = z.object({
      */
     stack: stackConfigSchema.optional(),
     /**
-     * Legacy loose map. Warn-only unless the object is stack-shaped
-     * (`droplet` + `compose` with file/files/inline).
+     * Legacy loose map. Rejected unless it is stack-shaped
+     * (`droplet` + `compose` with file/files/inline); use `stack`.
      */
     services: z.record(z.string(), z.unknown()).optional()
+}).superRefine((config, ctx) => {
+    if (
+        config.services &&
+        Object.keys(config.services).length > 0 &&
+        !isStackShapedServices(config.services)
+    ) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["services"],
+            message:
+                "services is not applied unless it is stack-shaped (droplet + compose). Use the top-level stack field instead."
+        });
+    }
+    if (config.monitoring !== undefined) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["monitoring"],
+            message: "monitoring is not applied. Use resources.alert_policies instead."
+        });
+    }
+    if (config.networking?.ssl) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["networking", "ssl"],
+            message: "networking.ssl is not applied. Declare resources.certificates instead."
+        });
+    }
+    if (config.networking?.cdn) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["networking", "cdn"],
+            message: "networking.cdn is not applied. Declare resources.cdn instead."
+        });
+    }
 });
 
 export type GrapeConfig = z.infer<typeof grapeConfigSchema>;

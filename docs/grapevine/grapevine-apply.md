@@ -13,7 +13,7 @@ config (already validated)
         │
  normalizeResources    →  fold networking / firewall / ssh
         │
- warn if loose `services` is non-empty (stack-shaped services are applied)
+ (validation already rejected loose `services`, `monitoring`, `networking.ssl`/`cdn`)
         │
  tags → projects → ssh_keys → vpcs → volumes → kubernetes
       → databases → droplets (+ stack user_data) → reserved_ips
@@ -43,16 +43,16 @@ A token must exist. `resolveToken` reads `config.credentials.env` (default `DO_T
 | top-level `firewall` with any rules | a firewall named `firewall.name` or `digitalocean-firewall` |
 | top-level `ssh` | pushed onto `ssh_keys` |
 
-`networking.ssl` and `networking.cdn` are deprecated booleans. Plan and apply warn and do not create anything from them. Use `resources.certificates` and `resources.cdn`. Top-level `monitoring` is ignored here.
+`networking.ssl` and `networking.cdn` are rejected at validation. Use `resources.certificates` and `resources.cdn`. Top-level `monitoring` is rejected; use `resources.alert_policies`.
 
 CLI `validate` and `grape status -c` also call `normalizeResources` for counts. Folding is not apply-only.
 
-## 2. `services` warning vs applied `stack`
+## 2. `services` rejection vs applied `stack`
 
-If `config.services` has keys and is **not** stack-shaped (`droplet` + `compose`):
+If `config.services` has keys and is **not** stack-shaped (`droplet` + `compose`), validation fails:
 
 ```text
-services is accepted for validation but is not applied. Declare a top-level stack (or a stack-shaped services section with droplet + compose) instead.
+services is not applied unless it is stack-shaped (droplet + compose). Use the top-level stack field instead.
 ```
 
 A top-level `stack` (or stack-shaped `services`) is applied: assets are resolved relative to the config file, cloud-init `user_data` is generated, and it is merged onto the target droplet before `createDroplet`.
@@ -238,8 +238,8 @@ The CLI prints this as JSON after `Applied grape config`. `grape destroy -c` can
 | Resize or detach volumes | Volumes are created/adopted and can be attached at droplet create; day-2 volume actions are not in these loops |
 | Upload a Vite `dist/` or run the Juice build | Not in these loops. `05-static-site-spaces.yaml` only provisions Space + cert + CDN |
 | `waitForAppDeployment` or CDN edge wait | Not implemented. Certificate wait exists only for same-apply CDN attach |
-| Apply loose `services` / `monitoring` | Schema or warning only (`stack` is applied) |
-| Apply `networking.ssl` / `networking.cdn` | Warning only. Use `resources.certificates` and `resources.cdn` |
+| Apply loose `services` / `monitoring` | Rejected at validation (`stack` is applied) |
+| Apply `networking.ssl` / `networking.cdn` | Rejected at validation. Use `resources.certificates` and `resources.cdn` |
 
 `createDroplet` itself may send a `volumes` id list if you set it. Apply does not create those volumes first.
 

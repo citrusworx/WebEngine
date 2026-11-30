@@ -1,4 +1,4 @@
-import { grapeConfigWarnings, normalizeResources, unwrapDropletEntry } from "./apply.js";
+import { normalizeResources, unwrapDropletEntry } from "./apply.js";
 import { resolveCdnOrigin } from "../providers/digitalocean/cdn/cdn.js";
 import { resolvePrivateKeyPath } from "./ssh-private-key.js";
 import { getConfigSourceDir } from "./source.js";
@@ -83,7 +83,7 @@ function detail(entries) {
 export function planGrapeConfig(config, options = {}) {
     const resources = normalizeResources(config);
     const planned = [];
-    const warnings = grapeConfigWarnings(config);
+    const warnings = [];
     for (const tag of resources.tags ?? []) {
         const name = typeof tag === "string" ? tag : tag.name;
         planned.push({ kind: "tag", name, detail: {} });

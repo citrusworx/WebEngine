@@ -235,7 +235,7 @@ resources:
         email: [ops@example.com]
 ```
 
-Do not set `monitoring.enabled: true` on the document root and expect this. That field is schema-only.
+Do not set `monitoring.enabled: true` on the document root and expect this. That field is rejected at validation.
 
 ## App Platform spec passthrough
 

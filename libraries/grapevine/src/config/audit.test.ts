@@ -620,23 +620,4 @@ describe("auditGrapeConfig", () => {
             expect.objectContaining({ code: "http-without-managed-tls", severity: "warning" })
         );
     });
-
-    it("warns on deprecated networking flags and accepted-but-unapplied services", () => {
-        const result = report(
-            {},
-            {
-                networking: { ssl: true, cdn: true },
-                services: { frontend: { type: "app" } }
-            }
-        );
-        expect(result.findings).toContainEqual(
-            expect.objectContaining({ code: "deprecated-networking-ssl", severity: "warning" })
-        );
-        expect(result.findings).toContainEqual(
-            expect.objectContaining({ code: "deprecated-networking-cdn", severity: "warning" })
-        );
-        expect(result.findings).toContainEqual(
-            expect.objectContaining({ code: "services-not-applied", severity: "info" })
-        );
-    });
 });

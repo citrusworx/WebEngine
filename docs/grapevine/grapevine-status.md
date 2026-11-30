@@ -106,14 +106,13 @@ The feature is more of a direction than a hardened part of the runtime.
 | `cleanPayload` / `parseYAML` | utilities | internally |
 | Tests | `*.test.ts` + Vitest | CLI, schema, apply, several providers |
 
-## What is accepted but not applied
+## What is rejected at validation
 
 | Config field | Behavior |
 |---|---|
-| `services` | Zod allows `record`; apply warns unless the object is stack-shaped |
-| `networking.ssl` / `networking.cdn` | Deprecated flags. Plan and apply warn. They do not create certificates or CDN endpoints — use `resources.certificates` and `resources.cdn` |
-| `monitoring.enabled` / `monitoring.alerts` | Not mapped to `createAlertPolicy` (use `resources.alert_policies`) |
-| `blueprint` at top level | Hoisted into `resources`, then applied |
+| `services` (loose map) | Rejected unless stack-shaped (`droplet` + `compose`); use `stack` |
+| `networking.ssl` / `networking.cdn` | Rejected. Use `resources.certificates` and `resources.cdn` |
+| `monitoring.enabled` / `monitoring.alerts` | Rejected. Use `resources.alert_policies` |
 
 ## What is not shipped
 

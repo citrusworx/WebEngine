@@ -1,7 +1,6 @@
 import { normalizeResources, unwrapDropletEntry } from "./apply.js";
 import { expandFirewallPorts, normalizeFirewallRules } from "./firewall-rules.js";
 import { looksLikeSecretKey, looksLikeSecretValue } from "./secret-patterns.js";
-import { servicesNeedsLegacyWarning } from "./stack.js";
 const WORLD_ADDRESSES = new Set(["0.0.0.0/0", "::/0"]);
 const SENSITIVE_TCP_PORTS = new Map([
     [22, "SSH"],
@@ -242,15 +241,6 @@ export function auditGrapeConfig(config) {
         if (certificate.private_key) {
             add("warning", "certificate-inline-private-key", `Certificate "${certificate.name}" contains an inline private_key; prefer private_key_env so the secret stays out of config files.`, certificate.name);
         }
-    }
-    if (config.networking?.ssl) {
-        add("warning", "deprecated-networking-ssl", "networking.ssl is deprecated and is not applied. Declare resources.certificates instead.", "networking.ssl");
-    }
-    if (config.networking?.cdn) {
-        add("warning", "deprecated-networking-cdn", "networking.cdn is deprecated and is not applied. Declare resources.cdn instead.", "networking.cdn");
-    }
-    if (servicesNeedsLegacyWarning(config)) {
-        add("info", "services-not-applied", "services is accepted for validation but is not applied. Declare a top-level stack instead.", "services");
     }
     const counts = {
         error: findings.filter((finding) => finding.severity === "error").length,

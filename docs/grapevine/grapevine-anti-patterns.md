@@ -183,8 +183,7 @@ services:
 
 Why it is bad:
 
-- Zod allows `Record<string, unknown>`
-- apply pushes a warning and creates nothing
+- Zod accepts the loose record shape, but validation now rejects it because apply would ignore it
 - there is no managed-database apply resource
 
 Better: `resources.droplets` or `resources.apps[].spec`. App Platform `spec.databases` is opaque passthrough, not Nectarine and not a first-class grape type.

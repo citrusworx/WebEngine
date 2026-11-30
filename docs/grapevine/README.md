@@ -253,7 +253,7 @@ ssh:
   public_key: ssh-ed25519 …
 ```
 
-`networking.ssl` and `networking.cdn` are deprecated booleans: plan and apply warn, and they do not provision anything. Use `resources.certificates` and `resources.cdn`. Loose `services:` maps still warn. Use top-level `stack` (or a stack-shaped `services` object) for compose bootstrap, `resources.databases` for DigitalOcean managed databases, and `resources.spaces` for a static-site bucket.
+`networking.ssl` and `networking.cdn` are rejected at validation. Use `resources.certificates` and `resources.cdn`. Loose `services:` maps are rejected too. Use top-level `stack` (or a stack-shaped `services` object) for compose bootstrap, `resources.databases` for DigitalOcean managed databases, and `resources.spaces` for a static-site bucket.
 
 ### 9. Tear down
 

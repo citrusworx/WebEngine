@@ -57,9 +57,6 @@ Source: `libraries/grapevine/src/config/audit.ts`.
 | `external-secrets-without-script` | error | `security.secrets: external` without `stack.secrets.script` |
 | `external-secrets-env-file` | error | `stack.env.file` under external secrets |
 | `certificate-inline-private-key` | warning | certificate carries an inline private key; prefer `private_key_env` |
-| `deprecated-networking-ssl` | warning | `networking.ssl` is not applied |
-| `deprecated-networking-cdn` | warning | `networking.cdn` is not applied |
-| `services-not-applied` | info | loose `services` is warn-only |
 
 ## Declaring TLS
 

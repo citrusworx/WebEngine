@@ -1,9 +1,8 @@
 import type { FirewallRule, FirewallRuleSources } from "../providers/digitalocean/firewall/firewall.js";
 import { normalizeResources, unwrapDropletEntry } from "./apply.js";
-import { expandFirewallPorts, normalizeFirewallRules } from "./firewall-rules.js";
+import { expandFirewallPorts, firewallRulesEqual, normalizeFirewallRules } from "./firewall-rules.js";
 import type { GrapeConfig, GrapeResources } from "./schema.js";
 import { looksLikeSecretKey, looksLikeSecretValue } from "./secret-patterns.js";
-import { servicesNeedsLegacyWarning } from "./stack.js";
 
 export type AuditSeverity = "error" | "warning" | "info";
 
@@ -462,31 +461,6 @@ export function auditGrapeConfig(config: GrapeConfig): AuditReport {
                 certificate.name
             );
         }
-    }
-
-    if (config.networking?.ssl) {
-        add(
-            "warning",
-            "deprecated-networking-ssl",
-            "networking.ssl is deprecated and is not applied. Declare resources.certificates instead.",
-            "networking.ssl"
-        );
-    }
-    if (config.networking?.cdn) {
-        add(
-            "warning",
-            "deprecated-networking-cdn",
-            "networking.cdn is deprecated and is not applied. Declare resources.cdn instead.",
-            "networking.cdn"
-        );
-    }
-    if (servicesNeedsLegacyWarning(config)) {
-        add(
-            "info",
-            "services-not-applied",
-            "services is accepted for validation but is not applied. Declare a top-level stack instead.",
-            "services"
-        );
     }
 
     const counts: Record<AuditSeverity, number> = {

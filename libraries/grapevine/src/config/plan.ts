@@ -1,5 +1,5 @@
 import type { GrapeConfig, GrapeResources } from "./schema.js";
-import { grapeConfigWarnings, normalizeResources, unwrapDropletEntry } from "./apply.js";
+import { normalizeResources, unwrapDropletEntry } from "./apply.js";
 import { resolveCdnOrigin } from "../providers/digitalocean/cdn/cdn.js";
 import { resolvePrivateKeyPath } from "./ssh-private-key.js";
 import { getConfigSourceDir, type GrapeRunOptions } from "./source.js";
@@ -130,7 +130,7 @@ function detail(entries: Array<[string, string | undefined | number | boolean | 
 export function planGrapeConfig(config: GrapeConfig, options: GrapeRunOptions = {}): GrapePlan {
     const resources = normalizeResources(config);
     const planned: PlannedResource[] = [];
-    const warnings = grapeConfigWarnings(config);
+    const warnings: string[] = [];
 
     for (const tag of resources.tags ?? []) {
         const name = typeof tag === "string" ? tag : tag.name;

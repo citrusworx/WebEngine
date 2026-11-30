@@ -343,4 +343,40 @@ describe("grape config schema", () => {
             branch: "main"
         });
     });
+
+    it("rejects loose services that apply does not use", () => {
+        const result = safeValidateGrapeConfig({
+            provider: "digitalocean",
+            services: { web: { image: "nginx" } }
+        });
+        expect(result.success).toBe(false);
+    });
+
+    it("accepts stack-shaped services as a stack alias", () => {
+        const parsed = validateGrapeConfig({
+            provider: "digitalocean",
+            services: {
+                droplet: "web-01",
+                compose: { inline: "services: {}\n" }
+            }
+        });
+        expect(parsed.services).toEqual({
+            droplet: "web-01",
+            compose: { inline: "services: {}\n" }
+        });
+    });
+
+    it("rejects top-level monitoring and deprecated networking flags", () => {
+        for (const extra of [
+            { monitoring: { enabled: true } },
+            { networking: { ssl: true } },
+            { networking: { cdn: true } }
+        ]) {
+            const result = safeValidateGrapeConfig({
+                provider: "digitalocean",
+                ...extra
+            });
+            expect(result.success).toBe(false);
+        }
+    });
 });

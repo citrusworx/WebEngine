@@ -82,8 +82,7 @@ import {
     declaredStacks,
     generateStackUserData,
     mergeUserData,
-    resolveStack,
-    servicesNeedsLegacyWarning
+    resolveStack
 } from "./stack.js";
 
 export type { GrapeRunOptions } from "./source.js";
@@ -228,29 +227,6 @@ export function normalizeResources(config: GrapeConfig): GrapeResources {
     }
 
     return resources;
-}
-
-export const SERVICES_NOT_APPLIED_WARNING =
-    "services is accepted for validation but is not applied. Declare a top-level stack (or a stack-shaped services section with droplet + compose) instead.";
-
-export const NETWORKING_SSL_WARNING =
-    "networking.ssl is deprecated and is not applied. Declare resources.certificates instead.";
-
-export const NETWORKING_CDN_WARNING =
-    "networking.cdn is deprecated and is not applied. Declare resources.cdn for a Spaces CDN endpoint instead.";
-
-export function grapeConfigWarnings(config: GrapeConfig): string[] {
-    const warnings: string[] = [];
-    if (servicesNeedsLegacyWarning(config)) {
-        warnings.push(SERVICES_NOT_APPLIED_WARNING);
-    }
-    if (config.networking?.ssl) {
-        warnings.push(NETWORKING_SSL_WARNING);
-    }
-    if (config.networking?.cdn) {
-        warnings.push(NETWORKING_CDN_WARNING);
-    }
-    return warnings;
 }
 
 function spacesCallOptions(config: GrapeConfig): SpaceCallOptions {
@@ -475,7 +451,7 @@ export async function applyGrapeConfig(
 ): Promise<ApplyResult> {
     resolveDoToken(config.credentials);
     const resources = normalizeResources(config);
-    const warnings = grapeConfigWarnings(config);
+    const warnings: string[] = [];
     const baseDir = options.baseDir ?? getConfigSourceDir(config);
 
     const result: ApplyResult = {

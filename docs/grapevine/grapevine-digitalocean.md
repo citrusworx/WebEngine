@@ -182,7 +182,7 @@ Apply order for these three is Spaces, then certificates, then CDN. A same-apply
 
 Destroy order removes the CDN endpoint before the certificate and the Space. A certificate still attached to a load balancer is removed only after load balancers in the same plan. Re-apply adopts a unique Space name, a unique certificate name, and a unique CDN origin. It does not change ACL, TTL, or custom domain.
 
-`networking.ssl` and `networking.cdn` still do nothing except warn. Declare the resource arrays.
+`networking.ssl` and `networking.cdn` are rejected at validation. Declare the resource arrays.
 
 Juice follow-ups that this layer does not pretend to finish: idempotent updates, DNS from the CDN hostname, `yarn workspace @citrusworx/juiceapp build`, and uploading `dist/`.
 

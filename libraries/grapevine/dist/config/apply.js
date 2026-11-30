@@ -20,7 +20,7 @@ import { resolveDoToken } from "./credentials.js";
 import { firewallRulesEqual, normalizeFirewallRules } from "./firewall-rules.js";
 import { persistGeneratedPrivateKey, readExistingPrivateKeyPublic, resolvePrivateKeyPath } from "./ssh-private-key.js";
 import { getConfigSourceDir } from "./source.js";
-import { declaredStacks, generateStackUserData, mergeUserData, resolveStack, servicesNeedsLegacyWarning } from "./stack.js";
+import { declaredStacks, generateStackUserData, mergeUserData, resolveStack } from "./stack.js";
 export function unwrapDropletEntry(entry) {
     if ("blueprint" in entry && entry.blueprint?.droplet) {
         return entry.blueprint.droplet;
@@ -83,22 +83,6 @@ export function normalizeResources(config) {
         resources.ssh_keys?.push(config.ssh);
     }
     return resources;
-}
-export const SERVICES_NOT_APPLIED_WARNING = "services is accepted for validation but is not applied. Declare a top-level stack (or a stack-shaped services section with droplet + compose) instead.";
-export const NETWORKING_SSL_WARNING = "networking.ssl is deprecated and is not applied. Declare resources.certificates instead.";
-export const NETWORKING_CDN_WARNING = "networking.cdn is deprecated and is not applied. Declare resources.cdn for a Spaces CDN endpoint instead.";
-export function grapeConfigWarnings(config) {
-    const warnings = [];
-    if (servicesNeedsLegacyWarning(config)) {
-        warnings.push(SERVICES_NOT_APPLIED_WARNING);
-    }
-    if (config.networking?.ssl) {
-        warnings.push(NETWORKING_SSL_WARNING);
-    }
-    if (config.networking?.cdn) {
-        warnings.push(NETWORKING_CDN_WARNING);
-    }
-    return warnings;
 }
 function spacesCallOptions(config) {
     return {
@@ -265,7 +249,7 @@ function dnsRecordMatches(live, desired) {
 export async function applyGrapeConfig(config, options = {}) {
     resolveDoToken(config.credentials);
     const resources = normalizeResources(config);
-    const warnings = grapeConfigWarnings(config);
+    const warnings = [];
     const baseDir = options.baseDir ?? getConfigSourceDir(config);
     const result = {
         tags: [],

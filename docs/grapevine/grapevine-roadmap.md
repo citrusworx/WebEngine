@@ -20,7 +20,7 @@ The weakest areas are still:
 
 - apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules and one DNS record per type/name reconcile; most other adopted resources are still not updated
 - `grape status` is not drift
-- several schema fields (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) look like product and do not provision. Spaces, CDN endpoints, and certificates are real resources; full re-apply and static upload are not
+- several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and static upload are not
 - tests beyond mocked HTTP
 
 Active development is the honest label. The DigitalOcean create path is real enough to teach in depth; it is not Terraform and not frozen.
@@ -81,9 +81,7 @@ That is teachable. Keep it sharp: print that live mode is account-wide; never cl
 
 ### 4. Schema fields that do not apply
 
-`services`, top-level `monitoring`, `networking.ssl` / `cdn` validate and then sit. They are honesty hazards in every README.
-
-Either map them to real POSTs or reject them. A warning on `services` is already better than silent drop; it is not as good as Zod `.strict()` on the root.
+Shipped: the schema now rejects `services` unless it is stack-shaped, top-level `monitoring`, and boolean `networking.ssl` / `networking.cdn`. The remaining schema-honesty work is keeping new fields from appearing before their apply path exists.
 
 ### 5. Tests do not cover live DigitalOcean
 
@@ -153,11 +151,9 @@ What would be a mistake: `grape status` that *looks* like `terraform plan` but s
 
 ### Priority 5. Trim or honor schema ghosts
 
-Highest value schema work:
+Shipped: loose `services`, top-level `monitoring`, and boolean `networking.ssl` / `networking.cdn` are rejected at validation. `services` is still accepted when stack-shaped (`droplet` + `compose`).
 
-- fail `services` instead of warning, **or** document it as deprecated and remove it
-- map `resources.alert_policies` only (already) and remove unused top-level `monitoring`
-- boolean `networking.ssl` / `networking.cdn` now warn. Real resources are `resources.certificates` and `resources.cdn`. Still open: idempotent updates, CDN-edge wait, and uploading a Vite `dist/` (Juice follow-ups)
+Remaining: idempotent updates, CDN-edge wait, and uploading a Vite `dist/` (Juice follow-ups).
 
 ### Priority 6. Secure recipes and audit
 
@@ -176,8 +172,8 @@ A second provider only when a real adapter exists.
 1. Keep docs and examples locked to source (ongoing).
 2. SSH generate persistence or removal from apply YAML.
 3. Status help text / `credentials.env` consistency.
-4. Schema ghosts: `services` fail-closed or gone.
-5. Extend unique-name adopt to databases/apps/LBs/alerts **or** add a clearer duplicate error.
+4. Schema ghosts: done — loose `services`, `monitoring`, and boolean `networking.ssl` / `cdn` are rejected.
+5. Extend unique-name adopt to databases/apps/LBs/alerts **or** add a clearer duplicate error. Done: they refuse a duplicate identity.
 6. Only then: `grape diff`, destroy-from-YAML, or a second provider — not all at once.
 
 ---

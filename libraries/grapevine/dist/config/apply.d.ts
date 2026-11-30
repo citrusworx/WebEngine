@@ -97,8 +97,4 @@ export interface ApplyResult {
 }
 export declare function unwrapDropletEntry(entry: GrapeDropletEntry): DropletBlueprintConfig;
 export declare function normalizeResources(config: GrapeConfig): GrapeResources;
-export declare const SERVICES_NOT_APPLIED_WARNING = "services is accepted for validation but is not applied. Declare a top-level stack (or a stack-shaped services section with droplet + compose) instead.";
-export declare const NETWORKING_SSL_WARNING = "networking.ssl is deprecated and is not applied. Declare resources.certificates instead.";
-export declare const NETWORKING_CDN_WARNING = "networking.cdn is deprecated and is not applied. Declare resources.cdn for a Spaces CDN endpoint instead.";
-export declare function grapeConfigWarnings(config: GrapeConfig): string[];
 export declare function applyGrapeConfig(config: GrapeConfig, options?: GrapeRunOptions): Promise<ApplyResult>;
