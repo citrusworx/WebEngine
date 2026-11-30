@@ -94,7 +94,7 @@ If DigitalOcean returns a different name than you sent, the map key is whatever 
 
 ### Volumes
 
-`listVolumes` is fetched once, and each entry adopts a unique `name` in its region or calls `createVolume`. The created or adopted id is stored in `volumeIds` under the volume name. Volumes are not resized, detached, or attached to an existing droplet.
+`listVolumes` is fetched once, and each entry adopts a unique `name` in its region or calls `createVolume`. The created or adopted id is stored in `volumeIds` under the volume name. Apply does not run day-two actions; the provider exposes `resizeVolume`, `attachVolume`, and `detachVolume` for that.
 
 ### Databases
 
@@ -235,7 +235,7 @@ The CLI prints this as JSON after `Applied grape config`. `grape destroy -c` can
 | Import existing names | Same-apply maps, plus the unique-name adopt above. Ambiguous names throw on apply and are skipped on destroy |
 | Drift | `grape status` overlap is not a diff |
 | Run SSH commands | `user_data` on create only |
-| Resize or detach volumes | Volumes are created/adopted and can be attached at droplet create; day-2 volume actions are not in these loops |
+| Resize or detach volumes | Provider helpers `resizeVolume` / `attachVolume` / `detachVolume`; apply does not run them |
 | Upload a Vite `dist/` or run the Juice build | Not in these loops. `05-static-site-spaces.yaml` only provisions Space + cert + CDN |
 | `waitForAppDeployment` or CDN edge wait | Not implemented. Certificate wait exists only for same-apply CDN attach |
 | Apply loose `services` / `monitoring` | Rejected at validation (`stack` is applied) |

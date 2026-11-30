@@ -80,6 +80,104 @@ export async function deleteVolume(id: string): Promise<void> {
     });
 }
 
+export interface VolumeAction {
+    id: number;
+    status: "in-progress" | "completed" | "errored" | string;
+    type: string;
+    started_at?: string;
+    completed_at?: string | null;
+    resource_id?: number | null;
+    resource_type?: string;
+    region?: VolumeRegion | string;
+}
+
+export interface VolumeAttachOptions {
+    region?: string;
+    tags?: string[];
+}
+
+export interface VolumeDetachOptions {
+    region?: string;
+}
+
+export interface VolumeResizeOptions {
+    region?: string;
+}
+
+/** POST `attach`. A volume can be attached to one droplet at a time. */
+export async function attachVolume(
+    volumeId: string,
+    dropletId: number,
+    options: VolumeAttachOptions = {}
+): Promise<VolumeAction> {
+    const response = await doRequest<{ action: VolumeAction }>({
+        method: "POST",
+        url: `/volumes/${volumeId}/actions`,
+        data: cleanPayload({
+            type: "attach",
+            droplet_id: dropletId,
+            region: options.region,
+            tags: options.tags
+        })
+    });
+    return response.action;
+}
+
+/** POST `detach`. `dropletId` is optional for the by-id endpoint. */
+export async function detachVolume(
+    volumeId: string,
+    dropletId?: number,
+    options: VolumeDetachOptions = {}
+): Promise<VolumeAction> {
+    const response = await doRequest<{ action: VolumeAction }>({
+        method: "POST",
+        url: `/volumes/${volumeId}/actions`,
+        data: cleanPayload({
+            type: "detach",
+            droplet_id: dropletId,
+            region: options.region
+        })
+    });
+    return response.action;
+}
+
+/** POST `resize`. DigitalOcean only allows growing a volume. */
+export async function resizeVolume(
+    volumeId: string,
+    sizeGigabytes: number,
+    options: VolumeResizeOptions = {}
+): Promise<VolumeAction> {
+    const response = await doRequest<{ action: VolumeAction }>({
+        method: "POST",
+        url: `/volumes/${volumeId}/actions`,
+        data: cleanPayload({
+            type: "resize",
+            size_gigabytes: sizeGigabytes,
+            region: options.region
+        })
+    });
+    return response.action;
+}
+
+export async function getVolumeAction(
+    volumeId: string,
+    actionId: number
+): Promise<VolumeAction> {
+    const response = await doRequest<{ action: VolumeAction }>({
+        method: "GET",
+        url: `/volumes/${volumeId}/actions/${actionId}`
+    });
+    return response.action;
+}
+
+export async function listVolumeActions(volumeId: string): Promise<VolumeAction[]> {
+    const response = await doRequest<{ actions?: VolumeAction[] }>({
+        method: "GET",
+        url: `/volumes/${volumeId}/actions`
+    });
+    return response.actions ?? [];
+}
+
 export async function listVolumeSnapshots(volumeId: string): Promise<VolumeSnapshot[]> {
     return doList<VolumeSnapshot>(`/volumes/${volumeId}/snapshots`, "snapshots");
 }

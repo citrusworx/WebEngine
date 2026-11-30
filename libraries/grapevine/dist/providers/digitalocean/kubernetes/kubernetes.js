@@ -55,6 +55,72 @@ export async function deleteNodePool(clusterId, poolId) {
         url: `/kubernetes/clusters/${clusterId}/node_pools/${poolId}`
     });
 }
+/** GET kubeconfig as YAML text. */
+export async function getKubeconfig(clusterId, options = {}) {
+    return doRequest({
+        method: "GET",
+        url: `/kubernetes/clusters/${clusterId}/kubeconfig`,
+        params: {
+            expiry_seconds: options.expirySeconds,
+            credentials_type: options.credentialsType
+        }
+    });
+}
+/** GET the versions this cluster can upgrade to. Empty when already current. */
+export async function listKubernetesUpgrades(clusterId) {
+    const response = await doRequest({
+        method: "GET",
+        url: `/kubernetes/clusters/${clusterId}/upgrades`
+    });
+    return response.available_upgrade_versions ?? [];
+}
+/** POST an immediate patch upgrade to `version`. */
+export async function upgradeKubernetesCluster(clusterId, version) {
+    await doRequest({
+        method: "POST",
+        url: `/kubernetes/clusters/${clusterId}/upgrade`,
+        data: { version }
+    });
+}
+/**
+ * PUT a node pool update. `name` and `count` are required by DigitalOcean;
+ * explicit empty arrays/null are preserved so a caller can clear tags/labels.
+ */
+export async function updateKubernetesNodePool(clusterId, poolId, update) {
+    const data = {
+        name: update.name,
+        count: update.count
+    };
+    for (const key of ["tags", "labels", "taints", "auto_scale", "min_nodes", "max_nodes"]) {
+        if (update[key] !== undefined) {
+            data[key] = update[key];
+        }
+    }
+    const response = await doRequest({
+        method: "PUT",
+        url: `/kubernetes/clusters/${clusterId}/node_pools/${poolId}`,
+        data
+    });
+    return response.node_pool;
+}
+/**
+ * DELETE a single node. This replaces the deprecated node-pool recycle
+ * endpoint; pass `replace: true` for the recycle behavior.
+ */
+export async function deleteKubernetesNode(clusterId, poolId, nodeId, options = {}) {
+    const params = {};
+    if (options.skipDrain !== undefined) {
+        params.skip_drain = options.skipDrain ? 1 : 0;
+    }
+    if (options.replace !== undefined) {
+        params.replace = options.replace ? 1 : 0;
+    }
+    await doRequest({
+        method: "DELETE",
+        url: `/kubernetes/clusters/${clusterId}/node_pools/${poolId}/nodes/${nodeId}`,
+        ...(Object.keys(params).length > 0 ? { params } : {})
+    });
+}
 export async function listKubernetesOptions() {
     const response = await doRequest({
         method: "GET",

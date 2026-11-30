@@ -76,6 +76,6 @@ yarn workspace @citrusworx/grapevine build
 
 - Managed databases, App Platform, load balancers, alert policies, Spaces, CDN, or certificates.
 - SSH login to the droplet or cloud-init execution.
-- Day-2 volume detach/resize or attaching a volume to an existing droplet.
+- Live verification of day-two volume and DOKS helpers (they are covered by mocked provider tests only).
 - Multi-value DNS records; apply intentionally manages one value per type+name.
 - Drift detection or state.

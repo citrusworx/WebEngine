@@ -224,7 +224,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Product | YAML apply | Notes |
 |---|---|---|
 | Projects | `resources.projects` | Unique-name adopt. Purpose defaults to `Other` inside `createProject`. Destroy refuses the default project. Resource assignment is not wrapped. |
-| Volumes | `resources.volumes` | Unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume ids; no resize or detach. |
+| Volumes | `resources.volumes` | Unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume ids. Day-two resize/attach/detach are provider helpers. |
 | Kubernetes | `resources.kubernetes_clusters` | Cluster create with initial `node_pools`, or adopt by unique name without reconciling pools. `vpc: name` must be a VPC created or adopted in the same apply. |
 | Reserved IPs | `resources.reserved_ips` | Explicit `ip` adopts exactly that address; `assign_to`/`droplet_id` adopts the unique IP assigned to that droplet or creates one. Never searches by region alone. |
 | Registry | no | `getContainerRegistry` and `listRegistryRepositories`. |
@@ -236,8 +236,8 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Area | Reality |
 |---|---|
 | Functions | No client. Catalog maturity `missing`. |
-| DOKS day-2 | No kubeconfig download, upgrade, recycle, or autoscale. |
-| Volume attach day-2 / resize | Attach is supported at droplet create only. Detach, resize, and attach-to-existing-droplet are not wrapped; destroy does not detach. |
+| DOKS day-2 | Kubeconfig download, version upgrade, node-pool update (autoscale fields), and node delete with drain/replace are wrapped. Cluster-level autoscaler configuration is not. |
+| Volume attach day-2 / resize | `attachVolume`, `detachVolume`, and `resizeVolume` are wrapped. Apply does not detach, and destroy does not detach first. |
 | Reserved IP day-2 | Assign/unassign actions exist and are used by apply/destroy. Rename and region moves are not wrapped. |
 | Project resource assignment | Not wrapped. |
 | Droplet resize, rename, snapshot actions | Not wrapped. |

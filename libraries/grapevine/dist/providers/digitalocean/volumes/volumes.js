@@ -33,6 +33,60 @@ export async function deleteVolume(id) {
         url: `/volumes/${id}`
     });
 }
+/** POST `attach`. A volume can be attached to one droplet at a time. */
+export async function attachVolume(volumeId, dropletId, options = {}) {
+    const response = await doRequest({
+        method: "POST",
+        url: `/volumes/${volumeId}/actions`,
+        data: cleanPayload({
+            type: "attach",
+            droplet_id: dropletId,
+            region: options.region,
+            tags: options.tags
+        })
+    });
+    return response.action;
+}
+/** POST `detach`. `dropletId` is optional for the by-id endpoint. */
+export async function detachVolume(volumeId, dropletId, options = {}) {
+    const response = await doRequest({
+        method: "POST",
+        url: `/volumes/${volumeId}/actions`,
+        data: cleanPayload({
+            type: "detach",
+            droplet_id: dropletId,
+            region: options.region
+        })
+    });
+    return response.action;
+}
+/** POST `resize`. DigitalOcean only allows growing a volume. */
+export async function resizeVolume(volumeId, sizeGigabytes, options = {}) {
+    const response = await doRequest({
+        method: "POST",
+        url: `/volumes/${volumeId}/actions`,
+        data: cleanPayload({
+            type: "resize",
+            size_gigabytes: sizeGigabytes,
+            region: options.region
+        })
+    });
+    return response.action;
+}
+export async function getVolumeAction(volumeId, actionId) {
+    const response = await doRequest({
+        method: "GET",
+        url: `/volumes/${volumeId}/actions/${actionId}`
+    });
+    return response.action;
+}
+export async function listVolumeActions(volumeId) {
+    const response = await doRequest({
+        method: "GET",
+        url: `/volumes/${volumeId}/actions`
+    });
+    return response.actions ?? [];
+}
 export async function listVolumeSnapshots(volumeId) {
     return doList(`/volumes/${volumeId}/snapshots`, "snapshots");
 }

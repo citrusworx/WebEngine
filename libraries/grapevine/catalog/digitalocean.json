@@ -41,7 +41,7 @@
       "auth_env": [
         "DO_TOKEN"
       ],
-      "notes": "Volume create/list/get/delete. Apply adopts a unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume names to ids at create time. No resize, detach, or attach-to-existing-droplet."
+      "notes": "Volume create/list/get/delete; resize, attach, detach, and action get/list. Apply adopts a unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume names to ids at create time; day-two actions are provider helpers, not YAML."
     },
     {
       "id": "volume_snapshots",
@@ -73,7 +73,7 @@
       "auth_env": [
         "DO_TOKEN"
       ],
-      "notes": "Cluster list/get/create/delete plus node pool list/get/create/delete. Apply creates a cluster with its initial node pools, or adopts a unique name and does not reconcile pools. No kubeconfig download, upgrade, recycle, or autoscale."
+      "notes": "Cluster list/get/create/delete; node pool list/get/create/update/delete; kubeconfig download; version upgrade; node delete with drain/replace. Apply creates a cluster with its initial node pools, or adopts a unique name and does not reconcile pools. No cluster-level autoscaler configuration beyond node-pool auto_scale fields."
     },
     {
       "id": "databases",

@@ -52,7 +52,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Provider catalog | Emerging | `digitalOceanCatalog` plus `catalog/digitalocean.json`. Honest maturity per product. `grape catalog` does not call the API. |
 | Offerings | Emerging | `grape offerings` lists regions, sizes, public images, database options, and Kubernetes versions. Requires `DO_TOKEN`. Mocked tests only. |
 | Telemetry | Emerging | Alert policies, uptime checks, and droplet bandwidth/CPU/memory. CPU and memory need the monitoring agent. |
-| Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). A droplet `volumes: [name]` resolves same-apply volume ids; no resize or detach. |
+| Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). A droplet `volumes: [name]` resolves same-apply volume ids; day-two volume and DOKS helpers exist outside apply. |
 | Reserved IPs / registry / account | Emerging | Reserved IPs are YAML via `resources.reserved_ips`, identified by explicit `ip` or by the droplet they are assigned to. Registry is get + repository list. Account summary omits the token. |
 | Billing | Early | Balance and invoice list. Payment methods and PDF download are not wrapped. A missing billing scope is `billing.error`, not a failed inventory. |
 | Images / Insight security | Early | Exported, not applied. |
@@ -63,7 +63,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Destroy-from-YAML | Emerging | Conservative unique-name / `--tag` teardown; requires `--yes` off-TTY. |
 | grapeGUI / hosted dashboard | Draft | This package does not serve a UI. The catalog, offerings, and live inventory are what a WebEngine dashboard should read. |
 | Second cloud provider | Draft | Not implemented. `ProviderCatalog` / `catalog/digitalocean.json` is the extension point. Schema `provider` is still the literal `digitalocean`. |
-| Volumes / DOKS | Emerging | Cluster and volume create/list/delete; same-apply volume attachment by name. Day-2 resize/detach and DOKS day-2 are still missing. See the catalog. |
+| Volumes / DOKS | Emerging | Cluster and volume create/list/delete; same-apply volume attachment by name. Day-two helpers cover volume resize/attach/detach and DOKS kubeconfig/upgrade/node-pool update/node delete. See the catalog. |
 | Functions | Draft | Catalog product `functions` is `missing`. |
 
 ## What is shipped
@@ -129,7 +129,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Cost estimation | No |
 | Terraform / Docker drivers | No |
 | DigitalOcean Functions | No client |
-| Full DOKS day-2 (kubeconfig, upgrade, autoscale) | No |
+| Cluster-level DOKS autoscaler configuration | No. Node-pool `auto_scale` / `min_nodes` / `max_nodes` are supported. |
 | AWS, GCP as catalog entries | No. The catalog shape is the extension point; those ids are not listed |
 | `grapevine init --config` | Invented CLI in an old infra README |
 | WordPress YAML as grape apply | Use `examples/blueprints/kiwipress-*` packs; `src/blueprints/wordpress/` is a pointer README |
@@ -168,7 +168,7 @@ These should be treated more carefully in positioning:
 - drift / state / plan
 - grapeGUI
 - a second provider (catalog shape only; do not add a fake AWS/GCP entry)
-- DOKS day-2, volume attach, Functions
+- cluster-level DOKS autoscaler configuration, Functions
 - full idempotent re-apply, Vite `dist/` sync, and CDN edge wait (Spaces/CDN/certs exist; those gaps do not)
 
 These can absolutely be valuable later. They should not yet be the center of the Grapevine promise.
