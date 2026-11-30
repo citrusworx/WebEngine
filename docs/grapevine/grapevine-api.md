@@ -17,12 +17,15 @@ import {
   readConfigSource,
   isRemoteConfigSource,
   applyGrapeConfig,
+  diffGrapeConfig,
+  compareGrapeConfig,
   auditGrapeConfig,
   normalizeResources,
   unwrapDropletEntry,
   type GrapeConfig,
   type GrapeResources,
   type ApplyResult,
+  type GrapeDiff,
   type AuditReport,
 } from "@citrusworx/grapevine";
 ```
@@ -39,6 +42,8 @@ import {
 | `normalizeResources(config)` | merge shortcuts into `resources` |
 | `unwrapDropletEntry(entry)` | blueprint wrap → droplet fields |
 | `applyGrapeConfig(config)` | live creates/updates; returns `ApplyResult` |
+| `diffGrapeConfig(config)` | live read-only comparison; returns `GrapeDiff` |
+| `compareGrapeConfig(config, inventory)` | pure identity/field comparison (no HTTP) |
 | `auditGrapeConfig(config)` | offline security checks; returns `AuditReport` |
 
 `ApplyResult` includes arrays of created tags, keys, VPCs, droplets, firewalls, domains, load balancers, alert policies, apps, plus `private_key_paths: string[]` and `warnings: string[]`. Generated SSH keys add `private_key_path` on the matching `ssh_keys` entry (path only, never key material).
@@ -166,6 +171,7 @@ Use the `grape` binary:
 ```text
 grape validate -c <path|url>
 grape plan     -c <path|url>
+grape diff     -c <path|url> [--json]
 grape apply    -c <path|url> [--dry-run] [--json]
 grape destroy  [-c <path|url>] [--tag <tag>] [--yes] [--dry-run]
 grape status   [-c <path|url>] [--json]

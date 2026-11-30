@@ -60,7 +60,7 @@ Fix: check the path; `readConfigSource` uses `path.resolve` for local files and 
 
 Cause: a flag the current `grape` binary does not implement.
 
-Fix: `grape help` and `grape <command> --help`. Supported commands are `validate`, `plan`, `apply`, `destroy`, `status`, `init`. Common flags: `-c/--config`, `--json`, `-y/--yes`, `--dry-run`.
+Fix: `grape help` and `grape <command> --help`. Supported commands are `validate`, `plan`, `diff`, `apply`, `destroy`, `status`, `init`. Common flags: `-c/--config`, `--json`, `-y/--yes`, `--dry-run`.
 
 ### Missing `-c`
 

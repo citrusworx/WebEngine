@@ -4,6 +4,7 @@ import { fetchTelemetry } from "../providers/digitalocean/monitoring/telemetry.j
 import { applyGrapeConfig } from "../config/apply.js";
 import { auditGrapeConfig } from "../config/audit.js";
 import { DESTROY_V1_NOTES, destroyGrapeResources, planDestroy } from "../config/destroy.js";
+import { diffGrapeConfig } from "../config/diff.js";
 import { loadGrapeConfig } from "../config/load.js";
 import { tryResolveDoToken } from "../config/credentials.js";
 import { fetchLiveInventory } from "../config/live.js";
@@ -13,7 +14,7 @@ import { confirmDestroy } from "./confirm.js";
 import { printJson, println } from "./format.js";
 import { copyBlueprint, DEFAULT_INIT_OUT, listBlueprints, resolveBlueprintsDir } from "./init.js";
 import { runCitrodeWizard } from "./wizard.js";
-import { destroySummary, overlapWithConfig, renderApply, renderAudit, renderDestroy, renderLiveStatus, renderOverlap, renderPlan, renderValidate } from "./render.js";
+import { destroySummary, overlapWithConfig, renderApply, renderAudit, renderDestroy, renderDiff, renderLiveStatus, renderOverlap, renderPlan, renderValidate } from "./render.js";
 function requireConfig(config) {
     if (!config) {
         throw new CliError("Missing required -c/--config <path|url>");
@@ -68,6 +69,16 @@ export async function handlePlan(options, heading) {
         return;
     }
     renderPlan(plan, heading);
+}
+export async function handleDiff(options) {
+    const source = requireConfig(options.config);
+    const config = await loadGrapeConfig(source);
+    const diff = await diffGrapeConfig(config);
+    if (options.json) {
+        printJson({ ...diff, source });
+        return;
+    }
+    renderDiff(diff, source);
 }
 export async function handleApply(options) {
     if (options.dryRun) {

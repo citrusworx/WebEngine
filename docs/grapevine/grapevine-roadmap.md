@@ -19,7 +19,7 @@ The dashboard contract is the provider catalog (`grape catalog --json` and `cata
 The weakest areas are still:
 
 - apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules, one DNS record per type/name, Space ACLs, and CDN TTL/custom domain/certificate reconcile; most other adopted resources are still not updated
-- `grape status` is not drift
+- `grape status` is not drift; `grape diff` is a read-only comparison, not a reconciler
 - several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and an apply-driven static sync are not
 - tests beyond mocked HTTP
 
@@ -55,7 +55,7 @@ That is a real SDK kernel for operators who outgrow a one-shot stack. It is not 
 
 ### 5. The CLI is the operator surface, not a control plane
 
-`validate`, `plan`, `apply`, `destroy`, `status`, `init`, plus `catalog`, `offerings`, and `telemetry` / `metrics`. Kiwi may delegate. grapeGUI does not exist. WebEngine should read the catalog and the live helpers; it should not grow a second DigitalOcean client.
+`validate`, `plan`, `diff`, `apply`, `destroy`, `status`, `init`, plus `catalog`, `offerings`, and `telemetry` / `metrics`. Kiwi may delegate. grapeGUI does not exist. WebEngine should read the catalog and the live helpers; it should not grow a second DigitalOcean client.
 
 The product story is a file plus a token, and a catalog a dashboard can trust. The roadmap should deepen that story, not pretend AWS or GCP exist.
 
@@ -140,14 +140,11 @@ Do not add a hidden state file in `~/.grapevine` unless it is versioned, documen
 
 Shipped: `generate: true` writes an OpenSSH private key to `private_key_path` or `.grape/ssh/<name>` (mode `0600`), reports the path, and never prints key material. Remaining: keep `.grape/` gitignored and teach `ssh -i`.
 
-### Priority 4. Decide the story for status
+### Priority 4. Give status an honest comparison
 
-Two honest options:
+Shipped: `grape status` stays token + counts and `grape diff -c` performs a read-only live comparison with `create` / `adopt` / `update` / `unchanged` / `refuse` / `ambiguous`. It compares DNS records, Space ACLs, and CDN fields; other adopted resources report `adopt`.
 
-1. **Never** add drift. Rename docs (already) and maybe the help text: “token and counts.”
-2. Add an explicit `grape diff -c` that GETs by name/id and prints a table — after apply is boring.
-
-What would be a mistake: `grape status` that *looks* like `terraform plan` but still only prints `{ droplets: 3 }`.
+Remaining: full desired-state drift, a state file, and automatic convergence. `grape diff` does not fix anything.
 
 ### Priority 5. Trim or honor schema ghosts
 

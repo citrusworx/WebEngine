@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { Command } from "commander";
 import { DESTROY_V1_NOTES } from "../config/destroy.js";
-import { handleApply, handleAudit, handleCatalog, handleDestroy, handleInit, handleOfferings, handlePlan, handleStatus, handleTelemetry, handleValidate } from "./commands.js";
+import { handleApply, handleAudit, handleCatalog, handleDestroy, handleDiff, handleInit, handleOfferings, handlePlan, handleStatus, handleTelemetry, handleValidate } from "./commands.js";
 const require = createRequire(import.meta.url);
 const pkg = require("../../package.json");
 function addCommonOptions(command) {
@@ -44,6 +44,11 @@ export function createProgram() {
         .command("plan")
         .description("Print the resource graph that apply would create (no DigitalOcean mutations)")).action(async (_opts, command) => {
         await handlePlan(mergedOptions(command));
+    });
+    addCommonOptions(program
+        .command("diff")
+        .description("Compare a config to live DigitalOcean resources (read-only; no mutations)")).action(async (_opts, command) => {
+        await handleDiff(mergedOptions(command));
     });
     addCommonOptions(program
         .command("apply")
@@ -99,6 +104,7 @@ Examples:
   grape audit -c ./grape.config.yaml
   grape audit -c ./grape.config.yaml --strict
   grape plan -c ./grape.config.yaml
+  grape diff -c ./grape.config.yaml
   grape apply --dry-run -c ./grape.config.yaml
   grape apply -c ./grape.config.yaml
   grape status

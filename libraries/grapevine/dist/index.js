@@ -6,6 +6,7 @@ export { auditGrapeConfig } from "./config/audit.js";
 export { loadGrapeConfig, parseConfigText, readConfigSource, isRemoteConfigSource } from "./config/load.js";
 export { applyGrapeConfig, normalizeResources, unwrapDropletEntry } from "./config/apply.js";
 export { planGrapeConfig, countNormalized } from "./config/plan.js";
+export { diffGrapeConfig, compareGrapeConfig, fetchDiffInventory } from "./config/diff.js";
 export { declaredStacks, generateStackUserData, mergeUserData, resolveStack, resolveDeclaredStacks, generateDefaultBootstrap, isStackShaped } from "./config/stack.js";
 export { destroyGrapeResources, planDestroy, DESTROY_ORDER } from "./config/destroy.js";
 export { CATALOG_SCHEMA_VERSION, CATALOG_OPERATIONS, digitalOceanCatalog, listProviderCatalogs, formatProviderCatalog } from "./providers/catalog/catalog.js";

@@ -233,7 +233,7 @@ The CLI prints this as JSON after `Applied grape config`. `grape destroy -c` can
 | Empty a Space, then delete it | Destroy deletes an empty bucket only |
 | Rollback | Partial failure leaves earlier creates |
 | Import existing names | Same-apply maps, plus the unique-name adopt above. Ambiguous names throw on apply and are skipped on destroy |
-| Drift | `grape status` overlap is not a diff |
+| Drift | `grape diff -c` is a read-only identity/selected-field comparison. No state file or reconciler |
 | Run SSH commands | `user_data` on create only |
 | Resize or detach volumes | Provider helpers `resizeVolume` / `attachVolume` / `detachVolume`; apply does not run them |
 | Upload a Vite `dist/` or run the Juice build | Not in these loops. `05-static-site-spaces.yaml` only provisions Space + cert + CDN |

@@ -13,7 +13,7 @@ It gives you:
 - `grapeConfigSchema` — Zod, `provider` must be `"digitalocean"`
 - `loadGrapeConfig(source)` — local path or HTTP(S) URL, YAML or JSON
 - `applyGrapeConfig(config)` — create resources in a fixed order
-- `grape` CLI — `validate`, `plan`, `apply`, `status`, `destroy`, `help`
+- `grape` CLI - `validate`, `plan`, `diff`, `apply`, `status`, `destroy`, `help`
 - function exports — `createDroplet`, `createVPC`, `createFireWall`, …
 
 It is not Terraform. There is no state file and no other cloud. `grape plan` / `grape apply --dry-run` is a local preview, and `grape destroy` matches unique live names; neither is a drift reconciler.

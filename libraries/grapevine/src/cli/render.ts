@@ -1,5 +1,6 @@
 import type { AuditReport } from "../config/audit.js";
 import type { ApplyResult } from "../config/apply.js";
+import type { DiffEntry, DiffStatus, GrapeDiff } from "../config/diff.js";
 import type { DestroyResult, DestroyTarget } from "../config/destroy.js";
 import type { GrapePlan, PlannedResource } from "../config/plan.js";
 import { RESOURCE_KINDS, type ResourceCounts } from "../config/plan.js";
@@ -52,8 +53,65 @@ export function renderPlan(plan: GrapePlan, heading = "Plan  (dry-run, no Digita
     }
 }
 
-export function renderValidate(plan: GrapePlan, source: string, heading = "Valid grape config"): void {
-    println(heading);
+function formatDiffEntry(entry: DiffEntry): string {
+    const extras = Object.entries(entry.detail ?? {})
+        .map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(",") : String(value)}`)
+        .join("  ");
+    return extras ? `${entry.name}  ${extras}` : entry.name;
+}
+
+export function renderDiff(diff: GrapeDiff, source: string): void {
+    println("Diff  (read-only, no DigitalOcean mutations)");
+    println();
+    println(
+        formatLabeled([
+            ["Source", source],
+            ["Provider", diff.provider],
+            ["Region", diff.region ?? "(none)"],
+            [
+                "Summary",
+                (Object.entries(diff.summary) as Array<[DiffStatus, number]>)
+                    .filter(([, count]) => count > 0)
+                    .map(([status, count]) => `${count} ${status}`)
+                    .join(", ") || "no resources declared"
+            ]
+        ])
+    );
+    println();
+
+    if (diff.entries.length === 0) {
+        println("No resources declared.");
+    } else {
+        const order: DiffStatus[] = [
+            "create",
+            "update",
+            "refuse",
+            "ambiguous",
+            "adopt",
+            "unchanged"
+        ];
+        for (const status of order) {
+            const rows = diff.entries.filter((entry) => entry.status === status);
+            if (rows.length === 0) {
+                continue;
+            }
+            println(status.toUpperCase());
+            for (const entry of rows) {
+                println(`  ${entry.kind.padEnd(18)}  ${formatDiffEntry(entry)}`);
+            }
+            println();
+        }
+    }
+
+    if (diff.warnings.length > 0) {
+        println("Warnings");
+        for (const warning of diff.warnings) {
+            println(`  - ${warning}`);
+        }
+    }
+}
+
+export function renderValidate(plan: GrapePlan, source: string, heading = "Valid grape config"): void {    println(heading);
     println();
     println(
         formatLabeled([

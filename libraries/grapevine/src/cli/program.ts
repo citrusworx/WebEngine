@@ -6,6 +6,7 @@ import {
     handleAudit,
     handleCatalog,
     handleDestroy,
+    handleDiff,
     handleInit,
     handleOfferings,
     handlePlan,
@@ -71,6 +72,16 @@ export function createProgram(): Command {
             .description("Print the resource graph that apply would create (no DigitalOcean mutations)")
     ).action(async (_opts, command: Command) => {
         await handlePlan(mergedOptions(command));
+    });
+
+    addCommonOptions(
+        program
+            .command("diff")
+            .description(
+                "Compare a config to live DigitalOcean resources (read-only; no mutations)"
+            )
+    ).action(async (_opts, command: Command) => {
+        await handleDiff(mergedOptions(command));
     });
 
     addCommonOptions(
@@ -154,6 +165,7 @@ Examples:
   grape audit -c ./grape.config.yaml
   grape audit -c ./grape.config.yaml --strict
   grape plan -c ./grape.config.yaml
+  grape diff -c ./grape.config.yaml
   grape apply --dry-run -c ./grape.config.yaml
   grape apply -c ./grape.config.yaml
   grape status

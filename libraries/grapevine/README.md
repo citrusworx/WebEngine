@@ -62,7 +62,9 @@ Auth is always `Authorization: Bearer $DO_TOKEN` against `https://api.digitaloce
 ```bash
 grape help
 grape validate -c ./grape.config.yaml
+grape validate -c ./grape.config.yaml
 grape plan -c ./grape.config.yaml
+grape diff -c ./grape.config.yaml
 grape apply --dry-run -c ./grape.config.yaml
 grape apply -c ./grape.config.yaml
 grape apply -c https://example.com/grape.config.yaml
@@ -78,7 +80,7 @@ Common flags:
 
 | Flag | Meaning |
 | --- | --- |
-| `-c, --config <path\|url>` | Local YAML/JSON file or HTTP(S) URL (required for `validate`, `plan`, `apply`) |
+| `-c, --config <path\|url>` | Local YAML/JSON file or HTTP(S) URL (required for `validate`, `plan`, `diff`, `apply`) |
 | `--json` | Machine-readable JSON instead of tables / labeled lines |
 | `-y, --yes` | Skip confirmation for `destroy` |
 | `--dry-run` | Show what would happen without mutating DigitalOcean (`apply`, `destroy`) |
@@ -94,6 +96,8 @@ Human output is the default. Unknown options and validation failures exit non-ze
 **`grape audit -c …`** — offline security checks for SSH exposure, firewall coverage, VPCs, databases, secrets, and deprecated flags. No DigitalOcean API calls. `--strict` fails on warnings as well as errors; `--json` is structured. See [docs/grapevine/grapevine-audit.md](../../docs/grapevine/grapevine-audit.md).
 
 **`grape plan -c …`** (same as **`grape apply --dry-run`**) — load and validate, then print the resource graph that *would* be created (counts, names, types, regions). No DigitalOcean API calls.
+
+**`grape diff -c .`** - read-only live comparison. Fetches only the resources the file declares and reports `create`, `adopt`, `update`, `unchanged`, `refuse`, or `ambiguous` per identity. Compares DNS records, Space ACLs, and CDN TTL/custom domain/certificate; other adopted resources report `adopt`. No mutations. `--json` returns the entries and summary.
 
 **`grape apply -c …`** — create resources in dependency order, adopting a unique live name for tags, domains, SSH keys, VPCs, droplets, firewalls, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs. Firewall rules and explicitly declared attachments reconcile in place. One DNS record per type/name is updated in place; multiple is an error. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Prints a labeled receipt. When `generate: true` writes a private key, the absolute path is listed under **Private keys written** (and `private_key_paths` in `--json`). Key material is never printed. `--yes` is accepted but unused unless a future apply step needs confirmation.
 
@@ -189,7 +193,7 @@ stack:
     wait_seconds: 180
 ```
 
-Paths resolve relative to the config file. `grape plan` lists the stack plus bootstrap steps (`install-docker`, `write-compose`, `write-env`, `compose-up`, `health-wait`). A top-level `services` map is still warn-only unless it is stack-shaped (`droplet` + `compose` with file/files/inline).
+Paths resolve relative to the config file. `grape plan` lists the stack plus bootstrap steps (`install-docker`, `write-compose`, `write-env`, `compose-up`, `health-wait`). A top-level `services` map is rejected unless it is stack-shaped (`droplet` + `compose` with file/files/inline).
 
 For external secrets:
 

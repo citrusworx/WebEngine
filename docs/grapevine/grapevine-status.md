@@ -46,6 +46,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Secure web / TLS declaration | Emerging | `security.tls: app-managed \| managed \| none`; audit recognizes stacks vs certificates/CDN and no longer warns blindly when a TLS story is declared. `07-citrode-secure-web` and both KiwiPress packs use Traefik/Let's Encrypt; `grape init --wizard citrode --web` generates the `07` shape. |
 | Function CRUD (list/get/update/delete) | Emerging | Broad HTTP surface; `destroy` uses unique-name / tag matching. |
 | `grape status` | Emerging | Live tables (droplets/VPCs/firewalls/domains) plus optional config overlap. **Not drift.** |
+| `grape diff` | Emerging | Read-only live comparison by identity: create/adopt/update/unchanged/refuse/ambiguous. Compares DNS records, Space ACLs, and CDN TTL/custom domain/certificate. No state file. |
 | App Platform / LB / alerts / databases in apply | Early | Create-only. Apply lists the live resource first and refuses a duplicate name before creating anything. Domains adopt a unique name and update one live record per type/name; multiple is an explicit error. |
 | Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply; a declared bucket ACL and CDN TTL/custom domain/certificate are reconciled. Provider helpers add object put/list/delete and CDN purge. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
 | Managed databases + `stack` | Emerging | `resources.databases` POST `/databases`; `trusted_sources` reconciles the database firewall after droplets; `stack` generates droplet cloud-init. |
@@ -59,7 +60,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | `generate: true` SSH | Emerging | Writes OpenSSH private key to `.grape/ssh/<name>` (or `private_key_path`); apply reports the path. |
 | Docs as product surface | Emerging to Stable | Tutorial, topics, patterns, anti-patterns now exist next to the API. |
 | Idempotent apply / state | Emerging | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs; adoption lists paginate. Firewall rules and explicitly declared attachments reconcile in place. One DNS record per type/name is updated, multiple is an error. No state file. Databases, apps, load balancers, and alert policies are create-only and refuse a duplicate name. |
-| Drift / reconcile | Draft | Not implemented. |
+| Drift / reconcile | Draft | `grape diff` is a read-only comparison, not a reconciler. No state file or auto-converge. |
 | Destroy-from-YAML | Emerging | Conservative unique-name / `--tag` teardown; requires `--yes` off-TTY. |
 | grapeGUI / hosted dashboard | Draft | This package does not serve a UI. The catalog, offerings, and live inventory are what a WebEngine dashboard should read. |
 | Second cloud provider | Draft | Not implemented. `ProviderCatalog` / `catalog/digitalocean.json` is the extension point. Schema `provider` is still the literal `digitalocean`. |
@@ -124,7 +125,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | `DigitalOcean` class with `.Droplet.create` | Flat function exports |
 | SSH provisioning (run scripts over SSH) | `user_data` on droplet create only |
 | State / plan / destroy | `grape plan` is a local dry-run. `grape destroy` matches unique live names. There is still no state file. Re-apply adopts tags, domains, Spaces, CDN origins, and certificate names; it updates one live DNS record per type/name and reconciles a declared Space ACL or CDN TTL/custom domain/certificate |
-| Drift detection | `grape status` overlap is name presence, not a diff |
+| Drift detection | `grape status` overlap is name presence. `grape diff` compares identity and selected reconciled fields; it is not a full desired-state diff |
 | Dry-run | `grape plan` and `grape apply --dry-run` are local. They do not GET DigitalOcean |
 | Cost estimation | No |
 | Terraform / Docker drivers | No |
@@ -165,7 +166,7 @@ These should be treated more carefully in positioning:
 
 - `grape status` as inventory
 - images and Insight scans from YAML
-- drift / state / plan
+- full drift/state/reconcile (`grape diff` is read-only)
 - grapeGUI
 - a second provider (catalog shape only; do not add a fake AWS/GCP entry)
 - cluster-level DOKS autoscaler configuration, Functions
@@ -206,7 +207,7 @@ Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/
 
 If Grapevine is being described externally or internally, the most honest current positioning is:
 
-> Grapevine is a DigitalOcean provisioning library: a Zod grape config, an apply engine (create, plus unique-name adopt for some types), a `grape` CLI (`validate` / `plan` / `apply` / `status` / `destroy` / `catalog` / `offerings` / `telemetry`), and function wrappers around DigitalOcean HTTP. `grape catalog --json` is the dashboard contract for offerings, inventory, and telemetry coverage. It is not Terraform, not multi-cloud, and not a GUI. A second provider is not implemented. It does not build or upload the Juice static site.
+> Grapevine is a DigitalOcean provisioning library: a Zod grape config, an apply engine (create, plus unique-name adopt for some types), a `grape` CLI (`validate` / `plan` / `diff` / `apply` / `status` / `destroy` / `catalog` / `offerings` / `telemetry`), and function wrappers around DigitalOcean HTTP. `grape catalog --json` is the dashboard contract for offerings, inventory, and telemetry coverage. It is not Terraform, not multi-cloud, and not a GUI. A second provider is not implemented. It does not build or upload the Juice static site.
 
 That framing matches the strongest current reality.
 
@@ -224,6 +225,7 @@ If you are building with Grapevine today:
 
 - confidently use `01`–`04`, `grape validate` / `apply`, `createDroplet` / `createVPC` / `createFireWall`
 - use `grape status` only as token + counts
+- use `grape diff -c` for a read-only create/adopt/refuse/update comparison
 - use function deletes when you are done
 - treat state, destroy-from-YAML, other clouds, and GUIs as things you live without
 

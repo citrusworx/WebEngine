@@ -4,6 +4,7 @@ import { fetchTelemetry } from "../providers/digitalocean/monitoring/telemetry.j
 import { applyGrapeConfig } from "../config/apply.js";
 import { auditGrapeConfig } from "../config/audit.js";
 import { DESTROY_V1_NOTES, destroyGrapeResources, planDestroy } from "../config/destroy.js";
+import { diffGrapeConfig } from "../config/diff.js";
 import { loadGrapeConfig } from "../config/load.js";
 import { tryResolveDoToken } from "../config/credentials.js";
 import { fetchLiveInventory } from "../config/live.js";
@@ -24,6 +25,7 @@ import {
     renderApply,
     renderAudit,
     renderDestroy,
+    renderDiff,
     renderLiveStatus,
     renderOverlap,
     renderPlan,
@@ -109,6 +111,17 @@ export async function handlePlan(options: CommandOptions, heading?: string): Pro
         return;
     }
     renderPlan(plan, heading);
+}
+
+export async function handleDiff(options: CommandOptions): Promise<void> {
+    const source = requireConfig(options.config);
+    const config = await loadGrapeConfig(source);
+    const diff = await diffGrapeConfig(config);
+    if (options.json) {
+        printJson({ ...diff, source });
+        return;
+    }
+    renderDiff(diff, source);
 }
 
 export async function handleApply(options: CommandOptions): Promise<void> {

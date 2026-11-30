@@ -52,6 +52,15 @@ export {
     type ResourceCounts
 } from "./config/plan.js";
 export {
+    diffGrapeConfig,
+    compareGrapeConfig,
+    fetchDiffInventory,
+    type GrapeDiff,
+    type DiffEntry,
+    type DiffStatus,
+    type DiffInventory
+} from "./config/diff.js";
+export {
     declaredStacks,
     generateStackUserData,
     mergeUserData,

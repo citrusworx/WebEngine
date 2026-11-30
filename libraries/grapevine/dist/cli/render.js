@@ -38,6 +38,59 @@ export function renderPlan(plan, heading = "Plan  (dry-run, no DigitalOcean muta
         }
     }
 }
+function formatDiffEntry(entry) {
+    const extras = Object.entries(entry.detail ?? {})
+        .map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(",") : String(value)}`)
+        .join("  ");
+    return extras ? `${entry.name}  ${extras}` : entry.name;
+}
+export function renderDiff(diff, source) {
+    println("Diff  (read-only, no DigitalOcean mutations)");
+    println();
+    println(formatLabeled([
+        ["Source", source],
+        ["Provider", diff.provider],
+        ["Region", diff.region ?? "(none)"],
+        [
+            "Summary",
+            Object.entries(diff.summary)
+                .filter(([, count]) => count > 0)
+                .map(([status, count]) => `${count} ${status}`)
+                .join(", ") || "no resources declared"
+        ]
+    ]));
+    println();
+    if (diff.entries.length === 0) {
+        println("No resources declared.");
+    }
+    else {
+        const order = [
+            "create",
+            "update",
+            "refuse",
+            "ambiguous",
+            "adopt",
+            "unchanged"
+        ];
+        for (const status of order) {
+            const rows = diff.entries.filter((entry) => entry.status === status);
+            if (rows.length === 0) {
+                continue;
+            }
+            println(status.toUpperCase());
+            for (const entry of rows) {
+                println(`  ${entry.kind.padEnd(18)}  ${formatDiffEntry(entry)}`);
+            }
+            println();
+        }
+    }
+    if (diff.warnings.length > 0) {
+        println("Warnings");
+        for (const warning of diff.warnings) {
+            println(`  - ${warning}`);
+        }
+    }
+}
 export function renderValidate(plan, source, heading = "Valid grape config") {
     println(heading);
     println();

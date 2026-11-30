@@ -53,7 +53,7 @@ Folded shortcuts count. `networking.vpc: true` increments `vpcs`.
 
 | Claim | Reality |
 |---|---|
-| Drift detection | Name overlap only; no field-level YAML vs live diff |
+| Drift detection | `grape status` is name overlap only. `grape diff -c` compares identity and selected reconciled fields; it is not a state-backed reconciler |
 | Desired-state refresh | Apply will not update in-place to match the file |
 | “Did my last apply succeed?” | No state; use apply JSON or the DigitalOcean UI |
 | Per-droplet health | Use `getDropletStatus(id)` in TypeScript, or the UI |
