@@ -109,11 +109,27 @@ class NectarineConfig {
         return { user, password, host, port, database };
     }
     /**
+     * Resolve `database.<vendor>.ssl`: a boolean, or an env var name whose
+     * truthy value enables TLS. Unknown/empty values stay off.
+     */
+    sslEnabled(name, env) {
+        const ssl = this.raw.database[name]?.ssl;
+        if (typeof ssl === "boolean") {
+            return ssl;
+        }
+        if (typeof ssl === "string" && ssl.trim()) {
+            const value = env[ssl.trim()]?.trim().toLowerCase();
+            return value === "1" || value === "true" || value === "yes" || value === "on";
+        }
+        return false;
+    }
+    /**
      * Read credential values from env using YAML-declared key names.
      * Returns null when any required value is missing (seed/fallback path).
      */
     resolveCredentials(vendor, env = this.env) {
-        const keys = this.getEnvKeys(vendor);
+        const name = this.getVendor(vendor);
+        const keys = this.getEnvKeys(name);
         const user = env[keys.user]?.trim();
         const password = env[keys.password]?.trim();
         const host = env[keys.host]?.trim();
@@ -126,7 +142,11 @@ class NectarineConfig {
         if (!Number.isFinite(port)) {
             throw new Error(`Nectarine env ${keys.port} must be a number, got "${portRaw}"`);
         }
-        return { user, password, host, port, database };
+        const credentials = { user, password, host, port, database };
+        if (this.sslEnabled(name, env)) {
+            credentials.ssl = true;
+        }
+        return credentials;
     }
     /**
      * Report which YAML-declared env keys are present vs missing.

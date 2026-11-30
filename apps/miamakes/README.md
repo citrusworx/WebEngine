@@ -139,6 +139,7 @@ the key names from `back/nectarine.config.yaml`:
 | `PG_HOST` | Postgres host |
 | `PG_PORT` | Postgres port |
 | `PG_DB` | Database name |
+| `PG_SSL` | Set to `1` when Postgres requires TLS (managed providers); leave unset for the local Docker database |
 | `PORT` | API port, default `3010` |
 | `CORS_ORIGIN` | Exact browser origin when the site is not using the Vite proxy |
 | `REQUIRE_DATABASE` | Set to `1` to refuse the in-process store |

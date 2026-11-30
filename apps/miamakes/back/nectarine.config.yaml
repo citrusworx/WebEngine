@@ -8,6 +8,10 @@ engine: WebEngine
 database:
   default: postgres
   postgres:
+    # TLS is required by managed Postgres (DigitalOcean App Platform dev
+    # databases, DO Managed Databases) and absent from the local Docker
+    # postgres:16-alpine. The env-name form keeps one config for both.
+    ssl: PG_SSL
     env:
       user: PG_USER
       password: PG_PASS

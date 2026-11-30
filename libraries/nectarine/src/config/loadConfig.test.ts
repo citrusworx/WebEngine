@@ -7,6 +7,11 @@ const fixtureConfig = path.resolve(
     "__fixtures__/nectarine.config.yaml",
 );
 
+const sslFixtureConfig = path.resolve(
+    import.meta.dirname,
+    "__fixtures__/nectarine.ssl.config.yaml",
+);
+
 describe("loadNectarineConfig", () => {
     it("loads YAML config and resource triads", () => {
         const config = loadNectarineConfig(fixtureConfig, {
@@ -53,6 +58,36 @@ describe("loadNectarineConfig", () => {
             database: "blackwater",
         });
         expect(config.isDatabaseConfigured()).toBe(true);
+        expect(config.resolveCredentials()).not.toHaveProperty("ssl");
+    });
+
+    it("resolves database.postgres.ssl from an env var name", () => {
+        const env = {
+            PG_USER: "bw",
+            PG_PASS: "secret",
+            PG_HOST: "db.example.com",
+            PG_PORT: "25060",
+            PG_DB: "blackwater",
+        };
+
+        const withSsl = loadNectarineConfig(sslFixtureConfig, {
+            env: { ...env, PG_SSL: "1" },
+            loadResources: false,
+        });
+        expect(withSsl.resolveCredentials()).toEqual({
+            user: "bw",
+            password: "secret",
+            host: "db.example.com",
+            port: 25060,
+            database: "blackwater",
+            ssl: true,
+        });
+
+        const withoutSsl = loadNectarineConfig(sslFixtureConfig, {
+            env: { ...env, PG_SSL: "0" },
+            loadResources: false,
+        });
+        expect(withoutSsl.resolveCredentials()).not.toHaveProperty("ssl");
     });
 
     it("returns null credentials when vendor env is incomplete", () => {

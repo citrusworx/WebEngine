@@ -25,6 +25,11 @@ export declare class NectarineConfig {
     /** Env key names from YAML for the active (or given) vendor. */
     getEnvKeys(vendor?: DatabaseVendor): DatabaseEnvKeys;
     /**
+     * Resolve `database.<vendor>.ssl`: a boolean, or an env var name whose
+     * truthy value enables TLS. Unknown/empty values stay off.
+     */
+    private sslEnabled;
+    /**
      * Read credential values from env using YAML-declared key names.
      * Returns null when any required value is missing (seed/fallback path).
      */

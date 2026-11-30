@@ -73,6 +73,15 @@ export class PgSql {
             host: this.credentials.host,
             port: this.credentials.port,
             database: this.credentials.database,
+            // `ssl: true` asks pg for TLS with certificate verification. Managed
+            // providers (DigitalOcean App Platform dev databases, many DBaaS)
+            // present certificates the app image does not trust, so opt-outs
+            // must be explicit at the credential layer. Enable via
+            // `database.postgres.ssl` (boolean or env var name) in
+            // nectarine.config.yaml.
+            ...(this.credentials.ssl
+                ? { ssl: { rejectUnauthorized: false } }
+                : {}),
             max: 10,
             idleTimeoutMillis: 30_000,
             connectionTimeoutMillis: 5_000,
@@ -207,5 +216,9 @@ export function requirePgCredentials(
         );
     }
 
-    return { user, password, host, port, database };
+    const resolved: DatabaseCredentials = { user, password, host, port, database };
+    if (credentials.ssl) {
+        resolved.ssl = true;
+    }
+    return resolved;
 }

@@ -154,6 +154,29 @@ describe("PgSql", () => {
         );
     });
 
+    it("passes verified-off TLS options to the pool when credentials request ssl", async () => {
+        const adapter = createPgAdapter({ ...creds, ssl: true });
+        await adapter.connect();
+        expect(Pool).toHaveBeenCalledWith(
+            expect.objectContaining({ ssl: { rejectUnauthorized: false } }),
+        );
+    });
+
+    it("omits ssl from the pool config by default", async () => {
+        const adapter = createPgAdapter(creds);
+        await adapter.connect();
+        const poolConfig = vi.mocked(Pool).mock.calls.at(-1)?.[0];
+        expect(poolConfig).not.toHaveProperty("ssl");
+    });
+
+    it("requirePgCredentials preserves only an enabled ssl flag", () => {
+        expect(requirePgCredentials({ ...creds, ssl: true })).toEqual({
+            ...creds,
+            ssl: true,
+        });
+        expect(requirePgCredentials({ ...creds, ssl: false })).toEqual(creds);
+    });
+
     it("query() runs parameterized SQL on the connected pool", async () => {
         mocks.query.mockResolvedValue({ rows: [{ id: 1 }] });
         const adapter = createPgAdapter(creds);

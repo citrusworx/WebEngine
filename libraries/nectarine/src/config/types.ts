@@ -16,6 +16,13 @@ export type DatabaseCredentials = {
     host: string;
     port: number;
     database: string;
+    /**
+     * Opt-in TLS for the database connection. Named here rather than in env so
+     * a deployment can require encryption without another secret. Managed
+     * providers (for example DigitalOcean App Platform dev databases) reject
+     * unencrypted connections.
+     */
+    ssl?: boolean;
 };
 
 /** Which YAML-declared env keys resolved, and which are still missing. */
@@ -44,6 +51,13 @@ export type NectarineAppDefinition = {
 
 export type DatabaseVendorConfig = {
     env: DatabaseEnvKeys;
+    /**
+     * Connect over TLS. Either a boolean (`true`/`false`) or the *name* of an
+     * env var whose truthy value (`1`, `true`, `yes`, `on`) enables TLS. The
+     * env-name form keeps one committed config working for a local Postgres
+     * without TLS and a managed provider that requires it.
+     */
+    ssl?: boolean | string;
 };
 
 export type NectarineConfigFile = {
