@@ -28,6 +28,7 @@ export interface ImageResource {
     description?: string;
     tags?: string[];
     status?: string;
+    error_message?: string;
 }
 /** Public distribution images for the offerings catalog. Follows pagination. */
 export declare function listPublicImages(): Promise<ImageResource[]>;
@@ -42,3 +43,12 @@ export declare function createCustomImage(schematic: string | ImageBlueprint): P
 export declare function listExistingImage(imageId: string | number): Promise<ImageResource>;
 export declare function updateImage(imageId: string | number, blueprint: Partial<ImageBlueprint>): Promise<ImageResource>;
 export declare function deleteImage(imageId: string | number): Promise<void>;
+export interface WaitForImageOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+}
+/**
+ * Poll a custom image import until `status` is `available`.
+ * An `error_message`, `deleted`, or `retired` image throws immediately.
+ */
+export declare function waitForImage(imageId: string | number, options?: WaitForImageOptions): Promise<ImageResource>;

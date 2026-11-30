@@ -150,3 +150,54 @@ export async function deleteSuppression(suppressionUuid: string): Promise<void> 
         url: `/security/settings/suppressions/${suppressionUuid}`
     });
 }
+
+export interface WaitForSecurityScanOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Poll a scan until `COMPLETED`. `FAILED`, `CSPM_NOT_ENABLED`, and
+ * `SCAN_NOT_RUN` throw with the terminal status.
+ */
+export async function waitForSecurityScan(
+    scanId: string,
+    options: WaitForSecurityScanOptions = {}
+): Promise<SecurityScan> {
+    const timeoutMs = options.timeoutMs ?? 10 * 60 * 1000;
+    const pollMs = options.pollMs ?? 5_000;
+    const deadline = Date.now() + timeoutMs;
+    const failed = new Set(["FAILED", "CSPM_NOT_ENABLED", "SCAN_NOT_RUN"]);
+    let current = await getScan(scanId);
+
+    for (;;) {
+        if (current.status === "COMPLETED") {
+            return current;
+        }
+        if (current.status && failed.has(current.status)) {
+            throw new Error(`Security scan ${scanId} ended with ${current.status}`);
+        }
+        if (Date.now() > deadline) {
+            throw new Error(
+                `Timed out waiting for security scan ${scanId} (last status: ${current.status ?? "unknown"})`
+            );
+        }
+        await sleep(pollMs);
+        current = await getScan(scanId);
+    }
+}
+
+/** Start a scan and wait for its terminal state. */
+export async function runSecurityScanAndWait(
+    options: WaitForSecurityScanOptions = {}
+): Promise<SecurityScan> {
+    const scan = await createScan();
+    if (!scan.id) {
+        throw new Error("Security scan did not return an id");
+    }
+    return waitForSecurityScan(scan.id, options);
+}

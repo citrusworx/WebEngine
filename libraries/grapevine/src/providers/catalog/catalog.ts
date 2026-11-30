@@ -227,7 +227,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: false,
             auth_env: DO_TOKEN,
-            notes: "Custom image CRUD and image list/get. Public distribution images are what grape offerings lists. Not created from grape YAML."
+            notes: "Custom image CRUD and image list/get; waitForImage polls an import until available. Public distribution images are what grape offerings lists. Not created from grape YAML."
         },
         {
             id: "snapshots",
@@ -236,7 +236,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "delete"],
             grape_yaml_apply: false,
             auth_env: DO_TOKEN,
-            notes: "Account snapshot list/get/delete (droplet and volume). Droplet-scoped listSnapshots remains on the droplet helpers. Creating a droplet snapshot is not implemented. Volume snapshot create is volume_snapshots."
+            notes: "Account snapshot list/get/delete (droplet and volume). Droplet-scoped listSnapshots remains on the droplet helpers. createDropletSnapshot and waitForDropletAction cover droplet snapshot creation. Volume snapshot create is volume_snapshots."
         },
         {
             id: "account",
@@ -326,7 +326,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: false,
             auth_env: DO_TOKEN,
-            notes: "Insight scan, settings, and suppression helpers. Not a grape YAML resource and not part of apply."
+            notes: "Insight scan, settings, and suppression helpers; waitForSecurityScan and runSecurityScanAndWait poll a scan. Not a grape YAML resource and not part of apply."
         },
         {
             id: "functions",

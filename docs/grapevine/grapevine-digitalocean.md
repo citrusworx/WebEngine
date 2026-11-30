@@ -161,8 +161,8 @@ Programmatic SDK-style helpers exist beyond the create loops:
 |---|---|---|
 | Droplet extras | backups, snapshots, firewalls-on-droplet, nuke | no (create yes) |
 | VPC extras | peering, members, update, delete | no (create yes) |
-| Images | `createCustomImage`, `listAllImages` | no |
-| Security (Insight) | scans, settings, suppressions | no |
+| Images | `createCustomImage`, `listAllImages`, `waitForImage` | no; YAML does not import images |
+| Security (Insight) | scans, settings, suppressions, `waitForSecurityScan` | no |
 | Deploy log | `getDropletActions`, `logDropletActions` | no |
 | Full CRUD | list/get/update/delete on most resources | no |
 
@@ -240,7 +240,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Volume attach day-2 / resize | `attachVolume`, `detachVolume`, and `resizeVolume` are wrapped. Apply does not detach, and destroy does not detach first. |
 | Reserved IP day-2 | Assign/unassign actions exist and are used by apply/destroy. Rename and region moves are not wrapped. |
 | Project resource assignment | Not wrapped. |
-| Droplet resize, rename, snapshot actions | Not wrapped. |
+| Droplet resize, rename, snapshot actions | Resize/rename are not wrapped. `createDropletSnapshot` and `waitForDropletAction` cover snapshot creation. |
 | Database users, pools, replicas | Cluster lifecycle only. A second apply refuses a duplicate database name. |
 | Billing payments / invoice PDF | Invoice PDF, CSV, summary, and billing history are wrapped. Payment methods are not exposed by the public API. A token without billing scope returns `billing.error`. |
 | Object upload / static sync | `putSpaceObject` / `listSpaceObjects` / `deleteSpaceObject` exist; `grape apply` still does not upload or build `dist/`. |

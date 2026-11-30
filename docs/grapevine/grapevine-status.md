@@ -56,7 +56,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). A droplet `volumes: [name]` resolves same-apply volume ids; day-two volume and DOKS helpers exist outside apply. |
 | Reserved IPs / registry / account | Emerging | Reserved IPs are YAML via `resources.reserved_ips`, identified by explicit `ip` or by the droplet they are assigned to. Registry is list/get/create/delete plus repository and garbage-collection helpers. Account summary omits the token. |
 | Billing | Early | Balance, invoice list/preview, invoice PDF/CSV/summary, and billing history. Payment methods are not in the public API. A missing billing scope is `billing.error`, not a failed inventory. |
-| Images / Insight security | Early | Exported, not applied. |
+| Images / Insight security | Early | Exported, not applied. `waitForImage`, `waitForSecurityScan`, and `runSecurityScanAndWait` cover the async side. |
 | `generate: true` SSH | Emerging | Writes OpenSSH private key to `.grape/ssh/<name>` (or `private_key_path`); apply reports the path. |
 | Docs as product surface | Emerging to Stable | Tutorial, topics, patterns, anti-patterns now exist next to the API. |
 | Idempotent apply / state | Emerging | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs; adoption lists paginate. Firewall rules and explicitly declared attachments reconcile in place. One DNS record per type/name is updated, multiple is an error. No state file. Databases, apps, load balancers, and alert policies are create-only and refuse a duplicate name. |
@@ -100,9 +100,9 @@ The feature is more of a direction than a hardened part of the runtime.
 | Account / billing | `account/account.ts`, `billing/billing.ts` | no |
 | Offerings | `offerings/offerings.ts` | no (read-only CLI) |
 | Metrics / uptime | `monitoring/metrics.ts`, `monitoring/uptime.ts` | alerts yes; metrics and uptime checks no |
-| Snapshots | `snapshots/snapshots.ts` | no (list/get/delete) |
+| Snapshots | `snapshots/snapshots.ts` | no (list/get/delete + droplet snapshot create/wait) |
 | Provider catalog | `providers/catalog/catalog.ts` | n/a |
-| Security (Insight) | `security/security.ts` | no |
+| Security (Insight) | `security/security.ts` | no (scan/settings/suppression + wait) |
 | Droplet actions log | `deploy/deployment-log.ts` | no |
 | `cleanPayload` / `parseYAML` | utilities | internally |
 | Tests | `*.test.ts` + Vitest | CLI, schema, apply, several providers |

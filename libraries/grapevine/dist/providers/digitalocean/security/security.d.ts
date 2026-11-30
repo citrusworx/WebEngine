@@ -66,3 +66,14 @@ export declare function createScanRule(resource: string): Promise<void>;
 export declare function createSuppression(request: CreateSuppressionRequest): Promise<SecuritySettings>;
 export declare function updatePlan(request: UpdatePlanRequest): Promise<UpdatePlanRequest>;
 export declare function deleteSuppression(suppressionUuid: string): Promise<void>;
+export interface WaitForSecurityScanOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+}
+/**
+ * Poll a scan until `COMPLETED`. `FAILED`, `CSPM_NOT_ENABLED`, and
+ * `SCAN_NOT_RUN` throw with the terminal status.
+ */
+export declare function waitForSecurityScan(scanId: string, options?: WaitForSecurityScanOptions): Promise<SecurityScan>;
+/** Start a scan and wait for its terminal state. */
+export declare function runSecurityScanAndWait(options?: WaitForSecurityScanOptions): Promise<SecurityScan>;

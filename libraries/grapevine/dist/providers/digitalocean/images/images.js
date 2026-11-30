@@ -48,4 +48,34 @@ export async function deleteImage(imageId) {
         url: `/images/${imageId}`
     });
 }
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+/**
+ * Poll a custom image import until `status` is `available`.
+ * An `error_message`, `deleted`, or `retired` image throws immediately.
+ */
+export async function waitForImage(imageId, options = {}) {
+    const timeoutMs = options.timeoutMs ?? 10 * 60 * 1000;
+    const pollMs = options.pollMs ?? 5_000;
+    const deadline = Date.now() + timeoutMs;
+    let current = await listExistingImage(imageId);
+    for (;;) {
+        const status = current.status?.toLowerCase();
+        if (status === "available") {
+            return current;
+        }
+        if (current.error_message?.trim()) {
+            throw new Error(`Image ${imageId} import failed: ${current.error_message.trim()}`);
+        }
+        if (status === "deleted" || status === "retired") {
+            throw new Error(`Image ${imageId} is ${current.status}, not available`);
+        }
+        if (Date.now() > deadline) {
+            throw new Error(`Timed out waiting for image ${imageId} to become available (last status: ${current.status ?? "unknown"})`);
+        }
+        await sleep(pollMs);
+        current = await listExistingImage(imageId);
+    }
+}
 //# sourceMappingURL=images.js.map

@@ -34,6 +34,7 @@ export interface ImageResource {
     description?: string;
     tags?: string[];
     status?: string;
+    error_message?: string;
 }
 
 /** Public distribution images for the offerings catalog. Follows pagination. */
@@ -93,4 +94,47 @@ export async function deleteImage(imageId: string | number): Promise<void> {
         method: "DELETE",
         url: `/images/${imageId}`
     });
+}
+
+export interface WaitForImageOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Poll a custom image import until `status` is `available`.
+ * An `error_message`, `deleted`, or `retired` image throws immediately.
+ */
+export async function waitForImage(
+    imageId: string | number,
+    options: WaitForImageOptions = {}
+): Promise<ImageResource> {
+    const timeoutMs = options.timeoutMs ?? 10 * 60 * 1000;
+    const pollMs = options.pollMs ?? 5_000;
+    const deadline = Date.now() + timeoutMs;
+    let current = await listExistingImage(imageId);
+
+    for (;;) {
+        const status = current.status?.toLowerCase();
+        if (status === "available") {
+            return current;
+        }
+        if (current.error_message?.trim()) {
+            throw new Error(`Image ${imageId} import failed: ${current.error_message.trim()}`);
+        }
+        if (status === "deleted" || status === "retired") {
+            throw new Error(`Image ${imageId} is ${current.status}, not available`);
+        }
+        if (Date.now() > deadline) {
+            throw new Error(
+                `Timed out waiting for image ${imageId} to become available (last status: ${current.status ?? "unknown"})`
+            );
+        }
+        await sleep(pollMs);
+        current = await listExistingImage(imageId);
+    }
 }
