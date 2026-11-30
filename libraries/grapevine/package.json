@@ -30,7 +30,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:ui": "vitest --ui",
-        "test:live": "vitest run --config vitest.live.config.ts"
+        "test:live": "vitest run --config vitest.live.config.ts",
+        "test:live:providers": "vitest run --config vitest.live.providers.config.ts"
     },
     "dependencies": {
         "@citrusworx/types": "^0.2.0",

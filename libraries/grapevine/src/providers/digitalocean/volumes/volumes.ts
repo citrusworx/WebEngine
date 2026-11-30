@@ -178,6 +178,43 @@ export async function listVolumeActions(volumeId: string): Promise<VolumeAction[
     return response.actions ?? [];
 }
 
+export interface WaitForVolumeActionOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Poll a volume action until `completed`; `errored` throws. */
+export async function waitForVolumeAction(
+    volumeId: string,
+    actionId: number,
+    options: WaitForVolumeActionOptions = {}
+): Promise<VolumeAction> {
+    const timeoutMs = options.timeoutMs ?? 10 * 60 * 1000;
+    const pollMs = options.pollMs ?? 5_000;
+    const deadline = Date.now() + timeoutMs;
+    let current = await getVolumeAction(volumeId, actionId);
+
+    for (;;) {
+        if (current.status === "completed") {
+            return current;
+        }
+        if (current.status === "errored") {
+            throw new Error(`Volume action ${actionId} errored`);
+        }
+        if (Date.now() > deadline) {
+            throw new Error(
+                `Timed out waiting for volume action ${actionId} (last status: ${current.status ?? "unknown"})`
+            );
+        }
+        await sleep(pollMs);
+        current = await getVolumeAction(volumeId, actionId);
+    }
+}
+
 export async function listVolumeSnapshots(volumeId: string): Promise<VolumeSnapshot[]> {
     return doList<VolumeSnapshot>(`/volumes/${volumeId}/snapshots`, "snapshots");
 }

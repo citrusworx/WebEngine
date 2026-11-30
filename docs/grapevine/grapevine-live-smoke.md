@@ -10,6 +10,23 @@ Source: `libraries/grapevine/src/live/smoke.live.test.ts`.
 
 It verifies request/response shape, not live acceptance. Use the live smoke test below when a change needs a real account.
 
+## Provider live contract (opt-in)
+
+`libraries/grapevine/src/live/providers.live.test.ts` is a separate opt-in harness for the newer provider paths. It creates and destroys real resources and runs with:
+
+```bash
+GRAPEVINE_LIVE=1 DO_TOKEN=dop_v1_... \
+yarn workspace @citrusworx/grapevine test:live:providers
+```
+
+Modules:
+
+- Volume resize, attach, and detach on a small droplet.
+- Functions namespace plus an access key (create/list/update/delete). Functions defaults to `nyc1`; override with `GRAPEVINE_LIVE_FUNCTIONS_REGION`.
+- Container registry create/list/delete when `GRAPEVINE_LIVE_REGISTRY=1`.
+
+Set `GRAPEVINE_LIVE_VOLUME=0` to skip the volume module. Spaces/CDN (needs Spaces keys), DOKS (cost/time), and custom image import are not in this harness.
+
 ## What it creates
 
 One uniquely named stack in a sandbox region:

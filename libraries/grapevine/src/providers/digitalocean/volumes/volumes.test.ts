@@ -5,7 +5,8 @@ import {
     detachVolume,
     getVolumeAction,
     listVolumeActions,
-    resizeVolume
+    resizeVolume,
+    waitForVolumeAction
 } from "./volumes.js";
 
 vi.mock("../client.js", () => ({
@@ -93,5 +94,19 @@ describe("digitalocean volume day-two", () => {
 
         mockedRequest.mockResolvedValueOnce({});
         await expect(listVolumeActions("vol-1")).resolves.toEqual([]);
+    });
+
+    it("waits for an action to complete and throws on errored", async () => {
+        mockedRequest
+            .mockResolvedValueOnce({ action: action({ id: 8, status: "in-progress" }) })
+            .mockResolvedValueOnce({ action: action({ id: 8, status: "completed" }) });
+        await expect(waitForVolumeAction("vol-1", 8, { pollMs: 0 })).resolves.toMatchObject({
+            status: "completed"
+        });
+
+        mockedRequest.mockResolvedValueOnce({ action: action({ id: 9, status: "errored" }) });
+        await expect(waitForVolumeAction("vol-1", 9, { pollMs: 0 })).rejects.toThrow(
+            /Volume action 9 errored/
+        );
     });
 });

@@ -70,6 +70,12 @@ export declare function detachVolume(volumeId: string, dropletId?: number, optio
 export declare function resizeVolume(volumeId: string, sizeGigabytes: number, options?: VolumeResizeOptions): Promise<VolumeAction>;
 export declare function getVolumeAction(volumeId: string, actionId: number): Promise<VolumeAction>;
 export declare function listVolumeActions(volumeId: string): Promise<VolumeAction[]>;
+export interface WaitForVolumeActionOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+}
+/** Poll a volume action until `completed`; `errored` throws. */
+export declare function waitForVolumeAction(volumeId: string, actionId: number, options?: WaitForVolumeActionOptions): Promise<VolumeAction>;
 export declare function listVolumeSnapshots(volumeId: string): Promise<VolumeSnapshot[]>;
 export declare function createVolumeSnapshot(volumeId: string, name: string, tags?: string[]): Promise<VolumeSnapshot>;
 export declare function getVolumeSnapshot(snapshotId: string): Promise<VolumeSnapshot>;
