@@ -8,6 +8,7 @@ import { listReservedIps } from "../providers/digitalocean/reserved-ips/reserved
 import { listAccountSnapshots } from "../providers/digitalocean/snapshots/snapshots.js";
 import { listUptimeChecks } from "../providers/digitalocean/monitoring/uptime.js";
 import { listVolumes } from "../providers/digitalocean/volumes/volumes.js";
+import { listPrivateImages } from "../providers/digitalocean/images/images.js";
 import { listApps } from "../providers/digitalocean/apps/apps.js";
 import { listAllDroplets } from "../providers/digitalocean/droplet/droplet.js";
 import { listAllFirewalls } from "../providers/digitalocean/firewall/firewall.js";
@@ -32,6 +33,7 @@ export function emptyLiveInventory(partial = {}) {
         apps: [],
         alert_policies: [],
         tags: [],
+        images: [],
         databases: [],
         spaces: [],
         cdn: [],
@@ -72,7 +74,7 @@ async function capture(task) {
 export async function fetchLiveInventory(credentials) {
     resolveDoToken(credentials);
     const spacesListed = spacesCredentialsAreSet();
-    const [droplets, vpcs, firewalls, domains, load_balancers, ssh_keys, apps, alert_policies, tags, databases, cdn, certificates, spaces, account, projects, volumes, reserved_ips, kubernetes_clusters, snapshots, uptime_checks, balanceResult, invoiceResult] = await Promise.all([
+    const [droplets, vpcs, firewalls, domains, load_balancers, ssh_keys, apps, alert_policies, tags, images, databases, cdn, certificates, spaces, account, projects, volumes, reserved_ips, kubernetes_clusters, snapshots, uptime_checks, balanceResult, invoiceResult] = await Promise.all([
         listAllDroplets(),
         listAllVPCs(),
         listAllFirewalls(),
@@ -82,6 +84,7 @@ export async function fetchLiveInventory(credentials) {
         listApps(),
         listAlertPolicies(),
         listAllTags(),
+        listPrivateImages(),
         listDatabases(),
         listCdnEndpoints(),
         listCertificates(),
@@ -119,6 +122,7 @@ export async function fetchLiveInventory(credentials) {
         apps,
         alert_policies,
         tags,
+        images,
         databases,
         spaces,
         cdn,

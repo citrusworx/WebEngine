@@ -111,6 +111,26 @@ vi.mock("../providers/digitalocean/apps/apps.js", () => ({
     listApps: vi.fn(async () => [])
 }));
 
+vi.mock("../providers/digitalocean/images/images.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../providers/digitalocean/images/images.js")>();
+    return {
+        ...actual,
+        listPrivateImages: vi.fn(async () => []),
+        createCustomImage: vi.fn(
+            async (spec: { name: string }) => ({
+                id: 500,
+                name: spec.name,
+                status: "available"
+            })
+        ),
+        waitForImage: vi.fn(async (id: number) => ({
+            id,
+            name: "base",
+            status: "available"
+        }))
+    };
+});
+
 vi.mock("../providers/digitalocean/spaces/spaces.js", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../providers/digitalocean/spaces/spaces.js")>();
     return {
@@ -2026,5 +2046,58 @@ describe("apply grape config", () => {
         expect(getSpaceAcl).not.toHaveBeenCalled();
         expect(putSpaceAcl).not.toHaveBeenCalled();
         expect(result.spaces[0]).toMatchObject({ name: "site" });
+    });
+
+    it("imports a custom image and resolves its name on a droplet", async () => {
+        const { createCustomImage, listPrivateImages } = await import(
+            "../providers/digitalocean/images/images.js"
+        );
+        const { createDroplet } = await import("../providers/digitalocean/droplet/droplet.js");
+        vi.mocked(listPrivateImages).mockResolvedValueOnce([]);
+        vi.mocked(createCustomImage).mockResolvedValueOnce({
+            id: 500,
+            name: "base",
+            status: "available"
+        });
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    images: [{ name: "base", url: "https://example.com/base.img" }],
+                    droplets: [{ name: "web-01", size: "s-1vcpu-1gb", image: "base" }]
+                }
+            })
+        );
+
+        expect(createCustomImage).toHaveBeenCalledWith(
+            expect.objectContaining({ name: "base", region: "nyc3", url: "https://example.com/base.img" })
+        );
+        expect(createDroplet).toHaveBeenCalledWith(expect.objectContaining({ image: 500 }));
+        expect(result.images[0]).toMatchObject({ id: 500, name: "base" });
+    });
+
+    it("adopts an existing image by name", async () => {
+        const { createCustomImage, listPrivateImages } = await import(
+            "../providers/digitalocean/images/images.js"
+        );
+        vi.mocked(listPrivateImages).mockResolvedValueOnce([
+            { id: 7, name: "base", status: "available" }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    images: [{ name: "base", url: "https://example.com/base.img" }]
+                }
+            })
+        );
+
+        expect(createCustomImage).not.toHaveBeenCalled();
+        expect(result.images[0]).toMatchObject({ id: 7, name: "base" });
+        expect(result.warnings).toContainEqual(expect.stringMatching(/Adopting existing image "base"/));
     });
 });

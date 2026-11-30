@@ -10,6 +10,7 @@ export const RESOURCE_KINDS = [
     "ssh_keys",
     "vpcs",
     "databases",
+    "images",
     "droplets",
     "firewalls",
     "domains",
@@ -33,6 +34,7 @@ export type PlannedKind =
     | "ssh_key"
     | "vpc"
     | "database"
+    | "image"
     | "droplet"
     | "firewall"
     | "domain"
@@ -72,6 +74,7 @@ export function emptyCounts(): ResourceCounts {
         ssh_keys: 0,
         vpcs: 0,
         databases: 0,
+        images: 0,
         droplets: 0,
         firewalls: 0,
         domains: 0,
@@ -95,6 +98,7 @@ export function countResources(resources: GrapeResources, stackCount = 0): Resou
         ssh_keys: resources.ssh_keys?.length ?? 0,
         vpcs: resources.vpcs?.length ?? 0,
         databases: resources.databases?.length ?? 0,
+        images: resources.images?.length ?? 0,
         droplets: resources.droplets?.length ?? 0,
         firewalls: resources.firewalls?.length ?? 0,
         domains: resources.domains?.length ?? 0,
@@ -175,6 +179,18 @@ export function planGrapeConfig(config: GrapeConfig, options: GrapeRunOptions = 
                 ["size", database.size],
                 ["vpc", database.vpc],
                 ["wait", database.wait === false ? "false" : "true"]
+            ])
+        });
+    }
+
+    for (const image of resources.images ?? []) {
+        planned.push({
+            kind: "image",
+            name: image.name,
+            detail: detail([
+                ["region", image.region ?? config.region],
+                ["url", image.url],
+                ["distribution", image.distribution]
             ])
         });
     }

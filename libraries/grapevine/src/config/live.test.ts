@@ -29,6 +29,9 @@ vi.mock("../providers/digitalocean/monitoring/monitoring.js", () => ({
 vi.mock("../providers/digitalocean/tags/tags.js", () => ({
     listAllTags: vi.fn(async () => [])
 }));
+vi.mock("../providers/digitalocean/images/images.js", () => ({
+    listPrivateImages: vi.fn(async () => [])
+}));
 vi.mock("../providers/digitalocean/databases/databases.js", () => ({
     listDatabases: vi.fn(async () => [])
 }));

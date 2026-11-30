@@ -1,6 +1,6 @@
 import type { GrapeConfig } from "./schema.js";
 import { type LiveInventory } from "./live.js";
-export declare const DESTROY_ORDER: readonly ["cdn", "app", "alert_policy", "load_balancer", "certificate", "firewall", "domain", "reserved_ip", "droplet", "kubernetes", "volume", "database", "space", "ssh_key", "vpc", "project", "tag"];
+export declare const DESTROY_ORDER: readonly ["cdn", "app", "alert_policy", "load_balancer", "certificate", "firewall", "domain", "reserved_ip", "droplet", "image", "kubernetes", "volume", "database", "space", "ssh_key", "vpc", "project", "tag"];
 export type DestroyKind = (typeof DESTROY_ORDER)[number];
 export interface DestroyTarget {
     kind: DestroyKind;

@@ -5,6 +5,7 @@ import { validateGrapeConfig } from "./schema.js";
 function inventory(partial: Partial<DiffInventory> = {}): DiffInventory {
     return {
         tags: [],
+        images: [],
         ssh_keys: [],
         vpcs: [],
         droplets: [],

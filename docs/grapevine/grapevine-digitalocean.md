@@ -50,8 +50,9 @@ These DigitalOcean products have both HTTP helpers **and** a loop in `applyGrape
 | Spaces | `resources.spaces` | `createSpace` | S3 `PUT /` on `{bucket}.{region}.digitaloceanspaces.com` |
 | Certificates | `resources.certificates` | `createCertificate` | `POST /certificates` |
 | CDN endpoints | `resources.cdn` | `createCdnEndpoint` | `POST /cdn/endpoints` |
+| Images | `resources.images` | `createCustomImage`, `waitForImage` | `POST /images`, `GET /images/{id}` |
 
-That is the apply surface. The container registry, uptime checks, metrics, images, and snapshots have clients and show up in the catalog, but YAML will not provision them. If a product is not in this table, `applyGrapeConfig` does not create it.
+That is the apply surface. The container registry, uptime checks, metrics, and snapshots have clients and show up in the catalog, but YAML will not provision them. If a product is not in this table, `applyGrapeConfig` does not create it.
 
 Spaces bucket calls do **not** use `DO_TOKEN`. They use a Spaces key pair (`DO_SPACES_ACCESS_KEY_ID` and `DO_SPACES_SECRET_ACCESS_KEY`, or `credentials.spaces_access_key_env` / `spaces_secret_key_env`) and AWS Signature Version 4. The key needs DigitalOcean's **All (Buckets and Objects)** permission to create, list, and delete buckets. CDN and certificates use the API token.
 
@@ -161,7 +162,7 @@ Programmatic SDK-style helpers exist beyond the create loops:
 |---|---|---|
 | Droplet extras | backups, snapshots, firewalls-on-droplet, nuke | no (create yes) |
 | VPC extras | peering, members, update, delete | no (create yes) |
-| Images | `createCustomImage`, `listAllImages`, `waitForImage` | no; YAML does not import images |
+| Images | `createCustomImage`, `listAllImages`, `waitForImage` | yes (`resources.images`) |
 | Security (Insight) | scans, settings, suppressions, `waitForSecurityScan` | no |
 | Deploy log | `getDropletActions`, `logDropletActions` | no |
 | Full CRUD | list/get/update/delete on most resources | no |

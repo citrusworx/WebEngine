@@ -8,6 +8,11 @@ export interface AppliedSSHKey extends SSHKeyResource {
     /** Absolute path of a generated private key. Never contains key material. */
     private_key_path?: string;
 }
+export interface AppliedImage {
+    id: number;
+    name: string;
+    status?: string;
+}
 export interface AppliedDatabase {
     id: string;
     name: string;
@@ -48,6 +53,7 @@ export interface AppliedStack {
 }
 export interface ApplyResult {
     tags: string[];
+    images: AppliedImage[];
     ssh_keys: AppliedSSHKey[];
     vpcs: VPCResponse[];
     databases: AppliedDatabase[];

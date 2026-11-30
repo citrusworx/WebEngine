@@ -1,6 +1,7 @@
 import { normalizeResources, unwrapDropletEntry } from "./apply.js";
 import { deleteApp } from "../providers/digitalocean/apps/apps.js";
 import { deleteDroplet } from "../providers/digitalocean/droplet/droplet.js";
+import { deleteImage } from "../providers/digitalocean/images/images.js";
 import { deleteFirewall } from "../providers/digitalocean/firewall/firewall.js";
 import { deleteAlertPolicy } from "../providers/digitalocean/monitoring/monitoring.js";
 import { deleteDomain } from "../providers/digitalocean/networking/domains.js";
@@ -27,6 +28,7 @@ export const DESTROY_ORDER = [
     "domain",
     "reserved_ip",
     "droplet",
+    "image",
     "kubernetes",
     "volume",
     "database",
@@ -189,6 +191,12 @@ export function planDestroy(inventory, options) {
             const match = uniqueMatch(inventory.droplets, droplet.name, (item) => item.name, "droplet", skipped);
             if (match?.id !== undefined) {
                 addUniqueTarget(targets, skipped, { kind: "droplet", name: match.name, id: match.id });
+            }
+        }
+        for (const image of resources.images ?? []) {
+            const match = uniqueMatch(inventory.images, image.name, (item) => item.name, "image", skipped);
+            if (match) {
+                addUniqueTarget(targets, skipped, { kind: "image", name: match.name, id: match.id });
             }
         }
         for (const reserved of resources.reserved_ips ?? []) {
@@ -402,6 +410,9 @@ async function runDelete(target) {
             return;
         case "droplet":
             await deleteDroplet(Number(target.id));
+            return;
+        case "image":
+            await deleteImage(Number(target.id));
             return;
         case "reserved_ip":
             if (target.assigned) {

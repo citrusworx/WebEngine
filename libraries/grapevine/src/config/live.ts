@@ -9,6 +9,7 @@ import { listReservedIps, type ReservedIp } from "../providers/digitalocean/rese
 import { listAccountSnapshots, type AccountSnapshot } from "../providers/digitalocean/snapshots/snapshots.js";
 import { listUptimeChecks, type UptimeCheck } from "../providers/digitalocean/monitoring/uptime.js";
 import { listVolumes, type Volume } from "../providers/digitalocean/volumes/volumes.js";
+import { listPrivateImages, type ImageResource } from "../providers/digitalocean/images/images.js";
 import { listApps, type AppResource } from "../providers/digitalocean/apps/apps.js";
 import {
     listAllDroplets,
@@ -51,6 +52,7 @@ export interface LiveInventory {
     apps: AppResource[];
     alert_policies: AlertPolicy[];
     tags: Tag[];
+    images: ImageResource[];
     databases: DatabaseResource[];
     spaces: SpaceBucket[];
     cdn: CdnEndpoint[];
@@ -82,6 +84,7 @@ export function emptyLiveInventory(partial: Partial<LiveInventory> = {}): LiveIn
         apps: [],
         alert_policies: [],
         tags: [],
+        images: [],
         databases: [],
         spaces: [],
         cdn: [],
@@ -136,6 +139,7 @@ export async function fetchLiveInventory(
         apps,
         alert_policies,
         tags,
+        images,
         databases,
         cdn,
         certificates,
@@ -159,6 +163,7 @@ export async function fetchLiveInventory(
         listApps(),
         listAlertPolicies(),
         listAllTags(),
+        listPrivateImages(),
         listDatabases(),
         listCdnEndpoints(),
         listCertificates(),
@@ -198,6 +203,7 @@ export async function fetchLiveInventory(
         apps,
         alert_policies,
         tags,
+        images,
         databases,
         spaces,
         cdn,

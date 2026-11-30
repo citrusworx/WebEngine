@@ -171,8 +171,17 @@ const spaceNameSchema = z
     .refine((name) => !name.includes("..") && !name.includes(".-") && !name.includes("-."), {
     message: "Space names cannot contain consecutive dots or mixed dot/hyphen"
 });
-export const spaceResourceSchema = z.object({
-    name: spaceNameSchema,
+export const imageResourceSchema = z.object({
+    name: z.string().min(1),
+    url: z.string().min(1),
+    region: z.string().min(1).optional(),
+    distribution: z.string().min(1).optional(),
+    description: z.string().optional(),
+    tags: z.array(z.string()).optional(),
+    /** Poll the import until `available`. Defaults true. */
+    wait: z.boolean().optional()
+});
+export const spaceResourceSchema = z.object({ name: spaceNameSchema,
     region: z.string().min(1).optional(),
     /** Canned ACL sent as `x-amz-acl` on create; re-applied when it differs. Omitted preserves the live ACL. */
     acl: z.enum(["private", "public-read"]).optional()
@@ -386,6 +395,7 @@ export const resourcesSchema = z.object({
     certificates: z.array(certificateResourceSchema).optional(),
     cdn: z.array(cdnResourceSchema).optional(),
     projects: z.array(projectResourceSchema).optional(),
+    images: z.array(imageResourceSchema).optional(),
     volumes: z.array(volumeResourceSchema).optional(),
     kubernetes_clusters: z.array(kubernetesClusterResourceSchema).optional(),
     reserved_ips: z.array(reservedIpResourceSchema).optional()

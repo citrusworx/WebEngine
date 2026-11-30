@@ -16,14 +16,14 @@ config (already validated)
  (validation already rejected loose `services`, `monitoring`, `networking.ssl`/`cdn`)
         │
  tags → projects → ssh_keys → vpcs → volumes → kubernetes
-      → databases → droplets (+ stack user_data) → reserved_ips
+      → images → databases → droplets (+ stack user_data) → reserved_ips
       → firewalls → domains → load_balancers → alert_policies → apps
       → spaces → certificates → cdn
         │
  return ApplyResult
 ```
 
-Most loops are **create**. Tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes (unique name in the region), Kubernetes clusters, and reserved IPs also adopt an existing identity and skip create. Adoption lists use `doList`, so they follow `links.pages.next` across the whole account. Domains reconcile one live record per type/name: create when none exists, update the sole match, and error when several match. A declared Space ACL and a declared CDN TTL/custom domain/certificate reconcile in place. Adopting a cluster does not reconcile node pools, and other adopted resources are not updated: droplet size and volume size are unchanged. There is no state file and no rollback.
+Most loops are **create**. Tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, images, volumes (unique name in the region), Kubernetes clusters, and reserved IPs also adopt an existing identity and skip create. Adoption lists use `doList`, so they follow `links.pages.next` across the whole account. Domains reconcile one live record per type/name: create when none exists, update the sole match, and error when several match. A declared Space ACL and a declared CDN TTL/custom domain/certificate reconcile in place. Adopting a cluster does not reconcile node pools, and other adopted resources are not updated: droplet size and volume size are unchanged. There is no state file and no rollback.
 
 ## 0. Preconditions
 
@@ -95,6 +95,17 @@ If DigitalOcean returns a different name than you sent, the map key is whatever 
 ### Volumes
 
 `listVolumes` is fetched once, and each entry adopts a unique `name` in its region or calls `createVolume`. The created or adopted id is stored in `volumeIds` under the volume name. Apply does not run day-two actions; the provider exposes `resizeVolume`, `attachVolume`, and `detachVolume` for that.
+
+### Images
+
+For each `resources.images` entry:
+
+1. Resolve `region` from the image or `config.region`; missing region throws.
+2. List private images and adopt a unique `name`.
+3. Otherwise `createCustomImage` (`POST /images`) with `name`, `url`, `region`, and optional `distribution` / `description` / `tags`.
+4. Unless `wait: false`, poll `GET /images/:id` until `status` is `available`; `error_message`, `deleted`, and `retired` throw.
+
+A droplet `image:` string that matches a declared image name is replaced with the created/adopted image id. The result records `images: Array<{ id, name, status }>`.
 
 ### Databases
 
@@ -228,7 +239,7 @@ The CLI prints this as JSON after `Applied grape config`. `grape destroy -c` can
 
 | Expectation | Reality |
 |---|---|
-| Full idempotent apply | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs. One live DNS record per type/name is updated in place; multiple is an error. Space ACL and CDN TTL/custom domain/certificate reconcile. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Other adopted resources are not updated |
+| Full idempotent apply | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, images, volumes, clusters, and reserved IPs. One live DNS record per type/name is updated in place; multiple is an error. Space ACL and CDN TTL/custom domain/certificate reconcile. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Other adopted resources are not updated |
 | Update an existing droplet | No PUT in this function |
 | Empty a Space, then delete it | Destroy deletes an empty bucket only |
 | Rollback | Partial failure leaves earlier creates |

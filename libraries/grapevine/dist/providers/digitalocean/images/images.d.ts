@@ -32,6 +32,8 @@ export interface ImageResource {
 }
 /** Public distribution images for the offerings catalog. Follows pagination. */
 export declare function listPublicImages(): Promise<ImageResource[]>;
+/** Private images on the account, including custom imports and snapshots. */
+export declare function listPrivateImages(): Promise<ImageResource[]>;
 export declare function listAllImages(query?: {
     type?: string;
     private?: boolean;

@@ -4,6 +4,7 @@ import { listCdnEndpoints, resolveCdnOrigin } from "../providers/digitalocean/cd
 import { listDatabases } from "../providers/digitalocean/databases/databases.js";
 import { listAllDroplets } from "../providers/digitalocean/droplet/droplet.js";
 import { listAllFirewalls } from "../providers/digitalocean/firewall/firewall.js";
+import { listPrivateImages } from "../providers/digitalocean/images/images.js";
 import { listKubernetesClusters } from "../providers/digitalocean/kubernetes/kubernetes.js";
 import { listAlertPolicies } from "../providers/digitalocean/monitoring/monitoring.js";
 import { listAllDomainRecords, listAllDomains } from "../providers/digitalocean/networking/domains.js";
@@ -93,6 +94,9 @@ export function compareGrapeConfig(config, inventory) {
     }
     for (const key of resources.ssh_keys ?? []) {
         adoptOrCreate("ssh_key", key.name, inventory.ssh_keys);
+    }
+    for (const image of resources.images ?? []) {
+        adoptOrCreate("image", image.name, inventory.images);
     }
     for (const vpc of resources.vpcs ?? []) {
         const region = vpc.region ?? config.region ?? "";
@@ -344,8 +348,9 @@ export async function fetchDiffInventory(config) {
         secretKeyEnv: config.credentials?.spaces_secret_key_env
     };
     const spaceListRegion = resources.spaces?.[0]?.region ?? config.region ?? "nyc3";
-    const [tags, sshKeys, vpcs, droplets, firewalls, domains, loadBalancers, alertPolicies, apps, databases, spaces, certificates, cdn, projects, volumes, clusters, reservedIps] = await Promise.all([
+    const [tags, images, sshKeys, vpcs, droplets, firewalls, domains, loadBalancers, alertPolicies, apps, databases, spaces, certificates, cdn, projects, volumes, clusters, reservedIps] = await Promise.all([
         count(resources.tags) ? listAllTags() : [],
+        count(resources.images) ? listPrivateImages() : [],
         count(resources.ssh_keys) ? listSSHKeys() : [],
         count(resources.vpcs) ? listAllVPCs() : [],
         count(resources.droplets) ? listAllDroplets() : [],
@@ -382,6 +387,7 @@ export async function fetchDiffInventory(config) {
     }
     return {
         tags,
+        images,
         ssh_keys: sshKeys,
         vpcs,
         droplets,

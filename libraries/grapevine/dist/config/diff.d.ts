@@ -4,6 +4,7 @@ import { type CdnEndpoint } from "../providers/digitalocean/cdn/cdn.js";
 import { type DatabaseResource } from "../providers/digitalocean/databases/databases.js";
 import { type DropletResource } from "../providers/digitalocean/droplet/droplet.js";
 import { type FireWallResponse } from "../providers/digitalocean/firewall/firewall.js";
+import { type ImageResource } from "../providers/digitalocean/images/images.js";
 import { type KubernetesCluster } from "../providers/digitalocean/kubernetes/kubernetes.js";
 import { type AlertPolicy } from "../providers/digitalocean/monitoring/monitoring.js";
 import { type Domain, type DomainRecord } from "../providers/digitalocean/networking/domains.js";
@@ -34,6 +35,7 @@ export interface GrapeDiff {
 /** Everything the comparison needs. Fetched by `diffGrapeConfig`; injected by tests. */
 export interface DiffInventory {
     tags: Tag[];
+    images: ImageResource[];
     ssh_keys: SSHKeyResource[];
     vpcs: VPCResponse[];
     droplets: DropletResource[];

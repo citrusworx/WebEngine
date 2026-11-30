@@ -45,6 +45,11 @@ export async function listPublicImages(): Promise<ImageResource[]> {
     });
 }
 
+/** Private images on the account, including custom imports and snapshots. */
+export async function listPrivateImages(): Promise<ImageResource[]> {
+    return doList<ImageResource>("/images", "images", { private: true });
+}
+
 export async function listAllImages(
     query: { type?: string; private?: boolean; tag_name?: string; per_page?: number; page?: number } = {}
 ): Promise<ImageResource[]> {

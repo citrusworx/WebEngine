@@ -39,6 +39,12 @@ import {
     type DropletResource
 } from "../providers/digitalocean/droplet/droplet.js";
 import { createKubernetesCluster, listKubernetesClusters } from "../providers/digitalocean/kubernetes/kubernetes.js";
+import {
+    createCustomImage,
+    listPrivateImages,
+    waitForImage,
+    type ImageResource
+} from "../providers/digitalocean/images/images.js";
 import { createProject, listProjects } from "../providers/digitalocean/projects/projects.js";
 import { createVolume, listVolumes, volumeRegionSlug } from "../providers/digitalocean/volumes/volumes.js";
 import {
@@ -106,6 +112,12 @@ export interface AppliedSSHKey extends SSHKeyResource {
     private_key_path?: string;
 }
 
+export interface AppliedImage {
+    id: number;
+    name: string;
+    status?: string;
+}
+
 export interface AppliedDatabase {
     id: string;
     name: string;
@@ -152,6 +164,7 @@ export interface AppliedStack {
 
 export interface ApplyResult {
     tags: string[];
+    images: AppliedImage[];
     ssh_keys: AppliedSSHKey[];
     vpcs: VPCResponse[];
     databases: AppliedDatabase[];
@@ -197,6 +210,7 @@ export function normalizeResources(config: GrapeConfig): GrapeResources {
         certificates: [...(config.resources?.certificates ?? [])],
         cdn: [...(config.resources?.cdn ?? [])],
         projects: [...(config.resources?.projects ?? [])],
+        images: [...(config.resources?.images ?? [])],
         volumes: [...(config.resources?.volumes ?? [])],
         kubernetes_clusters: [...(config.resources?.kubernetes_clusters ?? [])],
         reserved_ips: [...(config.resources?.reserved_ips ?? [])]
@@ -470,6 +484,7 @@ export async function applyGrapeConfig(
 
     const result: ApplyResult = {
         tags: [],
+        images: [],
         ssh_keys: [],
         vpcs: [],
         databases: [],
@@ -533,6 +548,7 @@ export async function applyGrapeConfig(
         (resources.droplets ?? []).map((entry) => unwrapDropletEntry(entry).name)
     );
     const volumeIds = new Map<string, string>();
+    const imageIds = new Map<string, number>();
     const readyDroplets = new Set<number>();
     const sshKeyIds: Array<string | number> = [];
 
@@ -560,6 +576,7 @@ export async function applyGrapeConfig(
     const liveReservedIps = (resources.reserved_ips ?? []).length > 0 ? await listReservedIps() : [];
     const liveClusters =
         (resources.kubernetes_clusters ?? []).length > 0 ? await listKubernetesClusters() : [];
+    const liveImages = (resources.images ?? []).length > 0 ? await listPrivateImages() : [];
 
     for (const project of resources.projects ?? []) {
         const adopted = adoptProject(liveProjects, project.name);
@@ -780,6 +797,37 @@ export async function applyGrapeConfig(
         throw new Error("Each stack must target a unique droplet");
     }
 
+    for (const image of resources.images ?? []) {
+        const region = image.region ?? config.region ?? "";
+        if (!region) {
+            throw new Error(`Image "${image.name}" is missing region`);
+        }
+        const existing = findUniqueByName("Image", image.name, liveImages);
+        if (existing) {
+            let current: ImageResource = existing;
+            if (image.wait !== false && current.status?.toLowerCase() !== "available") {
+                current = await waitForImage(current.id);
+            }
+            imageIds.set(current.name, current.id);
+            result.images.push({ id: current.id, name: current.name, status: current.status });
+            warnings.push(`Adopting existing image "${current.name}" (id ${current.id})`);
+            continue;
+        }
+        let created = await createCustomImage({
+            name: image.name,
+            url: image.url,
+            region,
+            distribution: image.distribution,
+            description: image.description,
+            tags: image.tags
+        });
+        if (image.wait !== false) {
+            created = await waitForImage(created.id);
+        }
+        imageIds.set(created.name, created.id);
+        result.images.push({ id: created.id, name: created.name, status: created.status });
+    }
+
     for (const entry of resources.droplets ?? []) {
         const grapeBlueprint = unwrapDropletEntry(entry);
         const { vpc, ...fields } = grapeBlueprint;
@@ -815,6 +863,10 @@ export async function applyGrapeConfig(
         }
         const blueprint: DropletBlueprint = {
             ...fields,
+            image:
+                typeof fields.image === "string"
+                    ? imageIds.get(fields.image) ?? fields.image
+                    : fields.image,
             region: fields.region ?? config.region ?? "",
             ssh_keys: fields.ssh_keys ?? (sshKeyIds.length ? sshKeyIds : undefined),
             vpc_uuid: vpcUuid,

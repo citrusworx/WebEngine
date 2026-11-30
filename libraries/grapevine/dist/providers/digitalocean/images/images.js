@@ -8,6 +8,10 @@ export async function listPublicImages() {
         private: false
     });
 }
+/** Private images on the account, including custom imports and snapshots. */
+export async function listPrivateImages() {
+    return doList("/images", "images", { private: true });
+}
 export async function listAllImages(query = {}) {
     const response = await doRequest({
         method: "GET",

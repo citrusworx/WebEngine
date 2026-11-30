@@ -22,7 +22,7 @@ It requires `DO_TOKEN`. If `resources.spaces` declares an ACL, Spaces keys are a
 
 ## Coverage
 
-Identity checks: tags, SSH keys, VPCs, droplets, firewalls, domains, load balancers, alert policies, apps, databases, Spaces, certificates, CDN endpoints, projects, volumes, Kubernetes clusters, and reserved IPs.
+Identity checks: tags, images, SSH keys, VPCs, droplets, firewalls, domains, load balancers, alert policies, apps, databases, Spaces, certificates, CDN endpoints, projects, volumes, Kubernetes clusters, and reserved IPs.
 
 Field comparison is intentionally narrower:
 

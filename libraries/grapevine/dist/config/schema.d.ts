@@ -390,6 +390,15 @@ export declare const databaseConnectionEnvSchema: z.ZodObject<{
     database: z.ZodOptional<z.ZodString>;
     uri: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
+export declare const imageResourceSchema: z.ZodObject<{
+    name: z.ZodString;
+    url: z.ZodString;
+    region: z.ZodOptional<z.ZodString>;
+    distribution: z.ZodOptional<z.ZodString>;
+    description: z.ZodOptional<z.ZodString>;
+    tags: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    wait: z.ZodOptional<z.ZodBoolean>;
+}, z.core.$strip>;
 export declare const spaceResourceSchema: z.ZodObject<{
     name: z.ZodString;
     region: z.ZodOptional<z.ZodString>;
@@ -919,6 +928,15 @@ export declare const resourcesSchema: z.ZodObject<{
             Production: "Production";
         }>>;
     }, z.core.$strip>>>;
+    images: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        url: z.ZodString;
+        region: z.ZodOptional<z.ZodString>;
+        distribution: z.ZodOptional<z.ZodString>;
+        description: z.ZodOptional<z.ZodString>;
+        tags: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        wait: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strip>>>;
     volumes: z.ZodOptional<z.ZodArray<z.ZodObject<{
         name: z.ZodString;
         region: z.ZodOptional<z.ZodString>;
@@ -1362,6 +1380,15 @@ export declare const grapeConfigSchema: z.ZodObject<{
                 Production: "Production";
             }>>;
         }, z.core.$strip>>>;
+        images: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            url: z.ZodString;
+            region: z.ZodOptional<z.ZodString>;
+            distribution: z.ZodOptional<z.ZodString>;
+            description: z.ZodOptional<z.ZodString>;
+            tags: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            wait: z.ZodOptional<z.ZodBoolean>;
+        }, z.core.$strip>>>;
         volumes: z.ZodOptional<z.ZodArray<z.ZodObject<{
             name: z.ZodString;
             region: z.ZodOptional<z.ZodString>;
@@ -1569,6 +1596,7 @@ export type SpaceResourceConfig = z.infer<typeof spaceResourceSchema>;
 export type CertificateResourceConfig = z.infer<typeof certificateResourceSchema>;
 export type CdnResourceConfig = z.infer<typeof cdnResourceSchema>;
 export type ProjectResourceConfig = z.infer<typeof projectResourceSchema>;
+export type ImageResourceConfig = z.infer<typeof imageResourceSchema>;
 export type VolumeResourceConfig = z.infer<typeof volumeResourceSchema>;
 export type KubernetesClusterResourceConfig = z.infer<typeof kubernetesClusterResourceSchema>;
 export type ReservedIpResourceConfig = z.infer<typeof reservedIpResourceSchema>;
@@ -1844,6 +1872,15 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
             description?: string | undefined;
             purpose?: string | undefined;
             environment?: "Development" | "Staging" | "Production" | undefined;
+        }[] | undefined;
+        images?: {
+            name: string;
+            url: string;
+            region?: string | undefined;
+            distribution?: string | undefined;
+            description?: string | undefined;
+            tags?: string[] | undefined;
+            wait?: boolean | undefined;
         }[] | undefined;
         volumes?: {
             name: string;

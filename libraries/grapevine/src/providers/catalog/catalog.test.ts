@@ -30,6 +30,7 @@ const YAML_APPLY = [
     "monitoring",
     "projects",
     "reserved_ips",
+    "images",
     "ssh_keys",
     "tags"
 ];

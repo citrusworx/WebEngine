@@ -182,9 +182,9 @@ export const digitalOceanCatalog = {
             name: "Images",
             maturity: "partial",
             operations: ["list", "get", "create", "update", "delete"],
-            grape_yaml_apply: false,
+            grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Custom image CRUD and image list/get; waitForImage polls an import until available. Public distribution images are what grape offerings lists. Not created from grape YAML."
+            notes: "Custom image CRUD and image list/get; YAML `resources.images` imports or adopts by name, waits for `available`, and resolves a droplet image name. waitForImage covers helper callers. Public distribution images are what grape offerings lists."
         },
         {
             id: "snapshots",

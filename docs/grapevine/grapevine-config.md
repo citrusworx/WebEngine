@@ -98,6 +98,11 @@ resources:
       description: Application VPC
       region: nyc1
       ip_range: 10.10.0.0/16
+  images:
+    - name: base-image
+      url: https://example.com/base.img
+      region: nyc1
+      # wait: false                # skip waiting for status=available
   volumes:
     - name: data
       region: nyc1

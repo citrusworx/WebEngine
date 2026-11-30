@@ -8,6 +8,7 @@ import { type ReservedIp } from "../providers/digitalocean/reserved-ips/reserved
 import { type AccountSnapshot } from "../providers/digitalocean/snapshots/snapshots.js";
 import { type UptimeCheck } from "../providers/digitalocean/monitoring/uptime.js";
 import { type Volume } from "../providers/digitalocean/volumes/volumes.js";
+import { type ImageResource } from "../providers/digitalocean/images/images.js";
 import { type AppResource } from "../providers/digitalocean/apps/apps.js";
 import { type DropletResource } from "../providers/digitalocean/droplet/droplet.js";
 import { type FireWallResponse } from "../providers/digitalocean/firewall/firewall.js";
@@ -38,6 +39,7 @@ export interface LiveInventory {
     apps: AppResource[];
     alert_policies: AlertPolicy[];
     tags: Tag[];
+    images: ImageResource[];
     databases: DatabaseResource[];
     spaces: SpaceBucket[];
     cdn: CdnEndpoint[];

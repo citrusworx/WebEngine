@@ -20,7 +20,7 @@ Use function exports for:
 
 - list / get / update / delete
 - one-off droplets
-- anything apply does not loop (`createPeering`, images, Insight scans)
+- anything apply does not loop (`createPeering`, Insight scans)
 
 Use DigitalOcean’s control panel only as a viewer — or accept that you have left the grape document behind.
 

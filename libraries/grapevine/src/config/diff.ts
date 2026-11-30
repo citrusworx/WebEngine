@@ -14,6 +14,7 @@ import {
 } from "../providers/digitalocean/databases/databases.js";
 import { listAllDroplets, type DropletResource } from "../providers/digitalocean/droplet/droplet.js";
 import { listAllFirewalls, type FireWallResponse } from "../providers/digitalocean/firewall/firewall.js";
+import { listPrivateImages, type ImageResource } from "../providers/digitalocean/images/images.js";
 import {
     listKubernetesClusters,
     type KubernetesCluster
@@ -67,6 +68,7 @@ export interface GrapeDiff {
 /** Everything the comparison needs. Fetched by `diffGrapeConfig`; injected by tests. */
 export interface DiffInventory {
     tags: Tag[];
+    images: ImageResource[];
     ssh_keys: SSHKeyResource[];
     vpcs: VPCResponse[];
     droplets: DropletResource[];
@@ -189,6 +191,10 @@ export function compareGrapeConfig(config: GrapeConfig, inventory: DiffInventory
 
     for (const key of resources.ssh_keys ?? []) {
         adoptOrCreate("ssh_key", key.name, inventory.ssh_keys);
+    }
+
+    for (const image of resources.images ?? []) {
+        adoptOrCreate("image", image.name, inventory.images);
     }
 
     for (const vpc of resources.vpcs ?? []) {
@@ -478,6 +484,7 @@ export async function fetchDiffInventory(config: GrapeConfig): Promise<DiffInven
 
     const [
         tags,
+        images,
         sshKeys,
         vpcs,
         droplets,
@@ -496,6 +503,7 @@ export async function fetchDiffInventory(config: GrapeConfig): Promise<DiffInven
         reservedIps
     ] = await Promise.all([
         count(resources.tags) ? listAllTags() : [],
+        count(resources.images) ? listPrivateImages() : [],
         count(resources.ssh_keys) ? listSSHKeys() : [],
         count(resources.vpcs) ? listAllVPCs() : [],
         count(resources.droplets) ? listAllDroplets() : [],
@@ -535,6 +543,7 @@ export async function fetchDiffInventory(config: GrapeConfig): Promise<DiffInven
 
     return {
         tags,
+        images,
         ssh_keys: sshKeys,
         vpcs,
         droplets,
