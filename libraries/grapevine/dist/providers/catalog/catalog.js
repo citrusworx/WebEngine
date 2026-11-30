@@ -247,7 +247,7 @@ export const digitalOceanCatalog = {
             operations: ["list", "get"],
             grape_yaml_apply: false,
             auth_env: DO_TOKEN,
-            notes: "Balance (get) and invoice list, including invoice preview when DigitalOcean returns it. A token without billing scope returns an error on the inventory instead of failing the rest of the account read. Payment methods and invoice PDF download are not wrapped."
+            notes: "Balance, invoice list/preview, invoice PDF/CSV/summary, and billing history. Payment methods are not exposed by the current public API. A token without billing scope returns an error on the inventory instead of failing the rest of the account read."
         },
         {
             id: "registry",
@@ -256,7 +256,7 @@ export const digitalOceanCatalog = {
             operations: ["list", "get"],
             grape_yaml_apply: false,
             auth_env: DO_TOKEN,
-            notes: "GET /registry (one registry per team; 404 is an empty account) and repository list. Create, delete, and garbage collection are not wrapped."
+            notes: "List/get/create/delete registries; repository list/delete; garbage collection run/get/list. Uses the multi-registry `/registries` API. DigitalOcean's legacy `/registry` endpoints are deprecated."
         },
         {
             id: "ssh_keys",

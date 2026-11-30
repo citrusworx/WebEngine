@@ -17,6 +17,10 @@ export declare function getDoToken(envName?: string): string;
 export declare function authHeaders(extra?: Record<string, string>, envName?: string): Record<string, string>;
 export declare function wrapDoError(error: unknown): DigitalOceanError;
 export declare function doRequest<T>(config: AxiosRequestConfig): Promise<T>;
+/** Binary response (invoice PDF, exported archives). */
+export declare function doRequestBuffer(config: AxiosRequestConfig): Promise<Buffer>;
+/** Text response (CSV, YAML) without JSON parsing. */
+export declare function doRequestText(config: AxiosRequestConfig): Promise<string>;
 /** Follow `links.pages.next` and concatenate one collection key. */
 export declare function doList<T>(url: string, collectionKey: string, params?: Record<string, unknown>): Promise<T[]>;
 export interface DoClientConfig {

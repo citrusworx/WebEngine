@@ -132,8 +132,8 @@ import {
 | Volumes | `listVolumes`, `getVolume`, `createVolume`, `deleteVolume`, `createVolumeSnapshot` |
 | Reserved IPs | `listReservedIps`, `getReservedIp`, `createReservedIp`, `assignReservedIp`, `unassignReservedIp`, `deleteReservedIp` |
 | Kubernetes | `listKubernetesClusters`, `getKubernetesCluster`, `createKubernetesCluster`, `deleteKubernetesCluster`, `listNodePools`, `createNodePool`, `listKubernetesOptions` |
-| Registry | `getContainerRegistry`, `listRegistryRepositories` |
-| Account / billing | `getAccountSummary`, `getCustomerBalance`, `listInvoices` |
+| Registry | `listContainerRegistries`, `getContainerRegistry`, `createContainerRegistry`, `deleteContainerRegistry`, `listRegistryRepositories`, `deleteRegistryRepository`, `runRegistryGarbageCollection`, `getActiveRegistryGarbageCollection`, `listRegistryGarbageCollections` |
+| Account / billing | `getAccountSummary`, `getCustomerBalance`, `listInvoices`, `getInvoicePdf`, `getInvoiceCsv`, `getInvoiceSummary`, `listBillingHistory` |
 | Offerings | `fetchDigitalOceanOfferings`, `listRegions`, `listSizes`, `listPublicImages` |
 | Metrics | `getDropletTelemetry`, `getDropletBandwidth`, `getDropletCpu`, `fetchTelemetry`, `listUptimeChecks` |
 | Snapshots | `listAccountSnapshots`, `getAccountSnapshot`, `deleteAccountSnapshot` |

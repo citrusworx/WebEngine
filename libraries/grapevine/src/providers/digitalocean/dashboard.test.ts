@@ -198,7 +198,7 @@ describe("digitalocean dashboard clients", () => {
         await expect(getContainerRegistry()).resolves.toBeNull();
 
         mockedAxios.request.mockResolvedValueOnce({
-            data: { registry: { name: "citrus", region: "nyc3" } }
+            data: { registries: [{ name: "citrus", region: "nyc3" }] }
         });
         await expect(getContainerRegistry()).resolves.toMatchObject({ name: "citrus" });
 
@@ -207,7 +207,7 @@ describe("digitalocean dashboard clients", () => {
         });
         await expect(listRegistryRepositories("citrus")).resolves.toEqual([{ name: "web" }]);
         expect(mockedAxios.request).toHaveBeenLastCalledWith(
-            expect.objectContaining({ url: "/registry/citrus/repositories" })
+            expect.objectContaining({ url: "/registries/citrus/repositoriesV2" })
         );
     });
 

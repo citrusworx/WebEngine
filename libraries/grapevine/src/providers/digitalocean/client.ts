@@ -89,6 +89,43 @@ export async function doRequest<T>(config: AxiosRequestConfig): Promise<T> {
     }
 }
 
+/** Binary response (invoice PDF, exported archives). */
+export async function doRequestBuffer(config: AxiosRequestConfig): Promise<Buffer> {
+    try {
+        const response = await axios.request<ArrayBuffer>({
+            baseURL: DO_API_BASE,
+            ...config,
+            responseType: "arraybuffer",
+            headers: {
+                ...authHeaders(),
+                ...config.headers
+            }
+        });
+        return Buffer.from(response.data);
+    } catch (error) {
+        throw wrapDoError(error);
+    }
+}
+
+/** Text response (CSV, YAML) without JSON parsing. */
+export async function doRequestText(config: AxiosRequestConfig): Promise<string> {
+    try {
+        const response = await axios.request<string>({
+            baseURL: DO_API_BASE,
+            ...config,
+            responseType: "text",
+            transformResponse: [(data) => data],
+            headers: {
+                ...authHeaders(),
+                ...config.headers
+            }
+        });
+        return typeof response.data === "string" ? response.data : String(response.data ?? "");
+    } catch (error) {
+        throw wrapDoError(error);
+    }
+}
+
 const MAX_LIST_PAGES = 100;
 
 function nextPagePath(body: Record<string, unknown>): string | undefined {

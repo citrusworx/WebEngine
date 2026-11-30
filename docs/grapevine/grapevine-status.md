@@ -54,8 +54,8 @@ The feature is more of a direction than a hardened part of the runtime.
 | Offerings | Emerging | `grape offerings` lists regions, sizes, public images, database options, and Kubernetes versions. Requires `DO_TOKEN`. Mocked tests only. |
 | Telemetry | Emerging | Alert policies, uptime checks, and droplet bandwidth/CPU/memory. CPU and memory need the monitoring agent. |
 | Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). A droplet `volumes: [name]` resolves same-apply volume ids; day-two volume and DOKS helpers exist outside apply. |
-| Reserved IPs / registry / account | Emerging | Reserved IPs are YAML via `resources.reserved_ips`, identified by explicit `ip` or by the droplet they are assigned to. Registry is get + repository list. Account summary omits the token. |
-| Billing | Early | Balance and invoice list. Payment methods and PDF download are not wrapped. A missing billing scope is `billing.error`, not a failed inventory. |
+| Reserved IPs / registry / account | Emerging | Reserved IPs are YAML via `resources.reserved_ips`, identified by explicit `ip` or by the droplet they are assigned to. Registry is list/get/create/delete plus repository and garbage-collection helpers. Account summary omits the token. |
+| Billing | Early | Balance, invoice list/preview, invoice PDF/CSV/summary, and billing history. Payment methods are not in the public API. A missing billing scope is `billing.error`, not a failed inventory. |
 | Images / Insight security | Early | Exported, not applied. |
 | `generate: true` SSH | Emerging | Writes OpenSSH private key to `.grape/ssh/<name>` (or `private_key_path`); apply reports the path. |
 | Docs as product surface | Emerging to Stable | Tutorial, topics, patterns, anti-patterns now exist next to the API. |
@@ -96,7 +96,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Volumes | `volumes/volumes.ts` | yes (unique name in region; droplet attach by name) |
 | Kubernetes clusters | `kubernetes/kubernetes.ts` | yes (cluster + initial node pools; adopt skips pool reconcile) |
 | Reserved IPs | `reserved-ips/reserved-ips.ts` | yes (explicit ip or assigned droplet; assign/unassign actions) |
-| Registry | `registry/registry.ts` | no (list/get) |
+| Registry | `registry/registry.ts` | no (list/get/create/delete + GC) |
 | Account / billing | `account/account.ts`, `billing/billing.ts` | no |
 | Offerings | `offerings/offerings.ts` | no (read-only CLI) |
 | Metrics / uptime | `monitoring/metrics.ts`, `monitoring/uptime.ts` | alerts yes; metrics and uptime checks no |

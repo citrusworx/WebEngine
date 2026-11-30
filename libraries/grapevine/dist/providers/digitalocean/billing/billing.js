@@ -1,4 +1,4 @@
-import { DO_API_BASE, doRequest } from "../client.js";
+import { DO_API_BASE, doRequest, doRequestBuffer, doRequestText } from "../client.js";
 export async function getCustomerBalance() {
     return doRequest({
         method: "GET",
@@ -32,5 +32,50 @@ export async function listInvoices() {
 export async function listInvoiceRows() {
     const listed = await listInvoices();
     return listed.invoices;
+}
+/** GET the invoice PDF as bytes. */
+export async function getInvoicePdf(invoiceUuid) {
+    return doRequestBuffer({
+        method: "GET",
+        url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/pdf`,
+        headers: { Accept: "application/pdf" }
+    });
+}
+/** GET the invoice line-item CSV as text. */
+export async function getInvoiceCsv(invoiceUuid) {
+    return doRequestText({
+        method: "GET",
+        url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/csv`,
+        headers: { Accept: "text/csv" }
+    });
+}
+export async function getInvoiceSummary(invoiceUuid) {
+    return doRequest({
+        method: "GET",
+        url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/summary`
+    });
+}
+/** GET `/customers/my/billing_history`, following pagination. */
+export async function listBillingHistory() {
+    const entries = [];
+    let path = "/customers/my/billing_history";
+    let params = { per_page: 200 };
+    const seen = new Set();
+    for (let page = 0; page < 100 && path; page += 1) {
+        const response = await doRequest({
+            method: "GET",
+            url: path,
+            params
+        });
+        entries.push(...(response.billing_history ?? []));
+        const next = response.links?.pages?.next;
+        if (!next || seen.has(next)) {
+            break;
+        }
+        seen.add(next);
+        path = next.startsWith(DO_API_BASE) ? next.slice(DO_API_BASE.length) : next;
+        params = undefined;
+    }
+    return entries;
 }
 //# sourceMappingURL=billing.js.map

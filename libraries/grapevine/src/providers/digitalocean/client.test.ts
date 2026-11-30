@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import axios from "axios";
-import { DigitalOceanError, authHeaders, doList, doRequest, getDoToken, wrapDoError } from "./client.js";
+import { DigitalOceanError, authHeaders, doList, doRequest, doRequestBuffer, doRequestText, getDoToken, wrapDoError } from "./client.js";
 
 vi.mock("axios", () => {
     const request = vi.fn();
@@ -99,6 +99,29 @@ describe("DigitalOcean client", () => {
         expect(mockedAxios.request).toHaveBeenNthCalledWith(
             2,
             expect.objectContaining({ url: "/regions?page=2", params: undefined })
+        );
+    });
+
+    it("returns binary and text responses without JSON parsing", async () => {
+        mockedAxios.request.mockResolvedValueOnce({
+            data: new Uint8Array([1, 2, 3]).buffer
+        });
+        await expect(doRequestBuffer({ method: "GET", url: "/file.pdf" })).resolves.toEqual(
+            Buffer.from([1, 2, 3])
+        );
+        expect(mockedAxios.request).toHaveBeenLastCalledWith(
+            expect.objectContaining({ responseType: "arraybuffer", url: "/file.pdf" })
+        );
+
+        mockedAxios.request.mockResolvedValueOnce({ data: "a,b\n1,2\n" });
+        await expect(doRequestText({ method: "GET", url: "/file.csv" })).resolves.toBe(
+            "a,b\n1,2\n"
+        );
+        expect(mockedAxios.request).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                responseType: "text",
+                transformResponse: [expect.any(Function)]
+            })
         );
     });
 });

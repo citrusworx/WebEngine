@@ -219,7 +219,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 
 ### Inventory the dashboard can list
 
-`fetchLiveInventory` / `grape status --json` includes the older resources plus account, projects, volumes, reserved IPs, Kubernetes clusters, snapshots, uptime checks, the container registry (404 means none), and billing. A billing-scope failure is stored on `billing.error` and does not blank the rest of the inventory. Registry errors other than "no registry" are stored on `registry_error`.
+`fetchLiveInventory` / `grape status --json` includes the older resources plus account, projects, volumes, reserved IPs, Kubernetes clusters, snapshots, uptime checks, the first container registry (empty list means none), and billing. A billing-scope failure is stored on `billing.error` and does not blank the rest of the inventory. Registry errors are stored on `registry_error`.
 
 | Product | YAML apply | Notes |
 |---|---|---|
@@ -227,7 +227,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Volumes | `resources.volumes` | Unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume ids. Day-two resize/attach/detach are provider helpers. |
 | Kubernetes | `resources.kubernetes_clusters` | Cluster create with initial `node_pools`, or adopt by unique name without reconciling pools. `vpc: name` must be a VPC created or adopted in the same apply. |
 | Reserved IPs | `resources.reserved_ips` | Explicit `ip` adopts exactly that address; `assign_to`/`droplet_id` adopts the unique IP assigned to that droplet or creates one. Never searches by region alone. |
-| Registry | no | `getContainerRegistry` and `listRegistryRepositories`. |
+| Registry | no | List/get/create/delete registries; repository list/delete; garbage collection run/get/list. |
 | Account | no | Droplet limit, email, status, team name. |
 | Volume snapshots | no | Create/list/get/delete helpers. Account snapshot list is separate. |
 
@@ -242,7 +242,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Project resource assignment | Not wrapped. |
 | Droplet resize, rename, snapshot actions | Not wrapped. |
 | Database users, pools, replicas | Cluster lifecycle only. A second apply refuses a duplicate database name. |
-| Billing payments / invoice PDF | Balance and invoice list only. A token without billing scope returns `billing.error`. |
+| Billing payments / invoice PDF | Invoice PDF, CSV, summary, and billing history are wrapped. Payment methods are not exposed by the public API. A token without billing scope returns `billing.error`. |
 | Object upload / static sync | `putSpaceObject` / `listSpaceObjects` / `deleteSpaceObject` exist; `grape apply` still does not upload or build `dist/`. |
 | Other clouds | Schema rejects anything but `digitalocean`. The catalog shape is the extension point; there is no second implementation. |
 

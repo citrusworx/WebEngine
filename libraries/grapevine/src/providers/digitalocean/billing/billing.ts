@@ -1,4 +1,4 @@
-import { DO_API_BASE, doRequest } from "../client.js";
+import { DO_API_BASE, doRequest, doRequestBuffer, doRequestText } from "../client.js";
 
 /** GET /customers/my/balance. Amounts are decimal strings from DigitalOcean. */
 export interface CustomerBalance {
@@ -24,6 +24,25 @@ export interface InvoicePreview {
 export interface InvoiceList {
     invoices: Invoice[];
     invoice_preview?: InvoicePreview;
+}
+
+export interface InvoiceSummary {
+    invoice_uuid: string;
+    invoice_id?: string;
+    billing_period?: string;
+    amount?: string;
+    user_name?: string;
+    user_email?: string;
+    [key: string]: unknown;
+}
+
+export interface BillingHistoryEntry {
+    description?: string;
+    amount?: string;
+    invoice_id?: string;
+    invoice_uuid?: string;
+    date?: string;
+    type?: string;
 }
 
 export async function getCustomerBalance(): Promise<CustomerBalance> {
@@ -70,4 +89,61 @@ export async function listInvoices(): Promise<InvoiceList> {
 export async function listInvoiceRows(): Promise<Invoice[]> {
     const listed = await listInvoices();
     return listed.invoices;
+}
+
+/** GET the invoice PDF as bytes. */
+export async function getInvoicePdf(invoiceUuid: string): Promise<Buffer> {
+    return doRequestBuffer({
+        method: "GET",
+        url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/pdf`,
+        headers: { Accept: "application/pdf" }
+    });
+}
+
+/** GET the invoice line-item CSV as text. */
+export async function getInvoiceCsv(invoiceUuid: string): Promise<string> {
+    return doRequestText({
+        method: "GET",
+        url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/csv`,
+        headers: { Accept: "text/csv" }
+    });
+}
+
+export async function getInvoiceSummary(invoiceUuid: string): Promise<InvoiceSummary> {
+    return doRequest<InvoiceSummary>({
+        method: "GET",
+        url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/summary`
+    });
+}
+
+/** GET `/customers/my/billing_history`, following pagination. */
+export async function listBillingHistory(): Promise<BillingHistoryEntry[]> {
+    const entries: BillingHistoryEntry[] = [];
+    let path: string | undefined = "/customers/my/billing_history";
+    let params: Record<string, unknown> | undefined = { per_page: 200 };
+    const seen = new Set<string>();
+
+    for (let page = 0; page < 100 && path; page += 1) {
+        const response: {
+            billing_history?: BillingHistoryEntry[];
+            links?: { pages?: { next?: string } };
+        } = await doRequest<{
+            billing_history?: BillingHistoryEntry[];
+            links?: { pages?: { next?: string } };
+        }>({
+            method: "GET",
+            url: path,
+            params
+        });
+        entries.push(...(response.billing_history ?? []));
+        const next: string | undefined = response.links?.pages?.next;
+        if (!next || seen.has(next)) {
+            break;
+        }
+        seen.add(next);
+        path = next.startsWith(DO_API_BASE) ? next.slice(DO_API_BASE.length) : next;
+        params = undefined;
+    }
+
+    return entries;
 }
