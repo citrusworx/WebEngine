@@ -41,8 +41,9 @@ These DigitalOcean products have both HTTP helpers **and** a loop in `applyGrape
 | Volumes | `resources.volumes` | `createVolume` | `POST /volumes` |
 | Kubernetes | `resources.kubernetes_clusters` | `createKubernetesCluster` | `POST /kubernetes/clusters` |
 | Droplets | `resources.droplets` | `createDroplet` | `POST /droplets` |
+| Reserved IPs | `resources.reserved_ips` | `createReservedIp`, `assignReservedIp` | `POST /reserved_ips`, `POST /reserved_ips/{ip}/actions` |
 | Firewalls | `resources.firewalls` | `createFireWall` | `POST /firewalls` |
-| Domains / records | `resources.domains` | `createDomain`, `createDomainRecord` | `POST /domains` |
+| Domains / records | `resources.domains` | `createDomain`, `createDomainRecord`, `updateDomainRecord` | `POST /domains`, `POST /domains/{name}/records` |
 | Load balancers | `resources.load_balancers` | `createLoadBalancer` | `POST /load_balancers` |
 | Alert policies | `resources.alert_policies` | `createAlertPolicy` | `POST /monitoring/alerts` |
 | App Platform | `resources.apps` | `createApp` | `POST /apps` |
@@ -50,7 +51,7 @@ These DigitalOcean products have both HTTP helpers **and** a loop in `applyGrape
 | Certificates | `resources.certificates` | `createCertificate` | `POST /certificates` |
 | CDN endpoints | `resources.cdn` | `createCdnEndpoint` | `POST /cdn/endpoints` |
 
-That is the apply surface. Reserved IPs, the container registry, uptime checks, metrics, images, and snapshots have clients and show up in the catalog, but YAML will not provision them. If a product is not in this table, `applyGrapeConfig` does not create it.
+That is the apply surface. The container registry, uptime checks, metrics, images, and snapshots have clients and show up in the catalog, but YAML will not provision them. If a product is not in this table, `applyGrapeConfig` does not create it.
 
 Spaces bucket calls do **not** use `DO_TOKEN`. They use a Spaces key pair (`DO_SPACES_ACCESS_KEY_ID` and `DO_SPACES_SECRET_ACCESS_KEY`, or `credentials.spaces_access_key_env` / `spaces_secret_key_env`) and AWS Signature Version 4. The key needs DigitalOcean's **All (Buckets and Objects)** permission to create, list, and delete buckets. CDN and certificates use the API token.
 
@@ -62,7 +63,7 @@ Common sizes: `s-1vcpu-1gb`, `s-2vcpu-2gb`, … — current catalog is DigitalOc
 
 Images: slugs like `ubuntu-24-04-x64` or a numeric snapshot id.
 
-Optional fields Grapevine forwards: `ssh_keys`, `backups`, `backup_policy`, `ipv6`, `monitoring`, `tags`, `user_data`, `volumes`, `vpc_uuid`, `with_droplet_agent`.
+Optional fields Grapevine forwards: `ssh_keys`, `backups`, `backup_policy`, `ipv6`, `monitoring`, `tags`, `user_data`, `volumes`, `vpc_uuid`, `with_droplet_agent`. In a grape config, `volumes` may name a volume created or adopted in the same apply; apply replaces the name with the volume id before `POST /droplets`. A full volume id passes through.
 
 ```ts
 import {
@@ -130,7 +131,7 @@ Note the export spelling: `createFireWall`.
 
 Also exported: `getFirewall`, `listFirewall`, `listAllFirewalls`, `updateFirewall`, `deleteFirewall`, add/remove droplets, rules, and tags.
 
-YAML `inbound` is normalized to `inbound_rules` during apply. Direct function callers pass DigitalOcean’s object shape (`sources: { addresses }`), not a string CIDR list, unless they normalize themselves.
+YAML `inbound` is normalized to `inbound_rules` during apply. Direct function callers pass DigitalOcean’s object shape (`sources: { addresses }`), not a string CIDR list, unless they normalize themselves. Apply compares live and desired rules canonically and updates the existing firewall id when they differ; it does not create a second firewall for the same name.
 
 ## SSH keys
 
@@ -150,7 +151,7 @@ Apply with `generate: true` uploads the public key and writes the OpenSSH privat
 
 These are real DigitalOcean products and real Grapevine functions. Apply will create them if you declare the matching `resources.*` arrays. See [Configuration](./grapevine-config.md) and [API](./grapevine-api.md).
 
-App Platform `spec` is passed through; Grapevine does not compile a Juice/Sig app into an app spec for you. `spec.databases` is not a managed-database product wrapper.
+App Platform `spec` is passed through, top-level keys included; Grapevine does not compile a Juice/Sig app into an app spec for you. `spec.databases` is not a managed-database product wrapper. Use `git.repo_clone_url` for a public repository when the account has no GitHub connection.
 
 ## Implemented but not applied
 
@@ -223,9 +224,9 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Product | YAML apply | Notes |
 |---|---|---|
 | Projects | `resources.projects` | Unique-name adopt. Purpose defaults to `Other` inside `createProject`. Destroy refuses the default project. Resource assignment is not wrapped. |
-| Volumes | `resources.volumes` | Unique name in the target region. Create does not attach or resize. |
+| Volumes | `resources.volumes` | Unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume ids; no resize or detach. |
 | Kubernetes | `resources.kubernetes_clusters` | Cluster create with initial `node_pools`, or adopt by unique name without reconciling pools. `vpc: name` must be a VPC created or adopted in the same apply. |
-| Reserved IPs | no | `/reserved_ips` list/get/create/delete. No name, so no YAML. Create takes a region or a droplet id, not both. |
+| Reserved IPs | `resources.reserved_ips` | Explicit `ip` adopts exactly that address; `assign_to`/`droplet_id` adopts the unique IP assigned to that droplet or creates one. Never searches by region alone. |
 | Registry | no | `getContainerRegistry` and `listRegistryRepositories`. |
 | Account | no | Droplet limit, email, status, team name. |
 | Volume snapshots | no | Create/list/get/delete helpers. Account snapshot list is separate. |
@@ -236,11 +237,11 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 |---|---|
 | Functions | No client. Catalog maturity `missing`. |
 | DOKS day-2 | No kubeconfig download, upgrade, recycle, or autoscale. |
-| Volume attach / resize | Not wrapped. Destroy does not detach; an attached volume delete fails and is reported. |
-| Reserved IP assign / unassign | Not wrapped. |
+| Volume attach day-2 / resize | Attach is supported at droplet create only. Detach, resize, and attach-to-existing-droplet are not wrapped; destroy does not detach. |
+| Reserved IP day-2 | Assign/unassign actions exist and are used by apply/destroy. Rename and region moves are not wrapped. |
 | Project resource assignment | Not wrapped. |
 | Droplet resize, rename, snapshot actions | Not wrapped. |
-| Database users, pools, replicas | Cluster lifecycle only. A second apply creates another database. |
+| Database users, pools, replicas | Cluster lifecycle only. A second apply refuses a duplicate database name. |
 | Billing payments / invoice PDF | Balance and invoice list only. A token without billing scope returns `billing.error`. |
 | Object upload / static sync | Spaces exist; putting files in them does not. |
 | Other clouds | Schema rejects anything but `digitalocean`. The catalog shape is the extension point; there is no second implementation. |

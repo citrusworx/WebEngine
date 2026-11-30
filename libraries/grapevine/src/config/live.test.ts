@@ -104,4 +104,32 @@ describe("fetchLiveInventory", () => {
         expect(inventory.billing.invoices).toEqual([]);
         expect(JSON.stringify(inventory)).not.toContain("super-secret-token");
     });
+
+    it("normalizes a custom credentials.env before live calls", async () => {
+        const previousDefault = process.env.DO_TOKEN;
+        const previousCustom = process.env.CITRODE_DO_TOKEN;
+        delete process.env.DO_TOKEN;
+        process.env.CITRODE_DO_TOKEN = "custom-live-token";
+
+        try {
+            const inventory = await fetchLiveInventory({
+                source: "env",
+                env: "CITRODE_DO_TOKEN"
+            });
+            expect(inventory.droplets).toEqual([]);
+            expect(process.env.DO_TOKEN).toBe("custom-live-token");
+            expect(JSON.stringify(inventory)).not.toContain("custom-live-token");
+        } finally {
+            if (previousDefault === undefined) {
+                delete process.env.DO_TOKEN;
+            } else {
+                process.env.DO_TOKEN = previousDefault;
+            }
+            if (previousCustom === undefined) {
+                delete process.env.CITRODE_DO_TOKEN;
+            } else {
+                process.env.CITRODE_DO_TOKEN = previousCustom;
+            }
+        }
+    });
 });

@@ -59,6 +59,22 @@ export async function createReservedIp(input: ReservedIpCreate): Promise<Reserve
     return response.reserved_ip;
 }
 
+export async function assignReservedIp(ip: string, dropletId: number): Promise<void> {
+    await doRequest<void>({
+        method: "POST",
+        url: `/reserved_ips/${encodeURIComponent(ip)}/actions`,
+        data: { type: "assign", droplet_id: dropletId }
+    });
+}
+
+export async function unassignReservedIp(ip: string): Promise<void> {
+    await doRequest<void>({
+        method: "POST",
+        url: `/reserved_ips/${encodeURIComponent(ip)}/actions`,
+        data: { type: "unassign" }
+    });
+}
+
 export async function deleteReservedIp(ip: string): Promise<void> {
     await doRequest<void>({
         method: "DELETE",

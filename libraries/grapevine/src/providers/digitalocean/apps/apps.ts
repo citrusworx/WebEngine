@@ -6,6 +6,11 @@ export interface AppServiceSpec {
     name: string;
     github?: { repo?: string; branch?: string; deploy_on_push?: boolean };
     gitlab?: { repo?: string; branch?: string; deploy_on_push?: boolean };
+    /**
+     * Public clone-URL source. Unlike `github`/`gitlab`, this does not need the
+     * DigitalOcean account to have that Git provider connected.
+     */
+    git?: { repo_clone_url?: string; branch?: string };
     image?: Record<string, unknown>;
     dockerfile_path?: string;
     source_dir?: string;

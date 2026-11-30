@@ -35,32 +35,35 @@ The feature is more of a direction than a hardened part of the runtime.
 | `provider: digitalocean` schema | Stable | Literal only. Rejecting `aws` is the identity of the config. |
 | `loadGrapeConfig` path / URL | Stable | YAML or JSON. Always pass `-c`. |
 | `grape validate` | Stable | Zod + normalized counts. No DigitalOcean. |
+| `grape audit` | Emerging | Offline SSH, firewall, VPC, database, secret, and deprecated-flag checks. `--strict` fails warnings. No DigitalOcean. |
 | Apply create order | Stable | tags → SSH → VPC → databases → droplets (+ stack user_data) → firewalls → domains → LBs → alerts → apps → Spaces → certificates → CDN. Tested with mocks. |
 | Same-apply `vpc:` / `droplets:` maps | Stable | Process-local. Easy to misuse; behavior is consistent. |
 | `createDroplet` / `createVPC` / `createFireWall` | Stable | Real POSTs through `doRequest`. |
 | `DO_TOKEN` / `credentials.env` | Stable | Env only. Live `status`/`destroy` use `credentials.env` when `-c` is passed. |
-| CLI `grape apply` | Emerging | Create-only; `--dry-run` aliases `plan`; human receipt or `--json`; no rollback. |
-| In-repo blueprints `01`–`04` + KiwiPress packs | Emerging | Honest starters; `grape init` copies files or pack directories. |
+| CLI `grape apply` | Emerging | Create-first with selective adopt; firewall rules and declared attachments reconcile; `--dry-run` aliases `plan`; human receipt or `--json`; no rollback. |
+| In-repo blueprints `01`-`07` + KiwiPress packs | Emerging | Honest starters; `grape init` copies files or pack directories. `06` is SSH-only; `07` and both KiwiPress packs use app-managed TLS. |
+| Secure Citrode blueprint / wizard | Emerging | `06-citrode-secure-host` and `grape init --wizard citrode`; generated config is validated and strict-audited before write. |
+| Secure web / TLS declaration | Emerging | `security.tls: app-managed \| managed \| none`; audit recognizes stacks vs certificates/CDN and no longer warns blindly when a TLS story is declared. `07-citrode-secure-web` and both KiwiPress packs use Traefik/Let's Encrypt; `grape init --wizard citrode --web` generates the `07` shape. |
 | Function CRUD (list/get/update/delete) | Emerging | Broad HTTP surface; `destroy` uses unique-name / tag matching. |
 | `grape status` | Emerging | Live tables (droplets/VPCs/firewalls/domains) plus optional config overlap. **Not drift.** |
-| App Platform / LB / alerts / domains in apply | Early | Create loops exist; little teaching or tests vs droplets/VPC/firewall. |
+| App Platform / LB / alerts / databases in apply | Early | Create-only. Apply lists the live resource first and refuses a duplicate name before creating anything. Domains adopt a unique name and update one live record per type/name; multiple is an explicit error. |
 | Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
-| Managed databases + `stack` | Emerging | `resources.databases` POST `/databases`; `stack` generates droplet cloud-init. |
+| Managed databases + `stack` | Emerging | `resources.databases` POST `/databases`; `trusted_sources` reconciles the database firewall after droplets; `stack` generates droplet cloud-init. |
 | Provider catalog | Emerging | `digitalOceanCatalog` plus `catalog/digitalocean.json`. Honest maturity per product. `grape catalog` does not call the API. |
 | Offerings | Emerging | `grape offerings` lists regions, sizes, public images, database options, and Kubernetes versions. Requires `DO_TOKEN`. Mocked tests only. |
 | Telemetry | Emerging | Alert policies, uptime checks, and droplet bandwidth/CPU/memory. CPU and memory need the monitoring agent. |
-| Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). No attach, resize, or DOKS day-2. |
-| Reserved IPs / registry / account | Emerging | Live list/get for the dashboard. Reserved IPs have no name, so they are not YAML. Registry is get + repository list. Account summary omits the token. |
+| Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). A droplet `volumes: [name]` resolves same-apply volume ids; no resize or detach. |
+| Reserved IPs / registry / account | Emerging | Reserved IPs are YAML via `resources.reserved_ips`, identified by explicit `ip` or by the droplet they are assigned to. Registry is get + repository list. Account summary omits the token. |
 | Billing | Early | Balance and invoice list. Payment methods and PDF download are not wrapped. A missing billing scope is `billing.error`, not a failed inventory. |
 | Images / Insight security | Early | Exported, not applied. |
 | `generate: true` SSH | Emerging | Writes OpenSSH private key to `.grape/ssh/<name>` (or `private_key_path`); apply reports the path. |
 | Docs as product surface | Emerging to Stable | Tutorial, topics, patterns, anti-patterns now exist next to the API. |
-| Idempotent apply / state | Draft | Not implemented. |
+| Idempotent apply / state | Emerging | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs; adoption lists paginate. Firewall rules and explicitly declared attachments reconcile in place. One DNS record per type/name is updated, multiple is an error. No state file. Databases, apps, load balancers, and alert policies are create-only and refuse a duplicate name. |
 | Drift / reconcile | Draft | Not implemented. |
 | Destroy-from-YAML | Emerging | Conservative unique-name / `--tag` teardown; requires `--yes` off-TTY. |
 | grapeGUI / hosted dashboard | Draft | This package does not serve a UI. The catalog, offerings, and live inventory are what a WebEngine dashboard should read. |
 | Second cloud provider | Draft | Not implemented. `ProviderCatalog` / `catalog/digitalocean.json` is the extension point. Schema `provider` is still the literal `digitalocean`. |
-| Volumes / DOKS | Emerging | Cluster and volume create/list/delete. Day-2 and attach are still missing. See the catalog. |
+| Volumes / DOKS | Emerging | Cluster and volume create/list/delete; same-apply volume attachment by name. Day-2 resize/detach and DOKS day-2 are still missing. See the catalog. |
 | Functions | Draft | Catalog product `functions` is `missing`. |
 
 ## What is shipped
@@ -70,26 +73,28 @@ The feature is more of a direction than a hardened part of the runtime.
 | Zod grape config | `config/schema.ts` | yes |
 | Load file or HTTP(S) | `config/load.ts` | CLI |
 | Normalize + apply | `config/apply.ts` | CLI `apply` |
-| `grape` CLI | `bin/cli.ts` + `cli/` | apply / plan / validate / status / destroy / init / catalog / offerings / telemetry |
+| `grape` CLI | `bin/cli.ts` + `cli/` | apply / audit / plan / validate / status / destroy / init / catalog / offerings / telemetry |
+| Security audit | `config/audit.ts` | CLI `audit` (`--strict`) |
 | Droplets | `droplet/droplet.ts` | yes |
 | VPC + peering | `vpc/vpc.ts` | VPC create yes; peering no |
-| Firewalls | `firewall/firewall.ts` | yes |
+| Firewalls | `firewall/firewall.ts` | yes (rules and declared attachments reconcile) |
 | SSH keys | `ssh/ssh.ts` | yes |
 | Tags | `tags/tags.ts` | yes |
 | Domains + records | `networking/domains.ts` | yes |
 | Load balancers | `networking/load-balancer.ts` | yes |
 | Alert policies | `monitoring/monitoring.ts` | yes |
 | App Platform | `apps/apps.ts` | yes |
-| Managed databases | `databases/databases.ts` | yes |
+| Managed databases | `databases/databases.ts` | yes (trusted sources reconcile) |
 | Spaces | `spaces/spaces.ts` | yes (S3 SigV4; needs Spaces keys) |
 | CDN endpoints | `cdn/cdn.ts` | yes |
 | Certificates | `certificates/certificates.ts` | yes |
 | Stack / compose bootstrap | `config/stack.ts` | yes (droplet `user_data`) |
+| External secrets | `security.secrets: external`, `stack.secrets.script` | yes (script runs before compose-up; DB password/URI overlay skipped) |
 | Images | `images/images.ts` | no |
 | Projects | `projects/projects.ts` | yes (unique-name adopt) |
-| Volumes | `volumes/volumes.ts` | yes (unique name in region; no attach) |
+| Volumes | `volumes/volumes.ts` | yes (unique name in region; droplet attach by name) |
 | Kubernetes clusters | `kubernetes/kubernetes.ts` | yes (cluster + initial node pools; adopt skips pool reconcile) |
-| Reserved IPs | `reserved-ips/reserved-ips.ts` | no |
+| Reserved IPs | `reserved-ips/reserved-ips.ts` | yes (explicit ip or assigned droplet; assign/unassign actions) |
 | Registry | `registry/registry.ts` | no (list/get) |
 | Account / billing | `account/account.ts`, `billing/billing.ts` | no |
 | Offerings | `offerings/offerings.ts` | no (read-only CLI) |
@@ -119,7 +124,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | WebEngine dashboard | Not this package |
 | `DigitalOcean` class with `.Droplet.create` | Flat function exports |
 | SSH provisioning (run scripts over SSH) | `user_data` on droplet create only |
-| State / plan / destroy | `grape plan` is a local dry-run. `grape destroy` matches unique live names. There is still no state file. Re-apply adopts Spaces, CDN origins, and certificate names; it does not update ACL, TTL, or custom domains |
+| State / plan / destroy | `grape plan` is a local dry-run. `grape destroy` matches unique live names. There is still no state file. Re-apply adopts tags, domains, Spaces, CDN origins, and certificate names, and updates one live DNS record per type/name; it does not update ACL, TTL, or custom domains |
 | Drift detection | `grape status` overlap is name presence, not a diff |
 | Dry-run | `grape plan` and `grape apply --dry-run` are local. They do not GET DigitalOcean |
 | Cost estimation | No |
@@ -174,18 +179,19 @@ These can absolutely be valuable later. They should not yet be the center of the
 Grapevine does not reconcile a desired state.
 
 - `validate` parses a document.
-- `apply` creates in order, and adopts a unique live name for some types (VPC, droplet, firewall, SSH key, Space, certificate, CDN origin).
+- `apply` creates in order, and adopts a unique live name for some types (tag, domain, VPC, droplet, firewall, SSH key, Space, certificate, CDN origin, project, volume, Kubernetes cluster). A firewall updates its rules and explicitly declared attachments in place. A domain updates the sole live record with the same type/name, creates one when none exists, and errors when several exist. A reserved IP is identified by explicit address or by its assigned droplet.
 - `status` prints token presence, live tables, and optional name overlap. It is not drift.
 
-If you put `vpc: staging` without creating that VPC in the same run and it is not already a unique VPC of that name, you get a droplet without that `vpc_uuid`. A second apply still creates another tag, domain, database, or app. It skips a Space, certificate, or CDN origin that already matches uniquely, without updating it.
+If you put `vpc: staging` without creating that VPC in the same run and it is not already a unique VPC of that name, you get a droplet without that `vpc_uuid`. A second apply adopts a unique existing tag or domain, updates one live DNS record per type/name, and adopts a reserved IP by address or assigned droplet. It refuses a database, app, load balancer, or alert policy whose identity already exists, and it skips a Space, certificate, or CDN origin that already matches uniquely without updating it.
 
 ## Tests
 
 ```bash
 yarn workspace @citrusworx/grapevine test
+yarn workspace @citrusworx/grapevine test:live   # opt-in; creates real DigitalOcean resources
 ```
 
-Coverage is real and mostly mocked: schema, load, apply order, CLI parse/validate, several provider HTTP payloads. There is no live DigitalOcean integration test in this package. Docs examples were checked against source, not billed from this change.
+Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/validate, several provider HTTP payloads. The live smoke harness is opt-in and excluded from `yarn test`; see [Live smoke](./grapevine-live-smoke.md). Docs examples were checked against source, not billed from this change.
 
 ## Integration (what is real)
 

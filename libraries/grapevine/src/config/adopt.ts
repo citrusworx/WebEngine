@@ -3,6 +3,7 @@ import type { CdnEndpoint } from "../providers/digitalocean/cdn/cdn.js";
 import type { DropletResource } from "../providers/digitalocean/droplet/droplet.js";
 import type { FireWallResponse } from "../providers/digitalocean/firewall/firewall.js";
 import type { KubernetesCluster } from "../providers/digitalocean/kubernetes/kubernetes.js";
+import type { AlertPolicy } from "../providers/digitalocean/monitoring/monitoring.js";
 import type { Project } from "../providers/digitalocean/projects/projects.js";
 import type { SSHKeyResource } from "../providers/digitalocean/ssh/ssh.js";
 import { volumeRegionSlug, type Volume } from "../providers/digitalocean/volumes/volumes.js";
@@ -72,6 +73,48 @@ export function findUniqueByName<T extends NamedResource>(
         throw new Error(formatAmbiguousError(kind, name, matches));
     }
     return matches[0];
+}
+
+function createOnlyDuplicateError(kind: string, identity: string, id?: string | number): Error {
+    const idSuffix = id === undefined ? "" : ` (id ${String(id)})`;
+    return new Error(
+        `${kind} "${identity}" already exists${idSuffix}. ` +
+            `grape apply is create-only for ${kind.toLowerCase()}: it will not update or adopt an existing one. ` +
+            `Destroy it or rename the declared ${kind.toLowerCase()} before applying.`
+    );
+}
+
+/**
+ * Reject a declared resource whose name already exists. Used for resource
+ * types apply can only create (databases, apps, load balancers, alert
+ * policies) so a second apply fails before DigitalOcean creates a duplicate.
+ */
+export function assertNoDuplicateByName(
+    kind: string,
+    name: string,
+    items: NamedResource[]
+): void {
+    const match = findUniqueByName(kind, name, items);
+    if (match) {
+        throw createOnlyDuplicateError(kind, name, match.id);
+    }
+}
+
+/**
+ * Alert policies have no name. `description` plus `type` is the closest stable
+ * identity, so refuse when both match an existing policy.
+ */
+export function assertNoDuplicateAlertPolicy(
+    policies: AlertPolicy[],
+    description: string,
+    type: string
+): void {
+    const match = policies.find(
+        (policy) => policy.description === description && policy.type === type
+    );
+    if (match) {
+        throw createOnlyDuplicateError("Alert policy", `${description} (${type})`, match.uuid);
+    }
 }
 
 /**

@@ -1,11 +1,7 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 export async function listCertificates() {
-    const response = await doRequest({
-        method: "GET",
-        url: "/certificates"
-    });
-    return response.certificates ?? [];
+    return doList("/certificates", "certificates");
 }
 export async function getCertificate(id) {
     const response = await doRequest({

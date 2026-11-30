@@ -58,6 +58,10 @@ vi.mock("../providers/digitalocean/certificates/certificates.js", () => ({
 vi.mock("../providers/digitalocean/spaces/spaces.js", () => ({
     deleteSpace: vi.fn(async () => undefined)
 }));
+vi.mock("../providers/digitalocean/reserved-ips/reserved-ips.js", () => ({
+    deleteReservedIp: vi.fn(async () => undefined),
+    unassignReservedIp: vi.fn(async () => undefined)
+}));
 
 function inventory(partial: Partial<LiveInventory> = {}): LiveInventory {
     return emptyLiveInventory(partial);
@@ -365,6 +369,42 @@ describe("destroyGrapeResources", () => {
         });
 
         expect(order).toEqual(["firewall", "droplet", "vpc", "tag"]);
+    });
+
+    it("unassigns and deletes a declared reserved IP before droplets", async () => {
+        const { deleteReservedIp, unassignReservedIp } = await import(
+            "../providers/digitalocean/reserved-ips/reserved-ips.js"
+        );
+        const order: string[] = [];
+        vi.mocked(unassignReservedIp).mockImplementation(async () => {
+            order.push("unassign");
+        });
+        vi.mocked(deleteReservedIp).mockImplementation(async () => {
+            order.push("delete");
+        });
+
+        const result = await destroyGrapeResources({
+            inventory: inventory({
+                reserved_ips: [
+                    {
+                        ip: "203.0.113.50",
+                        region: { slug: "nyc1" },
+                        droplet: { id: 1, name: "web-01" }
+                    }
+                ]
+            }),
+            config: validateGrapeConfig({
+                provider: "digitalocean",
+                resources: {
+                    reserved_ips: [{ ip: "203.0.113.50" }]
+                }
+            })
+        });
+
+        expect(order).toEqual(["unassign", "delete"]);
+        expect(result.deleted).toEqual([
+            expect.objectContaining({ kind: "reserved_ip", name: "203.0.113.50" })
+        ]);
     });
 
     it("deletes CDN, then the certificate, then the Space", async () => {

@@ -141,7 +141,11 @@ export const alertPolicyResourceSchema = z.object({
         .optional()
 });
 export const appResourceSchema = z.object({
-    spec: z.object({
+    // App Platform specs carry more than the typed fields below (ingress,
+    // workers, jobs, envs, features, ...). Keep them: Grapevine forwards the
+    // document to POST /apps and does not compile it.
+    spec: z
+        .object({
         name: z.string().min(1),
         region: z.string().optional(),
         services: z.array(z.record(z.string(), z.unknown())).optional(),
@@ -149,6 +153,7 @@ export const appResourceSchema = z.object({
         databases: z.array(z.record(z.string(), z.unknown())).optional(),
         domains: z.array(z.record(z.string(), z.unknown())).optional()
     })
+        .passthrough()
 });
 export const databaseConnectionEnvSchema = z.object({
     host: z.string().min(1).optional(),
@@ -224,6 +229,14 @@ export const cdnResourceSchema = z
     .refine((value) => Boolean(value.origin || value.space), {
     message: "cdn endpoint requires space or origin"
 });
+export const databaseTrustedSourceSchema = z.object({
+    type: z.enum(["ip_addr", "droplet", "tag", "k8s", "app"]),
+    /**
+     * IP/CIDR for `ip_addr`; droplet name or id for `droplet`; tag name for
+     * `tag`; cluster id for `k8s`; app id for `app`.
+     */
+    value: z.string().min(1)
+});
 export const databaseResourceSchema = z.object({
     name: z.string().min(1),
     engine: z.string().min(1),
@@ -241,7 +254,12 @@ export const databaseResourceSchema = z.object({
     /** Poll until status is online before creating droplets (default true). */
     wait: z.boolean().optional(),
     /** Map DigitalOcean connection fields onto stack env keys. */
-    connection_env: databaseConnectionEnvSchema.optional()
+    connection_env: databaseConnectionEnvSchema.optional(),
+    /**
+     * DigitalOcean database firewall rules. Omit to leave the live firewall
+     * untouched; declare an explicit list to reconcile it.
+     */
+    trusted_sources: z.array(databaseTrustedSourceSchema).optional()
 });
 const composeHasSource = (value) => Boolean(value.file || value.inline || (value.files && value.files.length > 0));
 export const stackComposeSchema = z
@@ -264,6 +282,15 @@ export const stackHealthSchema = z.object({
     url: z.string().min(1).optional(),
     command: z.string().min(1).optional()
 });
+export const stackSecretsSchema = z.object({
+    /** Executed after write-env and before compose-up. Must fetch secrets itself. */
+    script: z.string().min(1),
+    /**
+     * Optional file the script is expected to write. The path is relative to
+     * workdir and is exposed to the script as SECRETS_ENV_FILE.
+     */
+    env_file: z.string().min(1).optional()
+});
 export const stackSchema = z.object({
     name: z.string().min(1).optional(),
     /** Droplet name (from this apply) that receives compose + cloud-init. */
@@ -271,6 +298,7 @@ export const stackSchema = z.object({
     workdir: z.string().min(1).optional(),
     compose: stackComposeSchema,
     env: stackEnvSchema.optional(),
+    secrets: stackSecretsSchema.optional(),
     files: z.array(stackFileSchema).optional(),
     bootstrap: z
         .object({
@@ -311,6 +339,38 @@ export const kubernetesClusterResourceSchema = z.object({
     tags: z.array(z.string()).optional(),
     node_pools: z.array(kubernetesNodePoolResourceSchema).min(1)
 });
+/**
+ * Reserved IPs have no name. Identity is either an explicit address or the
+ * droplet it is assigned to; apply never searches by region alone.
+ */
+export const reservedIpResourceSchema = z
+    .object({
+    ip: z.string().min(1).optional(),
+    region: z.string().min(1).optional(),
+    /** Droplet name from this apply. */
+    assign_to: z.string().min(1).optional(),
+    droplet_id: z.number().int().positive().optional()
+})
+    .refine((value) => Boolean(value.ip || value.assign_to || value.droplet_id), {
+    message: "reserved_ip requires ip, assign_to, or droplet_id"
+})
+    .refine((value) => !(value.assign_to && value.droplet_id), {
+    message: "reserved_ip accepts assign_to or droplet_id, not both"
+});
+export const securitySchema = z.object({
+    /**
+     * How public HTTP is protected.
+     * - `app-managed`: a stack on the droplet terminates TLS (Traefik/Caddy/etc.)
+     * - `managed`: DigitalOcean certificates/CDN terminate TLS
+     * - `none`: explicitly no TLS; public HTTP is an audit error
+     */
+    tls: z.enum(["app-managed", "managed", "none"]).optional(),
+    /**
+     * `user-data` keeps the legacy behavior. `external` refuses secret-like
+     * env values in user_data and requires stack.secrets.script.
+     */
+    secrets: z.enum(["user-data", "external"]).optional()
+});
 export const resourcesSchema = z.object({
     tags: z.array(z.union([z.string(), tagResourceSchema])).optional(),
     ssh_keys: z.array(sshKeyResourceSchema).optional(),
@@ -327,7 +387,8 @@ export const resourcesSchema = z.object({
     cdn: z.array(cdnResourceSchema).optional(),
     projects: z.array(projectResourceSchema).optional(),
     volumes: z.array(volumeResourceSchema).optional(),
-    kubernetes_clusters: z.array(kubernetesClusterResourceSchema).optional()
+    kubernetes_clusters: z.array(kubernetesClusterResourceSchema).optional(),
+    reserved_ips: z.array(reservedIpResourceSchema).optional()
 });
 export const grapeConfigSchema = z.object({
     version: z.string().optional().default("0.1"),
@@ -335,6 +396,7 @@ export const grapeConfigSchema = z.object({
     provider: z.literal("digitalocean"),
     credentials: credentialsSchema.optional().default({ source: "env", env: "DO_TOKEN" }),
     region: z.string().optional(),
+    security: securitySchema.optional(),
     blueprint: z
         .object({
         name: z.string().optional(),

@@ -1,5 +1,5 @@
 import { parseYAML } from "../../../infrastructure/util/utilities.js";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 export function isDropletBlueprintDocument(value) {
     if (!value || typeof value !== "object" || !("blueprint" in value)) {
@@ -40,12 +40,7 @@ export async function getDropletStatus(id) {
     return droplet.status;
 }
 export async function listAllDroplets(query = {}) {
-    const response = await doRequest({
-        method: "GET",
-        url: "/droplets",
-        params: cleanPayload(query)
-    });
-    return response.droplets;
+    return doList("/droplets", "droplets", cleanPayload(query));
 }
 export async function getDroplet(id) {
     const response = await doRequest({

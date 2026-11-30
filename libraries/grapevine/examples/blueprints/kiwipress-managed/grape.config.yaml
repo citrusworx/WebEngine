@@ -1,8 +1,10 @@
 # KiwiPress managed family — DigitalOcean managed databases + droplet app layer.
-# Replace REPLACE_WITH_YOUR_IP before apply. Env placeholders stay in stack/.env.example.
+# Replace REPLACE_WITH_YOUR_IP before apply. Non-secret env values live in
+# stack.env.keys; DB passwords come from the operator-provisioned secrets file.
 #
-# Apply creates DBs first, waits until online, then bakes private connection
-# fields into the droplet .env (passwords never appear in grape apply JSON).
+# Apply creates DBs first, waits until online, then bakes non-secret private
+# connection fields into the droplet .env (passwords never appear in apply JSON
+# or user_data).
 #
 #   export DO_TOKEN=dop_v1_...
 #   grape validate -c ./grape.config.yaml
@@ -14,6 +16,9 @@ credentials:
   source: env
   env: DO_TOKEN
 region: nyc1
+security:
+  secrets: external
+  tls: app-managed
 
 resources:
   tags:
@@ -28,13 +33,16 @@ resources:
   databases:
     - name: kiwipress-mysql
       engine: mysql
-      version: "8"
+      version: "8.4"
       size: db-s-1vcpu-1gb
       num_nodes: 1
       vpc: kiwipress
       tags: [kiwipress]
       wait: true
       private: true
+      trusted_sources:
+        - type: tag
+          value: kiwipress
       connection_env:
         host: WORDPRESS_DB_HOST
         port: WORDPRESS_DB_PORT
@@ -50,6 +58,9 @@ resources:
       tags: [kiwipress]
       wait: true
       private: true
+      trusted_sources:
+        - type: tag
+          value: kiwipress
       connection_env:
         host: PG_HOST
         port: PG_PORT
@@ -95,7 +106,31 @@ stack:
   compose:
     file: ./stack/docker-compose.yml
   env:
-    file: ./stack/.env.example
+    keys:
+      DOMAIN: example.test
+      WP_HOST: wp.example.test
+      API_HOST: api.example.test
+      FRONT_HOST: www.example.test
+      MINIO_HOST: minio.example.test
+      MINIO_CONSOLE_HOST: minio-console.example.test
+      TRAEFIK_HOST: traefik.example.test
+      ACME_EMAIL: ops@example.test
+      WP_URL: https://wp.example.test
+      WP_ADMIN_USER: admin
+      WP_ADMIN_EMAIL: admin@example.test
+      WP_TITLE: KiwiPress
+      MINIO_ROOT_USER: kiwipress
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET_MEDIA: kiwipress-media
+      PORT: "3001"
+      CORS_ORIGIN: https://www.example.test
+      VITE_API_BASE: https://api.example.test
+      KIWIPRESS_BACK_IMAGE: ""
+      KIWIPRESS_FRONT_IMAGE: ""
+      COMPOSE_PROFILES: ""
+  secrets:
+    script: ./scripts/fetch-secrets.sh
+    env_file: .env
   files:
     - src: ./stack/traefik/traefik.yml
       dest: traefik/traefik.yml
@@ -103,6 +138,8 @@ stack:
       dest: traefik/dynamic/routes.yml.tmpl
     - src: ./stack/minio/init-buckets.sh
       dest: minio/init-buckets.sh
+    - src: ./stack/disabled/nginx.conf
+      dest: disabled/nginx.conf
     - src: ./scripts/install-docker.sh
       dest: scripts/install-docker.sh
     - src: ./scripts/render-templates.sh

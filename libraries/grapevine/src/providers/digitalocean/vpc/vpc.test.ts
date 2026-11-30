@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import {
     createPeering,
     createVPC,
@@ -12,10 +12,12 @@ import {
 } from "./vpc.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("vpc", () => {
     beforeEach(() => {
@@ -29,8 +31,9 @@ describe("vpc", () => {
         const created = await createVPC({ name: "main", region: "nyc1", ip_range: "10.0.0.0/16" });
         expect(created.id).toBe("vpc-1");
 
-        mockedRequest.mockResolvedValueOnce({ vpcs: [created] });
+        mockedList.mockResolvedValueOnce([created]);
         await expect(listAllVPCs()).resolves.toHaveLength(1);
+        expect(mockedList).toHaveBeenCalledWith("/vpcs", "vpcs");
 
         mockedRequest.mockResolvedValueOnce({ vpc: created });
         await expect(listExistingVPC("vpc-1")).resolves.toMatchObject({ id: "vpc-1" });

@@ -1,6 +1,6 @@
 import { createHash, generateKeyPairSync } from "node:crypto";
 import sshpk from "sshpk";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 export function createKeyPair() {
     const { publicKey, privateKey } = generateKeyPairSync("rsa", {
         modulusLength: 4096,
@@ -41,11 +41,7 @@ export async function uploadSSHKey(key) {
     return response.ssh_key;
 }
 export async function listSSHKeys() {
-    const response = await doRequest({
-        method: "GET",
-        url: "/account/keys"
-    });
-    return response.ssh_keys;
+    return doList("/account/keys", "ssh_keys");
 }
 export async function getSSHKey(id) {
     const response = await doRequest({

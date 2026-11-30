@@ -74,7 +74,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Unattached volume create/list/get/delete. Apply adopts a unique name in the target region and does not resize or attach. Attach, detach, and resize actions are not wrapped."
+            notes: "Volume create/list/get/delete. Apply adopts a unique name in the target region. A droplet `volumes: [name]` resolves same-apply volume names to ids at create time. No resize, detach, or attach-to-existing-droplet."
         },
         {
             id: "volume_snapshots",
@@ -101,7 +101,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Cluster create/list/get/delete and apply (no unique-name adopt; a second apply creates another cluster). Users, pools, replicas, topics, and firewall rules are not wrapped. Engines and versions are read via database_options."
+            notes: "Cluster create/list/get/delete and apply (create-only; apply refuses a duplicate name before creating). YAML `trusted_sources` reconciles GET/PUT /databases/{id}/firewall after droplets exist. Users, pools, replicas, topics, and other database firewall operations are not wrapped. Engines and versions are read via database_options."
         },
         {
             id: "spaces",
@@ -137,7 +137,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "HTTP helpers include update and droplet/rule add/remove. YAML apply always POSTs and does not adopt an existing balancer."
+            notes: "HTTP helpers include update and droplet/rule add/remove. YAML apply is create-only and refuses a duplicate name."
         },
         {
             id: "firewalls",
@@ -146,7 +146,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Full firewall CRUD plus droplet/tag/rule helpers. Apply adopts a unique name and does not update rules."
+            notes: "Full firewall CRUD plus droplet/tag/rule helpers. Apply adopts a unique name and updates rules or explicitly declared attachments in place; omitted attachments are preserved. Unknown same-apply droplet names throw."
         },
         {
             id: "vpcs",
@@ -164,7 +164,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Domains and records. Update applies to records, not the domain object. YAML apply always creates and does not adopt an existing domain."
+            notes: "Domains and records. Update applies to records, not the domain object. YAML apply adopts a unique domain name; exactly one live record with the same type/name is updated in place, none is created, and multiple is an explicit drift error."
         },
         {
             id: "apps",
@@ -173,7 +173,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "App spec CRUD plus deployment list/get/create. YAML apply is create-only. Logs, rollback, and per-component APIs are not wrapped."
+            notes: "App spec CRUD plus deployment list/get/create. YAML apply is create-only and refuses a duplicate name. Logs, rollback, and per-component APIs are not wrapped."
         },
         {
             id: "monitoring",
@@ -182,7 +182,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Monitoring alert policies. YAML apply is create-only (matched on description at destroy). Droplet metrics are the separate metrics product."
+            notes: "Monitoring alert policies. YAML apply is create-only and refuses a duplicate description+type (destroy matches on description). Droplet metrics are the separate metrics product."
         },
         {
             id: "metrics",
@@ -216,9 +216,9 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             name: "Reserved IPs",
             maturity: "partial",
             operations: ["list", "get", "create", "delete"],
-            grape_yaml_apply: false,
+            grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Reserved IPs (the current API for floating IPs) at /reserved_ips. No name field, so they are not in grape YAML. Assign and unassign actions are not wrapped. Create takes a region or a droplet id, not both."
+            notes: "Reserved IPs (the current API for floating IPs) at /reserved_ips. No name field. YAML apply identifies by explicit ip or by the droplet it is assigned to, never by region alone. Assign and unassign actions exist. Create takes a region or a droplet id, not both."
         },
         {
             id: "images",
@@ -317,7 +317,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Tag create/list/get/delete plus tag and untag resource calls. Apply creates tags. Re-apply does not adopt them."
+            notes: "Tag create/list/get/delete plus tag and untag resource calls. Apply adopts a unique tag name and still attaches object-tag resources."
         },
         {
             id: "security",

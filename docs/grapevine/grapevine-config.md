@@ -43,6 +43,7 @@ Empty files throw. JSON that fails `JSON.parse` falls through to YAML, so some `
 | `provider` | `"digitalocean"` | **yes** | — | selects the only adapter |
 | `credentials` | `{ source: "env", env }` | no | `DO_TOKEN` | apply reads `env` |
 | `region` | string | no | — | fallback for VPC / droplet / LB |
+| `security` | `{ tls?, secrets? }` | no | — | audit + apply; `tls`: `app-managed` / `managed` / `none`; `secrets`: `user-data` / `external` |
 | `blueprint` | `{ name?, droplet?, vpc?, firewall? }` | no | — | hoisted into `resources` |
 | `resources` | see below | no | `{}` | yes |
 | `networking` | `{ vpc?, domain?, ssl?, cdn? }` | no | — | vpc/domain folded; ssl/cdn not applied |
@@ -53,6 +54,21 @@ Empty files throw. JSON that fails `JSON.parse` falls through to YAML, so some `
 | `services` | `Record<string, unknown>` | no | — | warning, unless stack-shaped (`droplet` + `compose`) |
 
 Grapevine does not validate DigitalOcean slugs (`nyc1`, `s-1vcpu-1gb`, `ubuntu-24-04-x64`) beyond “non-empty string.” Wrong values fail at the API.
+
+## `security`
+
+`security.tls` tells `grape audit` how public HTTP is protected:
+
+```yaml
+security:
+  tls: app-managed   # app-managed | managed | none
+```
+
+- `app-managed` — a stack on the droplet terminates TLS. The audit requires a stack targeting a declared droplet.
+- `managed` — DigitalOcean certificates or a CDN terminate TLS. The audit requires `resources.certificates` or `resources.cdn`.
+- `none` — explicitly no TLS; public HTTP is an audit error.
+
+If omitted, public HTTP without a certificate/CDN remains an `http-without-managed-tls` warning. `security` is not used by `apply`; it is an explicit policy declaration for the audit.
 
 ## `credentials`
 
@@ -82,6 +98,10 @@ resources:
       description: Application VPC
       region: nyc1
       ip_range: 10.10.0.0/16
+  volumes:
+    - name: data
+      region: nyc1
+      size_gigabytes: 20
   droplets:
     - name: web-01
       size: s-1vcpu-1gb
@@ -97,7 +117,7 @@ resources:
         echo hi
       vpc: main                   # name of a VPC created in this apply
       vpc_uuid: ""                # or a known UUID
-      volumes: []                 # forwarded on droplet create if set; no volume API
+      volumes: [data]             # same-apply volume name, or a full volume id
       with_droplet_agent: true
   firewalls:
     - name: web
@@ -119,6 +139,8 @@ resources:
         - type: A
           name: www
           data: 203.0.113.20
+  reserved_ips:
+    - assign_to: web-01          # or ip: 203.0.113.10 for an explicit address
   load_balancers:
     - name: web-lb
       region: nyc1
@@ -147,10 +169,15 @@ resources:
   databases:
     - name: kiwipress-mysql
       engine: mysql
-      version: "8"
+      version: "8.4"
       size: db-s-1vcpu-1gb
       vpc: main
       wait: true
+      trusted_sources:
+        - type: tag
+          value: citrode
+        - type: droplet
+          value: web-01
       connection_env:
         host: WORDPRESS_DB_HOST
         user: WORDPRESS_DB_USER
@@ -160,7 +187,9 @@ resources:
 
 ### Databases
 
-Required: `name`, `engine`, `size`. `region` falls back to config `region`. `vpc` / `vpc_uuid` / `private_network_uuid` attach the cluster to a VPC (`vpc` is a same-apply name). `wait` (default true) polls until DigitalOcean reports `online` before droplets are created. `connection_env` maps the private connection onto stack env keys; those values are written onto the droplet and **not** included in apply JSON.
+Required: `name`, `engine`, `size`. `region` falls back to config `region`. `vpc` / `vpc_uuid` / `private_network_uuid` attach the cluster to a VPC (`vpc` is a same-apply name). `wait` (default true) polls until DigitalOcean reports `online` before droplets are created. `connection_env` maps the private connection onto stack env keys; those values are written onto the droplet and **not** included in apply JSON. Under `security.secrets: external`, only the password and URI fields are withheld; host/port/user/database are still written.
+
+`trusted_sources` manages the DigitalOcean database firewall (`GET`/`PUT /databases/{id}/firewall`). Rules are `{ type, value }` with `ip_addr`, `droplet`, `tag`, `k8s`, or `app`. A `droplet` value may be a same-apply droplet name or a numeric id; it is resolved after droplets are created. Omit `trusted_sources` to leave the live firewall untouched; an explicit empty list clears it and is audited as a warning. `0.0.0.0/0` and `::/0` are rejected before the database is created.
 
 ### Stack
 
@@ -183,6 +212,37 @@ stack:
 ```
 
 `grape plan` lists the stack and bootstrap steps. Apply generates `#cloud-config` `user_data` (install Docker, write files, `docker compose up -d`, health wait) and merges it with any droplet `user_data` already set.
+
+#### External secrets
+
+```yaml
+security:
+  secrets: external
+
+stack:
+  droplet: web-01
+  compose:
+    file: ./stack/docker-compose.yml
+  env:
+    keys:
+      DOMAIN: app.example.com
+  secrets:
+    script: ./scripts/fetch-secrets.sh
+    env_file: .env.secrets
+```
+
+With `security.secrets: external`:
+
+- secret-like `stack.env.keys` are rejected before apply;
+- `stack.env.file` is rejected (it may contain secrets);
+- `database.connection_env` password/URI fields are not written into user_data; the secrets script must supply them. Host/port/user/database remain in `.env`;
+- `stack.secrets.script` is required, copied to the droplet, and executed after the non-secret `.env` is written and before `compose up`;
+- `stack.secrets.env_file`, when set, is passed to the script as `SECRETS_ENV_FILE`;
+- `grape audit` reports missing scripts/env files or secret-like user_data as errors.
+
+The script is yours: fetch from a secret manager, cloud KMS, or an operator-managed channel. GrapeVine does not store the secret values. Your compose file must reference the secrets file (for example `env_file: .env.secrets`) or consume the values the script makes available.
+
+Omit `security.secrets` to keep the legacy `user-data` behavior; the audit then warns about secret-like values.
 
 ### Tags
 
@@ -226,7 +286,7 @@ droplets:
         image: ubuntu-24-04-x64
 ```
 
-`unwrapDropletEntry` pulls `.blueprint.droplet` out. `volumes` is `string[]` — DigitalOcean volume **ids** you already have. Grapevine does not `POST /volumes`.
+`unwrapDropletEntry` pulls `.blueprint.droplet` out. `volumes` is `string[]`. Apply resolves names from `resources.volumes` created or adopted in the same run into volume ids; a full volume id passes through. An unknown name that is not a volume id throws before the droplet is created.
 
 ### Firewalls
 
@@ -241,7 +301,13 @@ Rules accept `inbound` / `outbound` or `inbound_rules` / `outbound_rules`. `sour
 
 ### Domains, load balancers, alerts, apps
 
-All four arrays are first-class apply resources. Domain records require `type`, `name`, `data`. Alert policies require `description`, `type`, `value` (`window` defaults `"5m"`, `enabled` defaults `true`). Apps require `spec.name`; the rest of `spec` is passed through to App Platform.
+All four arrays are first-class apply resources. Domain records require `type`, `name`, `data`. For each declared record, apply creates it when no live record has the same type/name, updates the sole match in place, and errors when several match. Two declared records with the same type/name are rejected. Alert policies require `description`, `type`, `value` (`window` defaults `"5m"`, `enabled` defaults `true`). Apps require `spec.name`; the rest of `spec` is passed through to App Platform, including top-level `ingress`, `workers`, `jobs`, `envs`, and `features`. Routing can also live on component `routes`; App Platform compiles those into ingress rules.
+
+### Volumes and reserved IPs
+
+`resources.volumes` creates or adopts a volume by unique name in its region. A droplet `volumes: [name]` attaches it at create time.
+
+`resources.reserved_ips` has no name. Use `ip` to adopt exactly that address, or `assign_to` / `droplet_id` to adopt the unique reserved IP assigned to that droplet or create one. Apply never searches by region alone. If an explicit IP is unassigned, apply assigns it; if it is assigned to a different droplet, apply errors.
 
 Grapevine does not compile a Juice/Sig app into `spec`. You write the App Platform document yourself. The Juice static site path is Spaces + CDN + a certificate, not App Platform.
 
@@ -361,6 +427,8 @@ grape help
 ```
 
 `kiwi --grape -c ./grape.config.yaml` delegates to `grape apply`. Extra flags live on the `grape` binary.
+
+`destroy --tag` matches droplets and clearly attached firewalls. A tag created by a just-completed apply can take a few seconds to appear on the droplets; if the tag is found but no tagged droplets are, wait briefly and re-run. Deleting the tag immediately can leave droplets behind.
 
 ## Related
 

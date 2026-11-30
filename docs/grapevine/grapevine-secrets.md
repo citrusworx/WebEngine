@@ -105,6 +105,16 @@ Apply calls `createSSHKey(name)`:
 
 The apply result includes the saved path, never the key bytes. `.grape/` is local-only — do not commit it. Connect with `ssh -i <path>`. Blueprints `02` and `04` use this default.
 
+On POSIX hosts the file is `chmod 0600`. Windows does not expose POSIX permission bits through `fs.stat`, so GrapeVine relies on the directory ACL there; keep `.grape/ssh` in a location only the deploying user can read. The exported `hostPlatform` object reports `os`, `isWindows`, and `enforcesPosixFileModes` for deployment code that needs to branch:
+
+```ts
+import { hostPlatform } from "@citrusworx/grapevine";
+
+console.log(hostPlatform.os, hostPlatform.enforcesPosixFileModes);
+```
+
+The host OS is not the droplet OS. A droplet’s operating system is determined by its `image` field (`ubuntu-24-04-x64`, a snapshot id, etc.).
+
 If you generate from TypeScript yourself, you can keep it:
 
 ```ts
@@ -122,6 +132,44 @@ SSH key "laptop" is missing public_key (or set generate: true)
 ```
 
 Zod still accepts that object, because both fields are optional. Validate will not catch it.
+
+## External secrets (avoid user_data)
+
+By default, `stack.env.keys` and `database.connection_env` are written into the droplet's cloud-init `user_data`, which the droplet (and anyone who can read its metadata) can see. For a stricter recipe:
+
+```yaml
+security:
+  secrets: external
+
+stack:
+  droplet: web-01
+  compose:
+    file: ./stack/docker-compose.yml
+  env:
+    keys:
+      DOMAIN: app.example.com
+  secrets:
+    script: ./scripts/fetch-secrets.sh
+    env_file: .env.secrets
+```
+
+- `stack.env.keys` may contain non-secret values only.
+- `stack.env.file` is rejected because it may contain secrets.
+- `database.connection_env` secret fields (password/URI) are not injected into user_data; the secrets script must supply them. Non-secret host/port/user/database fields remain in `.env`.
+- The script is copied to the droplet and run after the non-secret `.env` and before `compose up`. It receives `SECRETS_ENV_FILE` when `env_file` is set.
+- The script fetches from your secret manager (Doppler, Vault, cloud KMS, etc.). GrapeVine never stores the values.
+- Your compose file must reference the secrets file or the environment the script prepares.
+- `grape audit` fails on missing `stack.secrets.script`, `stack.env.file`, or secret-like `env.keys`.
+
+This removes long-lived secrets from `user_data`, but it does not remove the need for a bootstrap trust root inside the script. Use a short-lived, narrowly scoped credential where possible.
+
+Ways to materialize `/etc/kiwipress/secrets.env`:
+
+- SSH plus `sudo install -m 0600` (simple and manual; rerun `bootstrap.sh` afterwards).
+- A provisioning pipeline that writes the file over SSH after the droplet is reachable.
+- A secret-manager agent on the droplet (Doppler CLI, Vault Agent, 1Password CLI, and similar) that writes the file from a short-lived token.
+
+The agent or token is the trust root. Scope it to read only the required keys, keep it off `user_data`, and rotate it independently of the application secrets.
 
 ## App Platform env vars
 

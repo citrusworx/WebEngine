@@ -4,8 +4,10 @@ import {
     createDatabase,
     deleteDatabase,
     getDatabase,
+    getDatabaseFirewall,
     listDatabases,
     pickDatabaseConnection,
+    updateDatabaseFirewall,
     waitForDatabase
 } from "./databases.js";
 
@@ -61,6 +63,24 @@ describe("digitalocean databases", () => {
         expect(mockedRequest).toHaveBeenCalledWith({
             method: "DELETE",
             url: "/databases/db-1"
+        });
+    });
+
+    it("reads and replaces database firewall rules", async () => {
+        const rules = [{ type: "tag" as const, value: "citrode" }];
+        mockedRequest.mockResolvedValueOnce({ rules });
+        await expect(getDatabaseFirewall("db-1")).resolves.toEqual(rules);
+        expect(mockedRequest).toHaveBeenCalledWith({
+            method: "GET",
+            url: "/databases/db-1/firewall"
+        });
+
+        mockedRequest.mockResolvedValueOnce({ rules });
+        await expect(updateDatabaseFirewall("db-1", rules)).resolves.toEqual(rules);
+        expect(mockedRequest).toHaveBeenLastCalledWith({
+            method: "PUT",
+            url: "/databases/db-1/firewall",
+            data: { rules }
         });
     });
 

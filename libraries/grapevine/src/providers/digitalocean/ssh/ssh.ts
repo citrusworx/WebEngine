@@ -1,6 +1,6 @@
 import { createHash, generateKeyPairSync } from "node:crypto";
 import sshpk from "sshpk";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 
 export interface SSHKey {
     public_key: string;
@@ -65,11 +65,7 @@ export async function uploadSSHKey(key: SSHKey): Promise<SSHKeyResource> {
 }
 
 export async function listSSHKeys(): Promise<SSHKeyResource[]> {
-    const response = await doRequest<{ ssh_keys: SSHKeyResource[] }>({
-        method: "GET",
-        url: "/account/keys"
-    });
-    return response.ssh_keys;
+    return doList<SSHKeyResource>("/account/keys", "ssh_keys");
 }
 
 export async function getSSHKey(id: number | string): Promise<SSHKeyResource> {

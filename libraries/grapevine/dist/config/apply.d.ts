@@ -33,6 +33,11 @@ export interface AppliedCdn {
     endpoint?: string;
     custom_domain?: string;
 }
+export interface AppliedReservedIp {
+    ip: string;
+    region: string;
+    droplet_id?: number;
+}
 export interface AppliedStack {
     name: string;
     droplet: string;
@@ -84,6 +89,7 @@ export interface ApplyResult {
         name: string;
         status?: string;
     }>;
+    reserved_ips: AppliedReservedIp[];
     stacks: AppliedStack[];
     /** Absolute paths of private keys written during this apply (generate: true). */
     private_key_paths: string[];

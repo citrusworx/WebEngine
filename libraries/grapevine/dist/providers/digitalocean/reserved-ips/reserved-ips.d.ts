@@ -23,4 +23,6 @@ export declare function reservedIpRegionSlug(reserved: {
 export declare function listReservedIps(): Promise<ReservedIp[]>;
 export declare function getReservedIp(ip: string): Promise<ReservedIp>;
 export declare function createReservedIp(input: ReservedIpCreate): Promise<ReservedIp>;
+export declare function assignReservedIp(ip: string, dropletId: number): Promise<void>;
+export declare function unassignReservedIp(ip: string): Promise<void>;
 export declare function deleteReservedIp(ip: string): Promise<void>;

@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 import { spaceOriginHostname } from "../spaces/spaces.js";
 
@@ -43,11 +43,7 @@ export function resolveCdnOrigin(input: CdnOriginInput): string {
 }
 
 export async function listCdnEndpoints(): Promise<CdnEndpoint[]> {
-    const response = await doRequest<{ endpoints?: CdnEndpoint[] }>({
-        method: "GET",
-        url: "/cdn/endpoints"
-    });
-    return response.endpoints ?? [];
+    return doList<CdnEndpoint>("/cdn/endpoints", "endpoints");
 }
 
 export async function getCdnEndpoint(id: string): Promise<CdnEndpoint> {

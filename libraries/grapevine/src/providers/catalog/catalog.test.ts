@@ -29,6 +29,7 @@ const YAML_APPLY = [
     "apps",
     "monitoring",
     "projects",
+    "reserved_ips",
     "ssh_keys",
     "tags"
 ];
@@ -71,7 +72,7 @@ describe("provider catalog", () => {
         expect(byId.functions).toMatchObject({ maturity: "missing", grape_yaml_apply: false });
         expect(byId.droplets?.operations).not.toContain("update");
         expect(byId.spaces?.auth_env).toEqual(["DO_SPACES_ACCESS_KEY_ID", "DO_SPACES_SECRET_ACCESS_KEY"]);
-        expect(byId.reserved_ips?.grape_yaml_apply).toBe(false);
+        expect(byId.reserved_ips?.grape_yaml_apply).toBe(true);
         expect(byId.metrics?.operations).toEqual(["list"]);
         expect(byId.kubernetes?.maturity).toBe("partial");
         expect(byId.billing?.maturity).toBe("partial");

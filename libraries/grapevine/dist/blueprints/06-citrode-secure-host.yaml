@@ -1,0 +1,81 @@
+# Citrode secure host starter.
+#
+# This recipe exposes SSH only. It deliberately does not open 80/443 until you
+# have a TLS story (managed certificate/CDN or app-level Traefik/Let's Encrypt).
+# Add public HTTP only after that, then run `grape audit --strict` again.
+#
+# Replace 203.0.113.10/32 with your admin IP/CIDR before apply. 203.0.113.0/24
+# is TEST-NET and is not a real admin source.
+#
+#   grape validate -c ./06-citrode-secure-host.yaml
+#   grape audit -c ./06-citrode-secure-host.yaml --strict
+#   grape plan -c ./06-citrode-secure-host.yaml
+#   grape apply -c ./06-citrode-secure-host.yaml
+#
+# The reserved IP is created/assigned by apply. After it exists, point DNS at
+# that address, for example:
+#
+#   domains:
+#     - name: citrode.com
+#       records:
+#         - type: A
+#           name: "@"
+#           data: <reserved-ip>
+#         - type: CNAME
+#           name: www
+#           data: citrode.com.
+#
+# generate: true writes the OpenSSH private key to .grape/ssh/citrode-ops
+# (mode 0600 on POSIX). On Windows, keep .grape/ssh behind a restricted ACL.
+# Key material is never printed.
+version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc3
+
+resources:
+  tags:
+    - citrode
+  ssh_keys:
+    - name: citrode-ops
+      generate: true
+  vpcs:
+    - name: citrode
+      description: Citrode secure host VPC
+      ip_range: 10.70.0.0/16
+  volumes:
+    - name: citrode-data
+      size_gigabytes: 10
+  droplets:
+    - name: citrode-web-01
+      size: s-1vcpu-1gb
+      image: ubuntu-24-04-x64
+      vpc: citrode
+      volumes: [citrode-data]
+      tags: [citrode]
+      backups: true
+      monitoring: true
+  reserved_ips:
+    - assign_to: citrode-web-01
+  firewalls:
+    - name: citrode-web
+      droplets: [citrode-web-01]
+      inbound:
+        - protocol: tcp
+          ports: "22"
+          sources: ["203.0.113.10/32"]
+      outbound:
+        - protocol: tcp
+          ports: "53"
+          destinations: ["0.0.0.0/0"]
+        - protocol: udp
+          ports: "53"
+          destinations: ["0.0.0.0/0"]
+        - protocol: tcp
+          ports: "80,443"
+          destinations: ["0.0.0.0/0"]
+        - protocol: udp
+          ports: "123"
+          destinations: ["0.0.0.0/0"]

@@ -16,6 +16,8 @@ export interface ResolvedStack {
     envKeys: Record<string, string>;
     files: StackFile[];
     bootstrapPath: string;
+    secretsScriptPath?: string;
+    secretEnvFile?: string;
     health: {
         waitSeconds: number;
         url?: string;
@@ -26,6 +28,8 @@ export interface ResolvedStack {
 export interface ResolveStackOptions {
     baseDir?: string;
     envOverlay?: Record<string, string>;
+    /** Refuse secret-like env values and require stack.secrets.script. */
+    externalSecrets?: boolean;
 }
 /** True when a loose `services` object is an applied stack (droplet + compose source). */
 export declare function isStackShaped(value: unknown): value is StackConfig;

@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { DESTROY_V1_NOTES } from "../config/destroy.js";
 import {
     handleApply,
+    handleAudit,
     handleCatalog,
     handleDestroy,
     handleInit,
@@ -53,6 +54,16 @@ export function createProgram(): Command {
     ).action(async (_opts, command: Command) => {
         await handleValidate(mergedOptions(command));
     });
+
+    program
+        .command("audit")
+        .description("Run offline security checks against a grape config")
+        .option("-c, --config <path>", "Local YAML/JSON file or HTTP(S) URL")
+        .option("--json", "Machine-readable JSON output")
+        .option("--strict", "Fail on warnings as well as errors")
+        .action(async (_opts, command: Command) => {
+            await handleAudit(mergedOptions(command));
+        });
 
     addCommonOptions(
         program
@@ -128,6 +139,8 @@ export function createProgram(): Command {
             .description("Scaffold grape.config.yaml from a packaged blueprint")
             .argument("[blueprint]", "Blueprint id or alias (omit to list)")
             .option("--list", "List available blueprints")
+            .option("--wizard", "Generate a secure Citrode config interactively")
+            .option("--web", "With --wizard, generate the public web/TLS profile")
             .option("-f, --force", "Overwrite grape.config.yaml if it exists")
     ).action(async (blueprint: string | undefined, _opts, command: Command) => {
         await handleInit(mergedOptions(command, { blueprint }));
@@ -138,6 +151,8 @@ export function createProgram(): Command {
         `
 Examples:
   grape validate -c ./grape.config.yaml
+  grape audit -c ./grape.config.yaml
+  grape audit -c ./grape.config.yaml --strict
   grape plan -c ./grape.config.yaml
   grape apply --dry-run -c ./grape.config.yaml
   grape apply -c ./grape.config.yaml

@@ -1,0 +1,126 @@
+# Citrode secure web starter: app-managed TLS with Traefik + Let's Encrypt.
+#
+# Replace before apply:
+#   REPLACE_WITH_RESERVED_IP   an existing reserved IP assigned to the droplet
+#   app.example.com            your hostname
+#   ops@example.com            your ACME contact email
+#
+# This file adopts an explicit reserved IP so the DNS A record can point at it.
+# If the IP does not exist yet, create/assign it first (06-citrode-secure-host
+# is the SSH-only host starter) and then replace the placeholder here.
+#
+# The stack is a Traefik + whoami example. Replace the `app` service with your
+# real app; keep the Traefik labels and the websecure entrypoint.
+#
+#   grape validate -c ./07-citrode-secure-web.yaml
+#   grape audit -c ./07-citrode-secure-web.yaml --strict
+#   grape plan -c ./07-citrode-secure-web.yaml
+#   grape apply -c ./07-citrode-secure-web.yaml
+version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc3
+security:
+  tls: app-managed
+
+resources:
+  tags:
+    - citrode
+  ssh_keys:
+    - name: citrode-ops
+      generate: true
+  vpcs:
+    - name: citrode
+      description: Citrode secure web VPC
+      ip_range: 10.70.0.0/16
+  volumes:
+    - name: citrode-data
+      size_gigabytes: 10
+  droplets:
+    - name: citrode-web-01
+      size: s-1vcpu-1gb
+      image: ubuntu-24-04-x64
+      vpc: citrode
+      volumes: [citrode-data]
+      tags: [citrode]
+      backups: true
+      monitoring: true
+  reserved_ips:
+    - ip: REPLACE_WITH_RESERVED_IP
+      assign_to: citrode-web-01
+  firewalls:
+    - name: citrode-web
+      droplets: [citrode-web-01]
+      inbound:
+        - protocol: tcp
+          ports: "22"
+          sources: ["203.0.113.10/32"]
+        - protocol: tcp
+          ports: "80,443"
+          sources: ["0.0.0.0/0"]
+      outbound:
+        - protocol: tcp
+          ports: "53"
+          destinations: ["0.0.0.0/0"]
+        - protocol: udp
+          ports: "53"
+          destinations: ["0.0.0.0/0"]
+        - protocol: tcp
+          ports: "80,443"
+          destinations: ["0.0.0.0/0"]
+        - protocol: udp
+          ports: "123"
+          destinations: ["0.0.0.0/0"]
+  domains:
+    - name: app.example.com
+      records:
+        - type: A
+          name: "@"
+          data: REPLACE_WITH_RESERVED_IP
+        - type: CNAME
+          name: www
+          data: app.example.com.
+
+stack:
+  name: citrode-web
+  droplet: citrode-web-01
+  workdir: /opt/citrode
+  compose:
+    inline: |
+      services:
+        traefik:
+          image: traefik:v3.6
+          command:
+            - --providers.docker=true
+            - --entrypoints.web.address=:80
+            - --entrypoints.websecure.address=:443
+            - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+            - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+            - --certificatesresolvers.le.acme.httpchallenge=true
+            - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+          ports:
+            - "80:80"
+            - "443:443"
+          volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - traefik-letsencrypt:/letsencrypt
+          restart: unless-stopped
+        app:
+          image: traefik/whoami:v1.11
+          labels:
+            - traefik.enable=true
+            - traefik.http.routers.app.rule=Host(`${DOMAIN}`)
+            - traefik.http.routers.app.entrypoints=websecure
+            - traefik.http.routers.app.tls.certresolver=le
+            - traefik.http.services.app.loadbalancer.server.port=80
+          restart: unless-stopped
+      volumes:
+        traefik-letsencrypt:
+  env:
+    keys:
+      DOMAIN: app.example.com
+      ACME_EMAIL: ops@example.com
+  health:
+    command: "docker compose ps --quiet | grep -q ."

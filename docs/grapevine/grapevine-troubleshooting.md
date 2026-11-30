@@ -98,7 +98,7 @@ Fix: `droplet_ids: [123]` (`03` shape) or one-shot `04` shape.
 
 Cause: second `grape apply` of the same document.
 
-Fix: do not re-apply. Delete leftovers, or change names. Grapevine will not skip.
+Fix: do not re-apply a document whose databases, apps, load balancers, or alert policies already exist. Delete leftovers, or change names. Tags, domains, keys, VPCs, droplets, firewalls, Spaces, certificates, CDN origins, projects, volumes, and clusters are adopted by unique name; DNS records are added only when `type`/`name`/`data` are absent.
 
 ### Apply died after the droplet was created
 

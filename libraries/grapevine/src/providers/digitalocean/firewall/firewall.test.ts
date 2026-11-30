@@ -1,18 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import {
     addDropletsToFirewall,
     createFireWall,
     deleteFirewall,
     getFirewall,
-    listAllFirewalls
+    listAllFirewalls,
+    updateFirewall
 } from "./firewall.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("firewall", () => {
     beforeEach(() => {
@@ -37,8 +40,9 @@ describe("firewall", () => {
             }
         });
 
-        mockedRequest.mockResolvedValueOnce({ firewalls: [created] });
+        mockedList.mockResolvedValueOnce([created]);
         await expect(listAllFirewalls()).resolves.toHaveLength(1);
+        expect(mockedList).toHaveBeenCalledWith("/firewalls", "firewalls");
 
         mockedRequest.mockResolvedValueOnce({ firewall: created });
         await expect(getFirewall("fw-1")).resolves.toMatchObject({ id: "fw-1" });
@@ -56,6 +60,40 @@ describe("firewall", () => {
         expect(mockedRequest).toHaveBeenCalledWith({
             method: "DELETE",
             url: "/firewalls/fw-1"
+        });
+    });
+
+    it("preserves explicit empty arrays when updating a firewall", async () => {
+        mockedRequest.mockResolvedValueOnce({
+            firewall: {
+                id: "fw-1",
+                name: "web",
+                status: "succeeded",
+                droplet_ids: [],
+                tags: [],
+                inbound_rules: [],
+                outbound_rules: []
+            }
+        });
+
+        await updateFirewall("fw-1", {
+            name: "web",
+            droplet_ids: [],
+            tags: [],
+            inbound_rules: [],
+            outbound_rules: []
+        });
+
+        expect(mockedRequest).toHaveBeenCalledWith({
+            method: "PUT",
+            url: "/firewalls/fw-1",
+            data: {
+                name: "web",
+                droplet_ids: [],
+                tags: [],
+                inbound_rules: [],
+                outbound_rules: []
+            }
         });
     });
 });

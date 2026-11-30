@@ -1,47 +1,57 @@
-# Static routes so the stack works even if the Docker provider cannot talk to the daemon.
+# Static routes for core services and the disabled-app placeholder. The real
+# api/front routers come from Docker labels when the kiwipress-app profile is
+# enabled and outrank the placeholder with priority 10.
 # ${HOST} placeholders are rendered from /opt/kiwipress/.env by scripts/render-templates.sh.
 http:
   routers:
-    api:
+    api-disabled:
       rule: Host(`${API_HOST}`)
-      entryPoints: [web]
-      service: api
-      priority: 10
-    front:
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      service: disabled
+      priority: 1
+    front-disabled:
       rule: Host(`${FRONT_HOST}`)
-      entryPoints: [web]
-      service: front
-      priority: 10
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      service: disabled
+      priority: 1
     wp:
       rule: Host(`${WP_HOST}`)
-      entryPoints: [web]
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
       service: wp
       priority: 10
     minio:
       rule: Host(`${MINIO_HOST}`)
-      entryPoints: [web]
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
       service: minio
       priority: 10
     minio-console:
       rule: Host(`${MINIO_CONSOLE_HOST}`)
-      entryPoints: [web]
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
       service: minio-console
       priority: 10
     traefik-dash:
       rule: Host(`${TRAEFIK_HOST}`)
-      entryPoints: [web]
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
       service: api@internal
       priority: 10
 
   services:
-    api:
+    disabled:
       loadBalancer:
         servers:
-          - url: "http://kp-back:${PORT}"
-    front:
-      loadBalancer:
-        servers:
-          - url: "http://kp-front:80"
+          - url: "http://kp-disabled:80"
     wp:
       loadBalancer:
         servers:

@@ -128,7 +128,7 @@ await NukeDroplet(id);
 
 or the DigitalOcean UI.
 
-Do not “clean up” by editing YAML and re-applying. That creates more resources or errors on duplicates.
+Do not “clean up” by editing YAML and re-applying. Tags, domains, and several other resource types adopt a unique name, but databases, apps, load balancers, and alert policies may create another resource or error on duplicates.
 
 ## Prefer explicit functions when YAML name maps cannot help
 

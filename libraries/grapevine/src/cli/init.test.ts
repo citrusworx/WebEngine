@@ -6,7 +6,7 @@ import { copyBlueprint, listBlueprints, resolveBlueprint, resolveBlueprintsDir }
 import { CliError } from "./errors.js";
 
 describe("grape init blueprints", () => {
-    it("lists packaged 01–04 blueprints", async () => {
+    it("lists packaged 01–07 blueprints", async () => {
         const dir = resolveBlueprintsDir();
         const blueprints = await listBlueprints(dir);
         expect(blueprints.map((item) => item.id)).toEqual([
@@ -15,6 +15,8 @@ describe("grape init blueprints", () => {
             "03-web-firewall",
             "04-full-web-stack",
             "05-static-site-spaces",
+            "06-citrode-secure-host",
+            "07-citrode-secure-web",
             "kiwipress-compose",
             "kiwipress-managed"
         ]);
@@ -26,6 +28,7 @@ describe("grape init blueprints", () => {
         expect(resolveBlueprint("01", blueprints).id).toBe("01-vpc-and-tag");
         expect(resolveBlueprint("02-droplet-in-vpc.yaml", blueprints).id).toBe("02-droplet-in-vpc");
         expect(resolveBlueprint("full", blueprints).id).toBe("04-full-web-stack");
+        expect(resolveBlueprint("citrode", blueprints).id).toBe("06-citrode-secure-host");
         expect(() => resolveBlueprint("nope", blueprints)).toThrow(CliError);
     });
 

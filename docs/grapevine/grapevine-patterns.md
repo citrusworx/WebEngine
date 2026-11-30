@@ -199,7 +199,7 @@ resources:
 
 `networking.domain: example.com` only appends `{ name }` if missing — no records.
 
-A more honest flow: apply the droplet, read `networks.v4` from `ApplyResult` or `getDroplet`, then apply a **second** document that only declares the domain — understanding that the second apply is another create, so the domain must not already exist.
+A more honest flow: apply the droplet, read `networks.v4` from `ApplyResult` or `getDroplet`, then apply a **second** document that only declares the domain. The domain is adopted by unique name if it already exists. Apply creates a record when no live record has the same type/name and updates the sole match in place; several matches are an explicit error. Apply does not delete records.
 
 ## Load balancer in front of known droplet ids
 
@@ -252,7 +252,9 @@ resources:
               branch: main
 ```
 
-Grapevine POSTs `spec`. It does not build from a Juice repo path. `services:` at the **grape document root** is a different field and is ignored.
+Grapevine POSTs `spec`. It does not build from a Juice repo path. `services:` at the **grape document root** is a different field and is ignored. Top-level spec keys (`ingress`, `workers`, `jobs`, `envs`, `features`) are preserved.
+
+`git.repo_clone_url` points at a public repository and does not require the DigitalOcean account to have GitHub connected. The `github` form does. Routing can live on each component’s `routes` or in a top-level `ingress` block.
 
 ## TypeScript: VPC + droplet + firewall
 

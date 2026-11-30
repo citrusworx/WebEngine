@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 
 export type CertificateType = "custom" | "lets_encrypt";
@@ -25,11 +25,7 @@ export interface CertificateBlueprint {
 }
 
 export async function listCertificates(): Promise<CertificateResource[]> {
-    const response = await doRequest<{ certificates?: CertificateResource[] }>({
-        method: "GET",
-        url: "/certificates"
-    });
-    return response.certificates ?? [];
+    return doList<CertificateResource>("/certificates", "certificates");
 }
 
 export async function getCertificate(id: string): Promise<CertificateResource> {

@@ -1,5 +1,5 @@
 import { parseYAML } from "../../../infrastructure/util/utilities.js";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 
 export interface DropletBlueprint {
@@ -125,12 +125,7 @@ export async function getDropletStatus(id: number): Promise<string> {
 }
 
 export async function listAllDroplets(query: AllDroplets = {}): Promise<DropletResource[]> {
-    const response = await doRequest<{ droplets: DropletResource[] }>({
-        method: "GET",
-        url: "/droplets",
-        params: cleanPayload(query)
-    });
-    return response.droplets;
+    return doList<DropletResource>("/droplets", "droplets", cleanPayload(query));
 }
 
 export async function getDroplet(id: number): Promise<DropletResource> {

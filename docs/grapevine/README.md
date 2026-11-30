@@ -11,7 +11,7 @@ The current model is:
 - **Blueprints** are YAML documents that hoist into `resources` (a droplet/VPC/firewall under `blueprint:` is folded in).
 - **Credentials** come from an env var (`DO_TOKEN` by default).
 
-Grapevine is strongest when you treat it as a typed DigitalOcean client plus a create-only apply engine. It is not a multi-cloud layer, not Terraform, and not a GUI.
+Grapevine is strongest when you treat it as a typed DigitalOcean client plus a create-first apply engine with selective unique-name adoption. It is not a multi-cloud layer, not Terraform, and not a GUI.
 
 ## Who it is for
 
@@ -109,7 +109,7 @@ grape apply -c ./01-vpc-and-tag.yaml
 
 `apply` calls DigitalOcean in order: `createTag("grapevine")` then `createVPC({ name: "grapevine", … })`. The CLI prints `Applied grape config` and the `ApplyResult` JSON (ids, names, `warnings`).
 
-There is no `--dry-run`. If a later step fails, earlier creates stay. Re-applying the same file issues **another** create; Grapevine does not look up existing names.
+`grape plan` and `grape apply --dry-run` are local and do not call DigitalOcean. If a later step fails, earlier creates stay. Re-applying the same file adopts tags, domains, and the other unique-name types; databases, apps, load balancers, and alert policies refuse a duplicate identity.
 
 ### 3. One apply: tag, SSH key, VPC, droplet
 
@@ -301,11 +301,13 @@ grape.config.yaml  (or URL)
 | One droplet from TypeScript | `createDroplet({ … })` |
 | One droplet from a droplet-only YAML | `deployByBlueprint(path)` |
 | Name a VPC created in this apply | droplet `vpc: that-name` |
+| Attach a volume created in this apply | droplet `volumes: [that-name]` |
+| Keep a stable public IP | `resources.reserved_ips` with `ip` or `assign_to` |
 | Attach a firewall to this apply’s droplet | `droplets: [that-name]` |
 | Attach a firewall to an existing box | `droplet_ids: [123]` |
 | A secret | env var (`DO_TOKEN` or `credentials.env`) |
 
-Convenience fields `networking.vpc`, `networking.domain`, `firewall`, `ssh` are folded into `resources` during normalize. Same-apply maps (`vpcIds`, `dropletIds`) live only for that process. There is no state file.
+Convenience fields `networking.vpc`, `networking.domain`, `firewall`, `ssh` are folded into `resources` during normalize. Same-apply maps (`vpcIds`, `dropletIds`, `volumeIds`) live only for that process. There is no state file.
 
 ## What is not here
 
@@ -317,7 +319,7 @@ Convenience fields `networking.vpc`, `networking.domain`, `firewall`, `ssh` are 
 | `DigitalOcean.VPC.create` class | Functions, not a namespace class |
 | Apply `services.frontend.type: app` | Warning only |
 | SSH into the box and run commands | Not implemented (`user_data` at create only) |
-| State file / full update | No state file. `grape destroy` matches unique names. Re-apply does not update adopted resources |
+| State file / full update | No state file. `grape destroy` matches unique names. Re-apply adopts unique names for many types but does not update them |
 | Drift / reconcile | `grape status` overlap is not a diff |
 | Live dry-run | `grape plan` does not call DigitalOcean |
 | Volumes / DOKS as grape resources | No first-class apply types. Spaces, CDN, and certificates are `resources.spaces`, `resources.cdn`, and `resources.certificates` |
@@ -330,19 +332,20 @@ Convenience fields `networking.vpc`, `networking.domain`, `firewall`, `ssh` are 
 1. [Getting Started](./grapevine-getting-started.md) — token, first validate/apply
 2. [Tutorial](./grapevine-tutorial.md) — guided stack: validate → apply → status on real blueprints
 3. [Configuration](./grapevine-config.md) — schema fields that apply actually uses
-4. [Apply lifecycle](./grapevine-apply.md) — order, name maps, no rollback, no idempotency
-5. [Blueprints](./grapevine-blueprints.md) — in-repo starters vs hoist vs WordPress sketches
-6. [DigitalOcean guide](./grapevine-digitalocean.md) — regions, droplets, firewalls, SSH, provider surface
-7. [Secrets and env](./grapevine-secrets.md) — `DO_TOKEN`, custom env names, generated keys
-8. [Live status](./grapevine-live-status.md) — what `grape status` reports, and what it is not
-9. [Patterns](./grapevine-patterns.md) — truthful cookbook for common DigitalOcean stacks
-10. [Best Practices](./grapevine-best-practices.md) — how to compose grape configs so they stay honest
-11. [Anti-Patterns](./grapevine-anti-patterns.md) — dashboard edits, re-apply, fake clouds, `services:`
-12. [Examples](./grapevine-examples.md) — starters + TypeScript
-13. [API Reference](./grapevine-api.md) — the public surface, one page
-14. [Troubleshooting](./grapevine-troubleshooting.md) — token, placeholders, name resolution
-15. [Status](./grapevine-status.md) — Active development maturity matrix
-16. [Roadmap](./grapevine-roadmap.md) — what would move Grapevine upward, and what would not
+4. [Apply lifecycle](./grapevine-apply.md) — order, name maps, no rollback, selective adoption
+5. [Security audit](./grapevine-audit.md) — offline SSH, firewall, database, and secret checks
+6. [Blueprints](./grapevine-blueprints.md) — in-repo starters vs hoist vs WordPress sketches
+7. [DigitalOcean guide](./grapevine-digitalocean.md) — regions, droplets, firewalls, SSH, provider surface
+8. [Secrets and env](./grapevine-secrets.md) — `DO_TOKEN`, custom env names, generated keys
+9. [Live status](./grapevine-live-status.md) — what `grape status` reports, and what it is not
+10. [Patterns](./grapevine-patterns.md) — truthful cookbook for common DigitalOcean stacks
+11. [Best Practices](./grapevine-best-practices.md) — how to compose grape configs so they stay honest
+12. [Anti-Patterns](./grapevine-anti-patterns.md) — dashboard edits, re-apply, fake clouds, `services:`
+13. [Examples](./grapevine-examples.md) — starters + TypeScript
+14. [API Reference](./grapevine-api.md) — the public surface, one page
+15. [Troubleshooting](./grapevine-troubleshooting.md) — token, placeholders, name resolution
+16. [Status](./grapevine-status.md) — Active development maturity matrix
+17. [Roadmap](./grapevine-roadmap.md) — what would move Grapevine upward, and what would not
 
 Practical DigitalOcean notes also live under [infrastructure/digitalocean](./infrastructure/digitalocean/README.md).
 

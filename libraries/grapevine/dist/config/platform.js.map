@@ -1,0 +1,1 @@
+{"version":3,"file":"platform.js","sourceRoot":"","sources":["../../src/config/platform.ts"],"names":[],"mappings":"AAAA;;;GAGG;AACH,MAAM,CAAC,MAAM,YAAY,GAAG;IACxB,EAAE,EAAE,OAAO,CAAC,QAAQ;IACpB,SAAS,EAAE,OAAO,CAAC,QAAQ,KAAK,OAAO;IACvC;;;;OAIG;IACH,sBAAsB,EAAE,OAAO,CAAC,QAAQ,KAAK,OAAO;CAC9C,CAAC"}

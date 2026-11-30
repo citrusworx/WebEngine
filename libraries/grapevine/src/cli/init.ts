@@ -49,6 +49,20 @@ const CATALOG: Array<Omit<BlueprintInfo, "file"> & { file: string }> = [
         kind: "file"
     },
     {
+        id: "06-citrode-secure-host",
+        file: "06-citrode-secure-host.yaml",
+        summary: "Secure Citrode host: VPC, SSH-only firewall, volume, reserved IP, backups",
+        aliases: ["06", "citrode-secure", "citrode-host", "secure-host", "citrode"],
+        kind: "file"
+    },
+    {
+        id: "07-citrode-secure-web",
+        file: "07-citrode-secure-web.yaml",
+        summary: "Secure Citrode web host: Traefik/Let's Encrypt TLS, VPC, volume, reserved IP, firewall",
+        aliases: ["07", "citrode-secure-web", "secure-web", "citrode-web"],
+        kind: "file"
+    },
+    {
         id: "kiwipress-compose",
         file: "kiwipress-compose",
         summary: "KiwiPress compose: droplet + Docker (Traefik, MinIO, WordPress, MariaDB, Postgres)",

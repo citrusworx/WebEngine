@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import {
     createCertificate,
     deleteCertificate,
@@ -9,10 +9,12 @@ import {
 } from "./certificates.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("digitalocean certificates", () => {
     beforeEach(() => {
@@ -27,8 +29,9 @@ describe("digitalocean certificates", () => {
             state: "pending",
             dns_names: ["static.example.com"]
         };
-        mockedRequest.mockResolvedValueOnce({ certificates: [letsEncrypt] });
+        mockedList.mockResolvedValueOnce([letsEncrypt]);
         await expect(listCertificates()).resolves.toEqual([letsEncrypt]);
+        expect(mockedList).toHaveBeenCalledWith("/certificates", "certificates");
 
         mockedRequest.mockResolvedValueOnce({ certificate: letsEncrypt });
         await createCertificate({

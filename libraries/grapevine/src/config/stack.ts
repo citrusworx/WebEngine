@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import * as yaml from "js-yaml";
 import type { GrapeConfig, StackConfig } from "./schema.js";
+import { looksLikeSecretKey } from "./secret-patterns.js";
 import { getConfigSourceDir, resolveAgainstBase } from "./source.js";
 
 export const DEFAULT_STACK_WORKDIR = "/opt/kiwipress";
@@ -23,6 +24,8 @@ export interface ResolvedStack {
     envKeys: Record<string, string>;
     files: StackFile[];
     bootstrapPath: string;
+    secretsScriptPath?: string;
+    secretEnvFile?: string;
     health: {
         waitSeconds: number;
         url?: string;
@@ -34,6 +37,8 @@ export interface ResolvedStack {
 export interface ResolveStackOptions {
     baseDir?: string;
     envOverlay?: Record<string, string>;
+    /** Refuse secret-like env values and require stack.secrets.script. */
+    externalSecrets?: boolean;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
@@ -143,6 +148,8 @@ WORKDIR=${JSON.stringify(stack.workdir)}
 HEALTH_URL=${JSON.stringify(stack.health.url ?? "")}
 HEALTH_COMMAND=${JSON.stringify(stack.health.command ?? "")}
 HEALTH_WAIT=${String(stack.health.waitSeconds)}
+SECRETS_SCRIPT=${JSON.stringify(stack.secretsScriptPath ?? "")}
+SECRETS_ENV_FILE=${JSON.stringify(stack.secretEnvFile ?? "")}
 export DEBIAN_FRONTEND=noninteractive
 
 if [ -f "$WORKDIR/scripts/install-docker.sh" ]; then
@@ -157,6 +164,9 @@ if [ -f "$WORKDIR/scripts/render-templates.sh" ]; then
 fi
 
 cd "$WORKDIR"
+if [ -n "$SECRETS_SCRIPT" ]; then
+  SECRETS_ENV_FILE="$SECRETS_ENV_FILE" bash "$SECRETS_SCRIPT"
+fi
 docker compose ${composeFiles} pull || true
 docker compose ${composeFiles} up -d
 
@@ -188,8 +198,29 @@ export function resolveStack(stack: StackConfig, options: ResolveStackOptions = 
     const baseDir = options.baseDir ?? process.cwd();
     const workdir = stack.workdir ?? DEFAULT_STACK_WORKDIR;
     const name = stack.name ?? `stack-${stack.droplet}`;
+    const externalSecrets = options.externalSecrets === true;
     const files: StackFile[] = [];
     const composeDests: string[] = [];
+
+    if (externalSecrets) {
+        if (!stack.secrets) {
+            throw new Error(
+                `Stack "${name}" requires stack.secrets.script when security.secrets is external`
+            );
+        }
+        if (stack.env?.file) {
+            throw new Error(
+                `Stack "${name}" cannot use stack.env.file with external secrets; keep non-secret values in env.keys and fetch secrets in stack.secrets.script`
+            );
+        }
+        for (const key of Object.keys(stack.env?.keys ?? {})) {
+            if (looksLikeSecretKey(key)) {
+                throw new Error(
+                    `Stack "${name}" env key "${key}" looks secret; with external secrets, fetch it in stack.secrets.script instead of user_data`
+                );
+            }
+        }
+    }
 
     const composeSources: string[] = [];
     if (stack.compose.file) {
@@ -225,7 +256,12 @@ export function resolveStack(stack: StackConfig, options: ResolveStackOptions = 
         Object.assign(envKeys, stack.env.keys);
     }
     if (options.envOverlay) {
-        Object.assign(envKeys, options.envOverlay);
+        for (const [key, value] of Object.entries(options.envOverlay)) {
+            if (externalSecrets && looksLikeSecretKey(key)) {
+                continue;
+            }
+            envKeys[key] = value;
+        }
     }
 
     const envDest = path.posix.join(workdir, ".env");
@@ -237,6 +273,20 @@ export function resolveStack(stack: StackConfig, options: ResolveStackOptions = 
             content: readRequired(baseDir, extra.src, `Stack file ${extra.src}`),
             permissions: extra.dest.endsWith(".sh") ? "0755" : "0644"
         });
+    }
+
+    let secretsScriptPath: string | undefined;
+    let secretEnvFile: string | undefined;
+    if (externalSecrets && stack.secrets) {
+        secretsScriptPath = path.posix.join(workdir, "scripts", "fetch-secrets.sh");
+        files.push({
+            dest: secretsScriptPath,
+            content: readRequired(baseDir, stack.secrets.script, "Stack secrets script"),
+            permissions: "0755"
+        });
+        if (stack.secrets.env_file) {
+            secretEnvFile = destOnDroplet(workdir, stack.secrets.env_file);
+        }
     }
 
     const health = {
@@ -255,11 +305,14 @@ export function resolveStack(stack: StackConfig, options: ResolveStackOptions = 
         envKeys,
         files,
         bootstrapPath,
+        secretsScriptPath,
+        secretEnvFile,
         health,
         steps: [
             "install-docker",
             "write-compose",
             "write-env",
+            ...(externalSecrets ? ["fetch-secrets"] : []),
             "compose-up",
             "health-wait"
         ]
@@ -278,7 +331,10 @@ export function resolveDeclaredStacks(
     options: ResolveStackOptions = {}
 ): ResolvedStack[] {
     const baseDir = options.baseDir ?? getConfigSourceDir(config);
-    return declaredStacks(config).map((stack) => resolveStack(stack, { ...options, baseDir }));
+    const externalSecrets = options.externalSecrets ?? config.security?.secrets === "external";
+    return declaredStacks(config).map((stack) =>
+        resolveStack(stack, { ...options, baseDir, externalSecrets })
+    );
 }
 
 export function generateStackUserData(stack: ResolvedStack): string {
@@ -332,6 +388,8 @@ export function stackPlanDetails(stack: ResolvedStack): Record<string, string> {
         workdir: stack.workdir,
         compose: stack.composeDests.join(","),
         env_keys: Object.keys(stack.envKeys).join(",") || "(none)",
+        ...(stack.secretsScriptPath ? { secrets_script: stack.secretsScriptPath } : {}),
+        ...(stack.secretEnvFile ? { secrets_env_file: stack.secretEnvFile } : {}),
         health: stack.health.url ?? stack.health.command ?? "compose-up",
         wait_seconds: String(stack.health.waitSeconds)
     };

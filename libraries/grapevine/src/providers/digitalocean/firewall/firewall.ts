@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 
 export interface FirewallRuleSources {
@@ -61,18 +61,35 @@ export async function getFirewall(id: string): Promise<FireWallResponse> {
 }
 
 export async function listAllFirewalls(): Promise<FireWallResponse[]> {
-    const response = await doRequest<{ firewalls: FireWallResponse[] }>({
-        method: "GET",
-        url: "/firewalls"
-    });
-    return response.firewalls;
+    return doList<FireWallResponse>("/firewalls", "firewalls");
+}
+
+function updateFirewallPayload(blueprint: FireWall): Record<string, unknown> {
+    const payload: Record<string, unknown> = {};
+    if (blueprint.name !== undefined) {
+        payload.name = blueprint.name;
+    }
+    // Empty arrays are meaningful on update: they detach droplets/tags or clear rules.
+    if (blueprint.droplet_ids !== undefined) {
+        payload.droplet_ids = blueprint.droplet_ids;
+    }
+    if (blueprint.tags !== undefined) {
+        payload.tags = blueprint.tags;
+    }
+    if (blueprint.inbound_rules !== undefined) {
+        payload.inbound_rules = blueprint.inbound_rules;
+    }
+    if (blueprint.outbound_rules !== undefined) {
+        payload.outbound_rules = blueprint.outbound_rules;
+    }
+    return payload;
 }
 
 export async function updateFirewall(id: string, blueprint: FireWall): Promise<FireWallResponse> {
     const response = await doRequest<{ firewall: FireWallResponse }>({
         method: "PUT",
         url: `/firewalls/${id}`,
-        data: cleanPayload(blueprint)
+        data: updateFirewallPayload(blueprint)
     });
     return response.firewall;
 }

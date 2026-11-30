@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 
 export interface VPCBlueprint {
@@ -62,11 +62,7 @@ export async function createPeering(vpc: string, peering: VPCPeeringRequest): Pr
 }
 
 export async function listAllVPCs(): Promise<VPCResponse[]> {
-    const response = await doRequest<{ vpcs: VPCResponse[] }>({
-        method: "GET",
-        url: "/vpcs"
-    });
-    return response.vpcs;
+    return doList<VPCResponse>("/vpcs", "vpcs");
 }
 
 export async function listExistingVPC(id: string): Promise<VPCResponse> {

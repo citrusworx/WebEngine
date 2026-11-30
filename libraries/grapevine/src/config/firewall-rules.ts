@@ -112,3 +112,74 @@ export function normalizeFirewallRules(rules?: ConvenienceFirewallRule[]): Firew
     }
     return normalized;
 }
+
+function stringSet(values: string[] | undefined): string {
+    return [...(values ?? [])].map((value) => value.trim()).filter(Boolean).sort().join(",");
+}
+
+function numberSet(values: number[] | undefined): string {
+    return [...(values ?? [])]
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value))
+        .sort((left, right) => left - right)
+        .join(",");
+}
+
+function sourceKey(value: FirewallRuleSources | undefined): string {
+    return [
+        `addresses:${stringSet(value?.addresses)}`,
+        `tags:${stringSet(value?.tags)}`,
+        `droplet_ids:${numberSet(value?.droplet_ids)}`,
+        `load_balancer_uids:${stringSet(value?.load_balancer_uids)}`,
+        `kubernetes_ids:${stringSet(value?.kubernetes_ids)}`
+    ].join("|");
+}
+
+function canonicalPorts(protocol: string, ports: string | undefined): string[] {
+    const expanded = expandFirewallPorts(protocol, ports);
+    if (expanded?.length) {
+        return expanded;
+    }
+    return protocol === "tcp" || protocol === "udp" ? [ALL_PORTS] : [""];
+}
+
+/**
+ * Canonicalize a firewall rule list for drift comparison.
+ *
+ * Rules are grouped by protocol + sources + destinations; ports within a group
+ * are treated as a set. This makes `80` + `443`, `"80,443"`, and reordered rules
+ * equivalent, which is what DigitalOcean's allow-list semantics mean.
+ */
+export function canonicalFirewallRules(rules?: FirewallRule[]): Map<string, Set<string>> {
+    const groups = new Map<string, Set<string>>();
+    for (const rule of rules ?? []) {
+        const protocol = rule.protocol.trim().toLowerCase();
+        const key = `${protocol}|${sourceKey(rule.sources)}|${sourceKey(rule.destinations)}`;
+        const ports = groups.get(key) ?? new Set<string>();
+        for (const port of canonicalPorts(protocol, rule.ports)) {
+            ports.add(port);
+        }
+        groups.set(key, ports);
+    }
+    return groups;
+}
+
+export function firewallRulesEqual(left?: FirewallRule[], right?: FirewallRule[]): boolean {
+    const leftGroups = canonicalFirewallRules(left);
+    const rightGroups = canonicalFirewallRules(right);
+    if (leftGroups.size !== rightGroups.size) {
+        return false;
+    }
+    for (const [key, leftPorts] of leftGroups) {
+        const rightPorts = rightGroups.get(key);
+        if (!rightPorts || leftPorts.size !== rightPorts.size) {
+            return false;
+        }
+        for (const port of leftPorts) {
+            if (!rightPorts.has(port)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}

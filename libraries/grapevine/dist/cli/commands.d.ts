@@ -11,8 +11,12 @@ export interface CommandOptions {
     droplet?: string;
     start?: string;
     end?: string;
+    strict?: boolean;
+    wizard?: boolean;
+    web?: boolean;
 }
 export declare function handleValidate(options: CommandOptions): Promise<void>;
+export declare function handleAudit(options: CommandOptions): Promise<void>;
 export declare function handlePlan(options: CommandOptions, heading?: string): Promise<void>;
 export declare function handleApply(options: CommandOptions): Promise<void>;
 export declare function handleDestroy(options: CommandOptions): Promise<void>;

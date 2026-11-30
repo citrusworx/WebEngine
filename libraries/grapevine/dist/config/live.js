@@ -1,6 +1,6 @@
 import { getAccountSummary } from "../providers/digitalocean/account/account.js";
 import { getCustomerBalance, listInvoices } from "../providers/digitalocean/billing/billing.js";
-import { getDoToken } from "../providers/digitalocean/client.js";
+import { DEFAULT_DO_TOKEN_ENV, resolveDoToken, tryResolveDoToken } from "./credentials.js";
 import { listKubernetesClusters } from "../providers/digitalocean/kubernetes/kubernetes.js";
 import { listProjects } from "../providers/digitalocean/projects/projects.js";
 import { getContainerRegistry, listRegistryRepositories } from "../providers/digitalocean/registry/registry.js";
@@ -58,14 +58,8 @@ export function emptyLiveInventory(partial = {}) {
         ...partial
     };
 }
-export function tokenIsSet(envName = "DO_TOKEN") {
-    try {
-        getDoToken(envName);
-        return true;
-    }
-    catch {
-        return false;
-    }
+export function tokenIsSet(envName = DEFAULT_DO_TOKEN_ENV) {
+    return tryResolveDoToken({ source: "env", env: envName }).set;
 }
 async function capture(task) {
     try {
@@ -75,7 +69,8 @@ async function capture(task) {
         return { value: null, error: error instanceof Error ? error.message : String(error) };
     }
 }
-export async function fetchLiveInventory() {
+export async function fetchLiveInventory(credentials) {
+    resolveDoToken(credentials);
     const spacesListed = spacesCredentialsAreSet();
     const [droplets, vpcs, firewalls, domains, load_balancers, ssh_keys, apps, alert_policies, tags, databases, cdn, certificates, spaces, account, projects, volumes, reserved_ips, kubernetes_clusters, snapshots, uptime_checks, balanceResult, invoiceResult] = await Promise.all([
         listAllDroplets(),

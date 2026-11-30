@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 import { spaceOriginHostname } from "../spaces/spaces.js";
 /** DigitalOcean allows only these CDN edge TTLs. */
@@ -14,11 +14,7 @@ export function resolveCdnOrigin(input) {
     return spaceOriginHostname(input.space, region);
 }
 export async function listCdnEndpoints() {
-    const response = await doRequest({
-        method: "GET",
-        url: "/cdn/endpoints"
-    });
-    return response.endpoints ?? [];
+    return doList("/cdn/endpoints", "endpoints");
 }
 export async function getCdnEndpoint(id) {
     const response = await doRequest({

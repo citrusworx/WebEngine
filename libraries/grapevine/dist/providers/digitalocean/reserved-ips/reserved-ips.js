@@ -35,6 +35,20 @@ export async function createReservedIp(input) {
     });
     return response.reserved_ip;
 }
+export async function assignReservedIp(ip, dropletId) {
+    await doRequest({
+        method: "POST",
+        url: `/reserved_ips/${encodeURIComponent(ip)}/actions`,
+        data: { type: "assign", droplet_id: dropletId }
+    });
+}
+export async function unassignReservedIp(ip) {
+    await doRequest({
+        method: "POST",
+        url: `/reserved_ips/${encodeURIComponent(ip)}/actions`,
+        data: { type: "unassign" }
+    });
+}
 export async function deleteReservedIp(ip) {
     await doRequest({
         method: "DELETE",

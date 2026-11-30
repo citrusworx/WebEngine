@@ -53,7 +53,7 @@ const droplet = await createDroplet(dropletBlueprint);
 await deployByBlueprint("./src/providers/digitalocean/droplet/create-single-droplet.yaml");
 ```
 
-Auth is always `Authorization: Bearer $DO_TOKEN` against `https://api.digitalocean.com/v2`. Requests go through a shared client that wraps DigitalOcean error payloads.
+Auth is always `Authorization: Bearer $DO_TOKEN` against `https://api.digitalocean.com/v2`. When a config selects another env var through `credentials.env`, apply and the live CLI commands resolve it once and normalize it to `DO_TOKEN` for provider calls. Requests go through a shared client that wraps DigitalOcean error payloads.
 
 ## Standalone `grape` CLI
 
@@ -91,18 +91,21 @@ Human output is the default. Unknown options and validation failures exit non-ze
 
 **`grape validate -c …`** — schema-check only. Prints provider, region, and declared resource names. `--json` includes counts.
 
+**`grape audit -c …`** — offline security checks for SSH exposure, firewall coverage, VPCs, databases, secrets, and deprecated flags. No DigitalOcean API calls. `--strict` fails on warnings as well as errors; `--json` is structured. See [docs/grapevine/grapevine-audit.md](../../docs/grapevine/grapevine-audit.md).
+
 **`grape plan -c …`** (same as **`grape apply --dry-run`**) — load and validate, then print the resource graph that *would* be created (counts, names, types, regions). No DigitalOcean API calls.
 
-**`grape apply -c …`** — create resources in dependency order. Prints a labeled receipt. When `generate: true` writes a private key, the absolute path is listed under **Private keys written** (and `private_key_paths` in `--json`). Key material is never printed. `--yes` is accepted but unused unless a future apply step needs confirmation.
+**`grape apply -c …`** — create resources in dependency order, adopting a unique live name for tags, domains, SSH keys, VPCs, droplets, firewalls, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs. Firewall rules and explicitly declared attachments reconcile in place. One DNS record per type/name is updated in place; multiple is an error. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Prints a labeled receipt. When `generate: true` writes a private key, the absolute path is listed under **Private keys written** (and `private_key_paths` in `--json`). Key material is never printed. `--yes` is accepted but unused unless a future apply step needs confirmation.
 
 **`grape destroy`** — teardown. Requires `-c` and/or `--tag`. Destructive: in a TTY you must confirm, otherwise pass `--yes`. `--dry-run` lists matches without deleting.
 
 v1 matching is conservative:
 
-- From `-c`: unique live names for apps, alert policies, load balancers, firewalls, domains, droplets, SSH keys, non-default VPCs, and tags declared in the config. Duplicate names are skipped with a warning.
+- From `-c`: unique live names/identity for apps, alert policies, load balancers, firewalls, domains, reserved IPs, droplets, Kubernetes clusters, volumes, databases, projects, SSH keys, non-default VPCs, and tags declared in the config. Duplicate names are skipped with a warning.
 - From `--tag`: droplets with that tag, plus firewalls that are clearly attached (firewall has the tag, or every `droplet_ids` entry is in the tagged set). Mixed attachments are skipped.
-- Order: apps → alert policies → load balancers → firewalls → domains → droplets → databases → SSH keys → VPCs → tags.
+- Order: CDN → apps → alert policies → load balancers → certificates → firewalls → domains → reserved IPs → droplets → Kubernetes → volumes → databases → Spaces → SSH keys → VPCs → projects → tags.
 - Default VPCs and ambiguous matches are never deleted. Local `.grape/ssh` private key files are not removed. Droplet delete is asynchronous at DigitalOcean; a VPC or tag may still be busy on the first pass — re-run destroy after droplets finish.
+- Tag associations created by a just-completed apply can take a few seconds to appear in the live inventory. If `destroy --tag` finds the tag but no tagged droplets, wait briefly and re-run; deleting the tag immediately can leave droplets behind.
 
 **`grape status`** — live account view (droplets with id/status/region/public+private IPs/tags, VPCs, firewalls with droplet counts, domains). With `-c`, also summarizes the config and notes name overlap with live resources. `--json` dumps the structured inventory.
 
@@ -119,6 +122,8 @@ credentials:
   source: env                   # only env is supported
   env: DO_TOKEN                 # env var that holds the token
 region: nyc1                    # default region for resources that omit one
+# security:
+#   tls: app-managed            # optional; used by grape audit for public HTTP
 
 resources:
   tags:
@@ -132,12 +137,18 @@ resources:
   vpcs:
     - name: main
       ip_range: 10.10.0.0/16
+  volumes:
+    - name: data
+      size_gigabytes: 20
   droplets:
     # Flat DropletBlueprint fields, or a classic `{ blueprint: { name, droplet } }` document
     - name: web-01
       size: s-1vcpu-1gb
       image: ubuntu-24-04-x64
       vpc: main                 # resolved from a VPC created in this apply
+      volumes: [data]           # same-apply volume name, or a full volume id
+  reserved_ips:
+    - assign_to: web-01         # or ip: 203.0.113.10 for an explicit address
   firewalls:
     - name: web
       droplets: [web-01]
@@ -153,7 +164,7 @@ resources:
           data: 203.0.113.10
 ```
 
-`validate` only checks this schema. `apply` calls the DigitalOcean API in dependency order: tags → SSH keys → VPCs → **databases** (wait until online) → droplets → firewalls → domains/records → load balancers → alert policies → apps. When a `stack` is present, apply generates droplet `user_data` (cloud-init: install Docker, write compose/env, `docker compose up -d`, health wait) before `POST /droplets`.
+`validate` only checks this schema. `apply` calls the DigitalOcean API in dependency order: tags → SSH keys → VPCs → volumes → **databases** (wait until online) → droplets → reserved IPs → firewalls → domains/records → load balancers → alert policies → apps. Tags and domains are adopted by unique name. A droplet `volumes: [name]` resolves same-apply volume ids. One live DNS record per type/name is updated in place; multiple is an error. A reserved IP is identified by explicit `ip` or by the droplet it is assigned to, and apply waits for that droplet to become active before creating or assigning the IP. When a `stack` is present, apply generates droplet `user_data` (cloud-init: install Docker, write compose/env, `docker compose up -d`, health wait) before `POST /droplets`.
 
 ### Stack (compose bootstrap)
 
@@ -180,6 +191,23 @@ stack:
 
 Paths resolve relative to the config file. `grape plan` lists the stack plus bootstrap steps (`install-docker`, `write-compose`, `write-env`, `compose-up`, `health-wait`). A top-level `services` map is still warn-only unless it is stack-shaped (`droplet` + `compose` with file/files/inline).
 
+For external secrets:
+
+```yaml
+security:
+  secrets: external
+stack:
+  # ...
+  env:
+    keys:
+      DOMAIN: app.example.com
+  secrets:
+    script: ./scripts/fetch-secrets.sh
+    env_file: .env.secrets
+```
+
+`security.secrets: external` rejects secret-like `env.keys`, rejects `env.file`, skips the database `connection_env` overlay, and runs `stack.secrets.script` before `compose up`. The script receives `SECRETS_ENV_FILE` and must fetch the values itself. `grape audit` fails on missing scripts, env files, or secret-like user_data.
+
 ### Managed databases
 
 ```yaml
@@ -191,6 +219,11 @@ resources:
       size: db-s-1vcpu-1gb
       vpc: kiwipress             # same-apply VPC name → private_network_uuid
       wait: true                 # default; poll until status=online
+      trusted_sources:           # database firewall, applied after droplets
+        - type: tag
+          value: citrode
+        - type: droplet
+          value: kiwipress-01    # same-apply name or numeric id
       connection_env:            # baked into stack .env (not printed in apply JSON)
         host: WORDPRESS_DB_HOST
         port: WORDPRESS_DB_PORT
@@ -198,6 +231,8 @@ resources:
         password: WORDPRESS_DB_PASSWORD
         database: WORDPRESS_DB_NAME
 ```
+
+`trusted_sources` updates `GET`/`PUT /databases/{id}/firewall` after droplets exist. Omit it to leave the live firewall untouched; an explicit empty list clears it. `0.0.0.0/0` and `::/0` are rejected.
 
 A single-resource YAML blueprint is also valid:
 
@@ -225,15 +260,21 @@ Progressive DigitalOcean starters live in [`examples/blueprints/`](./examples/bl
 2. `02-droplet-in-vpc.yaml` — tag, generated SSH key, VPC, and a droplet
 3. `03-web-firewall.yaml` — firewall for an existing droplet (replace placeholders first)
 4. `04-full-web-stack.yaml` — one-shot tag + SSH + VPC + droplet + firewall
-5. `kiwipress-compose/` — KiwiPress compose pack (droplet + Traefik/MinIO/WordPress/MariaDB/Postgres)
-6. `kiwipress-managed/` — managed MySQL + Postgres + droplet app layer
+5. `05-static-site-spaces.yaml` — Space + certificate + CDN for a static site
+6. `06-citrode-secure-host.yaml` — secure Citrode host (VPC, SSH-only firewall, volume, reserved IP, backups)
+7. `07-citrode-secure-web.yaml` — secure Citrode web host (Traefik/Let's Encrypt TLS, DNS, firewall)
+8. `kiwipress-compose/` — KiwiPress compose pack (droplet + Traefik/MinIO/WordPress/MariaDB/Postgres)
+9. `kiwipress-managed/` — managed MySQL + Postgres + droplet app layer
 
 Scaffold one into the current directory (no KiwiEngine required):
 
 ```bash
 grape init --list
 grape init 01                    # writes ./grape.config.yaml
+grape init --wizard citrode      # interactive secure Citrode host (SSH-only)
+grape init --wizard citrode --web # interactive secure web profile with app-managed TLS
 grape init kiwipress-compose     # writes ./kiwipress-compose/
+grape audit -c ./grape.config.yaml --strict
 grape validate -c ./grape.config.yaml
 grape plan -c ./grape.config.yaml
 ```
@@ -259,4 +300,7 @@ Install `@citrusworx/grapevine` so `grape` is available, then run those commands
 ```bash
 yarn workspace @citrusworx/grapevine build
 yarn workspace @citrusworx/grapevine test
+yarn workspace @citrusworx/grapevine test:live   # opt-in; creates and destroys real resources
 ```
+
+`test:live` is excluded from `test` and requires `GRAPEVINE_LIVE=1`, a sandbox token, and `GRAPEVINE_LIVE_DOMAIN`. See [docs/grapevine/grapevine-live-smoke.md](../../docs/grapevine/grapevine-live-smoke.md).

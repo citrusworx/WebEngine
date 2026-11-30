@@ -6,6 +6,8 @@ import {
     adoptFirewall,
     adoptSSHKey,
     adoptVPC,
+    assertNoDuplicateAlertPolicy,
+    assertNoDuplicateByName,
     formatAmbiguousError,
     sshKeyMatchesPublicKey
 } from "./adopt.js";
@@ -170,5 +172,38 @@ describe("adopt helpers", () => {
                 "web"
             )
         ).toThrow(/Firewall "web" is ambiguous: 2 live resources named "web" \(ids: fw-a, fw-b\)/);
+    });
+
+    it("allows a create-only name that is not live", () => {
+        expect(() => assertNoDuplicateByName("App", "my-app", [])).not.toThrow();
+        expect(() =>
+            assertNoDuplicateByName("Database", "db", [{ id: "other", name: "other" }])
+        ).not.toThrow();
+    });
+
+    it("rejects a create-only duplicate name with an actionable error", () => {
+        expect(() =>
+            assertNoDuplicateByName("App", "my-app", [{ id: "app-1", name: "my-app" }])
+        ).toThrow(
+            /App "my-app" already exists \(id app-1\)\. grape apply is create-only for app/
+        );
+    });
+
+    it("rejects a duplicate alert policy by description and type only", () => {
+        const policy = {
+            uuid: "alert-1",
+            alerts: {},
+            description: "High CPU",
+            enabled: true,
+            type: "v1/insights/droplet/cpu",
+            value: 80,
+            window: "5m"
+        };
+        expect(() =>
+            assertNoDuplicateAlertPolicy([policy], "High CPU", "v1/insights/droplet/memory_utilization_percent")
+        ).not.toThrow();
+        expect(() =>
+            assertNoDuplicateAlertPolicy([policy], "High CPU", "v1/insights/droplet/cpu")
+        ).toThrow(/Alert policy "High CPU \(v1\/insights\/droplet\/cpu\)" already exists/);
     });
 });

@@ -18,7 +18,7 @@ Why it is bad:
 
 - apply does not read live state
 - apply does not update or delete
-- the second apply tries to **create** another tag, key, VPC, droplet, and firewall
+- the second apply may **adopt** the tag, key, VPC, droplet, and firewall by unique name, but it will not apply the UI change
 - `grape status` will not show a diff; it will show account totals or file counts
 
 Better:
@@ -40,9 +40,9 @@ grape apply -c ./01-vpc-and-tag.yaml
 
 Why it is bad:
 
-- there is no idempotency
-- DigitalOcean may reject duplicate tag/VPC names
-- you may get a second resource with a disambiguated name, or a hard error after a partial create
+- idempotency is narrow: tags, domains, keys, VPCs, droplets, firewalls, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs adopt a unique identity
+- databases, apps, load balancers, and alert policies refuse a duplicate identity instead of creating another resource
+- one live DNS record per type/name is updated in place; multiple matches are an error, and records are never removed
 
 Better:
 
@@ -51,6 +51,8 @@ grape validate -c ./01-vpc-and-tag.yaml
 grape apply -c ./01-vpc-and-tag.yaml   # once
 grape status                           # account glance, not a reconcile
 ```
+
+A second `01`/`02`/`04` apply is safe to retry: the tag, key, VPC, droplet, and firewall are adopted by name. A second apply of an app, managed database, load balancer, or alert policy is not.
 
 ## 3. Assuming `vpc: grapevine` finds last week’s VPC
 
@@ -278,7 +280,7 @@ Why it is bad:
 
 Better: `grape validate -c …`. Read the YAML. Assume creates will happen on apply.
 
-## 14. Inventing volume / Kubernetes resources
+## 14. Using the wrong volume / Kubernetes keys
 
 Bad:
 
@@ -292,13 +294,13 @@ resources:
 
 Why it is bad:
 
-- `resourcesSchema` has no those keys (unknown keys are stripped by Zod object default behavior — they will not apply)
-- droplet `volumes: ["vol-id"]` only forwards ids
-- firewall `kubernetes_ids` is payload shape, not a cluster factory
+- the Kubernetes key is `kubernetes_clusters`, not `kubernetes`; unknown keys are stripped
+- `resources.volumes` needs `size_gigabytes` (and a region if the config has no default)
+- droplet `volumes` accepts a same-apply volume name or a full volume id, not an unrelated short name
 
 Spaces, CDN endpoints, and certificates **are** grape resources (`resources.spaces`, `resources.cdn`, `resources.certificates`). See `examples/blueprints/05-static-site-spaces.yaml`. That blueprint still does not build or upload a Vite `dist/`.
 
-Better: leave volumes and DOKS outside Grapevine. Check [DigitalOcean guide](./grapevine-digitalocean.md).
+Better: declare `resources.volumes` and `resources.kubernetes_clusters`, then attach a volume by name on the droplet. Check [DigitalOcean guide](./grapevine-digitalocean.md).
 
 ## 15. Relying on rollback
 

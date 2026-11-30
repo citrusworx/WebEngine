@@ -1,10 +1,6 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 export async function listAllTags() {
-    const response = await doRequest({
-        method: "GET",
-        url: "/tags"
-    });
-    return response.tags;
+    return doList("/tags", "tags");
 }
 export async function listTag(tag) {
     const response = await doRequest({

@@ -18,7 +18,7 @@ The dashboard contract is the provider catalog (`grape catalog --json` and `cata
 
 The weakest areas are still:
 
-- apply is create-only (no idempotency, no rollback, no plan)
+- apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules and one DNS record per type/name reconcile; most other adopted resources are still not updated
 - `grape status` is not drift
 - several schema fields (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) look like product and do not provision. Spaces, CDN endpoints, and certificates are real resources; full re-apply and static upload are not
 - tests beyond mocked HTTP
@@ -49,7 +49,7 @@ The roadmap should not “fix” this by silently searching the account unless t
 
 ### 4. Functions are a larger surface than YAML
 
-List/get/update/delete exist for droplets, VPCs, firewalls, domains, LBs, apps, keys, tags, and more. Apply only POSTs.
+List/get/update/delete exist for droplets, VPCs, firewalls, domains, LBs, apps, keys, tags, and more. Apply updates existing firewalls and DNS records; most other adopted resources still POST once.
 
 That is a real SDK kernel for operators who outgrow a one-shot stack. It is not a second config format.
 
@@ -63,11 +63,11 @@ The product story is a file plus a token, and a catalog a dashboard can trust. T
 
 ## What is still holding Grapevine back
 
-### 1. Create-only apply surprises people
+### 1. Create-first apply still surprises people
 
 Re-apply as converge is the first habit from Terraform. Duplicate creates and partial failures are the first production scars.
 
-Until there is either skip-if-exists (opt-in, tested) or even stronger teaching (tutorial + anti-patterns — this docs pass), this will keep generating extra droplets.
+The first workflow is now re-runnable: tags and domains adopt a unique live name, one live DNS record per type/name is updated in place, a same-apply volume can attach by name, and reserved IPs adopt by explicit address or assigned droplet. Droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters also adopted. Firewall rules reconcile in place, and databases, apps, load balancers, and alert policies refuse a duplicate identity instead of POSTing again, but most other adopted resources are not updated. That is the remaining gap before “apply twice” is boring.
 
 ### 2. Generated SSH keys need an operator habit
 
@@ -75,9 +75,9 @@ Until there is either skip-if-exists (opt-in, tested) or even stronger teaching 
 
 ### 3. `grape status` looks like drift
 
-Account counts and file counts are both useful. Naming the command `status` invites a Terraform reading. Custom `credentials.env` is ignored.
+Account counts and file counts are both useful. Naming the command `status` invites a Terraform reading. Custom `credentials.env` is now honored when `-c` is passed; without `-c`, status reads `DO_TOKEN`.
 
-That is teachable. It is also easy to make less sharp: print that live mode is account-wide; honor `credentials.env` when `-c` is passed; never claim a diff until a diff exists.
+That is teachable. Keep it sharp: print that live mode is account-wide; never claim a diff until a diff exists.
 
 ### 4. Schema fields that do not apply
 
@@ -99,7 +99,7 @@ If Grapevine is viewed as an IaC platform, its current maturity looks roughly li
 
 - DigitalOcean schema and client: strong
 - validate CLI: strong
-- apply as ordered creates: strong, with a sharp re-apply model
+- apply as ordered creates plus selective unique-name adopt: strong for the first DigitalOcean workflow, with a sharp re-apply model for the rest
 - function CRUD: useful and unevenly documented
 - status CLI: useful and easy to over-read
 - Docs as product surface: much stronger after the tutorial and topic pages
@@ -129,10 +129,12 @@ This docs set is that work. Keep it aligned with `libraries/grapevine/src` when 
 
 ### Priority 2. Make apply safer to re-run *or* louder when you must not
 
-If the core is opened, pick one:
+Shipped: unique-name adopt for tags and domains; one live DNS record per type/name updated in place with multiple matches as an explicit error; same-apply volume attachment by name; reserved IPs identified by explicit `ip` or assigned droplet. Tags, VPCs, droplets, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters already adopted. Databases, apps, load balancers, and alert policies now refuse a duplicate identity before any create.
 
-1. opt-in “skip existing tag/VPC by name” (narrow, tested)
-2. refuse duplicates with a Grapevine error that says “this is create-only” before DigitalOcean does
+Remaining:
+
+1. narrow adopt/update for databases, apps, load balancers, and alert policies, once update semantics exist
+2. make those refusals resumable (an intentional `--adopt` or equivalent) without inventing a hidden state file
 
 Do not add a hidden state file in `~/.grapevine` unless it is versioned, documented, and optional. A surprise backend is worse than create-only.
 
@@ -157,7 +159,11 @@ Highest value schema work:
 - map `resources.alert_policies` only (already) and remove unused top-level `monitoring`
 - boolean `networking.ssl` / `networking.cdn` now warn. Real resources are `resources.certificates` and `resources.cdn`. Still open: idempotent updates, CDN-edge wait, and uploading a Vite `dist/` (Juice follow-ups)
 
-### Priority 6. Stay complementary to CitrusWorx
+### Priority 6. Secure recipes and audit
+
+Shipped: `grape audit` (offline SSH/firewall/VPC/database/secret checks with `--strict`), firewall rule reconciliation, explicit reserved-IP/volume/DNS reconciliation, `06-citrode-secure-host` with `grape init --wizard citrode`, `07-citrode-secure-web` with `security.tls: app-managed` and a Traefik/Let's Encrypt stack, and the web profile in `grape init --wizard citrode --web`. Remaining: managed-database trusted sources, a secret-injection story that does not put long-lived secrets in `user_data`, and live TLS verification.
+
+### Priority 7. Stay complementary to CitrusWorx
 
 Grapevine should not grow a dashboard, a Juice theme, or a Nectarine compiler. If a pattern needs a UI, the answer is DigitalOcean’s UI or a future app — not grapeGUI in this package.
 
@@ -171,7 +177,7 @@ A second provider only when a real adapter exists.
 2. SSH generate persistence or removal from apply YAML.
 3. Status help text / `credentials.env` consistency.
 4. Schema ghosts: `services` fail-closed or gone.
-5. Narrow skip-if-exists **or** a clearer duplicate error.
+5. Extend unique-name adopt to databases/apps/LBs/alerts **or** add a clearer duplicate error.
 6. Only then: `grape diff`, destroy-from-YAML, or a second provider — not all at once.
 
 ---

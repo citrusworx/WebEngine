@@ -380,7 +380,7 @@ export declare const appResourceSchema: z.ZodObject<{
         static_sites: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
         databases: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
         domains: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
-    }, z.core.$strip>;
+    }, z.core.$loose>;
 }, z.core.$strip>;
 export declare const databaseConnectionEnvSchema: z.ZodObject<{
     host: z.ZodOptional<z.ZodString>;
@@ -423,6 +423,16 @@ export declare const cdnResourceSchema: z.ZodObject<{
     certificate: z.ZodOptional<z.ZodString>;
     certificate_id: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
+export declare const databaseTrustedSourceSchema: z.ZodObject<{
+    type: z.ZodEnum<{
+        droplet: "droplet";
+        ip_addr: "ip_addr";
+        tag: "tag";
+        k8s: "k8s";
+        app: "app";
+    }>;
+    value: z.ZodString;
+}, z.core.$strip>;
 export declare const databaseResourceSchema: z.ZodObject<{
     name: z.ZodString;
     engine: z.ZodString;
@@ -445,6 +455,16 @@ export declare const databaseResourceSchema: z.ZodObject<{
         database: z.ZodOptional<z.ZodString>;
         uri: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
+    trusted_sources: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        type: z.ZodEnum<{
+            droplet: "droplet";
+            ip_addr: "ip_addr";
+            tag: "tag";
+            k8s: "k8s";
+            app: "app";
+        }>;
+        value: z.ZodString;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare const stackComposeSchema: z.ZodObject<{
     file: z.ZodOptional<z.ZodString>;
@@ -464,6 +484,10 @@ export declare const stackHealthSchema: z.ZodObject<{
     url: z.ZodOptional<z.ZodString>;
     command: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
+export declare const stackSecretsSchema: z.ZodObject<{
+    script: z.ZodString;
+    env_file: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
 export declare const stackSchema: z.ZodObject<{
     name: z.ZodOptional<z.ZodString>;
     droplet: z.ZodString;
@@ -476,6 +500,10 @@ export declare const stackSchema: z.ZodObject<{
     env: z.ZodOptional<z.ZodObject<{
         file: z.ZodOptional<z.ZodString>;
         keys: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    }, z.core.$strip>>;
+    secrets: z.ZodOptional<z.ZodObject<{
+        script: z.ZodString;
+        env_file: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
     files: z.ZodOptional<z.ZodArray<z.ZodObject<{
         src: z.ZodString;
@@ -503,6 +531,10 @@ export declare const stackConfigSchema: z.ZodUnion<readonly [z.ZodObject<{
         file: z.ZodOptional<z.ZodString>;
         keys: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
     }, z.core.$strip>>;
+    secrets: z.ZodOptional<z.ZodObject<{
+        script: z.ZodString;
+        env_file: z.ZodOptional<z.ZodString>;
+    }, z.core.$strip>>;
     files: z.ZodOptional<z.ZodArray<z.ZodObject<{
         src: z.ZodString;
         dest: z.ZodString;
@@ -527,6 +559,10 @@ export declare const stackConfigSchema: z.ZodUnion<readonly [z.ZodObject<{
     env: z.ZodOptional<z.ZodObject<{
         file: z.ZodOptional<z.ZodString>;
         keys: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    }, z.core.$strip>>;
+    secrets: z.ZodOptional<z.ZodObject<{
+        script: z.ZodString;
+        env_file: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
     files: z.ZodOptional<z.ZodArray<z.ZodObject<{
         src: z.ZodString;
@@ -582,6 +618,27 @@ export declare const kubernetesClusterResourceSchema: z.ZodObject<{
         count: z.ZodNumber;
         tags: z.ZodOptional<z.ZodArray<z.ZodString>>;
     }, z.core.$strip>>;
+}, z.core.$strip>;
+/**
+ * Reserved IPs have no name. Identity is either an explicit address or the
+ * droplet it is assigned to; apply never searches by region alone.
+ */
+export declare const reservedIpResourceSchema: z.ZodObject<{
+    ip: z.ZodOptional<z.ZodString>;
+    region: z.ZodOptional<z.ZodString>;
+    assign_to: z.ZodOptional<z.ZodString>;
+    droplet_id: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strip>;
+export declare const securitySchema: z.ZodObject<{
+    tls: z.ZodOptional<z.ZodEnum<{
+        "app-managed": "app-managed";
+        managed: "managed";
+        none: "none";
+    }>>;
+    secrets: z.ZodOptional<z.ZodEnum<{
+        "user-data": "user-data";
+        external: "external";
+    }>>;
 }, z.core.$strip>;
 export declare const resourcesSchema: z.ZodObject<{
     tags: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodString, z.ZodObject<{
@@ -785,7 +842,7 @@ export declare const resourcesSchema: z.ZodObject<{
             static_sites: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
             databases: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
             domains: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
-        }, z.core.$strip>;
+        }, z.core.$loose>;
     }, z.core.$strip>>>;
     databases: z.ZodOptional<z.ZodArray<z.ZodObject<{
         name: z.ZodString;
@@ -809,6 +866,16 @@ export declare const resourcesSchema: z.ZodObject<{
             database: z.ZodOptional<z.ZodString>;
             uri: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>>;
+        trusted_sources: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            type: z.ZodEnum<{
+                droplet: "droplet";
+                ip_addr: "ip_addr";
+                tag: "tag";
+                k8s: "k8s";
+                app: "app";
+            }>;
+            value: z.ZodString;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>>;
     spaces: z.ZodOptional<z.ZodArray<z.ZodObject<{
         name: z.ZodString;
@@ -878,6 +945,12 @@ export declare const resourcesSchema: z.ZodObject<{
             tags: z.ZodOptional<z.ZodArray<z.ZodString>>;
         }, z.core.$strip>>;
     }, z.core.$strip>>>;
+    reserved_ips: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        ip: z.ZodOptional<z.ZodString>;
+        region: z.ZodOptional<z.ZodString>;
+        assign_to: z.ZodOptional<z.ZodString>;
+        droplet_id: z.ZodOptional<z.ZodNumber>;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare const grapeConfigSchema: z.ZodObject<{
     version: z.ZodDefault<z.ZodOptional<z.ZodString>>;
@@ -890,6 +963,17 @@ export declare const grapeConfigSchema: z.ZodObject<{
         spaces_secret_key_env: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>>;
     region: z.ZodOptional<z.ZodString>;
+    security: z.ZodOptional<z.ZodObject<{
+        tls: z.ZodOptional<z.ZodEnum<{
+            "app-managed": "app-managed";
+            managed: "managed";
+            none: "none";
+        }>>;
+        secrets: z.ZodOptional<z.ZodEnum<{
+            "user-data": "user-data";
+            external: "external";
+        }>>;
+    }, z.core.$strip>>;
     blueprint: z.ZodOptional<z.ZodObject<{
         name: z.ZodOptional<z.ZodString>;
         droplet: z.ZodOptional<z.ZodObject<{
@@ -1201,7 +1285,7 @@ export declare const grapeConfigSchema: z.ZodObject<{
                 static_sites: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
                 databases: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
                 domains: z.ZodOptional<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
-            }, z.core.$strip>;
+            }, z.core.$loose>;
         }, z.core.$strip>>>;
         databases: z.ZodOptional<z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -1225,6 +1309,16 @@ export declare const grapeConfigSchema: z.ZodObject<{
                 database: z.ZodOptional<z.ZodString>;
                 uri: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>>;
+            trusted_sources: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                type: z.ZodEnum<{
+                    droplet: "droplet";
+                    ip_addr: "ip_addr";
+                    tag: "tag";
+                    k8s: "k8s";
+                    app: "app";
+                }>;
+                value: z.ZodString;
+            }, z.core.$strip>>>;
         }, z.core.$strip>>>;
         spaces: z.ZodOptional<z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -1293,6 +1387,12 @@ export declare const grapeConfigSchema: z.ZodObject<{
                 count: z.ZodNumber;
                 tags: z.ZodOptional<z.ZodArray<z.ZodString>>;
             }, z.core.$strip>>;
+        }, z.core.$strip>>>;
+        reserved_ips: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            ip: z.ZodOptional<z.ZodString>;
+            region: z.ZodOptional<z.ZodString>;
+            assign_to: z.ZodOptional<z.ZodString>;
+            droplet_id: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strip>>>;
     }, z.core.$strip>>>;
     networking: z.ZodOptional<z.ZodObject<{
@@ -1408,6 +1508,10 @@ export declare const grapeConfigSchema: z.ZodObject<{
             file: z.ZodOptional<z.ZodString>;
             keys: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
         }, z.core.$strip>>;
+        secrets: z.ZodOptional<z.ZodObject<{
+            script: z.ZodString;
+            env_file: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>>;
         files: z.ZodOptional<z.ZodArray<z.ZodObject<{
             src: z.ZodString;
             dest: z.ZodString;
@@ -1433,6 +1537,10 @@ export declare const grapeConfigSchema: z.ZodObject<{
             file: z.ZodOptional<z.ZodString>;
             keys: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
         }, z.core.$strip>>;
+        secrets: z.ZodOptional<z.ZodObject<{
+            script: z.ZodString;
+            env_file: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>>;
         files: z.ZodOptional<z.ZodArray<z.ZodObject<{
             src: z.ZodString;
             dest: z.ZodString;
@@ -1449,17 +1557,21 @@ export declare const grapeConfigSchema: z.ZodObject<{
     services: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
 }, z.core.$strip>;
 export type GrapeConfig = z.infer<typeof grapeConfigSchema>;
+export type GrapeSecurityConfig = z.infer<typeof securitySchema>;
 export type GrapeResources = z.infer<typeof resourcesSchema>;
 export type GrapeDropletEntry = z.infer<typeof dropletEntrySchema>;
 export type DropletBlueprintConfig = z.infer<typeof dropletBlueprintSchema>;
 export type StackConfig = z.infer<typeof stackSchema>;
+export type StackSecretsConfig = z.infer<typeof stackSecretsSchema>;
 export type DatabaseResourceConfig = z.infer<typeof databaseResourceSchema>;
+export type DatabaseTrustedSourceConfig = z.infer<typeof databaseTrustedSourceSchema>;
 export type SpaceResourceConfig = z.infer<typeof spaceResourceSchema>;
 export type CertificateResourceConfig = z.infer<typeof certificateResourceSchema>;
 export type CdnResourceConfig = z.infer<typeof cdnResourceSchema>;
 export type ProjectResourceConfig = z.infer<typeof projectResourceSchema>;
 export type VolumeResourceConfig = z.infer<typeof volumeResourceSchema>;
 export type KubernetesClusterResourceConfig = z.infer<typeof kubernetesClusterResourceSchema>;
+export type ReservedIpResourceConfig = z.infer<typeof reservedIpResourceSchema>;
 /** Fold a classic `{ blueprint: { droplet | vpc | firewall } }` document into `resources`. */
 export declare function hoistBlueprintDocument(input: unknown): unknown;
 export declare function validateGrapeConfig(input: unknown): GrapeConfig;
@@ -1665,6 +1777,7 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
         }[] | undefined;
         apps?: {
             spec: {
+                [x: string]: unknown;
                 name: string;
                 region?: string | undefined;
                 services?: Record<string, unknown>[] | undefined;
@@ -1695,6 +1808,10 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
                 database?: string | undefined;
                 uri?: string | undefined;
             } | undefined;
+            trusted_sources?: {
+                type: "droplet" | "ip_addr" | "tag" | "k8s" | "app";
+                value: string;
+            }[] | undefined;
         }[] | undefined;
         spaces?: {
             name: string;
@@ -1751,9 +1868,19 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
             vpc_uuid?: string | undefined;
             tags?: string[] | undefined;
         }[] | undefined;
+        reserved_ips?: {
+            ip?: string | undefined;
+            region?: string | undefined;
+            assign_to?: string | undefined;
+            droplet_id?: number | undefined;
+        }[] | undefined;
     };
     grapevine?: string | undefined;
     region?: string | undefined;
+    security?: {
+        tls?: "app-managed" | "managed" | "none" | undefined;
+        secrets?: "user-data" | "external" | undefined;
+    } | undefined;
     blueprint?: {
         name?: string | undefined;
         droplet?: {
@@ -1976,6 +2103,10 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
             file?: string | undefined;
             keys?: Record<string, string> | undefined;
         } | undefined;
+        secrets?: {
+            script: string;
+            env_file?: string | undefined;
+        } | undefined;
         files?: {
             src: string;
             dest: string;
@@ -2000,6 +2131,10 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
         env?: {
             file?: string | undefined;
             keys?: Record<string, string> | undefined;
+        } | undefined;
+        secrets?: {
+            script: string;
+            env_file?: string | undefined;
         } | undefined;
         files?: {
             src: string;

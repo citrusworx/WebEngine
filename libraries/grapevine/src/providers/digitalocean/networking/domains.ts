@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 
 export interface Domain {
@@ -38,12 +38,7 @@ export interface DomainRecordQuery extends DomainListQuery {
 }
 
 export async function listAllDomains(query: DomainListQuery = {}): Promise<Domain[]> {
-    const response = await doRequest<{ domains: Domain[] }>({
-        method: "GET",
-        url: "/domains",
-        params: cleanPayload(query)
-    });
-    return response.domains;
+    return doList<Domain>("/domains", "domains", cleanPayload(query));
 }
 
 export async function listExistingDomain(domain: string): Promise<Domain> {
@@ -74,12 +69,11 @@ export async function listAllDomainRecords(
     domain: string,
     query: DomainRecordQuery = {}
 ): Promise<DomainRecord[]> {
-    const response = await doRequest<{ domain_records: DomainRecord[] }>({
-        method: "GET",
-        url: `/domains/${encodeURIComponent(domain)}/records`,
-        params: cleanPayload(query)
-    });
-    return response.domain_records;
+    return doList<DomainRecord>(
+        `/domains/${encodeURIComponent(domain)}/records`,
+        "domain_records",
+        cleanPayload(query)
+    );
 }
 
 export async function createDomainRecord(domain: string, record: DomainRecord): Promise<DomainRecord> {

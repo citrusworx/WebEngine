@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 
 export interface LoadBalancer {
@@ -31,11 +31,7 @@ export interface LoadBalancerResource extends LoadBalancer {
 }
 
 export async function listAllLoadBalancers(): Promise<LoadBalancerResource[]> {
-    const response = await doRequest<{ load_balancers: LoadBalancerResource[] }>({
-        method: "GET",
-        url: "/load_balancers"
-    });
-    return response.load_balancers;
+    return doList<LoadBalancerResource>("/load_balancers", "load_balancers");
 }
 
 export async function getLoadBalancer(id: string): Promise<LoadBalancerResource> {

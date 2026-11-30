@@ -1,0 +1,75 @@
+# Grapevine Live Smoke Test
+
+An opt-in, destructive integration test for the first Citrode-style DigitalOcean stack. It is excluded from `yarn test` and only runs through the separate `test:live` script.
+
+Source: `libraries/grapevine/src/live/smoke.live.test.ts`.
+
+## What it creates
+
+One uniquely named stack in a sandbox region:
+
+- tag
+- generated SSH key
+- VPC
+- 10 GB volume
+- droplet with the volume attached
+- reserved IP assigned to the droplet
+- firewall
+- a disposable subdomain zone under `GRAPEVINE_LIVE_DOMAIN`
+- one `A @` record
+
+Then it:
+
+1. applies the config (waiting for the droplet to become active before reserved-IP creation);
+2. verifies the volume is attached, the reserved IP is assigned, and the DNS record exists;
+3. applies the same config again and asserts every identity is reused, with no new key material;
+4. applies a config with changed DNS data and asserts the record is updated in place;
+5. destroys the stack with retries for asynchronous droplet, VPC, tag, volume, and reserved-IP cleanup;
+6. checks the resources are gone and runs destroy again to confirm the no-op path.
+
+## Safety
+
+- Never runs in normal CI. `vitest.config.ts` excludes `**/*.live.test.ts`.
+- The domain is created as `gv-smoke-<run-id>.<GRAPEVINE_LIVE_DOMAIN>` and deleted. The base domain is never deleted.
+- The SSH firewall source is `203.0.113.10/32` (TEST-NET), not the public internet.
+- Set `GRAPEVINE_LIVE_KEEP=1` to leave the stack for dashboard inspection or debugging. The test then skips the destroy phase and cleanup, and prints the droplet, reserved IP, and domain names.
+- Do not point it at a shared production account. It creates a real droplet and volume and incurs usage while they exist.
+- The token is read from `GRAPEVINE_LIVE_TOKEN_ENV` (default `DO_TOKEN`) and is never printed.
+
+## Required environment
+
+```bash
+GRAPEVINE_LIVE=1
+GRAPEVINE_LIVE_DOMAIN=example.com   # a domain you control; used only as a suffix
+DO_TOKEN=dop_v1_...                  # or set GRAPEVINE_LIVE_TOKEN_ENV
+```
+
+Optional:
+
+```bash
+GRAPEVINE_LIVE_REGION=nyc3
+GRAPEVINE_LIVE_VPC_CIDR=10.250.0.0/16
+GRAPEVINE_LIVE_TOKEN_ENV=DO_TOKEN
+GRAPEVINE_LIVE_KEEP=1
+```
+
+## Run
+
+```bash
+yarn workspace @citrusworx/grapevine test:live
+```
+
+Normal checks stay offline:
+
+```bash
+yarn workspace @citrusworx/grapevine test
+yarn workspace @citrusworx/grapevine build
+```
+
+## What it does not cover
+
+- Managed databases, App Platform, load balancers, alert policies, Spaces, CDN, or certificates.
+- SSH login to the droplet or cloud-init execution.
+- Day-2 volume detach/resize or attaching a volume to an existing droplet.
+- Multi-value DNS records; apply intentionally manages one value per type+name.
+- Drift detection or state.

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import {
     createDroplet,
     deleteDroplet,
@@ -9,10 +9,12 @@ import {
 } from "./droplet.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("Droplet", () => {
     beforeEach(() => {
@@ -40,17 +42,13 @@ describe("Droplet", () => {
     });
 
     it("lists droplets", async () => {
-        mockedRequest.mockResolvedValue({
-            droplets: [{ id: 1, status: "active", name: "web", memory: 1024, image: {}, size: {} }]
-        });
+        mockedList.mockResolvedValueOnce([
+            { id: 1, status: "active", name: "web", memory: 1024, image: {}, size: {} }
+        ]);
 
         const droplets = await listAllDroplets({ tag_name: "web" });
         expect(droplets).toHaveLength(1);
-        expect(mockedRequest).toHaveBeenCalledWith({
-            method: "GET",
-            url: "/droplets",
-            params: { tag_name: "web" }
-        });
+        expect(mockedList).toHaveBeenCalledWith("/droplets", "droplets", { tag_name: "web" });
     });
 
     it("gets a droplet", async () => {

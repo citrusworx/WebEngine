@@ -1,8 +1,9 @@
 import { generateKeyPairSync } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as yaml from "js-yaml";
 import sshpk from "sshpk";
 import { applyGrapeConfig, normalizeResources } from "./apply.js";
 import { validateGrapeConfig } from "./schema.js";
@@ -14,6 +15,7 @@ vi.mock("../providers/digitalocean/client.js", () => ({
 
 vi.mock("../providers/digitalocean/tags/tags.js", () => ({
     createTag: vi.fn(async (name: string) => ({ name })),
+    listAllTags: vi.fn(async () => []),
     tagResource: vi.fn()
 }));
 
@@ -55,6 +57,14 @@ vi.mock("../providers/digitalocean/droplet/droplet.js", () => ({
         image: {},
         size: {}
     })),
+    getDroplet: vi.fn(async (id: number) => ({
+        id,
+        name: "web-01",
+        memory: 1024,
+        status: "active",
+        image: {},
+        size: {}
+    })),
     listAllDroplets: vi.fn(async () => [])
 }));
 
@@ -66,24 +76,39 @@ vi.mock("../providers/digitalocean/firewall/firewall.js", () => ({
         inbound_rules: [],
         outbound_rules: []
     })),
+    updateFirewall: vi.fn(async (id: string, fw: Record<string, unknown>) => ({
+        id,
+        name: fw.name,
+        status: "succeeded",
+        inbound_rules: fw.inbound_rules ?? [],
+        outbound_rules: fw.outbound_rules ?? [],
+        droplet_ids: fw.droplet_ids,
+        tags: fw.tags
+    })),
     listAllFirewalls: vi.fn(async () => [])
 }));
 
 vi.mock("../providers/digitalocean/networking/domains.js", () => ({
     createDomain: vi.fn(async (domain: { name: string }) => domain),
-    createDomainRecord: vi.fn()
+    createDomainRecord: vi.fn(),
+    listAllDomains: vi.fn(async () => []),
+    listAllDomainRecords: vi.fn(async () => []),
+    updateDomainRecord: vi.fn(async (_domain: string, _id: number, record: object) => record)
 }));
 
 vi.mock("../providers/digitalocean/networking/load-balancer.js", () => ({
-    createLoadBalancer: vi.fn()
+    createLoadBalancer: vi.fn(),
+    listAllLoadBalancers: vi.fn(async () => [])
 }));
 
 vi.mock("../providers/digitalocean/monitoring/monitoring.js", () => ({
-    createAlertPolicy: vi.fn()
+    createAlertPolicy: vi.fn(),
+    listAlertPolicies: vi.fn(async () => [])
 }));
 
 vi.mock("../providers/digitalocean/apps/apps.js", () => ({
-    createApp: vi.fn()
+    createApp: vi.fn(),
+    listApps: vi.fn(async () => [])
 }));
 
 vi.mock("../providers/digitalocean/projects/projects.js", () => ({
@@ -108,6 +133,20 @@ vi.mock("../providers/digitalocean/volumes/volumes.js", async (importOriginal) =
             region: { slug: spec.region },
             size_gigabytes: spec.size_gigabytes
         }))
+    };
+});
+
+vi.mock("../providers/digitalocean/reserved-ips/reserved-ips.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../providers/digitalocean/reserved-ips/reserved-ips.js")>();
+    return {
+        ...actual,
+        listReservedIps: vi.fn(async () => []),
+        createReservedIp: vi.fn(async (input: { region?: string; droplet_id?: number }) => ({
+            ip: "203.0.113.50",
+            region: { slug: input.region ?? "nyc1" },
+            droplet: input.droplet_id !== undefined ? { id: input.droplet_id } : undefined
+        })),
+        assignReservedIp: vi.fn(async () => undefined)
     };
 });
 
@@ -152,12 +191,15 @@ vi.mock("../providers/digitalocean/databases/databases.js", async (importOrigina
                 uri: "mysql://doadmin:secret@private.db.example:25060/defaultdb"
             }
         })),
+        listDatabases: vi.fn(async () => []),
         waitForDatabase: vi.fn(async (id: string) => ({
             id,
             name: "ready",
             engine: "mysql",
             status: "online"
-        }))
+        })),
+        getDatabaseFirewall: vi.fn(async () => []),
+        updateDatabaseFirewall: vi.fn(async (_id: string, rules: unknown[]) => rules)
     };
 });
 
@@ -381,12 +423,25 @@ describe("apply grape config", () => {
         expect(result.ssh_keys[0]?.private_key_path).toBe(keyPath);
         expect(result.private_key_paths).toEqual([keyPath]);
         expect(result.warnings).toEqual([`Generated SSH private key for "grapevine" saved to ${keyPath}`]);
-        expect(statSync(keyPath).mode & 0o777).toBe(0o600);
+        expect(statSync(keyPath).isFile()).toBe(true);
+        // Windows does not expose POSIX permission bits through stat.mode.
+        if (process.platform !== "win32") {
+            expect(statSync(keyPath).mode & 0o777).toBe(0o600);
+        }
         expect(readFileSync(keyPath, "utf8")).toMatch(/^-----BEGIN OPENSSH PRIVATE KEY-----/);
 
         const serialized = JSON.stringify(result);
-        expect(serialized).toContain(keyPath);
-        expect(serialized).not.toContain(generated.keys.privateKey);
+        const parsed = JSON.parse(serialized) as {
+            private_key_paths: string[];
+            ssh_keys: Array<{ private_key_path?: string }>;
+        };
+        expect(parsed.private_key_paths).toEqual([keyPath]);
+        expect(parsed.ssh_keys[0]?.private_key_path).toBe(keyPath);
+        const privateKeyBody = generated.keys.privateKey
+            .split("\n")
+            .filter((line) => line && !line.startsWith("-----"))
+            .join("");
+        expect(serialized).not.toContain(privateKeyBody.slice(0, 64));
         expect(serialized).not.toContain("BEGIN PRIVATE KEY");
         expect(serialized).not.toContain("BEGIN OPENSSH PRIVATE KEY");
         expect(serialized).not.toMatch(/-----BEGIN[A-Z ]*PRIVATE/);
@@ -412,7 +467,10 @@ describe("apply grape config", () => {
             );
             const expected = path.join(dir, ".grape", "ssh", "grapevine");
             expect(result.private_key_paths).toEqual([expected]);
-            expect(statSync(expected).mode & 0o777).toBe(0o600);
+            expect(statSync(expected).isFile()).toBe(true);
+            if (process.platform !== "win32") {
+                expect(statSync(expected).mode & 0o777).toBe(0o600);
+            }
         } finally {
             cwdSpy.mockRestore();
         }
@@ -524,6 +582,246 @@ describe("apply grape config", () => {
         expect(serialized).not.toContain("secret");
         expect(serialized).not.toContain("WORDPRESS_DB_PASSWORD=");
         expect(serialized).not.toMatch(/doadmin:secret/);
+    });
+
+    it("reconciles database trusted sources after droplets exist", async () => {
+        const { getDatabaseFirewall, updateDatabaseFirewall } = await import(
+            "../providers/digitalocean/databases/databases.js"
+        );
+        vi.mocked(getDatabaseFirewall).mockClear();
+        vi.mocked(updateDatabaseFirewall).mockClear();
+        vi.mocked(getDatabaseFirewall).mockResolvedValueOnce([]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    vpcs: [{ name: "main", ip_range: "10.10.0.0/16" }],
+                    databases: [
+                        {
+                            name: "db",
+                            engine: "pg",
+                            size: "db-s-1vcpu-1gb",
+                            vpc: "main",
+                            trusted_sources: [
+                                { type: "tag", value: "citrode" },
+                                { type: "droplet", value: "web-01" }
+                            ]
+                        }
+                    ],
+                    droplets: [
+                        {
+                            name: "web-01",
+                            size: "s-1vcpu-1gb",
+                            image: "ubuntu-24-04-x64",
+                            vpc: "main"
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(getDatabaseFirewall).toHaveBeenCalledWith("db-1");
+        expect(updateDatabaseFirewall).toHaveBeenCalledWith("db-1", [
+            { type: "tag", value: "citrode" },
+            { type: "droplet", value: "99" }
+        ]);
+        expect(result.warnings).toContain('Updated database "db" trusted sources (2 rule(s))');
+    });
+
+    it("does not touch a database firewall when trusted_sources is omitted", async () => {
+        const { getDatabaseFirewall, updateDatabaseFirewall } = await import(
+            "../providers/digitalocean/databases/databases.js"
+        );
+        vi.mocked(getDatabaseFirewall).mockClear();
+        vi.mocked(updateDatabaseFirewall).mockClear();
+
+        await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    databases: [{ name: "db", engine: "pg", size: "db-s-1vcpu-1gb" }]
+                }
+            })
+        );
+
+        expect(getDatabaseFirewall).not.toHaveBeenCalled();
+        expect(updateDatabaseFirewall).not.toHaveBeenCalled();
+    });
+
+    it("rejects unsafe database trusted sources before creating the database", async () => {
+        const { createDatabase } = await import("../providers/digitalocean/databases/databases.js");
+        vi.mocked(createDatabase).mockClear();
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        databases: [
+                            {
+                                name: "db",
+                                engine: "pg",
+                                size: "db-s-1vcpu-1gb",
+                                trusted_sources: [{ type: "ip_addr", value: "0.0.0.0/0" }]
+                            }
+                        ]
+                    }
+                })
+            )
+        ).rejects.toThrow(/cannot be open to the world/);
+        expect(createDatabase).not.toHaveBeenCalled();
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        databases: [
+                            {
+                                name: "db",
+                                engine: "pg",
+                                size: "db-s-1vcpu-1gb",
+                                trusted_sources: [{ type: "droplet", value: "missing" }]
+                            }
+                        ]
+                    }
+                })
+            )
+        ).rejects.toThrow(/not declared in this config/);
+        expect(createDatabase).not.toHaveBeenCalled();
+    });
+
+    it("passes external secrets mode through apply and runs the script step", async () => {
+        const { createDroplet } = await import("../providers/digitalocean/droplet/droplet.js");
+        const dir = mkdtempSync(path.join(tmpdir(), "grape-apply-secrets-"));
+        tempDirs.push(dir);
+        writeFileSync(path.join(dir, "fetch-secrets.sh"), "#!/bin/bash\necho fetched\n", "utf8");
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                security: { secrets: "external" },
+                resources: {
+                    droplets: [
+                        {
+                            name: "web-01",
+                            size: "s-1vcpu-1gb",
+                            image: "ubuntu-24-04-x64"
+                        }
+                    ]
+                },
+                stack: {
+                    name: "web",
+                    droplet: "web-01",
+                    compose: { inline: "services: {}\n" },
+                    env: { keys: { DOMAIN: "app.example.com" } },
+                    secrets: { script: "./fetch-secrets.sh", env_file: ".env.secrets" }
+                }
+            }),
+            { baseDir: dir }
+        );
+
+        expect(result.stacks[0]?.steps).toContain("fetch-secrets");
+        const dropletPayload = vi.mocked(createDroplet).mock.calls[0]?.[0] as {
+            user_data?: string;
+        };
+        expect(dropletPayload.user_data).toContain("fetch-secrets.sh");
+    });
+
+    it("keeps non-secret database connection fields but drops passwords under external secrets", async () => {
+        const { createDroplet } = await import("../providers/digitalocean/droplet/droplet.js");
+        vi.mocked(createDroplet).mockClear();
+        const dir = mkdtempSync(path.join(tmpdir(), "grape-apply-db-secrets-"));
+        tempDirs.push(dir);
+        writeFileSync(path.join(dir, "fetch-secrets.sh"), "#!/bin/bash\necho fetched\n", "utf8");
+
+        await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                security: { secrets: "external" },
+                resources: {
+                    vpcs: [{ name: "kiwipress", ip_range: "10.80.0.0/16" }],
+                    databases: [
+                        {
+                            name: "kiwipress-mysql",
+                            engine: "mysql",
+                            size: "db-s-1vcpu-1gb",
+                            vpc: "kiwipress",
+                            connection_env: {
+                                host: "WORDPRESS_DB_HOST",
+                                port: "WORDPRESS_DB_PORT",
+                                user: "WORDPRESS_DB_USER",
+                                password: "WORDPRESS_DB_PASSWORD",
+                                database: "WORDPRESS_DB_NAME"
+                            }
+                        }
+                    ],
+                    droplets: [
+                        {
+                            name: "kp-01",
+                            size: "s-2vcpu-4gb",
+                            image: "ubuntu-24-04-x64",
+                            vpc: "kiwipress"
+                        }
+                    ]
+                },
+                stack: {
+                    name: "kiwipress",
+                    droplet: "kp-01",
+                    compose: { inline: "services: {}\n" },
+                    env: { keys: { WP_URL: "http://wp.example.test" } },
+                    secrets: { script: "./fetch-secrets.sh", env_file: ".env" }
+                }
+            }),
+            { baseDir: dir }
+        );
+
+        const payload = vi.mocked(createDroplet).mock.calls[0]?.[0] as { user_data?: string };
+        const doc = yaml.load(payload.user_data ?? "") as {
+            write_files?: Array<{ path: string; content: string }>;
+        };
+        const envFile = doc.write_files?.find((file) => file.path === "/opt/kiwipress/.env");
+        expect(envFile).toBeDefined();
+        const envText = Buffer.from(envFile?.content ?? "", "base64").toString("utf8");
+
+        expect(envText).toContain("WP_URL=http://wp.example.test");
+        expect(envText).toContain("WORDPRESS_DB_HOST=private.db.example");
+        expect(envText).toContain("WORDPRESS_DB_PORT=25060");
+        expect(envText).toContain("WORDPRESS_DB_USER=doadmin");
+        expect(envText).toContain("WORDPRESS_DB_NAME=defaultdb");
+        expect(envText).not.toContain("WORDPRESS_DB_PASSWORD");
+    });
+
+    it("rejects an external secrets stack without a script", async () => {
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    security: { secrets: "external" },
+                    resources: {
+                        droplets: [
+                            {
+                                name: "web-01",
+                                size: "s-1vcpu-1gb",
+                                image: "ubuntu-24-04-x64"
+                            }
+                        ]
+                    },
+                    stack: {
+                        droplet: "web-01",
+                        compose: { inline: "services: {}\n" }
+                    }
+                })
+            )
+        ).rejects.toThrow(/requires stack.secrets.script/);
     });
 
     it("reuses an existing generated private key file instead of failing", async () => {
@@ -762,6 +1060,40 @@ describe("apply grape config", () => {
         ).rejects.toThrow(/VPC "kiwipress" is ambiguous: 2 live resources named "kiwipress" \(ids: vpc-a, vpc-b\)/);
     });
 
+    it("adopts a droplet past the first 20 list entries and skips create", async () => {
+        const { createDroplet, listAllDroplets } = await import("../providers/digitalocean/droplet/droplet.js");
+        const liveDroplets = Array.from({ length: 24 }, (_, index) => ({
+            id: 1000 + index,
+            name: `other-${index}`,
+            memory: 1024,
+            status: "active",
+            image: {},
+            size: {}
+        }));
+        liveDroplets.push({
+            id: 2025,
+            name: "web-01",
+            memory: 1024,
+            status: "active",
+            image: {},
+            size: {}
+        });
+        vi.mocked(listAllDroplets).mockResolvedValueOnce(liveDroplets);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    droplets: [{ name: "web-01", size: "s-1vcpu-1gb", image: "ubuntu-24-04-x64" }]
+                }
+            })
+        );
+
+        expect(createDroplet).not.toHaveBeenCalled();
+        expect(result.droplets[0]).toMatchObject({ id: 2025, name: "web-01" });
+    });
+
     it("adopts a unique droplet and firewall and skips create", async () => {
         const { createDroplet, listAllDroplets } = await import("../providers/digitalocean/droplet/droplet.js");
         const { createFireWall, listAllFirewalls } = await import("../providers/digitalocean/firewall/firewall.js");
@@ -780,7 +1112,15 @@ describe("apply grape config", () => {
                 id: "fw-live",
                 name: "kiwipress",
                 status: "succeeded",
-                inbound_rules: [],
+                droplet_ids: [321],
+                tags: [],
+                inbound_rules: [
+                    {
+                        protocol: "tcp",
+                        ports: "22",
+                        sources: { addresses: ["0.0.0.0/0"] }
+                    }
+                ],
                 outbound_rules: []
             }
         ]);
@@ -864,6 +1204,136 @@ describe("apply grape config", () => {
         );
     });
 
+    it("updates an existing firewall when its rules differ and does not create another", async () => {
+        const { createFireWall, listAllFirewalls, updateFirewall } = await import(
+            "../providers/digitalocean/firewall/firewall.js"
+        );
+        const { listAllDroplets } = await import("../providers/digitalocean/droplet/droplet.js");
+        vi.mocked(listAllDroplets).mockResolvedValueOnce([
+            {
+                id: 321,
+                name: "kiwipress-01",
+                memory: 1024,
+                status: "active",
+                image: {},
+                size: {}
+            }
+        ]);
+        vi.mocked(listAllFirewalls).mockResolvedValueOnce([
+            {
+                id: "fw-live",
+                name: "kiwipress",
+                status: "succeeded",
+                droplet_ids: [321],
+                tags: [],
+                inbound_rules: [
+                    {
+                        protocol: "tcp",
+                        ports: "22",
+                        sources: { addresses: ["203.0.113.10/32"] }
+                    }
+                ],
+                outbound_rules: []
+            }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    droplets: [
+                        {
+                            name: "kiwipress-01",
+                            size: "s-1vcpu-1gb",
+                            image: "ubuntu-24-04-x64"
+                        }
+                    ],
+                    firewalls: [
+                        {
+                            name: "kiwipress",
+                            droplets: ["kiwipress-01"],
+                            inbound: [
+                                { protocol: "tcp", ports: "22", sources: ["203.0.113.11/32"] }
+                            ]
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(createFireWall).not.toHaveBeenCalled();
+        expect(updateFirewall).toHaveBeenCalledWith(
+            "fw-live",
+            expect.objectContaining({
+                name: "kiwipress",
+                droplet_ids: [321],
+                inbound_rules: [
+                    {
+                        protocol: "tcp",
+                        ports: "22",
+                        sources: { addresses: ["203.0.113.11/32"] }
+                    }
+                ]
+            })
+        );
+        expect(result.firewalls[0]).toEqual({ id: "fw-live", name: "kiwipress" });
+        expect(result.warnings).toContain(
+            'Updated existing firewall "kiwipress" (id fw-live); rules differ'
+        );
+    });
+
+    it("preserves existing firewall attachments when the recipe omits them", async () => {
+        const { createFireWall, listAllFirewalls, updateFirewall } = await import(
+            "../providers/digitalocean/firewall/firewall.js"
+        );
+        vi.mocked(listAllFirewalls).mockResolvedValueOnce([
+            {
+                id: "fw-live",
+                name: "kiwipress",
+                status: "succeeded",
+                droplet_ids: [321],
+                tags: ["prod"],
+                inbound_rules: [],
+                outbound_rules: []
+            }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    firewalls: [{ name: "kiwipress" }]
+                }
+            })
+        );
+
+        expect(createFireWall).not.toHaveBeenCalled();
+        expect(updateFirewall).not.toHaveBeenCalled();
+        expect(result.firewalls[0]).toEqual({ id: "fw-live", name: "kiwipress" });
+        expect(result.warnings).toContain(
+            'Adopting existing firewall "kiwipress" (id fw-live); skipping create'
+        );
+    });
+
+    it("rejects a firewall that references an unknown same-apply droplet", async () => {
+        const { createFireWall } = await import("../providers/digitalocean/firewall/firewall.js");
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc3",
+                    resources: {
+                        firewalls: [{ name: "web", droplets: ["missing"] }]
+                    }
+                })
+            )
+        ).rejects.toThrow(/Firewall "web" references droplet "missing"/);
+        expect(createFireWall).not.toHaveBeenCalled();
+    });
+
     it("adopts unique projects, volumes, and clusters and creates the rest", async () => {
         const { createProject, listProjects } = await import("../providers/digitalocean/projects/projects.js");
         const { createVolume, listVolumes } = await import("../providers/digitalocean/volumes/volumes.js");
@@ -923,5 +1393,576 @@ describe("apply grape config", () => {
         expect(result.projects.map((project) => project.id)).toEqual(["proj-live", "proj-1"]);
         expect(result.volumes.map((volume) => volume.id)).toEqual(["vol-live", "vol-1"]);
         expect(result.kubernetes_clusters[0]).toMatchObject({ id: "k8s-1", name: "app", status: "provisioning" });
+    });
+
+    it("adopts an existing tag and domain and creates only missing DNS records", async () => {
+        const { createTag, listAllTags } = await import("../providers/digitalocean/tags/tags.js");
+        const { createDomain, createDomainRecord, listAllDomains, listAllDomainRecords } = await import(
+            "../providers/digitalocean/networking/domains.js"
+        );
+        vi.mocked(listAllTags).mockResolvedValueOnce([{ name: "prod" }]);
+        vi.mocked(listAllDomains).mockResolvedValueOnce([{ name: "example.com" }]);
+        vi.mocked(listAllDomainRecords).mockResolvedValueOnce([
+            { id: 1, type: "A", name: "@", data: "203.0.113.10" }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    tags: ["prod"],
+                    domains: [
+                        {
+                            name: "example.com",
+                            records: [
+                                { type: "A", name: "@", data: "203.0.113.10" },
+                                { type: "CNAME", name: "www", data: "example.com" }
+                            ]
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(createTag).not.toHaveBeenCalled();
+        expect(createDomain).not.toHaveBeenCalled();
+        expect(createDomainRecord).toHaveBeenCalledTimes(1);
+        expect(createDomainRecord).toHaveBeenCalledWith("example.com", {
+            type: "CNAME",
+            name: "www",
+            data: "example.com"
+        });
+        expect(result.tags).toEqual(["prod"]);
+        expect(result.domains).toEqual([{ name: "example.com", records: 2 }]);
+        expect(result.warnings).toEqual([
+            'Adopting existing tag "prod"; skipping create',
+            'Adopting existing domain "example.com"; creating only missing records'
+        ]);
+    });
+
+    it("retries a partial DNS apply without duplicating the domain or existing records", async () => {
+        const { createDomain, createDomainRecord, listAllDomains, listAllDomainRecords } = await import(
+            "../providers/digitalocean/networking/domains.js"
+        );
+        vi.mocked(listAllDomains).mockResolvedValueOnce([{ name: "example.com" }]);
+        vi.mocked(listAllDomainRecords).mockResolvedValueOnce([
+            { id: 1, type: "A", name: "@", data: "203.0.113.10" }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    domains: [
+                        {
+                            name: "example.com",
+                            records: [
+                                { type: "A", name: "@", data: "203.0.113.10" },
+                                { type: "A", name: "www", data: "203.0.113.10" }
+                            ]
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(createDomain).not.toHaveBeenCalled();
+        expect(createDomainRecord).toHaveBeenCalledTimes(1);
+        expect(createDomainRecord).toHaveBeenCalledWith("example.com", {
+            type: "A",
+            name: "www",
+            data: "203.0.113.10"
+        });
+        expect(result.domains).toEqual([{ name: "example.com", records: 2 }]);
+    });
+
+    it("still attaches object-tag resources when the tag is adopted", async () => {
+        const { createTag, listAllTags, tagResource } = await import("../providers/digitalocean/tags/tags.js");
+        vi.mocked(listAllTags).mockResolvedValueOnce([{ name: "prod" }]);
+        const resources = [{ resource_id: "123", resource_type: "droplet" }];
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    tags: [{ name: "prod", resources }]
+                }
+            })
+        );
+
+        expect(createTag).not.toHaveBeenCalled();
+        expect(tagResource).toHaveBeenCalledWith("prod", resources);
+        expect(result.tags).toEqual(["prod"]);
+    });
+
+    it("updates the sole live record when the same DNS name has different data", async () => {
+        const { createDomainRecord, listAllDomains, listAllDomainRecords, updateDomainRecord } = await import(
+            "../providers/digitalocean/networking/domains.js"
+        );
+        vi.mocked(listAllDomains).mockResolvedValueOnce([{ name: "example.com" }]);
+        vi.mocked(listAllDomainRecords).mockResolvedValueOnce([
+            { id: 1, type: "A", name: "www", data: "203.0.113.10", ttl: 1800 }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    domains: [
+                        {
+                            name: "example.com",
+                            records: [{ type: "A", name: "www", data: "203.0.113.11" }]
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(updateDomainRecord).toHaveBeenCalledWith("example.com", 1, {
+            type: "A",
+            name: "www",
+            data: "203.0.113.11",
+            priority: undefined,
+            port: undefined,
+            ttl: 1800,
+            weight: undefined,
+            flags: undefined,
+            tag: undefined
+        });
+        expect(createDomainRecord).not.toHaveBeenCalled();
+        expect(result.domains).toEqual([{ name: "example.com", records: 1 }]);
+    });
+
+    it("fails when multiple live records share the same DNS type and name", async () => {
+        const { listAllDomains, listAllDomainRecords } = await import(
+            "../providers/digitalocean/networking/domains.js"
+        );
+        vi.mocked(listAllDomains).mockResolvedValueOnce([{ name: "example.com" }]);
+        vi.mocked(listAllDomainRecords).mockResolvedValueOnce([
+            { id: 1, type: "A", name: "www", data: "203.0.113.10" },
+            { id: 2, type: "A", name: "www", data: "203.0.113.11" }
+        ]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        domains: [
+                            {
+                                name: "example.com",
+                                records: [{ type: "A", name: "www", data: "203.0.113.12" }]
+                            }
+                        ]
+                    }
+                })
+            )
+        ).rejects.toThrow(/is ambiguous: 2 live records share type and name/);
+    });
+
+    it("rejects two declared records with the same DNS type and name", async () => {
+        const { listAllDomains, listAllDomainRecords } = await import(
+            "../providers/digitalocean/networking/domains.js"
+        );
+        vi.mocked(listAllDomains).mockResolvedValueOnce([{ name: "example.com" }]);
+        vi.mocked(listAllDomainRecords).mockResolvedValueOnce([]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        domains: [
+                            {
+                                name: "example.com",
+                                records: [
+                                    { type: "A", name: "www", data: "203.0.113.10" },
+                                    { type: "A", name: "www", data: "203.0.113.11" }
+                                ]
+                            }
+                        ]
+                    }
+                })
+            )
+        ).rejects.toThrow(/declares multiple A records named "www"/);
+    });
+
+    it("does not duplicate the apex A record created by ip_address", async () => {
+        const { createDomain, createDomainRecord, listAllDomains, listAllDomainRecords } = await import(
+            "../providers/digitalocean/networking/domains.js"
+        );
+        vi.mocked(listAllDomains).mockResolvedValueOnce([]);
+        vi.mocked(listAllDomainRecords).mockResolvedValueOnce([]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    domains: [
+                        {
+                            name: "example.com",
+                            ip_address: "203.0.113.10",
+                            records: [
+                                { type: "A", name: "@", data: "203.0.113.10" },
+                                { type: "CNAME", name: "www", data: "example.com." }
+                            ]
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(createDomain).toHaveBeenCalledWith({
+            name: "example.com",
+            ip_address: "203.0.113.10"
+        });
+        expect(createDomainRecord).toHaveBeenCalledTimes(1);
+        expect(createDomainRecord).toHaveBeenCalledWith("example.com", {
+            type: "CNAME",
+            name: "www",
+            data: "example.com."
+        });
+        expect(result.domains).toEqual([{ name: "example.com", records: 2 }]);
+    });
+
+    it("warns when an adopted domain had ip_address configured", async () => {
+        const { createDomain, listAllDomains } = await import("../providers/digitalocean/networking/domains.js");
+        vi.mocked(listAllDomains).mockResolvedValueOnce([{ name: "example.com" }]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    domains: [{ name: "example.com", ip_address: "203.0.113.10" }]
+                }
+            })
+        );
+
+        expect(createDomain).not.toHaveBeenCalled();
+        expect(result.warnings).toContain('Domain "example.com" already exists; ip_address was not applied');
+    });
+
+    it("resolves a same-apply volume name into the droplet volumes payload", async () => {
+        const { createDroplet } = await import("../providers/digitalocean/droplet/droplet.js");
+        const { createVolume } = await import("../providers/digitalocean/volumes/volumes.js");
+        vi.mocked(createVolume).mockResolvedValueOnce({
+            id: "vol-1",
+            name: "data",
+            region: { slug: "nyc1" },
+            size_gigabytes: 10
+        });
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    volumes: [{ name: "data", size_gigabytes: 10 }],
+                    droplets: [
+                        {
+                            name: "web-01",
+                            size: "s-1vcpu-1gb",
+                            image: "ubuntu-24-04-x64",
+                            volumes: ["data"]
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(createDroplet).toHaveBeenCalledWith(
+            expect.objectContaining({
+                name: "web-01",
+                volumes: ["vol-1"]
+            })
+        );
+        expect(result.volumes).toEqual([{ id: "vol-1", name: "data", region: "nyc1" }]);
+    });
+
+    it("rejects a droplet volume reference that is neither known nor a volume id", async () => {
+        const { createDroplet } = await import("../providers/digitalocean/droplet/droplet.js");
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        droplets: [
+                            {
+                                name: "web-01",
+                                size: "s-1vcpu-1gb",
+                                image: "ubuntu-24-04-x64",
+                                volumes: ["missing"]
+                            }
+                        ]
+                    }
+                })
+            )
+        ).rejects.toThrow(/references volume "missing"/);
+        expect(createDroplet).not.toHaveBeenCalled();
+    });
+
+    it("creates and assigns a reserved IP to a same-apply droplet", async () => {
+        const { createReservedIp } = await import("../providers/digitalocean/reserved-ips/reserved-ips.js");
+        const { getDroplet } = await import("../providers/digitalocean/droplet/droplet.js");
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    droplets: [{ name: "web-01", size: "s-1vcpu-1gb", image: "ubuntu-24-04-x64" }],
+                    reserved_ips: [{ assign_to: "web-01" }]
+                }
+            })
+        );
+
+        expect(getDroplet).toHaveBeenCalledWith(99);
+        expect(createReservedIp).toHaveBeenCalledWith({ droplet_id: 99 });
+        expect(result.reserved_ips).toEqual([
+            { ip: "203.0.113.50", region: "nyc1", droplet_id: 99 }
+        ]);
+    });
+
+    it("adopts an explicit reserved IP and assigns it to a same-apply droplet", async () => {
+        const { assignReservedIp, createReservedIp, listReservedIps } = await import(
+            "../providers/digitalocean/reserved-ips/reserved-ips.js"
+        );
+        vi.mocked(listReservedIps).mockResolvedValueOnce([
+            { ip: "203.0.113.60", region: { slug: "nyc1" } }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    droplets: [{ name: "web-01", size: "s-1vcpu-1gb", image: "ubuntu-24-04-x64" }],
+                    reserved_ips: [{ ip: "203.0.113.60", assign_to: "web-01" }]
+                }
+            })
+        );
+
+        expect(assignReservedIp).toHaveBeenCalledWith("203.0.113.60", 99);
+        expect(createReservedIp).not.toHaveBeenCalled();
+        expect(result.reserved_ips).toEqual([
+            { ip: "203.0.113.60", region: "nyc1", droplet_id: 99 }
+        ]);
+    });
+
+    it("adopts a reserved IP by its assigned droplet on a second run", async () => {
+        const { assignReservedIp, createReservedIp, listReservedIps } = await import(
+            "../providers/digitalocean/reserved-ips/reserved-ips.js"
+        );
+        const { createDroplet, listAllDroplets } = await import("../providers/digitalocean/droplet/droplet.js");
+        vi.mocked(listAllDroplets).mockResolvedValueOnce([
+            { id: 99, name: "web-01", memory: 1024, status: "active", image: {}, size: {} }
+        ]);
+        vi.mocked(listReservedIps).mockResolvedValueOnce([
+            { ip: "203.0.113.60", region: { slug: "nyc1" }, droplet: { id: 99, name: "web-01" } }
+        ]);
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    droplets: [{ name: "web-01", size: "s-1vcpu-1gb", image: "ubuntu-24-04-x64" }],
+                    reserved_ips: [{ assign_to: "web-01" }]
+                }
+            })
+        );
+
+        expect(createDroplet).not.toHaveBeenCalled();
+        expect(createReservedIp).not.toHaveBeenCalled();
+        expect(assignReservedIp).not.toHaveBeenCalled();
+        expect(result.reserved_ips).toEqual([
+            { ip: "203.0.113.60", region: "nyc1", droplet_id: 99 }
+        ]);
+    });
+
+    it("fails when an explicit reserved IP is not on the account", async () => {
+        const { listReservedIps } = await import("../providers/digitalocean/reserved-ips/reserved-ips.js");
+        vi.mocked(listReservedIps).mockResolvedValueOnce([]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        reserved_ips: [{ ip: "203.0.113.99" }]
+                    }
+                })
+            )
+        ).rejects.toThrow(/Reserved IP "203\.0\.113\.99" was not found/);
+    });
+
+    it("refuses to take a reserved IP from another droplet", async () => {
+        const { assignReservedIp, listReservedIps } = await import(
+            "../providers/digitalocean/reserved-ips/reserved-ips.js"
+        );
+        vi.mocked(listReservedIps).mockResolvedValueOnce([
+            { ip: "203.0.113.60", region: { slug: "nyc1" }, droplet: { id: 123, name: "other" } }
+        ]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        droplets: [{ name: "web-01", size: "s-1vcpu-1gb", image: "ubuntu-24-04-x64" }],
+                        reserved_ips: [{ ip: "203.0.113.60", assign_to: "web-01" }]
+                    }
+                })
+            )
+        ).rejects.toThrow(/Reserved IP 203\.0\.113\.60 is assigned to droplet 123, not 99/);
+        expect(assignReservedIp).not.toHaveBeenCalled();
+    });
+
+    it("refuses to create an app that already exists by name", async () => {
+        const { createApp, listApps } = await import("../providers/digitalocean/apps/apps.js");
+        const { createTag } = await import("../providers/digitalocean/tags/tags.js");
+        vi.mocked(listApps).mockResolvedValueOnce([{ id: "app-1", spec: { name: "my-app" } }]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        tags: ["prod"],
+                        apps: [{ spec: { name: "my-app" } }]
+                    }
+                })
+            )
+        ).rejects.toThrow(/App "my-app" already exists \(id app-1\)/);
+        expect(createApp).not.toHaveBeenCalled();
+        expect(createTag).not.toHaveBeenCalled();
+    });
+
+    it("refuses to create a managed database that already exists by name", async () => {
+        const { createDatabase, listDatabases } = await import(
+            "../providers/digitalocean/databases/databases.js"
+        );
+        vi.mocked(listDatabases).mockResolvedValueOnce([
+            { id: "db-1", name: "db", engine: "pg", status: "online" }
+        ]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        databases: [{ name: "db", engine: "pg", size: "db-s-1vcpu-1gb" }]
+                    }
+                })
+            )
+        ).rejects.toThrow(/Database "db" already exists \(id db-1\)/);
+        expect(createDatabase).not.toHaveBeenCalled();
+    });
+
+    it("refuses to create a load balancer that already exists by name", async () => {
+        const { createLoadBalancer, listAllLoadBalancers } = await import(
+            "../providers/digitalocean/networking/load-balancer.js"
+        );
+        vi.mocked(listAllLoadBalancers).mockResolvedValueOnce([{ id: "lb-1", name: "web-lb" }]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    region: "nyc1",
+                    resources: {
+                        load_balancers: [{ name: "web-lb", region: "nyc1" }]
+                    }
+                })
+            )
+        ).rejects.toThrow(/Load balancer "web-lb" already exists \(id lb-1\)/);
+        expect(createLoadBalancer).not.toHaveBeenCalled();
+    });
+
+    it("refuses to create an alert policy that already exists by description and type", async () => {
+        const { createAlertPolicy, listAlertPolicies } = await import(
+            "../providers/digitalocean/monitoring/monitoring.js"
+        );
+        vi.mocked(listAlertPolicies).mockResolvedValueOnce([
+            {
+                uuid: "alert-1",
+                alerts: { email: [] },
+                description: "High CPU",
+                enabled: true,
+                type: "v1/insights/droplet/cpu",
+                value: 80,
+                window: "5m"
+            }
+        ]);
+
+        await expect(
+            applyGrapeConfig(
+                validateGrapeConfig({
+                    provider: "digitalocean",
+                    resources: {
+                        alert_policies: [
+                            { description: "High CPU", type: "v1/insights/droplet/cpu", value: 80 }
+                        ]
+                    }
+                })
+            )
+        ).rejects.toThrow(/Alert policy "High CPU \(v1\/insights\/droplet\/cpu\)" already exists/);
+        expect(createAlertPolicy).not.toHaveBeenCalled();
+    });
+
+    it("passes App Platform passthrough keys through to createApp", async () => {
+        const { createApp } = await import("../providers/digitalocean/apps/apps.js");
+        vi.mocked(createApp).mockResolvedValueOnce({ id: "app-1", spec: { name: "my-app" } });
+
+        await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc1",
+                resources: {
+                    apps: [
+                        {
+                            spec: {
+                                name: "my-app",
+                                region: "nyc",
+                                ingress: { rules: [{ match: { path: { prefix: "/api" } } }] },
+                                workers: [{ name: "worker" }],
+                                features: ["buildpack-stack=ubuntu-22"],
+                                services: [
+                                    {
+                                        name: "api",
+                                        git: {
+                                            repo_clone_url: "https://github.com/org/repo.git",
+                                            branch: "main"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            })
+        );
+
+        expect(createApp).toHaveBeenCalledWith({
+            spec: expect.objectContaining({
+                name: "my-app",
+                ingress: { rules: [{ match: { path: { prefix: "/api" } } }] },
+                workers: [{ name: "worker" }],
+                features: ["buildpack-stack=ubuntu-22"]
+            })
+        });
     });
 });

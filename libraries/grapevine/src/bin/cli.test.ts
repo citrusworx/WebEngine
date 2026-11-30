@@ -51,6 +51,7 @@ vi.mock("../config/apply.js", async () => {
             spaces: [],
             certificates: [],
             cdn: [],
+            reserved_ips: [],
             stacks: [],
             private_key_paths: ["/tmp/.grape/ssh/grapevine"],
             warnings: ['Generated SSH private key for "grapevine" saved to /tmp/.grape/ssh/grapevine']
@@ -174,6 +175,70 @@ resources:
     return file;
 }
 
+async function writeSecurityConfig(includeOutbound = true): Promise<string> {
+    const dir = await mkdtemp(path.join(tmpdir(), "grape-cli-audit-"));
+    const file = path.join(dir, "grape.config.yaml");
+    const outbound = includeOutbound
+        ? `
+      outbound:
+        - protocol: tcp
+          ports: "1-65535"
+          destinations: ["0.0.0.0/0"]`
+        : "";
+    await writeFile(
+        file,
+        `
+provider: digitalocean
+region: nyc1
+resources:
+  ssh_keys:
+    - name: laptop
+      public_key: ssh-ed25519 AAAA
+  vpcs:
+    - name: main
+      ip_range: 10.10.0.0/16
+  droplets:
+    - name: web-01
+      size: s-1vcpu-1gb
+      image: ubuntu-24-04-x64
+      vpc: main
+  firewalls:
+    - name: web
+      droplets: [web-01]
+      inbound:
+        - protocol: tcp
+          ports: "22"
+          sources: ["203.0.113.10/32"]${outbound}
+`.trim(),
+        "utf8"
+    );
+    return file;
+}
+
+async function writeCustomCredentialConfig(envName: string): Promise<string> {
+    const dir = await mkdtemp(path.join(tmpdir(), "grape-cli-cred-"));
+    const file = path.join(dir, "grape.config.yaml");
+    await writeFile(
+        file,
+        `
+provider: digitalocean
+credentials:
+  source: env
+  env: ${envName}
+region: nyc1
+resources:
+  tags:
+    - grapevine
+  droplets:
+    - name: grapevine-web-01
+      size: s-1vcpu-1gb
+      image: ubuntu-24-04-x64
+`.trim(),
+        "utf8"
+    );
+    return file;
+}
+
 describe("grape CLI", () => {
     const logs: string[] = [];
     const errs: string[] = [];
@@ -203,6 +268,7 @@ describe("grape CLI", () => {
         expect(code).toBe(0);
         const text = logs.join("");
         expect(text).toContain("validate");
+        expect(text).toContain("audit");
         expect(text).toContain("plan");
         expect(text).toContain("apply");
         expect(text).toContain("destroy");
@@ -265,6 +331,46 @@ describe("grape CLI", () => {
         const code = await runCli(["validate", "-c", file]);
         expect(code).toBe(1);
         expect(errs.join("")).toMatch(/Invalid grape config|Invalid option|Invalid input/i);
+    });
+
+    it("audits a secure config offline", async () => {
+        const file = await writeSecurityConfig();
+        const code = await runCli(["audit", "-c", file]);
+        expect(code).toBe(0);
+        expect(logs.join("")).toContain("Security audit");
+        expect(logs.join("")).toContain("No findings. Security audit passed.");
+    });
+
+    it("emits JSON from audit --json", async () => {
+        const file = await writeSecurityConfig();
+        const code = await runCli(["audit", "-c", file, "--json"]);
+        expect(code).toBe(0);
+        const parsed = JSON.parse(logs.join(""));
+        expect(parsed.passed).toBe(true);
+        expect(parsed.counts).toEqual({ error: 0, warning: 0, info: 0 });
+    });
+
+    it("fails audit when an error finding is present", async () => {
+        const file = await writeConfig();
+        const code = await runCli(["audit", "-c", file, "--json"]);
+        expect(code).toBe(1);
+        const parsed = JSON.parse(logs.join(""));
+        expect(parsed.passed).toBe(false);
+        expect(parsed.counts.error).toBeGreaterThan(0);
+        expect(errs.join("")).toMatch(/Security audit failed/);
+    });
+
+    it("fails strict audit on warnings but not the default audit", async () => {
+        const file = await writeSecurityConfig(false);
+        const normal = await runCli(["audit", "-c", file]);
+        expect(normal).toBe(0);
+        expect(logs.join("")).toContain("firewall-outbound-default-allow");
+
+        logs.length = 0;
+        errs.length = 0;
+        const strict = await runCli(["audit", "-c", file, "--strict"]);
+        expect(strict).toBe(1);
+        expect(errs.join("")).toMatch(/Security audit failed/);
     });
 
     it("plans a config without mutating", async () => {
@@ -358,12 +464,62 @@ describe("grape CLI", () => {
         );
     });
 
+    it("uses credentials.env for status and destroy live calls", async () => {
+        const file = await writeCustomCredentialConfig("CITRODE_DO_TOKEN");
+        const { fetchLiveInventory } = await import("../config/live.js");
+        vi.mocked(fetchLiveInventory).mockClear();
+        const previousDefault = process.env.DO_TOKEN;
+        const previousCustom = process.env.CITRODE_DO_TOKEN;
+        process.env.CITRODE_DO_TOKEN = "custom-token";
+        delete process.env.DO_TOKEN;
+
+        try {
+            const statusCode = await runCli(["status", "-c", file, "--json"]);
+            expect(statusCode).toBe(0);
+            expect(process.env.DO_TOKEN).toBe("custom-token");
+            expect(fetchLiveInventory).toHaveBeenCalledWith({
+                source: "env",
+                env: "CITRODE_DO_TOKEN"
+            });
+
+            delete process.env.DO_TOKEN;
+            const destroyCode = await runCli(["destroy", "-c", file, "--yes"]);
+            expect(destroyCode).toBe(0);
+            expect(process.env.DO_TOKEN).toBe("custom-token");
+        } finally {
+            if (previousDefault === undefined) {
+                delete process.env.DO_TOKEN;
+            } else {
+                process.env.DO_TOKEN = previousDefault;
+            }
+            if (previousCustom === undefined) {
+                delete process.env.CITRODE_DO_TOKEN;
+            } else {
+                process.env.CITRODE_DO_TOKEN = previousCustom;
+            }
+        }
+    });
+
     it("lists blueprints with init --list", async () => {
         const code = await runCli(["init", "--list"]);
         expect(code).toBe(0);
         const text = logs.join("");
         expect(text).toContain("01-vpc-and-tag");
         expect(text).toContain("04-full-web-stack");
+        expect(text).toContain("06-citrode-secure-host");
+        expect(text).toContain("07-citrode-secure-web");
+    });
+
+    it("rejects a wizard for a non-Citrode blueprint before prompting", async () => {
+        const code = await runCli(["init", "--wizard", "kiwipress-compose"]);
+        expect(code).toBe(1);
+        expect(errs.join("")).toMatch(/No wizard for/);
+    });
+
+    it("refuses the interactive wizard without a TTY", async () => {
+        const code = await runCli(["init", "--wizard", "citrode"]);
+        expect(code).toBe(1);
+        expect(errs.join("")).toMatch(/interactive/);
     });
 
     it("inits a blueprint into cwd", async () => {

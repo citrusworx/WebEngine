@@ -1,11 +1,7 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 export async function listAllLoadBalancers() {
-    const response = await doRequest({
-        method: "GET",
-        url: "/load_balancers"
-    });
-    return response.load_balancers;
+    return doList("/load_balancers", "load_balancers");
 }
 export async function getLoadBalancer(id) {
     const response = await doRequest({

@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { createTag, deleteTag, listAllTags, listTag, tagResource, untagResource } from "./tags.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("tags", () => {
     beforeEach(() => {
@@ -14,8 +16,9 @@ describe("tags", () => {
     });
 
     it("lists and gets tags", async () => {
-        mockedRequest.mockResolvedValueOnce({ tags: [{ name: "prod" }] });
+        mockedList.mockResolvedValueOnce([{ name: "prod" }]);
         await expect(listAllTags()).resolves.toEqual([{ name: "prod" }]);
+        expect(mockedList).toHaveBeenCalledWith("/tags", "tags");
 
         mockedRequest.mockResolvedValueOnce({ tag: { name: "prod" } });
         await expect(listTag("prod")).resolves.toEqual({ name: "prod" });

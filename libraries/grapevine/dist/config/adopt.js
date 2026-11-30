@@ -47,6 +47,33 @@ export function findUniqueByName(kind, name, items) {
     }
     return matches[0];
 }
+function createOnlyDuplicateError(kind, identity, id) {
+    const idSuffix = id === undefined ? "" : ` (id ${String(id)})`;
+    return new Error(`${kind} "${identity}" already exists${idSuffix}. ` +
+        `grape apply is create-only for ${kind.toLowerCase()}: it will not update or adopt an existing one. ` +
+        `Destroy it or rename the declared ${kind.toLowerCase()} before applying.`);
+}
+/**
+ * Reject a declared resource whose name already exists. Used for resource
+ * types apply can only create (databases, apps, load balancers, alert
+ * policies) so a second apply fails before DigitalOcean creates a duplicate.
+ */
+export function assertNoDuplicateByName(kind, name, items) {
+    const match = findUniqueByName(kind, name, items);
+    if (match) {
+        throw createOnlyDuplicateError(kind, name, match.id);
+    }
+}
+/**
+ * Alert policies have no name. `description` plus `type` is the closest stable
+ * identity, so refuse when both match an existing policy.
+ */
+export function assertNoDuplicateAlertPolicy(policies, description, type) {
+    const match = policies.find((policy) => policy.description === description && policy.type === type);
+    if (match) {
+        throw createOnlyDuplicateError("Alert policy", `${description} (${type})`, match.uuid);
+    }
+}
 /**
  * Adopt an account SSH key. When `publicKey` is provided (local private key reused),
  * prefer a unique fingerprint match over the blueprint name.

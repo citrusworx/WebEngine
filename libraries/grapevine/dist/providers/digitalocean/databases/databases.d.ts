@@ -50,6 +50,13 @@ export declare function listDatabaseOptions(): Promise<DatabaseOptions>;
 export declare function listDatabases(): Promise<DatabaseResource[]>;
 export declare function getDatabase(id: string): Promise<DatabaseResource>;
 export declare function createDatabase(blueprint: DatabaseBlueprint): Promise<DatabaseResource>;
+export type DatabaseFirewallRuleType = "ip_addr" | "droplet" | "tag" | "k8s" | "app";
+export interface DatabaseFirewallRule {
+    type: DatabaseFirewallRuleType;
+    value: string;
+}
+export declare function getDatabaseFirewall(id: string): Promise<DatabaseFirewallRule[]>;
+export declare function updateDatabaseFirewall(id: string, rules: DatabaseFirewallRule[]): Promise<DatabaseFirewallRule[]>;
 export declare function deleteDatabase(id: string): Promise<void>;
 export interface WaitForDatabaseOptions {
     timeoutMs?: number;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import {
     createCdnEndpoint,
     deleteCdnEndpoint,
@@ -8,10 +8,12 @@ import {
 } from "./cdn.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("digitalocean cdn", () => {
     beforeEach(() => {
@@ -37,8 +39,9 @@ describe("digitalocean cdn", () => {
             certificate_id: "cert-1",
             custom_domain: "static.example.com"
         };
-        mockedRequest.mockResolvedValueOnce({ endpoints: [endpoint] });
+        mockedList.mockResolvedValueOnce([endpoint]);
         await expect(listCdnEndpoints()).resolves.toEqual([endpoint]);
+        expect(mockedList).toHaveBeenCalledWith("/cdn/endpoints", "endpoints");
 
         mockedRequest.mockResolvedValueOnce({ endpoint });
         await createCdnEndpoint({

@@ -30,20 +30,19 @@ describe("generated SSH private key persistence", () => {
 
     it("defaults to .grape/ssh/<name> under cwd", () => {
         expect(resolvePrivateKeyPath("grapevine", undefined, "/tmp/project")).toBe(
-            path.join("/tmp/project", ".grape", "ssh", "grapevine")
+            path.resolve("/tmp/project", ".grape", "ssh", "grapevine")
         );
     });
 
     it("resolves relative private_key_path against cwd", () => {
         expect(resolvePrivateKeyPath("ignored", "keys/id_grapevine", "/tmp/project")).toBe(
-            path.join("/tmp/project", "keys", "id_grapevine")
+            path.resolve("/tmp/project", "keys", "id_grapevine")
         );
     });
 
     it("keeps an absolute private_key_path", () => {
-        expect(resolvePrivateKeyPath("ignored", "/var/keys/id_grapevine", "/tmp/project")).toBe(
-            "/var/keys/id_grapevine"
-        );
+        const absolute = path.join(path.parse(process.cwd()).root, "var", "keys", "id_grapevine");
+        expect(resolvePrivateKeyPath("ignored", absolute, "/tmp/project")).toBe(absolute);
     });
 
     it("sanitizes path separators in default filenames", () => {
@@ -62,7 +61,11 @@ describe("generated SSH private key persistence", () => {
         expect(written).toMatch(/^-----BEGIN OPENSSH PRIVATE KEY-----/);
         expect(written).not.toContain("BEGIN PRIVATE KEY");
         expect(written).not.toBe(pem);
-        expect(statSync(filePath).mode & 0o777).toBe(0o600);
+        expect(statSync(filePath).isFile()).toBe(true);
+        // Windows does not expose POSIX permission bits through stat.mode.
+        if (process.platform !== "win32") {
+            expect(statSync(filePath).mode & 0o777).toBe(0o600);
+        }
     });
 
     it("refuses to overwrite an existing file", () => {

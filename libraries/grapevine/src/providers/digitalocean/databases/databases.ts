@@ -99,6 +99,33 @@ export async function createDatabase(blueprint: DatabaseBlueprint): Promise<Data
     return response.database;
 }
 
+export type DatabaseFirewallRuleType = "ip_addr" | "droplet" | "tag" | "k8s" | "app";
+
+export interface DatabaseFirewallRule {
+    type: DatabaseFirewallRuleType;
+    value: string;
+}
+
+export async function getDatabaseFirewall(id: string): Promise<DatabaseFirewallRule[]> {
+    const response = await doRequest<{ rules?: DatabaseFirewallRule[] }>({
+        method: "GET",
+        url: `/databases/${id}/firewall`
+    });
+    return response.rules ?? [];
+}
+
+export async function updateDatabaseFirewall(
+    id: string,
+    rules: DatabaseFirewallRule[]
+): Promise<DatabaseFirewallRule[]> {
+    const response = await doRequest<{ rules?: DatabaseFirewallRule[] }>({
+        method: "PUT",
+        url: `/databases/${id}/firewall`,
+        data: { rules }
+    });
+    return response.rules ?? rules;
+}
+
 export async function deleteDatabase(id: string): Promise<void> {
     await doRequest<void>({
         method: "DELETE",

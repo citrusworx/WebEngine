@@ -79,6 +79,84 @@ describe("stack resolution", () => {
         });
     });
 
+    it("resolves an external secrets script and skips the database overlay", () => {
+        const dir = mkdtempSync(path.join(tmpdir(), "grape-stack-secrets-"));
+        writeFileSync(path.join(dir, "fetch-secrets.sh"), "#!/bin/bash\necho fetched\n", "utf8");
+
+        const stack = resolveStack(
+            {
+                name: "secure",
+                droplet: "web-01",
+                compose: { inline: "services:\n  app:\n    image: nginx\n" },
+                env: { keys: { DOMAIN: "app.example.com" } },
+                secrets: { script: "./fetch-secrets.sh", env_file: ".env.secrets" }
+            },
+            {
+                baseDir: dir,
+                externalSecrets: true,
+                envOverlay: {
+                    DB_HOST: "private.db.example",
+                    DB_PASSWORD: "should-not-be-in-user-data"
+                }
+            }
+        );
+
+        expect(stack.envKeys).toEqual({
+            DOMAIN: "app.example.com",
+            DB_HOST: "private.db.example"
+        });
+        expect(stack.secretsScriptPath).toBe("/opt/kiwipress/scripts/fetch-secrets.sh");
+        expect(stack.secretEnvFile).toBe("/opt/kiwipress/.env.secrets");
+        expect(stack.steps).toContain("fetch-secrets");
+        expect(stack.files.find((file) => file.dest.endsWith("fetch-secrets.sh"))?.content).toContain(
+            "echo fetched"
+        );
+
+        const bootstrap = generateDefaultBootstrap(stack);
+        expect(bootstrap).toContain("/opt/kiwipress/scripts/fetch-secrets.sh");
+        expect(bootstrap).toContain("SECRETS_ENV_FILE");
+        expect(bootstrap).not.toContain("should-not-be-in-user-data");
+    });
+
+    it("rejects missing scripts, env files, and secret-like keys under external secrets", () => {
+        const base = {
+            droplet: "web-01",
+            compose: { inline: "services: {}\n" }
+        } as const;
+
+        expect(() =>
+            resolveStack(
+                {
+                    ...base,
+                    env: { keys: { DB_PASSWORD: "secret" } }
+                },
+                { externalSecrets: true }
+            )
+        ).toThrow(/requires stack.secrets.script/);
+
+        expect(() =>
+            resolveStack(
+                {
+                    ...base,
+                    env: { file: "./.env" },
+                    secrets: { script: "./fetch-secrets.sh" }
+                },
+                { externalSecrets: true }
+            )
+        ).toThrow(/cannot use stack.env.file/);
+
+        expect(() =>
+            resolveStack(
+                {
+                    ...base,
+                    env: { keys: { DB_PASSWORD: "secret" } },
+                    secrets: { script: "./fetch-secrets.sh" }
+                },
+                { externalSecrets: true }
+            )
+        ).toThrow(/looks secret/);
+    });
+
     it("merges existing droplet user_data as cloud-init multipart", () => {
         const merged = mergeUserData("#!/bin/bash\necho pre\n", "#cloud-config\npackages: [curl]\n");
         expect(merged).toContain("multipart/mixed");

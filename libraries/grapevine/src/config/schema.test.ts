@@ -75,6 +75,35 @@ describe("grape config schema", () => {
         expect(result.success).toBe(false);
     });
 
+    it("accepts a declared security.tls mode and external secrets", () => {
+        const parsed = validateGrapeConfig({
+            provider: "digitalocean",
+            security: { tls: "app-managed", secrets: "external" },
+            stack: {
+                droplet: "web-01",
+                compose: { inline: "services: {}\n" },
+                secrets: { script: "./fetch-secrets.sh", env_file: ".env.secrets" }
+            }
+        });
+        expect(parsed.security?.tls).toBe("app-managed");
+        expect(parsed.security?.secrets).toBe("external");
+        expect(parsed.stack && !Array.isArray(parsed.stack) ? parsed.stack.secrets?.script : undefined).toBe(
+            "./fetch-secrets.sh"
+        );
+
+        const rejected = safeValidateGrapeConfig({
+            provider: "digitalocean",
+            security: { tls: "maybe" }
+        });
+        expect(rejected.success).toBe(false);
+
+        const rejectedSecrets = safeValidateGrapeConfig({
+            provider: "digitalocean",
+            security: { secrets: "maybe" }
+        });
+        expect(rejectedSecrets.success).toBe(false);
+    });
+
     it("rejects unsupported providers", () => {
         const result = safeValidateGrapeConfig({
             provider: "aws",
@@ -170,6 +199,42 @@ describe("grape config schema", () => {
         expect(parsed.resources.databases?.[0]?.connection_env?.host).toBe("WORDPRESS_DB_HOST");
     });
 
+    it("accepts database trusted_sources rules", () => {
+        const parsed = validateGrapeConfig({
+            provider: "digitalocean",
+            resources: {
+                databases: [
+                    {
+                        name: "db",
+                        engine: "pg",
+                        size: "db-s-1vcpu-1gb",
+                        trusted_sources: [
+                            { type: "tag", value: "citrode" },
+                            { type: "droplet", value: "web-01" },
+                            { type: "ip_addr", value: "203.0.113.0/24" }
+                        ]
+                    }
+                ]
+            }
+        });
+        expect(parsed.resources.databases?.[0]?.trusted_sources).toHaveLength(3);
+
+        const rejected = safeValidateGrapeConfig({
+            provider: "digitalocean",
+            resources: {
+                databases: [
+                    {
+                        name: "db",
+                        engine: "pg",
+                        size: "db-s-1vcpu-1gb",
+                        trusted_sources: [{ type: "world", value: "0.0.0.0/0" }]
+                    }
+                ]
+            }
+        });
+        expect(rejected.success).toBe(false);
+    });
+
     it("accepts convenience firewall port forms all and comma lists", () => {
         const parsed = validateGrapeConfig({
             provider: "digitalocean",
@@ -182,6 +247,43 @@ describe("grape config schema", () => {
             }
         });
         expect(parsed.firewall?.inbound?.map((rule) => rule.ports)).toEqual(["all", "80,443", undefined]);
+    });
+
+    it("accepts reserved_ips with an address or a same-apply droplet assignment", () => {
+        const parsed = validateGrapeConfig({
+            provider: "digitalocean",
+            region: "nyc1",
+            resources: {
+                reserved_ips: [
+                    { ip: "203.0.113.50" },
+                    { assign_to: "web-01", region: "nyc1" },
+                    { droplet_id: 123 }
+                ]
+            }
+        });
+        expect(parsed.resources.reserved_ips?.[0]?.ip).toBe("203.0.113.50");
+        expect(parsed.resources.reserved_ips?.[1]?.assign_to).toBe("web-01");
+        expect(parsed.resources.reserved_ips?.[2]?.droplet_id).toBe(123);
+    });
+
+    it("rejects a reserved_ip with no identity", () => {
+        const result = safeValidateGrapeConfig({
+            provider: "digitalocean",
+            resources: {
+                reserved_ips: [{ region: "nyc1" }]
+            }
+        });
+        expect(result.success).toBe(false);
+    });
+
+    it("rejects assign_to and droplet_id together", () => {
+        const result = safeValidateGrapeConfig({
+            provider: "digitalocean",
+            resources: {
+                reserved_ips: [{ assign_to: "web-01", droplet_id: 123 }]
+            }
+        });
+        expect(result.success).toBe(false);
     });
 
     it("accepts ssh_keys generate with optional private_key_path", () => {
@@ -197,6 +299,48 @@ describe("grape config schema", () => {
             name: "grapevine",
             generate: true,
             private_key_path: ".grape/ssh/grapevine"
+        });
+    });
+
+    it("preserves App Platform passthrough keys and git sources", () => {
+        const parsed = validateGrapeConfig({
+            provider: "digitalocean",
+            resources: {
+                apps: [
+                    {
+                        spec: {
+                            name: "my-app",
+                            region: "nyc",
+                            ingress: { rules: [{ match: { path: { prefix: "/api" } } }] },
+                            workers: [{ name: "worker" }],
+                            jobs: [{ name: "job" }],
+                            envs: [{ key: "X", value: "1" }],
+                            features: ["buildpack-stack=ubuntu-22"],
+                            services: [
+                                {
+                                    name: "api",
+                                    git: {
+                                        repo_clone_url: "https://github.com/org/repo.git",
+                                        branch: "main"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        });
+
+        const spec = parsed.resources.apps?.[0]?.spec as Record<string, unknown>;
+        expect(spec.ingress).toEqual({ rules: [{ match: { path: { prefix: "/api" } } }] });
+        expect(spec.workers).toEqual([{ name: "worker" }]);
+        expect(spec.jobs).toEqual([{ name: "job" }]);
+        expect(spec.envs).toEqual([{ key: "X", value: "1" }]);
+        expect(spec.features).toEqual(["buildpack-stack=ubuntu-22"]);
+        const services = spec.services as Array<Record<string, unknown>>;
+        expect(services[0]?.git).toEqual({
+            repo_clone_url: "https://github.com/org/repo.git",
+            branch: "main"
         });
     });
 });

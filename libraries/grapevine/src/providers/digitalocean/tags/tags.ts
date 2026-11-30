@@ -1,4 +1,4 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 
 export interface TagResourceRef {
     resource_id: string;
@@ -19,11 +19,7 @@ export interface Tag {
 }
 
 export async function listAllTags(): Promise<Tag[]> {
-    const response = await doRequest<{ tags: Tag[] }>({
-        method: "GET",
-        url: "/tags"
-    });
-    return response.tags;
+    return doList<Tag>("/tags", "tags");
 }
 
 export async function listTag(tag: string): Promise<Tag> {

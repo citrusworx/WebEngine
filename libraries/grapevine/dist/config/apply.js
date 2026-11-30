@@ -1,22 +1,23 @@
-import { getDoToken } from "../providers/digitalocean/client.js";
-import { createApp } from "../providers/digitalocean/apps/apps.js";
+import { createApp, listApps } from "../providers/digitalocean/apps/apps.js";
 import { createCdnEndpoint, listCdnEndpoints, resolveCdnOrigin } from "../providers/digitalocean/cdn/cdn.js";
 import { createCertificate, listCertificates, waitForCertificate } from "../providers/digitalocean/certificates/certificates.js";
 import { createSpace, listSpaces, spaceOriginHostname } from "../providers/digitalocean/spaces/spaces.js";
-import { createDatabase, pickDatabaseConnection, waitForDatabase } from "../providers/digitalocean/databases/databases.js";
-import { createDroplet, listAllDroplets } from "../providers/digitalocean/droplet/droplet.js";
+import { createDatabase, getDatabaseFirewall, listDatabases, pickDatabaseConnection, updateDatabaseFirewall, waitForDatabase } from "../providers/digitalocean/databases/databases.js";
+import { createDroplet, getDroplet, listAllDroplets } from "../providers/digitalocean/droplet/droplet.js";
 import { createKubernetesCluster, listKubernetesClusters } from "../providers/digitalocean/kubernetes/kubernetes.js";
 import { createProject, listProjects } from "../providers/digitalocean/projects/projects.js";
 import { createVolume, listVolumes, volumeRegionSlug } from "../providers/digitalocean/volumes/volumes.js";
-import { createFireWall, listAllFirewalls } from "../providers/digitalocean/firewall/firewall.js";
-import { createAlertPolicy } from "../providers/digitalocean/monitoring/monitoring.js";
-import { createDomain, createDomainRecord } from "../providers/digitalocean/networking/domains.js";
-import { createLoadBalancer } from "../providers/digitalocean/networking/load-balancer.js";
+import { createFireWall, listAllFirewalls, updateFirewall } from "../providers/digitalocean/firewall/firewall.js";
+import { createAlertPolicy, listAlertPolicies } from "../providers/digitalocean/monitoring/monitoring.js";
+import { createDomain, createDomainRecord, listAllDomainRecords, listAllDomains, updateDomainRecord } from "../providers/digitalocean/networking/domains.js";
+import { createLoadBalancer, listAllLoadBalancers } from "../providers/digitalocean/networking/load-balancer.js";
 import { createSSHKey, listSSHKeys, uploadSSHKey } from "../providers/digitalocean/ssh/ssh.js";
-import { createTag, tagResource } from "../providers/digitalocean/tags/tags.js";
+import { createTag, listAllTags, tagResource } from "../providers/digitalocean/tags/tags.js";
 import { createVPC, listAllVPCs } from "../providers/digitalocean/vpc/vpc.js";
-import { adoptCdnByOrigin, adoptDroplet, adoptFirewall, adoptKubernetesCluster, adoptProject, adoptSSHKey, adoptVolume, adoptVPC, findUniqueByName } from "./adopt.js";
-import { normalizeFirewallRules } from "./firewall-rules.js";
+import { assignReservedIp, createReservedIp, listReservedIps, reservedIpRegionSlug } from "../providers/digitalocean/reserved-ips/reserved-ips.js";
+import { adoptCdnByOrigin, adoptDroplet, adoptFirewall, adoptKubernetesCluster, adoptProject, adoptSSHKey, adoptVolume, adoptVPC, assertNoDuplicateAlertPolicy, assertNoDuplicateByName, findUniqueByName } from "./adopt.js";
+import { resolveDoToken } from "./credentials.js";
+import { firewallRulesEqual, normalizeFirewallRules } from "./firewall-rules.js";
 import { persistGeneratedPrivateKey, readExistingPrivateKeyPublic, resolvePrivateKeyPath } from "./ssh-private-key.js";
 import { getConfigSourceDir } from "./source.js";
 import { declaredStacks, generateStackUserData, mergeUserData, resolveStack, servicesNeedsLegacyWarning } from "./stack.js";
@@ -43,7 +44,8 @@ export function normalizeResources(config) {
         cdn: [...(config.resources?.cdn ?? [])],
         projects: [...(config.resources?.projects ?? [])],
         volumes: [...(config.resources?.volumes ?? [])],
-        kubernetes_clusters: [...(config.resources?.kubernetes_clusters ?? [])]
+        kubernetes_clusters: [...(config.resources?.kubernetes_clusters ?? [])],
+        reserved_ips: [...(config.resources?.reserved_ips ?? [])]
     };
     if (config.networking?.vpc) {
         if (config.networking.vpc === true) {
@@ -82,13 +84,6 @@ export function normalizeResources(config) {
     }
     return resources;
 }
-function resolveToken(config) {
-    const envName = config.credentials?.env ?? "DO_TOKEN";
-    const token = getDoToken(envName);
-    if (envName !== "DO_TOKEN") {
-        process.env.DO_TOKEN = token;
-    }
-}
 export const SERVICES_NOT_APPLIED_WARNING = "services is accepted for validation but is not applied. Declare a top-level stack (or a stack-shaped services section with droplet + compose) instead.";
 export const NETWORKING_SSL_WARNING = "networking.ssl is deprecated and is not applied. Declare resources.certificates instead.";
 export const NETWORKING_CDN_WARNING = "networking.cdn is deprecated and is not applied. Declare resources.cdn for a Spaces CDN endpoint instead.";
@@ -124,7 +119,7 @@ function certificateMaterial(inline, envName, label) {
     }
     return value;
 }
-function connectionEnvOverlay(mapping, database, preferPrivate) {
+function connectionEnvOverlay(mapping, database, preferPrivate, includeSecrets = true) {
     if (!mapping) {
         return {};
     }
@@ -144,19 +139,131 @@ function connectionEnvOverlay(mapping, database, preferPrivate) {
     if (mapping.user && connection.user) {
         overlay[mapping.user] = connection.user;
     }
-    if (mapping.password && connection.password) {
+    if (includeSecrets && mapping.password && connection.password) {
         overlay[mapping.password] = connection.password;
     }
     if (mapping.database && connection.database) {
         overlay[mapping.database] = connection.database;
     }
-    if (mapping.uri && connection.uri) {
+    if (includeSecrets && mapping.uri && connection.uri) {
         overlay[mapping.uri] = connection.uri;
     }
     return overlay;
 }
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function waitForDropletActive(dropletId, timeoutMs = 5 * 60 * 1000) {
+    const deadline = Date.now() + timeoutMs;
+    let current = await getDroplet(dropletId);
+    while (current.status !== "active") {
+        if (Date.now() > deadline) {
+            throw new Error(`Timed out waiting for droplet ${dropletId} to become active before assigning a reserved IP (last status: ${current.status})`);
+        }
+        await sleepMs(5_000);
+        current = await getDroplet(dropletId);
+    }
+}
+function resolveDatabaseTrustedSources(databaseName, sources, dropletIds) {
+    return sources.map((source) => {
+        const value = source.value.trim();
+        if (source.type === "ip_addr" && (value === "0.0.0.0/0" || value === "::/0")) {
+            throw new Error(`Database "${databaseName}" trusted source cannot be open to the world ("${value}")`);
+        }
+        if (source.type === "droplet") {
+            const id = dropletIds.get(value);
+            if (id !== undefined) {
+                return { type: "droplet", value: String(id) };
+            }
+            if (/^\d+$/.test(value)) {
+                return { type: "droplet", value };
+            }
+            throw new Error(`Database "${databaseName}" trusted source references droplet "${value}" which was not created or adopted in this apply, and is not a droplet id`);
+        }
+        return { type: source.type, value };
+    });
+}
+function databaseFirewallRulesEqual(left, right) {
+    const key = (rule) => `${rule.type}:${rule.value.trim()}`;
+    const a = [...new Set(left.map(key))].sort();
+    const b = [...new Set(right.map(key))].sort();
+    return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+function sameNumberSet(left, right) {
+    const a = [...new Set(left ?? [])].sort((x, y) => x - y);
+    const b = [...new Set(right)].sort((x, y) => x - y);
+    return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+function sameStringSet(left, right) {
+    const a = [...new Set(left ?? [])].sort();
+    const b = [...new Set(right)].sort();
+    return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+const VOLUME_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function setVolumeId(volumeIds, name, id) {
+    const existing = volumeIds.get(name);
+    if (existing && existing !== id) {
+        throw new Error(`Volume name "${name}" resolved to multiple ids; reference a volume id explicitly on the droplet`);
+    }
+    volumeIds.set(name, id);
+}
+function resolveDropletVolumes(refs, volumeIds, dropletName) {
+    if (!refs?.length) {
+        return undefined;
+    }
+    return refs.map((ref) => {
+        const byName = volumeIds.get(ref);
+        if (byName) {
+            return byName;
+        }
+        if (VOLUME_ID_PATTERN.test(ref)) {
+            return ref;
+        }
+        throw new Error(`Droplet "${dropletName}" references volume "${ref}" which was not created or adopted in this apply and is not a volume id`);
+    });
+}
+function findReservedIpByAddress(items, ip) {
+    const matches = items.filter((item) => item.ip === ip);
+    if (matches.length === 0) {
+        throw new Error(`Reserved IP "${ip}" was not found on the account; create it first or omit ip and assign_to a droplet`);
+    }
+    if (matches.length > 1) {
+        throw new Error(`Reserved IP "${ip}" matched ${matches.length} live resources`);
+    }
+    return matches[0];
+}
+function findReservedIpForDroplet(items, dropletId) {
+    const matches = items.filter((item) => item.droplet?.id === dropletId);
+    if (matches.length > 1) {
+        throw new Error(`Droplet id ${dropletId} has ${matches.length} reserved IPs; declare ip explicitly instead of relying on assign_to`);
+    }
+    return matches[0];
+}
+function normalizeDnsRecordType(type) {
+    return type.trim().toUpperCase();
+}
+function normalizeDnsRecordName(name) {
+    const trimmed = name.trim();
+    // DigitalOcean returns "@" for the zone apex; accept an empty name too.
+    return trimmed === "" ? "@" : trimmed;
+}
+function normalizeDnsRecordData(type, data) {
+    const trimmed = data.trim();
+    // DigitalOcean canonicalizes host-like targets with a trailing dot.
+    return ["CNAME", "ALIAS", "MX", "NS"].includes(normalizeDnsRecordType(type))
+        ? trimmed.replace(/\.$/, "")
+        : trimmed;
+}
+/**
+ * A DNS record is the same when its type, name, and value match. TTL and the
+ * other record options are intentionally ignored: apply does not update an
+ * existing record yet, so a TTL change must not create a second value.
+ */
+function dnsRecordMatches(live, desired) {
+    return (normalizeDnsRecordType(live.type) === normalizeDnsRecordType(desired.type) &&
+        normalizeDnsRecordName(live.name) === normalizeDnsRecordName(desired.name) &&
+        normalizeDnsRecordData(live.type, live.data) === normalizeDnsRecordData(desired.type, desired.data));
+}
 export async function applyGrapeConfig(config, options = {}) {
-    resolveToken(config);
+    resolveDoToken(config.credentials);
     const resources = normalizeResources(config);
     const warnings = grapeConfigWarnings(config);
     const baseDir = options.baseDir ?? getConfigSourceDir(config);
@@ -177,16 +284,59 @@ export async function applyGrapeConfig(config, options = {}) {
         projects: [],
         volumes: [],
         kubernetes_clusters: [],
+        reserved_ips: [],
         stacks: [],
         private_key_paths: [],
         warnings
     };
+    // These four types have no update/adopt path. Fail before any create so a
+    // second apply cannot silently duplicate a resource DigitalOcean already
+    // has. See docs/grapevine/grapevine-apply.md.
+    const declaredApps = resources.apps ?? [];
+    if (declaredApps.length > 0) {
+        const liveApps = await listApps();
+        const liveNamedApps = liveApps.map((app) => ({ id: app.id, name: app.spec.name }));
+        for (const app of declaredApps) {
+            assertNoDuplicateByName("App", app.spec.name, liveNamedApps);
+        }
+    }
+    const declaredDatabases = resources.databases ?? [];
+    if (declaredDatabases.length > 0) {
+        const liveDatabases = await listDatabases();
+        for (const database of declaredDatabases) {
+            assertNoDuplicateByName("Database", database.name, liveDatabases);
+        }
+    }
+    const declaredLoadBalancers = resources.load_balancers ?? [];
+    if (declaredLoadBalancers.length > 0) {
+        const liveLoadBalancers = await listAllLoadBalancers();
+        for (const loadBalancer of declaredLoadBalancers) {
+            assertNoDuplicateByName("Load balancer", loadBalancer.name, liveLoadBalancers);
+        }
+    }
+    const declaredAlertPolicies = resources.alert_policies ?? [];
+    if (declaredAlertPolicies.length > 0) {
+        const liveAlertPolicies = await listAlertPolicies();
+        for (const policy of declaredAlertPolicies) {
+            assertNoDuplicateAlertPolicy(liveAlertPolicies, policy.description, policy.type);
+        }
+    }
     const vpcIds = new Map();
     const dropletIds = new Map();
+    const declaredDropletNames = new Set((resources.droplets ?? []).map((entry) => unwrapDropletEntry(entry).name));
+    const volumeIds = new Map();
+    const readyDroplets = new Set();
     const sshKeyIds = [];
+    const liveTags = (resources.tags ?? []).length > 0 ? await listAllTags() : [];
     for (const tag of resources.tags ?? []) {
         const name = typeof tag === "string" ? tag : tag.name;
-        await createTag(name);
+        const existing = findUniqueByName("Tag", name, liveTags);
+        if (existing) {
+            warnings.push(`Adopting existing tag "${name}"; skipping create`);
+        }
+        else {
+            liveTags.push(await createTag(name));
+        }
         result.tags.push(name);
         if (typeof tag !== "string" && tag.resources?.length) {
             await tagResource(name, tag.resources);
@@ -198,6 +348,7 @@ export async function applyGrapeConfig(config, options = {}) {
     const liveFirewalls = (resources.firewalls ?? []).length > 0 ? await listAllFirewalls() : [];
     const liveProjects = (resources.projects ?? []).length > 0 ? await listProjects() : [];
     const liveVolumes = (resources.volumes ?? []).length > 0 ? await listVolumes() : [];
+    const liveReservedIps = (resources.reserved_ips ?? []).length > 0 ? await listReservedIps() : [];
     const liveClusters = (resources.kubernetes_clusters ?? []).length > 0 ? await listKubernetesClusters() : [];
     for (const project of resources.projects ?? []) {
         const adopted = adoptProject(liveProjects, project.name);
@@ -275,6 +426,7 @@ export async function applyGrapeConfig(config, options = {}) {
         const adopted = adoptVolume(liveVolumes, volume.name, region);
         if (adopted) {
             result.volumes.push({ id: adopted.id, name: adopted.name, region: volumeRegionSlug(adopted) });
+            setVolumeId(volumeIds, adopted.name, adopted.id);
             warnings.push(`Adopting existing volume "${adopted.name}" (id ${adopted.id}) in ${region}; skipping create`);
             continue;
         }
@@ -288,6 +440,7 @@ export async function applyGrapeConfig(config, options = {}) {
             tags: volume.tags
         });
         result.volumes.push({ id: created.id, name: created.name, region: volumeRegionSlug(created) || region });
+        setVolumeId(volumeIds, created.name, created.id);
     }
     for (const cluster of resources.kubernetes_clusters ?? []) {
         const region = cluster.region ?? config.region ?? "";
@@ -327,7 +480,19 @@ export async function applyGrapeConfig(config, options = {}) {
         });
     }
     const envOverlay = {};
+    const pendingDatabaseTrustedSources = [];
     for (const database of resources.databases ?? []) {
+        for (const source of database.trusted_sources ?? []) {
+            const value = source.value.trim();
+            if (source.type === "ip_addr" && (value === "0.0.0.0/0" || value === "::/0")) {
+                throw new Error(`Database "${database.name}" trusted source cannot be open to the world ("${value}")`);
+            }
+            if (source.type === "droplet" &&
+                !/^\d+$/.test(value) &&
+                !declaredDropletNames.has(value)) {
+                throw new Error(`Database "${database.name}" trusted source references droplet "${value}" which is not declared in this config and is not a droplet id`);
+            }
+        }
         const vpcUuid = database.private_network_uuid ??
             database.vpc_uuid ??
             (database.vpc ? vpcIds.get(database.vpc) : undefined);
@@ -346,7 +511,7 @@ export async function applyGrapeConfig(config, options = {}) {
             created = await waitForDatabase(created.id);
         }
         const preferPrivate = database.private !== false;
-        Object.assign(envOverlay, connectionEnvOverlay(database.connection_env, created, preferPrivate));
+        Object.assign(envOverlay, connectionEnvOverlay(database.connection_env, created, preferPrivate, config.security?.secrets !== "external"));
         const connection = pickDatabaseConnection(created, preferPrivate);
         result.databases.push({
             id: created.id,
@@ -355,6 +520,13 @@ export async function applyGrapeConfig(config, options = {}) {
             status: created.status,
             host: connection?.host
         });
+        if (database.trusted_sources !== undefined) {
+            pendingDatabaseTrustedSources.push({
+                id: created.id,
+                name: created.name,
+                sources: database.trusted_sources
+            });
+        }
     }
     const stacks = declaredStacks(config);
     const stacksByDroplet = new Map(stacks.map((stack) => [stack.droplet, stack]));
@@ -368,7 +540,11 @@ export async function applyGrapeConfig(config, options = {}) {
         const stack = stacksByDroplet.get(grapeBlueprint.name);
         let userData = fields.user_data;
         if (stack) {
-            const resolved = resolveStack(stack, { baseDir, envOverlay });
+            const resolved = resolveStack(stack, {
+                baseDir,
+                envOverlay,
+                externalSecrets: config.security?.secrets === "external"
+            });
             userData = mergeUserData(fields.user_data, generateStackUserData(resolved));
             result.stacks.push({
                 name: resolved.name,
@@ -393,6 +569,7 @@ export async function applyGrapeConfig(config, options = {}) {
             region: fields.region ?? config.region ?? "",
             ssh_keys: fields.ssh_keys ?? (sshKeyIds.length ? sshKeyIds : undefined),
             vpc_uuid: vpcUuid,
+            volumes: resolveDropletVolumes(fields.volumes, volumeIds, grapeBlueprint.name),
             user_data: userData
         };
         const created = await createDroplet(blueprint);
@@ -406,35 +583,188 @@ export async function applyGrapeConfig(config, options = {}) {
             throw new Error(`stack "${stack.name ?? stack.droplet}" targets droplet "${stack.droplet}" which is not declared in this config`);
         }
     }
+    for (const pending of pendingDatabaseTrustedSources) {
+        const desired = resolveDatabaseTrustedSources(pending.name, pending.sources, dropletIds);
+        const current = await getDatabaseFirewall(pending.id);
+        if (!databaseFirewallRulesEqual(current, desired)) {
+            const updated = await updateDatabaseFirewall(pending.id, desired);
+            warnings.push(`Updated database "${pending.name}" trusted sources (${updated.length} rule(s))`);
+        }
+    }
+    for (const reserved of resources.reserved_ips ?? []) {
+        const dropletId = reserved.droplet_id ?? (reserved.assign_to ? dropletIds.get(reserved.assign_to) : undefined);
+        if (reserved.assign_to && dropletId === undefined) {
+            throw new Error(`Reserved IP assigns to droplet "${reserved.assign_to}" which was not created or adopted in this apply`);
+        }
+        if (dropletId !== undefined && !readyDroplets.has(dropletId)) {
+            await waitForDropletActive(dropletId);
+            readyDroplets.add(dropletId);
+        }
+        let current;
+        if (reserved.ip) {
+            current = findReservedIpByAddress(liveReservedIps, reserved.ip);
+        }
+        else if (dropletId !== undefined) {
+            current = findReservedIpForDroplet(liveReservedIps, dropletId);
+        }
+        if (current && reserved.region) {
+            const liveRegion = reservedIpRegionSlug(current);
+            if (liveRegion && liveRegion !== reserved.region) {
+                throw new Error(`Reserved IP ${current.ip} is in region "${liveRegion}", not "${reserved.region}"`);
+            }
+        }
+        if (!current) {
+            if (dropletId === undefined) {
+                throw new Error("A reserved IP without ip must assign_to a droplet or set droplet_id");
+            }
+            current = await createReservedIp({ droplet_id: dropletId });
+            liveReservedIps.push(current);
+            warnings.push(`Created reserved IP ${current.ip} for droplet ${dropletId}`);
+        }
+        else if (dropletId !== undefined && current.droplet?.id !== dropletId) {
+            if (current.droplet?.id !== undefined) {
+                throw new Error(`Reserved IP ${current.ip} is assigned to droplet ${current.droplet.id}, not ${dropletId}`);
+            }
+            await assignReservedIp(current.ip, dropletId);
+            current.droplet = { id: dropletId };
+            warnings.push(`Assigned existing reserved IP ${current.ip} to droplet ${dropletId}`);
+        }
+        else if (current.droplet?.id !== undefined) {
+            warnings.push(`Reserved IP ${current.ip} is already assigned to droplet ${current.droplet.id}`);
+        }
+        result.reserved_ips.push({
+            ip: current.ip,
+            region: reservedIpRegionSlug(current) || reserved.region || "",
+            droplet_id: current.droplet?.id
+        });
+    }
     for (const firewall of resources.firewalls ?? []) {
-        const droplet_ids = [
-            ...(firewall.droplet_ids ?? []),
-            ...(firewall.droplets ?? [])
-                .map((name) => dropletIds.get(name))
-                .filter((id) => typeof id === "number")
-        ];
+        const droplet_ids = [...(firewall.droplet_ids ?? [])];
+        for (const name of firewall.droplets ?? []) {
+            const id = dropletIds.get(name);
+            if (id === undefined) {
+                throw new Error(`Firewall "${firewall.name}" references droplet "${name}" which was not created or adopted in this apply`);
+            }
+            droplet_ids.push(id);
+        }
+        const desiredDropletIds = [...new Set(droplet_ids)];
+        const explicitDroplets = firewall.droplet_ids !== undefined || firewall.droplets !== undefined;
+        const explicitTags = firewall.tags !== undefined;
+        const inboundConfigured = firewall.inbound_rules !== undefined || firewall.inbound !== undefined;
+        const outboundConfigured = firewall.outbound_rules !== undefined || firewall.outbound !== undefined;
+        const desiredInbound = inboundConfigured
+            ? normalizeFirewallRules(firewall.inbound_rules ?? firewall.inbound) ?? []
+            : undefined;
+        const desiredOutbound = outboundConfigured
+            ? normalizeFirewallRules(firewall.outbound_rules ?? firewall.outbound) ?? []
+            : undefined;
         const existing = adoptFirewall(liveFirewalls, firewall.name);
         if (existing) {
-            result.firewalls.push({ id: existing.id, name: existing.name });
-            warnings.push(`Adopting existing firewall "${existing.name}" (id ${existing.id}); skipping create`);
+            const nextDropletIds = explicitDroplets ? desiredDropletIds : (existing.droplet_ids ?? []);
+            const nextTags = explicitTags ? (firewall.tags ?? []) : (existing.tags ?? []);
+            const nextInbound = inboundConfigured ? desiredInbound ?? [] : (existing.inbound_rules ?? []);
+            const nextOutbound = outboundConfigured ? desiredOutbound ?? [] : (existing.outbound_rules ?? []);
+            const rulesChanged = !firewallRulesEqual(existing.inbound_rules, nextInbound) ||
+                !firewallRulesEqual(existing.outbound_rules, nextOutbound);
+            const attachmentsChanged = !sameNumberSet(existing.droplet_ids, nextDropletIds) ||
+                !sameStringSet(existing.tags, nextTags);
+            if (rulesChanged || attachmentsChanged) {
+                const changes = [
+                    ...(rulesChanged ? ["rules"] : []),
+                    ...(attachmentsChanged ? ["attachments"] : [])
+                ];
+                const updated = await updateFirewall(existing.id, {
+                    name: existing.name,
+                    droplet_ids: nextDropletIds,
+                    tags: nextTags,
+                    inbound_rules: nextInbound,
+                    outbound_rules: nextOutbound
+                });
+                result.firewalls.push({ id: updated.id, name: updated.name });
+                warnings.push(`Updated existing firewall "${existing.name}" (id ${existing.id}); ${changes.join(" and ")} differ`);
+            }
+            else {
+                result.firewalls.push({ id: existing.id, name: existing.name });
+                warnings.push(`Adopting existing firewall "${existing.name}" (id ${existing.id}); skipping create`);
+            }
             continue;
         }
         const payload = {
             name: firewall.name,
-            droplet_ids,
+            droplet_ids: desiredDropletIds,
             tags: firewall.tags,
-            inbound_rules: normalizeFirewallRules(firewall.inbound_rules ?? firewall.inbound),
-            outbound_rules: normalizeFirewallRules(firewall.outbound_rules ?? firewall.outbound)
+            inbound_rules: desiredInbound,
+            outbound_rules: desiredOutbound
         };
         const created = await createFireWall(payload);
         result.firewalls.push({ id: created.id, name: created.name });
     }
+    const liveDomains = (resources.domains ?? []).length > 0 ? await listAllDomains() : [];
     for (const domain of resources.domains ?? []) {
-        await createDomain({ name: domain.name, ip_address: domain.ip_address });
+        const existing = findUniqueByName("Domain", domain.name, liveDomains);
+        if (existing) {
+            warnings.push(`Adopting existing domain "${domain.name}"; creating only missing records`);
+            if (domain.ip_address) {
+                warnings.push(`Domain "${domain.name}" already exists; ip_address was not applied`);
+            }
+        }
+        else {
+            liveDomains.push(await createDomain({ name: domain.name, ip_address: domain.ip_address }));
+        }
         let records = 0;
-        for (const record of domain.records ?? []) {
-            await createDomainRecord(domain.name, record);
-            records += 1;
+        if (domain.records?.length) {
+            const existingRecords = await listAllDomainRecords(domain.name);
+            // DigitalOcean creates an apex A record from `ip_address` on POST /domains.
+            // Seed it so a list that has not caught up cannot create a duplicate.
+            if (!existing && domain.ip_address) {
+                existingRecords.push({ type: "A", name: "@", data: domain.ip_address });
+            }
+            const declared = new Set();
+            for (const record of domain.records) {
+                const key = `${normalizeDnsRecordType(record.type)}|${normalizeDnsRecordName(record.name)}`;
+                if (declared.has(key)) {
+                    throw new Error(`Domain "${domain.name}" declares multiple ${normalizeDnsRecordType(record.type)} records named "${record.name}"; apply manages one value per type and name`);
+                }
+                declared.add(key);
+            }
+            for (const record of domain.records) {
+                const type = normalizeDnsRecordType(record.type);
+                const sameName = existingRecords.filter((live) => normalizeDnsRecordType(live.type) === type &&
+                    normalizeDnsRecordName(live.name) === normalizeDnsRecordName(record.name));
+                if (sameName.length > 1) {
+                    const ids = sameName
+                        .map((live) => (live.id !== undefined ? String(live.id) : "(missing id)"))
+                        .join(", ");
+                    throw new Error(`DNS record "${record.name}" (${type}) on "${domain.name}" is ambiguous: ${sameName.length} live records share type and name (ids: ${ids}); delete the duplicates or declare a single value`);
+                }
+                if (sameName.length === 1) {
+                    const match = sameName[0];
+                    if (dnsRecordMatches(match, record)) {
+                        records += 1;
+                        continue;
+                    }
+                    if (match.id === undefined) {
+                        throw new Error(`DNS record "${record.name}" (${type}) on "${domain.name}" is missing an id and cannot be updated`);
+                    }
+                    await updateDomainRecord(domain.name, match.id, {
+                        type: match.type,
+                        name: match.name,
+                        data: record.data,
+                        priority: match.priority,
+                        port: match.port,
+                        ttl: match.ttl,
+                        weight: match.weight,
+                        flags: match.flags,
+                        tag: match.tag
+                    });
+                    match.data = record.data;
+                    records += 1;
+                    continue;
+                }
+                await createDomainRecord(domain.name, record);
+                existingRecords.push(record);
+                records += 1;
+            }
         }
         result.domains.push({ name: domain.name, records });
     }

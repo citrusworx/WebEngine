@@ -29,11 +29,23 @@ grape validate -c ./kiwipress-compose/grape.config.yaml
 | Placeholder | Where | Replace with |
 | --- | --- | --- |
 | `REPLACE_WITH_YOUR_IP` | `grape.config.yaml` firewall SSH source | Your public IPv4 (`/32`) |
-| `REPLACE_ME` | `stack/.env.example` passwords | Secrets you generate locally — do not commit them |
-| `example.test` hosts | `.env.example` / Traefik routes | Your domain or `/etc/hosts` names |
+| `REPLACE_ME` | `stack/secrets.env.example` | Secrets you generate locally — never commit them |
+| `example.test` hosts | non-secret `stack.env.keys` / Traefik routes | A real public domain (Let's Encrypt cannot issue for `example.test`) |
+| `ops@example.test` | `ACME_EMAIL` in `stack.env.keys` | Your ACME contact email |
 | `s-2vcpu-4gb` / `nyc1` | droplet + region | Size and region you want to pay for |
 
-Copy `stack/.env.example` if you want a local `.env` to edit; apply reads the example file from this pack and writes it onto the droplet as `/opt/kiwipress/.env`. Edit keys in the example (or add `stack.env.keys` in the grape config) before apply.
+This pack uses `security.secrets: external`. Non-secret values live in `grape.config.yaml` `stack.env.keys` and are written to `/opt/kiwipress/.env`; secret values are **not** written into cloud-init `user_data`. Provision them out-of-band as `/etc/kiwipress/secrets.env` (mode `0600`); `scripts/fetch-secrets.sh` merges them into `.env` before `docker compose up` and derives `S3_ACCESS_KEY`/`S3_SECRET_KEY` from the MinIO root credentials unless you provide them. `stack/.env.example` and `stack/secrets.env.example` are local references only — apply does not read them.
+
+The pack also uses `security.tls: app-managed`. Traefik redirects HTTP to HTTPS and obtains Let's Encrypt certificates for the declared hostnames through the HTTP-01 challenge. Point real DNS at the droplet and set a real `ACME_EMAIL` before apply; `example.test` will not validate. The Traefik dashboard is routed on `TRAEFIK_HOST` over HTTPS and is no longer exposed on port 8080.
+
+```bash
+# On the droplet, before or after apply:
+sudo install -d -m 0750 /etc/kiwipress
+sudo install -m 0600 secrets.env /etc/kiwipress/secrets.env
+sudo WORKDIR=/opt/kiwipress bash /opt/kiwipress/scripts/bootstrap.sh
+```
+
+The first boot waits up to 5 minutes for the secrets file and then fails with an actionable message. Re-running `bootstrap.sh` after provisioning reconciles the stack.
 
 ## What lands on the droplet
 
@@ -41,19 +53,26 @@ Cloud-init writes `/opt/kiwipress/` then runs `scripts/bootstrap.sh`:
 
 1. Install Docker (Compose plugin)
 2. Render Traefik route templates from `.env`
-3. `docker compose up -d`
-4. Wait for `http://127.0.0.1/` (Traefik)
+3. Merge `/etc/kiwipress/secrets.env` into `.env` (mode `0600`)
+4. `docker compose up -d` (Traefik redirects HTTP to HTTPS)
+5. Wait for `http://127.0.0.1/` (Traefik)
 
 Default services: Traefik, Postgres (KiwiPress app DB), MariaDB (WordPress), WordPress, WP CLI bootstrap, MinIO + bucket init.
+
+MinIO is provided by PGSTY Silo (`pgsty/silo`), the maintained AGPLv3 fork of the last open-source MinIO, plus `pgsty/mc`. The official MinIO community images were discontinued; pin both images together when updating.
 
 Optional KiwiPress app containers (not started unless you set images and enable the profile):
 
 ```bash
-# in stack/.env.example before apply
+# in grape.config.yaml stack.env.keys before apply
 KIWIPRESS_BACK_IMAGE=your-registry/kiwipress-back:tag
 KIWIPRESS_FRONT_IMAGE=your-registry/kiwipress-front:tag
 COMPOSE_PROFILES=kiwipress-app
 ```
+
+The `api.` and `www.` hostnames are handled by a `kp-disabled` placeholder that returns 404 with a valid certificate while the `kiwipress-app` profile is off. Enabling the profile starts the back/front containers; their Docker-label routers have priority 10 and take over. WordPress, MinIO, the MinIO console, and the Traefik dashboard work without the optional app containers.
+
+Bootstrap waits for the WordPress host and the `wp-bootstrap` installer before reporting healthy, so a fresh apply does not briefly serve 502.
 
 ## After apply
 
@@ -66,7 +85,8 @@ docker compose -f /opt/kiwipress/docker-compose.yml ps
 
 ## Deferred
 
-- Billing, multi-region HA, Let's Encrypt production wiring
+- Billing and multi-region HA
+- Live ACME verification against real public DNS (the config uses app-managed TLS)
 - Re-apply / drift (Grapevine apply is create-oriented)
 
 Wizard plan/apply is `apps/kiwipress` (see that README). This pack does not start the platform app.

@@ -15,6 +15,7 @@ import { deleteVolume, volumeRegionSlug } from "../providers/digitalocean/volume
 import { deleteCdnEndpoint, resolveCdnOrigin } from "../providers/digitalocean/cdn/cdn.js";
 import { deleteCertificate } from "../providers/digitalocean/certificates/certificates.js";
 import { deleteSpace } from "../providers/digitalocean/spaces/spaces.js";
+import { deleteReservedIp, unassignReservedIp } from "../providers/digitalocean/reserved-ips/reserved-ips.js";
 import { fetchLiveInventory } from "./live.js";
 export const DESTROY_ORDER = [
     "cdn",
@@ -24,6 +25,7 @@ export const DESTROY_ORDER = [
     "certificate",
     "firewall",
     "domain",
+    "reserved_ip",
     "droplet",
     "kubernetes",
     "volume",
@@ -188,6 +190,41 @@ export function planDestroy(inventory, options) {
             if (match?.id !== undefined) {
                 addUniqueTarget(targets, skipped, { kind: "droplet", name: match.name, id: match.id });
             }
+        }
+        for (const reserved of resources.reserved_ips ?? []) {
+            const matches = inventory.reserved_ips.filter((item) => {
+                if (reserved.ip) {
+                    return item.ip === reserved.ip;
+                }
+                if (reserved.assign_to) {
+                    const droplet = inventory.droplets.find((candidate) => candidate.name === reserved.assign_to);
+                    return ((droplet?.id !== undefined && item.droplet?.id === droplet.id) ||
+                        item.droplet?.name === reserved.assign_to);
+                }
+                return reserved.droplet_id !== undefined && item.droplet?.id === reserved.droplet_id;
+            });
+            if (matches.length === 0) {
+                skipped.push({
+                    kind: "reserved_ip",
+                    name: reserved.ip ?? reserved.assign_to ?? String(reserved.droplet_id),
+                    reason: "not found"
+                });
+                continue;
+            }
+            if (matches.length > 1) {
+                skipped.push({
+                    kind: "reserved_ip",
+                    name: reserved.ip ?? reserved.assign_to ?? String(reserved.droplet_id),
+                    reason: `ambiguous: ${matches.length} reserved IPs match`
+                });
+                continue;
+            }
+            const match = matches[0];
+            addUniqueTarget(targets, skipped, {
+                kind: "reserved_ip",
+                name: match.ip,
+                assigned: match.droplet?.id !== undefined
+            });
         }
         for (const cluster of resources.kubernetes_clusters ?? []) {
             const match = uniqueMatch(inventory.kubernetes_clusters, cluster.name, (item) => item.name, "kubernetes", skipped);
@@ -366,6 +403,12 @@ async function runDelete(target) {
         case "droplet":
             await deleteDroplet(Number(target.id));
             return;
+        case "reserved_ip":
+            if (target.assigned) {
+                await unassignReservedIp(target.name);
+            }
+            await deleteReservedIp(target.name);
+            return;
         case "kubernetes":
             await deleteKubernetesCluster(String(target.id));
             return;
@@ -400,7 +443,7 @@ async function runDelete(target) {
     }
 }
 export async function destroyGrapeResources(options) {
-    const inventory = options.inventory ?? (await fetchLiveInventory());
+    const inventory = options.inventory ?? (await fetchLiveInventory(options.config?.credentials));
     const plan = planDestroy(inventory, { config: options.config, tag: options.tag });
     const result = {
         dry_run: Boolean(options.dryRun),
@@ -433,10 +476,11 @@ export const DESTROY_V1_NOTES = `v1 destroy support
   Local generated SSH private key files are not removed.
 
   Order: CDN endpoints → apps → alert policies → load balancers →
-  certificates → firewalls → domains → droplets → Kubernetes clusters →
-  volumes → databases → Spaces → SSH keys → VPCs → projects → tags.
+  certificates → firewalls → domains → reserved IPs → droplets → Kubernetes
+  clusters → volumes → databases → Spaces → SSH keys → VPCs → projects → tags.
   The default project is never deleted. Attached volumes are not detached
-  first; that delete fails and is reported.
+  first; that delete fails and is reported. A reserved IP is unassigned
+  before it is deleted.
 
   CDN endpoints are removed before certificates and Spaces because DigitalOcean
   rejects those deletes while a CDN endpoint still references them. Load

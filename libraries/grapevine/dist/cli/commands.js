@@ -2,15 +2,18 @@ import { digitalOceanCatalog, formatProviderCatalog } from "../providers/catalog
 import { fetchDigitalOceanOfferings, formatOfferings } from "../providers/digitalocean/offerings/offerings.js";
 import { fetchTelemetry } from "../providers/digitalocean/monitoring/telemetry.js";
 import { applyGrapeConfig } from "../config/apply.js";
+import { auditGrapeConfig } from "../config/audit.js";
 import { DESTROY_V1_NOTES, destroyGrapeResources, planDestroy } from "../config/destroy.js";
 import { loadGrapeConfig } from "../config/load.js";
-import { fetchLiveInventory, tokenIsSet } from "../config/live.js";
+import { tryResolveDoToken } from "../config/credentials.js";
+import { fetchLiveInventory } from "../config/live.js";
 import { planGrapeConfig } from "../config/plan.js";
 import { CliError } from "./errors.js";
 import { confirmDestroy } from "./confirm.js";
 import { printJson, println } from "./format.js";
 import { copyBlueprint, DEFAULT_INIT_OUT, listBlueprints, resolveBlueprintsDir } from "./init.js";
-import { destroySummary, overlapWithConfig, renderApply, renderDestroy, renderLiveStatus, renderOverlap, renderPlan, renderValidate } from "./render.js";
+import { runCitrodeWizard } from "./wizard.js";
+import { destroySummary, overlapWithConfig, renderApply, renderAudit, renderDestroy, renderLiveStatus, renderOverlap, renderPlan, renderValidate } from "./render.js";
 function requireConfig(config) {
     if (!config) {
         throw new CliError("Missing required -c/--config <path|url>");
@@ -34,6 +37,27 @@ export async function handleValidate(options) {
         return;
     }
     renderValidate(plan, source);
+}
+export async function handleAudit(options) {
+    const source = requireConfig(options.config);
+    const config = await loadGrapeConfig(source);
+    const report = auditGrapeConfig(config);
+    const strict = Boolean(options.strict);
+    const failed = report.counts.error > 0 || (strict && report.counts.warning > 0);
+    if (options.json) {
+        printJson({
+            source,
+            strict,
+            ...report,
+            passed: !failed
+        });
+    }
+    else {
+        renderAudit(report, source, strict);
+    }
+    if (failed) {
+        throw new CliError(`Security audit failed: ${report.counts.error} error(s), ${report.counts.warning} warning(s)${strict ? " (strict)" : ""}.`, 1);
+    }
 }
 export async function handlePlan(options, heading) {
     const source = requireConfig(options.config);
@@ -64,14 +88,9 @@ export async function handleDestroy(options) {
         throw new CliError("Destroy requires -c/--config <path|url> and/or --tag <tag>");
     }
     const config = options.config ? await loadGrapeConfig(options.config) : undefined;
-    if (config) {
-        const envName = config.credentials?.env ?? "DO_TOKEN";
-        if (!tokenIsSet(envName)) {
-            throw new CliError(`${envName} is not set. Export a DigitalOcean personal access token.`);
-        }
-    }
-    else if (!tokenIsSet()) {
-        throw new CliError("DO_TOKEN is not set. Export a DigitalOcean personal access token.");
+    const token = tryResolveDoToken(config?.credentials);
+    if (!token.set) {
+        throw new CliError(`${token.env} is not set. Export a DigitalOcean personal access token.`);
     }
     const dryRun = Boolean(options.dryRun);
     if (!dryRun) {
@@ -116,14 +135,15 @@ export async function handleDestroy(options) {
 }
 export async function handleStatus(options) {
     const config = options.config ? await loadGrapeConfig(options.config) : undefined;
-    const envName = config?.credentials?.env ?? "DO_TOKEN";
-    const tokenSet = tokenIsSet(envName);
+    const token = tryResolveDoToken(config?.credentials);
+    const envName = token.env;
+    const tokenSet = token.set;
     const plan = config ? planGrapeConfig(config) : undefined;
     let inventory = null;
     let liveError;
     if (tokenSet) {
         try {
-            inventory = await fetchLiveInventory();
+            inventory = await fetchLiveInventory(config?.credentials);
         }
         catch (error) {
             liveError = error instanceof Error ? error.message : String(error);
@@ -171,8 +191,9 @@ export async function handleStatus(options) {
     }
 }
 function requireToken() {
-    if (!tokenIsSet()) {
-        throw new CliError("DO_TOKEN is not set. Export a DigitalOcean personal access token.");
+    const token = tryResolveDoToken();
+    if (!token.set) {
+        throw new CliError(`${token.env} is not set. Export a DigitalOcean personal access token.`);
     }
 }
 export async function handleCatalog(options) {
@@ -256,6 +277,36 @@ export async function handleTelemetry(options) {
     }
 }
 export async function handleInit(options) {
+    if (options.wizard) {
+        const requested = options.blueprint?.trim().toLowerCase();
+        const allowed = new Set([
+            "citrode",
+            "06",
+            "06-citrode-secure-host",
+            "citrode-secure",
+            "citrode-host",
+            "secure-host"
+        ]);
+        if (requested && !allowed.has(requested)) {
+            throw new CliError(`No wizard for "${options.blueprint}". Available wizard: citrode`);
+        }
+        if (!process.stdin.isTTY) {
+            throw new CliError("init --wizard is interactive. Run it in a TTY, or use `grape init 06` for the non-interactive secure blueprint.");
+        }
+        const result = await runCitrodeWizard({
+            out: DEFAULT_INIT_OUT,
+            force: Boolean(options.force),
+            web: options.web
+        });
+        if (options.json) {
+            printJson({
+                wizard: "citrode",
+                config: result.configPath,
+                audit: result.audit
+            });
+        }
+        return;
+    }
     const listOnly = Boolean(options.list) || !options.blueprint;
     if (listOnly && !options.blueprint) {
         const blueprints = await listBlueprints();

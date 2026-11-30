@@ -2,6 +2,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import path from "node:path";
 import sshpk from "sshpk";
 import { toOpenSSHPrivateKey } from "../providers/digitalocean/ssh/ssh.js";
+import { hostPlatform } from "./platform.js";
 /** Default directory (under process cwd) for generated SSH private keys. Local-only; do not commit. */
 export const DEFAULT_GENERATED_SSH_DIR = ".grape/ssh";
 export function sanitizeKeyFileName(name) {
@@ -61,7 +62,7 @@ export function persistGeneratedPrivateKey(filePath, privateKeyPem) {
         }
         throw error;
     }
-    if (process.platform !== "win32") {
+    if (hostPlatform.enforcesPosixFileModes) {
         chmodSync(filePath, 0o600);
     }
     return filePath;

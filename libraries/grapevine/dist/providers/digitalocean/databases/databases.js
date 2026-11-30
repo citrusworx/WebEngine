@@ -39,6 +39,21 @@ export async function createDatabase(blueprint) {
     });
     return response.database;
 }
+export async function getDatabaseFirewall(id) {
+    const response = await doRequest({
+        method: "GET",
+        url: `/databases/${id}/firewall`
+    });
+    return response.rules ?? [];
+}
+export async function updateDatabaseFirewall(id, rules) {
+    const response = await doRequest({
+        method: "PUT",
+        url: `/databases/${id}/firewall`,
+        data: { rules }
+    });
+    return response.rules ?? rules;
+}
 export async function deleteDatabase(id) {
     await doRequest({
         method: "DELETE",

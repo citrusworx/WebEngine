@@ -15,3 +15,12 @@ export declare function expandFirewallPorts(protocol: string, ports?: string | n
 export declare function sourceFromList(values?: string[] | FirewallRuleSources): FirewallRuleSources | undefined;
 /** Map convenience inbound/outbound rules to DigitalOcean `inbound_rules` / `outbound_rules`. */
 export declare function normalizeFirewallRules(rules?: ConvenienceFirewallRule[]): FirewallRule[] | undefined;
+/**
+ * Canonicalize a firewall rule list for drift comparison.
+ *
+ * Rules are grouped by protocol + sources + destinations; ports within a group
+ * are treated as a set. This makes `80` + `443`, `"80,443"`, and reordered rules
+ * equivalent, which is what DigitalOcean's allow-list semantics mean.
+ */
+export declare function canonicalFirewallRules(rules?: FirewallRule[]): Map<string, Set<string>>;
+export declare function firewallRulesEqual(left?: FirewallRule[], right?: FirewallRule[]): boolean;

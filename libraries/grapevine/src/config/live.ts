@@ -1,6 +1,7 @@
 import { getAccountSummary, type AccountSummary } from "../providers/digitalocean/account/account.js";
 import { getCustomerBalance, listInvoices, type CustomerBalance, type InvoiceList } from "../providers/digitalocean/billing/billing.js";
-import { getDoToken } from "../providers/digitalocean/client.js";
+import { DEFAULT_DO_TOKEN_ENV, resolveDoToken, tryResolveDoToken } from "./credentials.js";
+import type { GrapeConfig } from "./schema.js";
 import { listKubernetesClusters, type KubernetesCluster } from "../providers/digitalocean/kubernetes/kubernetes.js";
 import { listProjects, type Project } from "../providers/digitalocean/projects/projects.js";
 import { getContainerRegistry, listRegistryRepositories, type ContainerRegistry, type RegistryRepository } from "../providers/digitalocean/registry/registry.js";
@@ -108,13 +109,8 @@ export function emptyLiveInventory(partial: Partial<LiveInventory> = {}): LiveIn
     };
 }
 
-export function tokenIsSet(envName = "DO_TOKEN"): boolean {
-    try {
-        getDoToken(envName);
-        return true;
-    } catch {
-        return false;
-    }
+export function tokenIsSet(envName = DEFAULT_DO_TOKEN_ENV): boolean {
+    return tryResolveDoToken({ source: "env", env: envName }).set;
 }
 
 async function capture<T>(task: Promise<T>): Promise<{ value: T | null; error: string | null }> {
@@ -125,7 +121,10 @@ async function capture<T>(task: Promise<T>): Promise<{ value: T | null; error: s
     }
 }
 
-export async function fetchLiveInventory(): Promise<LiveInventory> {
+export async function fetchLiveInventory(
+    credentials?: GrapeConfig["credentials"]
+): Promise<LiveInventory> {
+    resolveDoToken(credentials);
     const spacesListed = spacesCredentialsAreSet();
     const [
         droplets,

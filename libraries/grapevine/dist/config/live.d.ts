@@ -1,5 +1,6 @@
 import { type AccountSummary } from "../providers/digitalocean/account/account.js";
 import { type CustomerBalance, type InvoiceList } from "../providers/digitalocean/billing/billing.js";
+import type { GrapeConfig } from "./schema.js";
 import { type KubernetesCluster } from "../providers/digitalocean/kubernetes/kubernetes.js";
 import { type Project } from "../providers/digitalocean/projects/projects.js";
 import { type ContainerRegistry, type RegistryRepository } from "../providers/digitalocean/registry/registry.js";
@@ -58,7 +59,7 @@ export interface LiveInventory {
 }
 export declare function emptyLiveInventory(partial?: Partial<LiveInventory>): LiveInventory;
 export declare function tokenIsSet(envName?: string): boolean;
-export declare function fetchLiveInventory(): Promise<LiveInventory>;
+export declare function fetchLiveInventory(credentials?: GrapeConfig["credentials"]): Promise<LiveInventory>;
 export declare function dropletAddresses(droplet: DropletResource): {
     publicIp: string;
     privateIp: string;

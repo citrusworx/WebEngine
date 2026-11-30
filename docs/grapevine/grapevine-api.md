@@ -17,11 +17,13 @@ import {
   readConfigSource,
   isRemoteConfigSource,
   applyGrapeConfig,
+  auditGrapeConfig,
   normalizeResources,
   unwrapDropletEntry,
   type GrapeConfig,
   type GrapeResources,
   type ApplyResult,
+  type AuditReport,
 } from "@citrusworx/grapevine";
 ```
 
@@ -36,7 +38,8 @@ import {
 | `isRemoteConfigSource(source)` | `^https?://` |
 | `normalizeResources(config)` | merge shortcuts into `resources` |
 | `unwrapDropletEntry(entry)` | blueprint wrap → droplet fields |
-| `applyGrapeConfig(config)` | live creates; returns `ApplyResult` |
+| `applyGrapeConfig(config)` | live creates/updates; returns `ApplyResult` |
+| `auditGrapeConfig(config)` | offline security checks; returns `AuditReport` |
 
 `ApplyResult` includes arrays of created tags, keys, VPCs, droplets, firewalls, domains, load balancers, alert policies, apps, plus `private_key_paths: string[]` and `warnings: string[]`. Generated SSH keys add `private_key_path` on the matching `ssh_keys` entry (path only, never key material).
 
@@ -115,14 +118,14 @@ import {
 | Area | Create / list (non-exhaustive) |
 |---|---|
 | Tags | `createTag`, `listAllTags`, `tagResource`, `untagResource`, `deleteTag` |
-| Domains | `createDomain`, `listAllDomains`, `createDomainRecord`, `updateDomainRecord`, `deleteDomain` |
+| Domains | `createDomain`, `listAllDomains`, `listAllDomainRecords`, `createDomainRecord`, `updateDomainRecord`, `patchDomainRecord`, `deleteDomain`, `deleteDomainRecord` |
 | LB | `createLoadBalancer`, `listAllLoadBalancers`, `addDropletsToLoadBalancer`, `deleteLoadBalancer` |
 | Monitoring | `createAlertPolicy`, `listAlertPolicies`, `updateAlertPolicy`, `deleteAlertPolicy` |
 | Apps | `createApp`, `createAppFromBlueprint`, `listApps`, `updateApp`, `deleteApp`, `createDeployment` |
 | Databases | `createDatabase`, `listDatabases`, `getDatabase`, `waitForDatabase`, `deleteDatabase`, `listDatabaseOptions` |
 | Projects | `listProjects`, `getProject`, `getDefaultProject`, `createProject`, `updateProject`, `deleteProject` |
 | Volumes | `listVolumes`, `getVolume`, `createVolume`, `deleteVolume`, `createVolumeSnapshot` |
-| Reserved IPs | `listReservedIps`, `getReservedIp`, `createReservedIp`, `deleteReservedIp` |
+| Reserved IPs | `listReservedIps`, `getReservedIp`, `createReservedIp`, `assignReservedIp`, `unassignReservedIp`, `deleteReservedIp` |
 | Kubernetes | `listKubernetesClusters`, `getKubernetesCluster`, `createKubernetesCluster`, `deleteKubernetesCluster`, `listNodePools`, `createNodePool`, `listKubernetesOptions` |
 | Registry | `getContainerRegistry`, `listRegistryRepositories` |
 | Account / billing | `getAccountSummary`, `getCustomerBalance`, `listInvoices` |

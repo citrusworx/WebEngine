@@ -8,16 +8,27 @@ export {
     stackSchema,
     databaseResourceSchema,
     type GrapeConfig,
+    type GrapeSecurityConfig,
     type GrapeResources,
+    type StackSecretsConfig,
     type StackConfig,
     type DatabaseResourceConfig,
+    type DatabaseTrustedSourceConfig,
     type SpaceResourceConfig,
     type CertificateResourceConfig,
     type CdnResourceConfig,
     type ProjectResourceConfig,
     type VolumeResourceConfig,
-    type KubernetesClusterResourceConfig
+    type KubernetesClusterResourceConfig,
+    type ReservedIpResourceConfig
 } from "./config/schema.js";
+export { hostPlatform } from "./config/platform.js";
+export {
+    auditGrapeConfig,
+    type AuditFinding,
+    type AuditReport,
+    type AuditSeverity
+} from "./config/audit.js";
 export { loadGrapeConfig, parseConfigText, readConfigSource, isRemoteConfigSource } from "./config/load.js";
 export {
     applyGrapeConfig,
@@ -29,6 +40,7 @@ export {
     type AppliedSpace,
     type AppliedCertificate,
     type AppliedCdn,
+    type AppliedReservedIp,
     type AppliedStack,
     type GrapeRunOptions
 } from "./config/apply.js";

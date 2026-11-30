@@ -16,14 +16,14 @@ config (already validated)
  warn if loose `services` is non-empty (stack-shaped services are applied)
         │
  tags → projects → ssh_keys → vpcs → volumes → kubernetes
-      → databases → droplets (+ stack user_data)
+      → databases → droplets (+ stack user_data) → reserved_ips
       → firewalls → domains → load_balancers → alert_policies → apps
       → spaces → certificates → cdn
         │
  return ApplyResult
 ```
 
-Most loops are **create**. Droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes (unique name in the region), and Kubernetes clusters also adopt a unique live name and skip create. Adopting a cluster does not reconcile node pools. That is not a full reconcile: ACL, TTL, custom domain, droplet size, and volume size are not updated. There is no state file and no rollback.
+Most loops are **create**. Tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes (unique name in the region), Kubernetes clusters, and reserved IPs also adopt an existing identity and skip create. Adoption lists use `doList`, so they follow `links.pages.next` across the whole account. Domains reconcile one live record per type/name: create when none exists, update the sole match, and error when several match. Adopting a cluster does not reconcile node pools, and other adopted resources are not updated: ACL, TTL, custom domain, droplet size, volume size, and firewall rules are unchanged. There is no state file and no rollback.
 
 ## 0. Preconditions
 
@@ -71,7 +71,7 @@ They are discarded when the function returns. They are not written to disk. A se
 
 ### Tags
 
-For each entry, `createTag(name)` then, if the entry is an object with `resources`, `tagResource(name, resources)`.
+Apply lists account tags with `listAllTags` (following pagination). For each entry, a unique live name is adopted; otherwise `createTag(name)` runs. Then, if the entry is an object with `resources`, `tagResource(name, resources)` runs whether the tag was created or adopted.
 
 String tags have no attachment step. Object tags can attach **existing** DigitalOcean resources by id/type. They cannot attach “the droplet I am about to create” — droplets have no id yet.
 
@@ -92,7 +92,13 @@ When `generate` is true, the OpenSSH private key is written (mode `0600`) to `pr
 
 If DigitalOcean returns a different name than you sent, the map key is whatever came back.
 
+### Volumes
+
+`listVolumes` is fetched once, and each entry adopts a unique `name` in its region or calls `createVolume`. The created or adopted id is stored in `volumeIds` under the volume name. Volumes are not resized, detached, or attached to an existing droplet.
+
 ### Databases
+
+Apply lists `/databases` first and throws when a declared `name` already exists. Managed databases have no adopt/update path, so a second apply refuses instead of creating another cluster.
 
 For each `resources.databases` entry:
 
@@ -109,38 +115,69 @@ For each entry:
 2. `vpc_uuid` from the field, or `vpcIds.get(vpc)` if `vpc` was a name
 3. `region` from the droplet or `config.region` or `""`
 4. `ssh_keys` from the droplet, or **all** `sshKeyIds` from this run if the droplet omitted the field
-5. If a `stack` targets this droplet, generate cloud-init `user_data` (compose/env/bootstrap) and merge with any existing `user_data`
-6. `createDroplet(blueprint)` → POST `/droplets`
-7. if `created.id` is defined, `dropletIds.set(created.name, created.id)`
+5. `volumes` entries resolve through `volumeIds`; a full volume id passes through unchanged. An unknown name that is not a volume id throws before `createDroplet`.
+6. If a `stack` targets this droplet, generate cloud-init `user_data` (compose/env/bootstrap) and merge with any existing `user_data`
+7. `createDroplet(blueprint)` → POST `/droplets`
+8. if `created.id` is defined, `dropletIds.set(created.name, created.id)`
 
 Unresolved `vpc: some-name` becomes `vpc_uuid: undefined` and the droplet lands on DigitalOcean’s default network behavior for a missing VPC — it does **not** search the account for a VPC with that name.
 
+### Reserved IPs
+
+Reserved IPs have no name, so apply uses one of two explicit identities:
+
+- `ip: 203.0.113.10` adopts exactly that address and errors if it is not on the account. `region`, when present, must match.
+- `assign_to: web-01` (or `droplet_id`) adopts the unique reserved IP already assigned to that droplet, or creates one assigned to it if none exists.
+
+Apply never searches by region alone. If an adopted IP is unassigned and a droplet is declared, `assignReservedIp` attaches it; an IP already assigned to a different droplet is an error. Before creating or assigning an IP, apply waits for the target droplet to become `active`, because DigitalOcean rejects the action while the droplet has a pending event. Use `ip` when the address must survive droplet replacement; `assign_to` adopts whatever is currently assigned to that droplet. The result records `ip`, `region`, and `droplet_id`.
+
 ### Firewalls
 
-`droplet_ids` is the union of numeric `droplet_ids` and names in `droplets` that exist in `dropletIds`. Unknown names are dropped (`.filter` of undefined). Apply will still POST the firewall, possibly attached to fewer droplets than you expected.
+`droplet_ids` is the union of numeric `droplet_ids` and names in `droplets` resolved through `dropletIds`. An unknown same-apply droplet name throws before the firewall is created or updated.
+
+Apply lists firewalls, adopts a unique name, and compares the recipe with the live firewall:
+
+- rules are canonicalized by protocol, sources, destinations, and a port set, so reordered rules, `80` + `443` versus `"80,443"`, and `all` versus `1-65535` compare equal;
+- if rules differ, `updateFirewall` PUTs the existing id with the desired rules;
+- if the recipe declares `droplets` / `droplet_ids` or `tags`, those attachments are reconciled; when omitted, the existing attachments are preserved;
+- an explicit empty attachment list clears that attachment;
+- an unchanged firewall keeps the existing “adopting … skipping create” warning;
+- a changed firewall reports `Updated existing firewall ...; rules differ` (or `attachments differ`).
 
 Rules: `inbound_rules ?? inbound`, `outbound_rules ?? outbound`, then `normalizeRules`:
 
 - `ports` stringified
 - string source lists split into `addresses` / `tags` (`tag:` prefix) / `droplet_ids` (`droplet:` prefix + `Number(...)`)
 
-Then `createFireWall` (capital W — that is the export).
+New firewalls still use `createFireWall` (capital W — that is the export). No duplicate firewall is created when the name already exists.
 
 ### Domains
 
-`createDomain({ name, ip_address })`, then each `records[]` via `createDomainRecord`. Result records the domain name and a record count, not record ids.
+Apply lists domains with `listAllDomains` (following pagination) and adopts a unique live name; otherwise it calls `createDomain({ name, ip_address })`. An adopted domain does not apply `ip_address`; it is only sent on create, and apply warns when it was provided. When `records[]` is present it lists that domain’s records. Matching ignores case in the record type, treats `""` and `"@"` as the apex, and ignores a trailing dot on `CNAME`/`ALIAS`/`MX`/`NS` data.
+
+For each declared record, apply looks at live records with the same type and name:
+
+- **zero** → `createDomainRecord`
+- **one** → skip when the data matches; otherwise `updateDomainRecord` with the live record’s type/name and the declared data, preserving TTL and other options
+- **more than one** → throw an explicit drift error listing the record ids
+
+Two declared records with the same type and name are rejected before any write. Result records the domain name and the number of declared records reconciled (matched, updated, or created), not record ids.
 
 ### Load balancers
+
+Apply lists load balancers first and throws when a declared `name` already exists. It does not adopt or update an existing balancer.
 
 `createLoadBalancer({ …lb, region: lb.region ?? config.region })`. No name→id map for later steps. Firewalls have already run, so they cannot auto-attach this LB’s uid in the same apply.
 
 ### Alert policies
 
+Apply lists `/monitoring/alerts` first and throws when a declared policy’s `description` and `type` both match a live policy. Alert policies have no name and no adopt/update path.
+
 `createAlertPolicy` with `alerts` defaulting to `{ email: [] }` if omitted.
 
 ### Apps
 
-`createApp({ spec })`. Grapevine does not wait for a deployment to go active. `waitForAppDeployment` is not implemented.
+Apply lists `/apps` first and throws when `spec.name` already exists. App specs have no adopt/update path in apply. Grapevine does not wait for a deployment to go active; `waitForAppDeployment` is not implemented. Use `updateApp` plus `createDeployment` to change an existing app.
 
 ### Spaces
 
@@ -175,6 +212,10 @@ interface ApplyResult {
   spaces: AppliedSpace[]; // name, region, origin, optional acl — no Spaces secret
   certificates: AppliedCertificate[]; // id, name, type, state — no PEM material
   cdn: AppliedCdn[]; // id, origin, endpoint, custom_domain
+  projects: Array<{ id: string; name: string }>;
+  volumes: Array<{ id: string; name: string; region: string }>;
+  kubernetes_clusters: Array<{ id: string; name: string; status?: string }>;
+  reserved_ips: Array<{ ip: string; region: string; droplet_id?: number }>;
   stacks: AppliedStack[];
   private_key_paths: string[];
   warnings: string[];
@@ -187,14 +228,14 @@ The CLI prints this as JSON after `Applied grape config`. `grape destroy -c` can
 
 | Expectation | Reality |
 |---|---|
-| Full idempotent apply | Unique-name adopt for some types only. Second apply still creates tags, domains, databases, apps, and unmatched names. Adopted Spaces/CDN/certs are not updated |
+| Full idempotent apply | Unique-name adopt for tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, clusters, and reserved IPs. One live DNS record per type/name is updated in place; multiple is an error. Databases, apps, load balancers, and alert policies refuse a duplicate identity. Other adopted resources are not updated |
 | Update an existing droplet | No PUT in this function |
 | Empty a Space, then delete it | Destroy deletes an empty bucket only |
 | Rollback | Partial failure leaves earlier creates |
 | Import existing names | Same-apply maps, plus the unique-name adopt above. Ambiguous names throw on apply and are skipped on destroy |
 | Drift | `grape status` overlap is not a diff |
 | Run SSH commands | `user_data` on create only |
-| Provision volumes / DOKS | Not in these loops |
+| Resize or detach volumes | Volumes are created/adopted and can be attached at droplet create; day-2 volume actions are not in these loops |
 | Upload a Vite `dist/` or run the Juice build | Not in these loops. `05-static-site-spaces.yaml` only provisions Space + cert + CDN |
 | `waitForAppDeployment` or CDN edge wait | Not implemented. Certificate wait exists only for same-apply CDN attach |
 | Apply loose `services` / `monitoring` | Schema or warning only (`stack` is applied) |
@@ -225,6 +266,9 @@ Use `createDroplet` / `createFireWall` / … when you already have ids, when you
 - `normalizeResources` for `networking` / `firewall`
 - order tags → VPC → droplet (`vpc_uuid`, `ssh_keys`) → firewall (name → id, rule normalization) → domain
 - classic blueprint hoist before apply
+- tag and domain adoption, including object-tag attachment on adoption
+- DNS record matching and a retry after a partial domain apply
+- the `CNAME` trailing-dot and same-name/different-data paths
 
 There is no live integration test. Docs examples were checked against this source, not billed on DigitalOcean from this package.
 

@@ -1,12 +1,7 @@
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 export async function listAllDomains(query = {}) {
-    const response = await doRequest({
-        method: "GET",
-        url: "/domains",
-        params: cleanPayload(query)
-    });
-    return response.domains;
+    return doList("/domains", "domains", cleanPayload(query));
 }
 export async function listExistingDomain(domain) {
     const response = await doRequest({
@@ -30,12 +25,7 @@ export async function deleteDomain(domain) {
     });
 }
 export async function listAllDomainRecords(domain, query = {}) {
-    const response = await doRequest({
-        method: "GET",
-        url: `/domains/${encodeURIComponent(domain)}/records`,
-        params: cleanPayload(query)
-    });
-    return response.domain_records;
+    return doList(`/domains/${encodeURIComponent(domain)}/records`, "domain_records", cleanPayload(query));
 }
 export async function createDomainRecord(domain, record) {
     const response = await doRequest({

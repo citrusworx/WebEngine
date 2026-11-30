@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest } from "../client.js";
+import { doList, doRequest } from "../client.js";
 import {
     createDomain,
     createDomainRecord,
@@ -11,10 +11,12 @@ import {
 } from "./domains.js";
 
 vi.mock("../client.js", () => ({
+    doList: vi.fn(),
     doRequest: vi.fn()
 }));
 
 const mockedRequest = vi.mocked(doRequest);
+const mockedList = vi.mocked(doList);
 
 describe("domains", () => {
     beforeEach(() => {
@@ -22,13 +24,9 @@ describe("domains", () => {
     });
 
     it("lists domains", async () => {
-        mockedRequest.mockResolvedValue({ domains: [{ name: "example.com", ttl: 1800 }] });
+        mockedList.mockResolvedValueOnce([{ name: "example.com", ttl: 1800 }]);
         await expect(listAllDomains()).resolves.toEqual([{ name: "example.com", ttl: 1800 }]);
-        expect(mockedRequest).toHaveBeenCalledWith({
-            method: "GET",
-            url: "/domains",
-            params: {}
-        });
+        expect(mockedList).toHaveBeenCalledWith("/domains", "domains", {});
     });
 
     it("gets, creates, and deletes a domain", async () => {
@@ -52,11 +50,16 @@ describe("domains", () => {
     });
 
     it("manages DNS records", async () => {
-        mockedRequest.mockResolvedValueOnce({
-            domain_records: [{ id: 1, type: "A", name: "www", data: "203.0.113.10" }]
-        });
+        mockedList.mockResolvedValueOnce([
+            { id: 1, type: "A", name: "www", data: "203.0.113.10" }
+        ]);
         const records = await listAllDomainRecords("example.com", { type: "A" });
         expect(records[0]?.type).toBe("A");
+        expect(mockedList).toHaveBeenCalledWith(
+            "/domains/example.com/records",
+            "domain_records",
+            { type: "A" }
+        );
 
         mockedRequest.mockResolvedValueOnce({
             domain_record: { id: 2, type: "CNAME", name: "www", data: "example.com." }

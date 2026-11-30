@@ -56,6 +56,38 @@ export function renderValidate(plan, source, heading = "Valid grape config") {
         println(`  ${resource.kind.padEnd(14)}  ${resource.name}`);
     }
 }
+export function renderAudit(report, source, strict) {
+    println("Security audit  (offline, no DigitalOcean calls)");
+    println();
+    println(formatLabeled([
+        ["Source", source],
+        ["Provider", report.provider],
+        ["Region", report.region ?? "(none)"],
+        [
+            "Findings",
+            `${report.counts.error} errors, ${report.counts.warning} warnings, ${report.counts.info} info`
+        ]
+    ]));
+    println();
+    if (report.findings.length === 0) {
+        println("No findings. Security audit passed.");
+        return;
+    }
+    for (const severity of ["error", "warning", "info"]) {
+        const items = report.findings.filter((finding) => finding.severity === severity);
+        if (items.length === 0) {
+            continue;
+        }
+        println(`${severity.toUpperCase()} (${items.length})`);
+        for (const finding of items) {
+            const resource = finding.resource ? ` [${finding.resource}]` : "";
+            println(`  ${finding.code}${resource}  ${finding.message}`);
+        }
+        println();
+    }
+    const failed = report.counts.error > 0 || (strict && report.counts.warning > 0);
+    println(failed ? `Result: FAIL${strict ? " (strict)" : ""}` : "Result: PASS");
+}
 export function renderApply(result) {
     println("Applied grape config");
     println();
@@ -104,6 +136,10 @@ export function renderApply(result) {
     }
     for (const volume of result.volumes ?? []) {
         lines.push(`  volume          ${volume.name}  id=${volume.id}  region=${volume.region}`);
+    }
+    for (const reserved of result.reserved_ips ?? []) {
+        const droplet = reserved.droplet_id !== undefined ? `  droplet_id=${reserved.droplet_id}` : "";
+        lines.push(`  reserved_ip     ${reserved.ip}  region=${reserved.region}${droplet}`);
     }
     for (const cluster of result.kubernetes_clusters ?? []) {
         const status = cluster.status ? `  status=${cluster.status}` : "";
@@ -399,6 +435,31 @@ export function overlapWithConfig(plan, inventory) {
                 else {
                     rows.push({
                         kind: "kubernetes",
+                        name: resource.name,
+                        state: "present",
+                        extra: `ambiguous (${matches.length} matches)`
+                    });
+                }
+                break;
+            }
+            case "reserved_ip": {
+                const ip = resource.detail.ip;
+                const assignTo = resource.detail.assign_to;
+                const matches = inventory.reserved_ips.filter((item) => ip ? item.ip === ip : assignTo ? item.droplet?.name === assignTo : false);
+                if (matches.length === 1) {
+                    rows.push({
+                        kind: "reserved_ip",
+                        name: matches[0].ip,
+                        state: "present",
+                        extra: matches[0].droplet?.id !== undefined ? `droplet_id=${matches[0].droplet.id}` : undefined
+                    });
+                }
+                else if (matches.length === 0) {
+                    rows.push({ kind: "reserved_ip", name: resource.name, state: "missing" });
+                }
+                else {
+                    rows.push({
+                        kind: "reserved_ip",
                         name: resource.name,
                         state: "present",
                         extra: `ambiguous (${matches.length} matches)`

@@ -24,7 +24,7 @@ A **small web stack** on DigitalOcean, using the files that already live in `lib
 5. attach a firewall in the **same** apply (`04` shape, name resolution)
 6. the same stack as a TypeScript `applyGrapeConfig` call
 
-By the end you will have used every public operator primitive that is worth teaching: `grape validate`, `grape apply`, `grape status`, `loadGrapeConfig`, `applyGrapeConfig`, same-apply `vpc:` / `droplets:` maps, and the honest limits (no dry-run, no drift, no destroy CLI).
+By the end you will have used every public operator primitive that is worth teaching: `grape validate`, `grape plan` / `grape apply --dry-run`, `grape apply`, `grape status`, `loadGrapeConfig`, `applyGrapeConfig`, same-apply `vpc:` / `droplets:` maps, and the honest limits (`status` is not drift, and `destroy` is a conservative unique-name teardown).
 
 ## Cost and safety
 
@@ -406,16 +406,16 @@ grape status
 ## What to notice
 
 - **Validate is the rehearsal.** It cannot tell you the VPC name is taken.
-- **Apply is create-only.** The YAML is a request, not a desired-state document.
+- **Apply is create-first.** The YAML is a request, not a desired-state document. Tags, domains, and the core `01`/`02`/`04` resources adopt a unique live name; databases, apps, load balancers, and alert policies refuse a duplicate identity.
 - **Names resolve in one process.** `vpc: grapevine` and `droplets: [grapevine-web-01]` only see what this apply just created.
 - **Status is not drift.** File counts and account counts are different questions.
 - **The private key from `generate: true` is on disk** at `.grape/ssh/<name>` (or `private_key_path`). Apply JSON has the path, not the PEM. Use `ssh -i`.
-- **Deletes are extra.** `NukeDroplet`, `deleteFirewall`, `deleteVPC` exist. `grape destroy` does not.
+- **Deletes are extra.** `NukeDroplet`, `deleteFirewall`, `deleteVPC` exist. `grape destroy` exists too, but it is a conservative unique-name / `--tag` teardown, not a full inverse of apply.
 
 ## What this tutorial does not pretend
 
 - A second provider. `provider: aws` fails Zod.
-- Updating the droplet size by editing YAML and re-applying. That would try to create a second droplet.
+- Updating the droplet size by editing YAML and re-applying. The droplet is adopted by name, so the new size is ignored; delete and recreate it if you need a different size.
 - Importing a VPC you clicked together in the DigitalOcean UI, unless you paste its `vpc_uuid`.
 - Running apt, docker, or Juice on the box. `user_data` is the only boot hook; there is no SSH runner.
 - App Platform, load balancers, domains, or alert policies. Those fields apply if you add them; this tutorial stays with the four progressive blueprints.

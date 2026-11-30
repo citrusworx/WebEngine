@@ -20,6 +20,7 @@ export const RESOURCE_KINDS = [
     "projects",
     "volumes",
     "kubernetes_clusters",
+    "reserved_ips",
     "stacks"
 ];
 export function emptyCounts() {
@@ -40,6 +41,7 @@ export function emptyCounts() {
         projects: 0,
         volumes: 0,
         kubernetes_clusters: 0,
+        reserved_ips: 0,
         stacks: 0
     };
 }
@@ -61,6 +63,7 @@ export function countResources(resources, stackCount = 0) {
         projects: resources.projects?.length ?? 0,
         volumes: resources.volumes?.length ?? 0,
         kubernetes_clusters: resources.kubernetes_clusters?.length ?? 0,
+        reserved_ips: resources.reserved_ips?.length ?? 0,
         stacks: stackCount
     };
 }
@@ -134,6 +137,7 @@ export function planGrapeConfig(config, options = {}) {
                 ["size", droplet.size],
                 ["image", droplet.image],
                 ["vpc", droplet.vpc],
+                ["volumes", droplet.volumes],
                 ["tags", droplet.tags]
             ])
         });
@@ -272,6 +276,18 @@ export function planGrapeConfig(config, options = {}) {
                 ["version", cluster.version],
                 ["vpc", cluster.vpc ?? cluster.vpc_uuid],
                 ["node_pools", cluster.node_pools.map((pool) => pool.name)]
+            ])
+        });
+    }
+    for (const reserved of resources.reserved_ips ?? []) {
+        planned.push({
+            kind: "reserved_ip",
+            name: reserved.ip ?? reserved.assign_to ?? `droplet-${reserved.droplet_id}`,
+            detail: detail([
+                ["ip", reserved.ip],
+                ["region", reserved.region ?? config.region],
+                ["assign_to", reserved.assign_to],
+                ["droplet_id", reserved.droplet_id]
             ])
         });
     }
