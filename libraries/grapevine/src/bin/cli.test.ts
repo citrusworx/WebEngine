@@ -292,7 +292,8 @@ describe("grape CLI", () => {
         expect(catalog.products.map((product) => product.id)).not.toContain("aws");
         expect(catalog.products.map((product) => product.id)).not.toContain("gcp");
         const functions = catalog.products.find((product) => product.id === "functions");
-        expect(functions).toMatchObject({ maturity: "missing", operations: [] });
+        expect(functions).toMatchObject({ maturity: "partial" });
+        expect(functions?.operations).toContain("create");
         expect(logs.join("")).not.toContain("fake-token");
     });
 

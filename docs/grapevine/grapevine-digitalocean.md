@@ -236,7 +236,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 
 | Area | Reality |
 |---|---|
-| Functions | No client. Catalog maturity `missing`. |
+| Functions | No YAML. Namespaces, scheduled triggers, and namespace access keys are wrapped; actions/packages use `doctl serverless`. |
 | DOKS day-2 | Kubeconfig download, version upgrade, node-pool update (autoscale fields), and node delete with drain/replace are wrapped. Cluster-level autoscaler configuration is not. |
 | Volume attach day-2 / resize | `attachVolume`, `detachVolume`, and `resizeVolume` are wrapped. Apply does not detach, and destroy does not detach first. |
 | Reserved IP day-2 | Assign/unassign actions exist and are used by apply/destroy. Rename and region moves are not wrapped. |

@@ -139,6 +139,7 @@ import {
 | Snapshots | `listAccountSnapshots`, `getAccountSnapshot`, `deleteAccountSnapshot`, `createDropletSnapshot`, `getDropletAction`, `waitForDropletAction`, `createDropletSnapshotAndWait` |
 | Images | `listAllImages`, `listPublicImages`, `createCustomImage`, `updateImage`, `deleteImage`, `waitForImage` |
 | Security | `createScan`, `listScans`, `getLatestScans`, `createSuppression`, `waitForSecurityScan`, `runSecurityScanAndWait` |
+| Functions | `listFunctionNamespaces`, `createFunctionNamespace`, `getFunctionNamespace`, `deleteFunctionNamespace`, trigger CRUD, access-key list/create/update/delete |
 | Actions | `getDropletActions`, `getAction`, `logDropletActions` |
 | Payload | `cleanPayload` |
 

@@ -331,11 +331,11 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
         {
             id: "functions",
             name: "Functions",
-            maturity: "missing",
-            operations: [],
+            maturity: "partial",
+            operations: ["list", "get", "create", "update", "delete"],
             grape_yaml_apply: false,
             auth_env: DO_TOKEN,
-            notes: "DigitalOcean Functions are not wrapped."
+            notes: "Namespaces, scheduled triggers, and namespace access keys. Function actions and packages are deployed with doctl/faas, not this REST API. No YAML apply."
         }
     ]
 };

@@ -70,7 +70,7 @@ describe("provider catalog", () => {
         ).toEqual(YAML_APPLY);
 
         const byId = Object.fromEntries(digitalOceanCatalog.products.map((product) => [product.id, product]));
-        expect(byId.functions).toMatchObject({ maturity: "missing", grape_yaml_apply: false });
+        expect(byId.functions).toMatchObject({ maturity: "partial", grape_yaml_apply: false });
         expect(byId.droplets?.operations).not.toContain("update");
         expect(byId.spaces?.auth_env).toEqual(["DO_SPACES_ACCESS_KEY_ID", "DO_SPACES_SECRET_ACCESS_KEY"]);
         expect(byId.reserved_ips?.grape_yaml_apply).toBe(true);
@@ -89,6 +89,6 @@ describe("provider catalog", () => {
         expect(text).toContain("digitalocean");
         expect(text).toContain("No second provider");
         expect(text).toContain("Functions");
-        expect(text).toContain("missing");
+        expect(text).toContain("Namespaces, scheduled triggers");
     });
 });

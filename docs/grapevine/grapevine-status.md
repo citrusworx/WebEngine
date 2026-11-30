@@ -65,7 +65,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | grapeGUI / hosted dashboard | Draft | This package does not serve a UI. The catalog, offerings, and live inventory are what a WebEngine dashboard should read. |
 | Second cloud provider | Draft | Not implemented. `ProviderCatalog` / `catalog/digitalocean.json` is the extension point. Schema `provider` is still the literal `digitalocean`. |
 | Volumes / DOKS | Emerging | Cluster and volume create/list/delete; same-apply volume attachment by name. Day-two helpers cover volume resize/attach/detach and DOKS kubeconfig/upgrade/node-pool update/node delete. See the catalog. |
-| Functions | Draft | Catalog product `functions` is `missing`. |
+| Functions | Draft | Namespaces, scheduled triggers, and namespace access keys are wrapped. Function actions/packages are deployed with `doctl`/`faas`, not the REST API. No YAML apply. |
 
 ## What is shipped
 
@@ -129,7 +129,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Dry-run | `grape plan` and `grape apply --dry-run` are local. They do not GET DigitalOcean |
 | Cost estimation | No |
 | Terraform / Docker drivers | No |
-| DigitalOcean Functions | No client |
+| Function actions/packages via REST | No public API; use `doctl serverless` / faas. Namespaces, triggers, and access keys are wrapped. |
 | Cluster-level DOKS autoscaler configuration | No. Node-pool `auto_scale` / `min_nodes` / `max_nodes` are supported. |
 | AWS, GCP as catalog entries | No. The catalog shape is the extension point; those ids are not listed |
 | `grapevine init --config` | Invented CLI in an old infra README |
@@ -169,7 +169,7 @@ These should be treated more carefully in positioning:
 - full drift/state/reconcile (`grape diff` is read-only)
 - grapeGUI
 - a second provider (catalog shape only; do not add a fake AWS/GCP entry)
-- cluster-level DOKS autoscaler configuration, Functions
+- cluster-level DOKS autoscaler configuration
 - full idempotent re-apply, Vite `dist/` sync, and CDN edge wait (Spaces/CDN/certs exist; those gaps do not)
 
 These can absolutely be valuable later. They should not yet be the center of the Grapevine promise.
