@@ -175,11 +175,11 @@ Emerging, and the chosen path for a public static site such as Juice (`apps/juic
 
 | Product | YAML | Notes |
 |---|---|---|
-| Space | `resources.spaces[]` with `name`, `region`, optional `acl` (`private` or `public-read`) | Create is `PUT /` with `x-amz-acl`. List is `GET /` on `{region}.digitaloceanspaces.com` (account-wide). Re-apply reconciles a declared ACL. Delete requires an empty bucket; Grapevine does not delete objects. Provider helpers add object put/list/delete. |
+| Space | `resources.spaces[]` with `name`, `region`, optional `acl` (`private` or `public-read`), optional `sync` (`dir`, `prefix`, `delete`, `cache_control`) | Create is `PUT /` with `x-amz-acl`. List is `GET /` on `{region}.digitaloceanspaces.com` (account-wide). Re-apply reconciles a declared ACL and syncs a declared directory. Delete requires an empty bucket; destroy does not empty it. Helpers add object put/list/delete, bulk delete, copy, and presigned URLs. |
 | Certificate | `resources.certificates[]` | `lets_encrypt` needs `dns_names`. `custom` needs PEM material inline or via `private_key_env` / `leaf_certificate_env` / `certificate_chain_env`. Key material is not copied onto `ApplyResult`. |
-| CDN | `resources.cdn[]` | `origin`, or `space` plus region. Optional `ttl` (60, 600, 3600, 86400, 604800), `custom_domain`, and `certificate` (name) or `certificate_id`. |
+| CDN | `resources.cdn[]` | `origin`, or `space` plus region. Optional `ttl` (60, 600, 3600, 86400, 604800), `custom_domain`, `certificate` (name) or `certificate_id`, and `wait` for the edge hostname. |
 
-Apply order for these three is Spaces, then certificates, then CDN. A same-apply CDN reference polls `GET /certificates/:id` until `verified` (or `error` / timeout) before `POST /cdn/endpoints`. Certificates that nothing references are left `pending`. This is not a general "wait until the CDN edge is live" helper, and it is not `waitForAppDeployment`.
+Apply order for these three is Spaces, then certificates, then CDN. A same-apply CDN reference polls `GET /certificates/:id` until `verified` (or `error` / timeout) before `POST /cdn/endpoints`. Certificates that nothing references are left `pending`. `wait: true` on a CDN entry additionally polls the edge hostname with `waitForCdnEdge`. This is not `waitForAppDeployment`.
 
 Destroy order removes the CDN endpoint before the certificate and the Space. A certificate still attached to a load balancer is removed only after load balancers in the same plan. Re-apply adopts a unique Space name, a unique certificate name, and a unique CDN origin. It reconciles a declared Space ACL and a declared CDN TTL, custom domain, or certificate.
 
@@ -244,7 +244,7 @@ Uptime checks are `GET /uptime/checks` (plus get/create/update/delete). They are
 | Droplet resize, rename, snapshot actions | Resize/rename are not wrapped. `createDropletSnapshot` and `waitForDropletAction` cover snapshot creation. |
 | Database users, pools, replicas | Cluster lifecycle only. A second apply refuses a duplicate database name. |
 | Billing payments / invoice PDF | Invoice PDF, CSV, summary, and billing history are wrapped. Payment methods are not exposed by the public API. A token without billing scope returns `billing.error`. |
-| Object upload / static sync | `putSpaceObject` / `listSpaceObjects` / `deleteSpaceObject` exist; `grape apply` still does not upload or build `dist/`. |
+| Object upload / static sync | `putSpaceObject` / `listSpaceObjects` / `deleteSpaceObject` / bulk / copy / presign; `spaces[].sync` uploads a directory on apply. No build step. |
 | Other clouds | Schema rejects anything but `digitalocean`. The catalog shape is the extension point; there is no second implementation. |
 
 ## Client primitives

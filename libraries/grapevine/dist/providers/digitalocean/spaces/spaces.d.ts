@@ -37,6 +37,7 @@ export interface ListSpaceObjectsOptions extends SpaceCallOptions {
 export interface PutSpaceObjectOptions extends SpaceCallOptions {
     content_type?: string;
     acl?: SpaceAcl;
+    cache_control?: string;
 }
 export interface SpaceObjectWrite {
     bucket: string;
@@ -69,6 +70,39 @@ export declare function createSpace(blueprint: SpaceBlueprint, options?: SpaceCa
  */
 export declare function putSpaceObject(bucket: string, region: string, key: string, body: string | Buffer, options?: PutSpaceObjectOptions): Promise<SpaceObjectWrite>;
 /** GET `/?list-type=2` on the bucket host. */
+export interface SpaceDeleteError {
+    key: string;
+    code?: string;
+    message?: string;
+}
+export interface SpaceDeleteResult {
+    deleted: string[];
+    errors: SpaceDeleteError[];
+}
+export interface CopySpaceObjectOptions extends SpaceCallOptions {
+    acl?: SpaceAcl;
+    content_type?: string;
+    cache_control?: string;
+    metadata_directive?: "COPY" | "REPLACE";
+}
+export interface SpaceObjectCopy {
+    bucket: string;
+    key: string;
+    etag?: string;
+}
+export interface PresignSpaceObjectOptions extends SpaceCallOptions {
+    method?: "GET" | "PUT";
+    expires_seconds?: number;
+}
+/**
+ * DELETE multiple keys with the S3 multi-object Delete API. Content-MD5 is
+ * required; the XML body is built here and signed.
+ */
+export declare function deleteSpaceObjects(bucket: string, region: string, keys: string[], options?: SpaceCallOptions): Promise<SpaceDeleteResult>;
+/** PUT `/{destKey}` with `x-amz-copy-source` to copy within/between buckets. */
+export declare function copySpaceObject(bucket: string, region: string, sourceKey: string, destinationKey: string, options?: CopySpaceObjectOptions): Promise<SpaceObjectCopy>;
+/** Build a presigned GET (default) or PUT URL for an object. */
+export declare function createSpacePresignedUrl(bucket: string, region: string, key: string, options?: PresignSpaceObjectOptions): string;
 export declare function listSpaceObjects(bucket: string, region: string, options?: ListSpaceObjectsOptions): Promise<SpaceObjectList>;
 /** DELETE `/{key}` on the bucket host. */
 export declare function deleteSpaceObject(bucket: string, region: string, key: string, options?: SpaceCallOptions): Promise<void>;

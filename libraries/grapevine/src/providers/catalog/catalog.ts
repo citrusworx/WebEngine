@@ -110,7 +110,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: SPACES_KEYS,
-            notes: "Bucket create, list, and delete; object put/list/delete; bucket ACL read/update. Apply reconciles a declared bucket ACL on re-apply. No object copy, multipart, presigned URLs, or GetBucket. Does not use DO_TOKEN."
+            notes: "Bucket create/list/delete; object put/list/delete, bulk delete, copy, and presigned URLs; directory sync via `spaces[].sync`; bucket ACL read/update. Apply reconciles a declared ACL and syncs a declared directory. No multipart or GetBucket. Does not use DO_TOKEN."
         },
         {
             id: "cdn",
@@ -119,7 +119,7 @@ export const digitalOceanCatalog: ProviderCatalog<"digitalocean"> = {
             operations: ["list", "get", "create", "delete"],
             grape_yaml_apply: true,
             auth_env: DO_TOKEN,
-            notes: "Spaces CDN endpoints. Unique-origin adopt; reconciles a declared TTL, custom domain, or certificate on re-apply; purge helper. No CDN edge wait."
+            notes: "Spaces CDN endpoints. Unique-origin adopt; reconciles a declared TTL, custom domain, or certificate on re-apply; optional edge wait via `wait: true`; purge helper."
         },
         {
             id: "certificates",

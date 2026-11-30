@@ -406,6 +406,12 @@ export declare const spaceResourceSchema: z.ZodObject<{
         private: "private";
         "public-read": "public-read";
     }>>;
+    sync: z.ZodOptional<z.ZodObject<{
+        dir: z.ZodString;
+        prefix: z.ZodOptional<z.ZodString>;
+        delete: z.ZodOptional<z.ZodBoolean>;
+        cache_control: z.ZodOptional<z.ZodString>;
+    }, z.core.$strip>>;
 }, z.core.$strip>;
 export declare const certificateResourceSchema: z.ZodObject<{
     name: z.ZodString;
@@ -431,6 +437,7 @@ export declare const cdnResourceSchema: z.ZodObject<{
     custom_domain: z.ZodOptional<z.ZodString>;
     certificate: z.ZodOptional<z.ZodString>;
     certificate_id: z.ZodOptional<z.ZodString>;
+    wait: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
 export declare const databaseTrustedSourceSchema: z.ZodObject<{
     type: z.ZodEnum<{
@@ -893,6 +900,12 @@ export declare const resourcesSchema: z.ZodObject<{
             private: "private";
             "public-read": "public-read";
         }>>;
+        sync: z.ZodOptional<z.ZodObject<{
+            dir: z.ZodString;
+            prefix: z.ZodOptional<z.ZodString>;
+            delete: z.ZodOptional<z.ZodBoolean>;
+            cache_control: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>>;
     }, z.core.$strip>>>;
     certificates: z.ZodOptional<z.ZodArray<z.ZodObject<{
         name: z.ZodString;
@@ -917,6 +930,7 @@ export declare const resourcesSchema: z.ZodObject<{
         custom_domain: z.ZodOptional<z.ZodString>;
         certificate: z.ZodOptional<z.ZodString>;
         certificate_id: z.ZodOptional<z.ZodString>;
+        wait: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>>;
     projects: z.ZodOptional<z.ZodArray<z.ZodObject<{
         name: z.ZodString;
@@ -1345,6 +1359,12 @@ export declare const grapeConfigSchema: z.ZodObject<{
                 private: "private";
                 "public-read": "public-read";
             }>>;
+            sync: z.ZodOptional<z.ZodObject<{
+                dir: z.ZodString;
+                prefix: z.ZodOptional<z.ZodString>;
+                delete: z.ZodOptional<z.ZodBoolean>;
+                cache_control: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>>;
         }, z.core.$strip>>>;
         certificates: z.ZodOptional<z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -1369,6 +1389,7 @@ export declare const grapeConfigSchema: z.ZodObject<{
             custom_domain: z.ZodOptional<z.ZodString>;
             certificate: z.ZodOptional<z.ZodString>;
             certificate_id: z.ZodOptional<z.ZodString>;
+            wait: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strip>>>;
         projects: z.ZodOptional<z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -1845,6 +1866,12 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
             name: string;
             region?: string | undefined;
             acl?: "private" | "public-read" | undefined;
+            sync?: {
+                dir: string;
+                prefix?: string | undefined;
+                delete?: boolean | undefined;
+                cache_control?: string | undefined;
+            } | undefined;
         }[] | undefined;
         certificates?: {
             name: string;
@@ -1862,10 +1889,11 @@ export declare function safeValidateGrapeConfig(input: unknown): z.ZodSafeParseR
             space?: string | undefined;
             origin?: string | undefined;
             region?: string | undefined;
-            ttl?: 60 | 600 | 3600 | 86400 | 604800 | undefined;
+            ttl?: 60 | 3600 | 600 | 86400 | 604800 | undefined;
             custom_domain?: string | undefined;
             certificate?: string | undefined;
             certificate_id?: string | undefined;
+            wait?: boolean | undefined;
         }[] | undefined;
         projects?: {
             name: string;

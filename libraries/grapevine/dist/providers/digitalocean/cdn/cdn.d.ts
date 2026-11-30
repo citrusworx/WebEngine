@@ -22,6 +22,17 @@ export interface CdnUpdate {
     certificate_id?: string;
     custom_domain?: string;
 }
+export interface WaitForCdnEdgeOptions {
+    timeoutMs?: number;
+    pollMs?: number;
+    /** Path to request on the edge hostname. Defaults `/`. */
+    path?: string;
+}
+/**
+ * Poll an edge hostname until it answers with a non-5xx HTTP status. This is a
+ * network check against the CDN, not a DigitalOcean API call.
+ */
+export declare function waitForCdnEdge(endpoint: string, options?: WaitForCdnEdgeOptions): Promise<void>;
 export interface CdnOriginInput {
     origin?: string;
     space?: string;

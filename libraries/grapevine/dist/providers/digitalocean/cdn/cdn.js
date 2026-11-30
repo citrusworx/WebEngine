@@ -1,8 +1,45 @@
 import { doList, doRequest } from "../client.js";
 import { cleanPayload } from "../utilities.js";
 import { spaceOriginHostname } from "../spaces/spaces.js";
+import axios from "axios";
 /** DigitalOcean allows only these CDN edge TTLs. */
 export const CDN_TTL_VALUES = [60, 600, 3600, 86400, 604800];
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+/**
+ * Poll an edge hostname until it answers with a non-5xx HTTP status. This is a
+ * network check against the CDN, not a DigitalOcean API call.
+ */
+export async function waitForCdnEdge(endpoint, options = {}) {
+    const host = endpoint.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    const suffix = options.path ?? "/";
+    const path = suffix.startsWith("/") ? suffix : `/${suffix}`;
+    const url = `https://${host}${path}`;
+    const timeoutMs = options.timeoutMs ?? 10 * 60 * 1000;
+    const pollMs = options.pollMs ?? 5_000;
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+        try {
+            const response = await axios.request({
+                method: "GET",
+                url,
+                timeout: 10_000,
+                validateStatus: () => true
+            });
+            if (response.status < 500) {
+                return;
+            }
+        }
+        catch {
+            // DNS/TLS/connection failures are expected while the edge propagates.
+        }
+        if (Date.now() > deadline) {
+            throw new Error(`Timed out waiting for CDN edge ${host}${path}`);
+        }
+        await sleep(pollMs);
+    }
+}
 export function resolveCdnOrigin(input) {
     if (input.origin?.trim()) {
         return input.origin.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");

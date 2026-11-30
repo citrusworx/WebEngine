@@ -212,7 +212,16 @@ export const imageResourceSchema = z.object({
 export const spaceResourceSchema = z.object({    name: spaceNameSchema,
     region: z.string().min(1).optional(),
     /** Canned ACL sent as `x-amz-acl` on create; re-applied when it differs. Omitted preserves the live ACL. */
-    acl: z.enum(["private", "public-read"]).optional()
+    acl: z.enum(["private", "public-read"]).optional(),
+    /** Upload a local directory after create/adopt. Paths resolve relative to the config. */
+    sync: z
+        .object({
+            dir: z.string().min(1),
+            prefix: z.string().optional(),
+            delete: z.boolean().optional(),
+            cache_control: z.string().optional()
+        })
+        .optional()
 });
 
 export const certificateResourceSchema = z
@@ -267,7 +276,9 @@ export const cdnResourceSchema = z
         custom_domain: z.string().min(1).optional(),
         /** Certificate `name` from this config or already on the account. */
         certificate: z.string().min(1).optional(),
-        certificate_id: z.string().min(1).optional()
+        certificate_id: z.string().min(1).optional(),
+        /** Poll the edge hostname until it answers. Defaults false. */
+        wait: z.boolean().optional()
     })
     .refine((value) => Boolean(value.origin || value.space), {
         message: "cdn endpoint requires space or origin"

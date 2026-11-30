@@ -59,7 +59,7 @@ export function parseSpacesError(body: string): { code?: string; message?: strin
 }
 
 export interface SpacesRequestOptions extends SpacesCredentialEnv {
-    method: "GET" | "PUT" | "DELETE" | "HEAD";
+    method: "GET" | "PUT" | "POST" | "DELETE" | "HEAD";
     region: string;
     bucket?: string;
     /** Object key path. Defaults to `/` (bucket/regional endpoint). */

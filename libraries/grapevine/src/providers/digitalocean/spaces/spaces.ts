@@ -1,10 +1,13 @@
 import {
+    getSpacesCredentials,
     DEFAULT_SPACES_LIST_REGION,
     spacesRequest,
     xmlTag,
     type SpacesCredentialEnv,
     type SpacesCredentials
 } from "./client.js";
+import { presignSpacesUrl } from "./sigv4.js";
+import { createHash } from "node:crypto";
 
 export { getSpacesCredentials, spacesCredentialsAreSet } from "./client.js";
 
@@ -53,6 +56,7 @@ export interface ListSpaceObjectsOptions extends SpaceCallOptions {
 export interface PutSpaceObjectOptions extends SpaceCallOptions {
     content_type?: string;
     acl?: SpaceAcl;
+    cache_control?: string;
 }
 
 export interface SpaceObjectWrite {
@@ -90,6 +94,15 @@ function decodeXmlText(value: string): string {
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'");
+}
+
+function encodeXmlText(value: string): string {
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 /** `{name}.{region}.digitaloceanspaces.com` — the CDN `origin` hostname. */
@@ -208,6 +221,9 @@ export async function putSpaceObject(
     if (options.acl) {
         headers["x-amz-acl"] = options.acl;
     }
+    if (options.cache_control) {
+        headers["cache-control"] = options.cache_control;
+    }
     const response = await spacesRequest({
         method: "PUT",
         region,
@@ -228,6 +244,159 @@ export async function putSpaceObject(
 }
 
 /** GET `/?list-type=2` on the bucket host. */
+export interface SpaceDeleteError {
+    key: string;
+    code?: string;
+    message?: string;
+}
+
+export interface SpaceDeleteResult {
+    deleted: string[];
+    errors: SpaceDeleteError[];
+}
+
+export interface CopySpaceObjectOptions extends SpaceCallOptions {
+    acl?: SpaceAcl;
+    content_type?: string;
+    cache_control?: string;
+    metadata_directive?: "COPY" | "REPLACE";
+}
+
+export interface SpaceObjectCopy {
+    bucket: string;
+    key: string;
+    etag?: string;
+}
+
+export interface PresignSpaceObjectOptions extends SpaceCallOptions {
+    method?: "GET" | "PUT";
+    expires_seconds?: number;
+}
+
+/**
+ * DELETE multiple keys with the S3 multi-object Delete API. Content-MD5 is
+ * required; the XML body is built here and signed.
+ */
+export async function deleteSpaceObjects(
+    bucket: string,
+    region: string,
+    keys: string[],
+    options: SpaceCallOptions = {}
+): Promise<SpaceDeleteResult> {
+    if (keys.length === 0) {
+        return { deleted: [], errors: [] };
+    }
+    const body = `<Delete>${keys
+        .map((key) => `<Object><Key>${encodeXmlText(key)}</Key></Object>`)
+        .join("")}</Delete>`;
+    const md5 = createHash("md5").update(body).digest("base64");
+    const response = await spacesRequest({
+        method: "POST",
+        region,
+        bucket,
+        query: { delete: "" },
+        headers: {
+            "content-md5": md5,
+            "content-type": "application/xml"
+        },
+        body,
+        ...spaceCall(options)
+    });
+
+    const deleted: string[] = [];
+    for (const block of response.body.match(/<Deleted>[\s\S]*?<\/Deleted>/g) ?? []) {
+        const key = xmlTag(block, "Key");
+        if (key) {
+            deleted.push(decodeXmlText(key));
+        }
+    }
+    const errors: SpaceDeleteError[] = [];
+    for (const block of response.body.match(/<Error>[\s\S]*?<\/Error>/g) ?? []) {
+        const key = xmlTag(block, "Key");
+        if (!key) {
+            continue;
+        }
+        errors.push({
+            key: decodeXmlText(key),
+            ...(xmlTag(block, "Code") ? { code: xmlTag(block, "Code") } : {}),
+            ...(xmlTag(block, "Message") ? { message: xmlTag(block, "Message") } : {})
+        });
+    }
+    return { deleted, errors };
+}
+
+function copySource(bucket: string, key: string): string {
+    const encoded = key
+        .replace(/^\/+/, "")
+        .split("/")
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
+    return `/${bucket}/${encoded}`;
+}
+
+/** PUT `/{destKey}` with `x-amz-copy-source` to copy within/between buckets. */
+export async function copySpaceObject(
+    bucket: string,
+    region: string,
+    sourceKey: string,
+    destinationKey: string,
+    options: CopySpaceObjectOptions = {}
+): Promise<SpaceObjectCopy> {
+    const headers: Record<string, string> = {
+        "x-amz-copy-source": copySource(bucket, sourceKey)
+    };
+    if (options.acl) {
+        headers["x-amz-acl"] = options.acl;
+    }
+    if (options.content_type) {
+        headers["content-type"] = options.content_type;
+    }
+    if (options.cache_control) {
+        headers["cache-control"] = options.cache_control;
+    }
+    if (options.metadata_directive) {
+        headers["x-amz-metadata-directive"] = options.metadata_directive;
+    }
+    const response = await spacesRequest({
+        method: "PUT",
+        region,
+        bucket,
+        path: objectPath(destinationKey),
+        headers,
+        ...spaceCall(options)
+    });
+    const etag = xmlTag(response.body, "ETag");
+    return {
+        bucket,
+        key: destinationKey.replace(/^\/+/, ""),
+        ...(etag ? { etag: decodeXmlText(etag).replace(/^"|"$/g, "") } : {})
+    };
+}
+
+/** Build a presigned GET (default) or PUT URL for an object. */
+export function createSpacePresignedUrl(
+    bucket: string,
+    region: string,
+    key: string,
+    options: PresignSpaceObjectOptions = {}
+): string {
+    const credentials =
+        options.credentials ??
+        getSpacesCredentials({
+            accessKeyEnv: options.accessKeyEnv,
+            secretKeyEnv: options.secretKeyEnv
+        });
+    return presignSpacesUrl({
+        method: options.method ?? "GET",
+        host: spaceOriginHostname(bucket, region),
+        path: objectPath(key),
+        expiresSeconds: options.expires_seconds,
+        accessKeyId: credentials.accessKeyId,
+        secretAccessKey: credentials.secretAccessKey,
+        region
+    });
+}
+
 export async function listSpaceObjects(
     bucket: string,
     region: string,

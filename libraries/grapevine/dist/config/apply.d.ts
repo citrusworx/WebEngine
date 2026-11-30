@@ -26,6 +26,11 @@ export interface AppliedSpace {
     origin: string;
     acl?: string;
 }
+export interface AppliedSpaceSync {
+    space: string;
+    uploaded: number;
+    deleted: number;
+}
 export interface AppliedCertificate {
     id: string;
     name: string;
@@ -79,6 +84,7 @@ export interface ApplyResult {
         name: string;
     }>;
     spaces: AppliedSpace[];
+    space_syncs: AppliedSpaceSync[];
     certificates: AppliedCertificate[];
     cdn: AppliedCdn[];
     projects: Array<{

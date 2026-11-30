@@ -131,6 +131,10 @@ vi.mock("../providers/digitalocean/images/images.js", async (importOriginal) => 
     };
 });
 
+vi.mock("../providers/digitalocean/spaces/sync.js", () => ({
+    syncSpaceDirectory: vi.fn(async () => ({ uploaded: 2, deleted: 1 }))
+}));
+
 vi.mock("../providers/digitalocean/spaces/spaces.js", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../providers/digitalocean/spaces/spaces.js")>();
     return {
@@ -2099,5 +2103,30 @@ describe("apply grape config", () => {
         expect(createCustomImage).not.toHaveBeenCalled();
         expect(result.images[0]).toMatchObject({ id: 7, name: "base" });
         expect(result.warnings).toContainEqual(expect.stringMatching(/Adopting existing image "base"/));
+    });
+
+    it("syncs a Space directory after create", async () => {
+        const { syncSpaceDirectory } = await import(
+            "../providers/digitalocean/spaces/sync.js"
+        );
+
+        const result = await applyGrapeConfig(
+            validateGrapeConfig({
+                provider: "digitalocean",
+                region: "nyc3",
+                resources: {
+                    spaces: [{ name: "site", sync: { dir: "dist", delete: true } }]
+                }
+            })
+        );
+
+        expect(syncSpaceDirectory).toHaveBeenCalledWith(
+            "site",
+            "nyc3",
+            expect.stringMatching(/dist$/),
+            expect.objectContaining({ delete: true })
+        );
+        expect(result.space_syncs).toEqual([{ space: "site", uploaded: 2, deleted: 1 }]);
+        expect(result.warnings).toContainEqual(expect.stringMatching(/Synced Space "site"/));
     });
 });

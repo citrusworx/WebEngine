@@ -192,7 +192,9 @@ Apply lists `/apps` first and throws when `spec.name` already exists. App specs 
 
 ### Spaces
 
-For each `resources.spaces` entry, region comes from the Space or `config.region` (missing region throws). Apply lists buckets with the Spaces key (`DO_SPACES_ACCESS_KEY_ID` / `DO_SPACES_SECRET_ACCESS_KEY`, overridable via `credentials.spaces_*_env`) and adopts a unique name. Otherwise `createSpace` sends `PUT /` to `{name}.{region}.digitaloceanspaces.com` with `x-amz-acl` (`private` when `acl` is omitted, or `public-read`). When an adopted Space declares `acl`, apply reads `GET /?acl` and sends `PUT /?acl` only if the live ACL differs; an omitted `acl` preserves the live ACL. Listing uses one regional host (the first Space's region, else the config region, else `nyc3`); DigitalOcean documents that list as account-wide.
+For each `resources.spaces` entry, region comes from the Space or `config.region` (missing region throws). Apply lists buckets with the Spaces key (`DO_SPACES_ACCESS_KEY_ID` / `DO_SPACES_SECRET_ACCESS_KEY`, overridable via `credentials.spaces_*_env`) and adopts a unique name. Otherwise `createSpace` sends `PUT /` to `{name}.{region}.digitaloceanspaces.com` with `x-amz-acl` (`private` when `acl` is omitted, or `public-read`). When an adopted Space declares `acl`, apply reads `GET /?acl` and sends `PUT /?acl` only if the live ACL differs; an omitted `acl` preserves the live ACL.
+
+A declared `sync` uploads every file under `dir` (resolved relative to the config) with a path-derived content type, optional `prefix`, and optional `cache_control`. `delete: true` lists objects under the prefix and removes keys absent locally. The result records `space_syncs: Array<{ space, uploaded, deleted }>`. Listing uses one regional host (the first Space's region, else the config region, else `nyc3`); DigitalOcean documents that list as account-wide.
 
 ### Certificates
 
@@ -202,7 +204,7 @@ If a `resources.cdn` entry references the certificate by name and `wait` is not 
 
 ### CDN endpoints
 
-Origin is `origin`, or `{space}.{region}.digitaloceanspaces.com` using the CDN region, the same-apply Space region, or `config.region`. Apply lists `GET /cdn/endpoints` and adopts a unique origin. For an adopted endpoint, a declared `ttl`, `custom_domain`, or resolved `certificate_id` is compared with the live value and `PUT /cdn/endpoints/{id}` sends only the differing fields. Otherwise `POST /cdn/endpoints` with optional `ttl`, `certificate_id`, and `custom_domain`. The `purgeCdnCache(id, files?)` helper purges all or selected paths; apply does not purge.
+Origin is `origin`, or `{space}.{region}.digitaloceanspaces.com` using the CDN region, the same-apply Space region, or `config.region`. Apply lists `GET /cdn/endpoints` and adopts a unique origin. For an adopted endpoint, a declared `ttl`, `custom_domain`, or resolved `certificate_id` is compared with the live value and `PUT /cdn/endpoints/{id}` sends only the differing fields. Otherwise `POST /cdn/endpoints` with optional `ttl`, `certificate_id`, and `custom_domain`. `wait: true` polls the edge hostname with `waitForCdnEdge` until it answers with a non-5xx status. The `purgeCdnCache(id, files?)` helper purges all or selected paths; apply does not purge.
 
 Destroy removes CDN endpoints before certificates and Spaces. DigitalOcean will not delete a certificate or a Space that a CDN endpoint still references. Space delete also fails while the bucket has objects; destroy does not empty it.
 

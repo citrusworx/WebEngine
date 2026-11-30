@@ -18,6 +18,22 @@ export interface SpacesSignature {
     canonicalRequest: string;
     queryString: string;
 }
+export interface SpacesPresignInput {
+    method: string;
+    host: string;
+    path?: string;
+    query?: Record<string, string | undefined>;
+    expiresSeconds?: number;
+    accessKeyId: string;
+    secretAccessKey: string;
+    region: string;
+    now?: Date;
+}
+/**
+ * Query-string SigV4 (presigned URL) for a GET/PUT. The host header is the
+ * only signed header, matching the S3 presign form.
+ */
+export declare function presignSpacesUrl(input: SpacesPresignInput): string;
 export declare function canonicalUri(path?: string): string;
 export declare function canonicalQueryString(query?: Record<string, string | undefined>): string;
 /**

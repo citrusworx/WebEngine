@@ -20,7 +20,7 @@ The weakest areas are still:
 
 - apply is create-first: tags, domains, droplets, VPCs, firewalls, SSH keys, Spaces, certificates, CDN origins, projects, volumes, and clusters adopt a unique live name; databases, apps, load balancers, and alert policies are create-only and refuse a duplicate identity. Firewall rules, one DNS record per type/name, Space ACLs, and CDN TTL/custom domain/certificate reconcile; most other adopted resources are still not updated
 - `grape status` is not drift; `grape diff` is a read-only comparison, not a reconciler
-- several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and an apply-driven static sync are not
+- several schema ghosts (`services`, `monitoring`, boolean `networking.ssl` / `networking.cdn`) are now rejected at validation. Spaces, CDN endpoints, and certificates are real resources; full re-apply and a build step are not
 - tests beyond mocked HTTP
 
 Active development is the honest label. The DigitalOcean create path is real enough to teach in depth; it is not Terraform and not frozen.
@@ -150,7 +150,7 @@ Remaining: full desired-state drift, a state file, and automatic convergence. `g
 
 Shipped: loose `services`, top-level `monitoring`, and boolean `networking.ssl` / `networking.cdn` are rejected at validation. `services` is still accepted when stack-shaped (`droplet` + `compose`).
 
-Remaining: CDN-edge wait and an apply-driven build-and-sync of a Vite `dist/` (Spaces object helpers exist).
+Remaining: a build step before sync; CDN edge wait and directory sync now exist.
 
 ### Priority 6. Secure recipes and audit
 

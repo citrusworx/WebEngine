@@ -323,6 +323,11 @@ spaces:
   - name: replace-space-name   # DNS-style, 3–63 chars
     region: nyc3
     acl: public-read            # or private (the create default)
+    sync:                       # optional: upload a local directory after create/adopt
+      dir: apps/juice/dist
+      prefix: ""
+      delete: true              # remove remote keys under the prefix that are absent locally
+      cache_control: public, max-age=31536000, immutable
 certificates:
   - name: juice-static
     type: lets_encrypt          # default
@@ -337,7 +342,7 @@ cdn:
 
 Spaces calls need `DO_SPACES_ACCESS_KEY_ID` and `DO_SPACES_SECRET_ACCESS_KEY` (or `credentials.spaces_access_key_env` / `spaces_secret_key_env`). CDN and certificates use `DO_TOKEN`. Custom certificates take `private_key` / `leaf_certificate` / `certificate_chain`, or the same fields with an `_env` suffix. Apply does not print that PEM material.
 
-Grapevine's Spaces provider helpers (`putSpaceObject`, `listSpaceObjects`, `deleteSpaceObject`) can upload or remove files, but `grape apply` does not upload objects. A public Juice Vite build still needs a separate build-and-sync step.
+Grapevine's Spaces provider helpers (`putSpaceObject`, `listSpaceObjects`, `deleteSpaceObject`, bulk/copy/presigned URLs) and a `spaces[].sync` directory can upload or remove files. `grape apply` syncs a declared `sync.dir`; a public Juice Vite build still needs a separate build step before that sync.
 
 ## Top-level shortcuts (folded into `resources`)
 

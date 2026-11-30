@@ -30,7 +30,7 @@ Field comparison is intentionally narrower:
 - Space ACL
 - CDN `ttl`, `custom_domain`, and `certificate_id`
 
-Other adopted resources report `adopt` rather than `unchanged` because apply does not reconcile their fields. Firewall rules, droplet size, volume size, and node pools are not compared.
+Other adopted resources report `adopt` rather than `unchanged` because apply does not reconcile their fields. Firewall rules, droplet size, volume size, node pools, object contents, and directory syncs are not compared.
 
 ## Limits
 

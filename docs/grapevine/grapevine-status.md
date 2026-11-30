@@ -48,7 +48,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | `grape status` | Emerging | Live tables (droplets/VPCs/firewalls/domains) plus optional config overlap. **Not drift.** |
 | `grape diff` | Emerging | Read-only live comparison by identity: create/adopt/update/unchanged/refuse/ambiguous. Compares DNS records, Space ACLs, and CDN TTL/custom domain/certificate. No state file. |
 | App Platform / LB / alerts / databases in apply | Early | Create-only. Apply lists the live resource first and refuses a duplicate name before creating anything. Domains adopt a unique name and update one live record per type/name; multiple is an explicit error. |
-| Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply; a declared bucket ACL and CDN TTL/custom domain/certificate are reconciled. Provider helpers add object put/list/delete and CDN purge. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build or `dist/` upload. |
+| Spaces + CDN + certificates | Emerging | `resources.spaces`, `resources.cdn`, `resources.certificates`. Unique-name adopt on apply; a declared bucket ACL and CDN TTL/custom domain/certificate are reconciled, and a declared `sync` directory is uploaded. Provider helpers add object put/list/delete, bulk delete, copy, presigned URLs, and CDN purge. `wait: true` polls the CDN edge. CDN is deleted before certificates and Spaces. Let's Encrypt is polled only when a same-apply CDN entry references the cert. No Vite build step. |
 | Managed databases + `stack` | Emerging | `resources.databases` POST `/databases`; `trusted_sources` reconciles the database firewall after droplets; `stack` generates droplet cloud-init. |
 | Provider catalog | Emerging | `digitalOceanCatalog` plus `catalog/digitalocean.json`. Honest maturity per product. `grape catalog` does not call the API. |
 | Offerings | Emerging | `grape offerings` lists regions, sizes, public images, database options, and Kubernetes versions. Requires `DO_TOKEN`. Mocked tests only. |
@@ -170,7 +170,7 @@ These should be treated more carefully in positioning:
 - grapeGUI
 - a second provider (catalog shape only; do not add a fake AWS/GCP entry)
 - cluster-level DOKS autoscaler configuration
-- full idempotent re-apply, Vite `dist/` sync, and CDN edge wait (Spaces/CDN/certs exist; those gaps do not)
+- full idempotent re-apply, a Vite build step before `spaces[].sync`, and full drift (Spaces/CDN/certs/sync exist; those gaps do not)
 
 These can absolutely be valuable later. They should not yet be the center of the Grapevine promise.
 
@@ -197,7 +197,7 @@ Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/
 
 **Kiwi.** Optional. The `kiwi` CLI can delegate to `grape` on `PATH`. Grapevine does not import Kiwi.
 
-**Nectarine / Juice / Sig.js / Seltzer.** No special clients. `05-static-site-spaces.yaml` can provision the DigitalOcean side of a public Juice static site (Space + CDN + certificate). Grapevine still does not build `@citrusworx/juiceapp` or run a build-and-sync, though Spaces object helpers can upload a `dist/`. What's next for Juice: idempotent re-apply across resource types, a general certificate/CDN wait (today's wait only covers Let's Encrypt when a same-apply CDN entry needs the id), and a build-and-sync step. App Platform is a different path and is not the Juice static-site choice.
+**Nectarine / Juice / Sig.js / Seltzer.** No special clients. `05-static-site-spaces.yaml` can provision the DigitalOcean side of a public Juice static site (Space + CDN + certificate). Grapevine still does not build `@citrusworx/juiceapp`, but `spaces[].sync` uploads a built directory and `wait: true` can poll the CDN edge. What's next for Juice: idempotent re-apply across resource types, a build step before sync, and full drift. App Platform is a different path and is not the Juice static-site choice.
 
 **`@citrusworx/types`.** Declared dependency. Unused in `libraries/grapevine/src`. Shared deployment types are not a second config format.
 
@@ -207,7 +207,7 @@ Normal coverage is real and mostly mocked: schema, load, apply order, CLI parse/
 
 If Grapevine is being described externally or internally, the most honest current positioning is:
 
-> Grapevine is a DigitalOcean provisioning library: a Zod grape config, an apply engine (create, plus unique-name adopt for some types), a `grape` CLI (`validate` / `plan` / `diff` / `apply` / `status` / `destroy` / `catalog` / `offerings` / `telemetry`), and function wrappers around DigitalOcean HTTP. `grape catalog --json` is the dashboard contract for offerings, inventory, and telemetry coverage. It is not Terraform, not multi-cloud, and not a GUI. A second provider is not implemented. It does not build or upload the Juice static site.
+> Grapevine is a DigitalOcean provisioning library: a Zod grape config, an apply engine (create, plus unique-name adopt for some types), a `grape` CLI (`validate` / `plan` / `diff` / `apply` / `status` / `destroy` / `catalog` / `offerings` / `telemetry`), and function wrappers around DigitalOcean HTTP. `grape catalog --json` is the dashboard contract for offerings, inventory, and telemetry coverage. It is not Terraform, not multi-cloud, and not a GUI. A second provider is not implemented. It does not build the Juice static site; it can sync a built directory.
 
 That framing matches the strongest current reality.
 

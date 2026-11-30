@@ -4,8 +4,11 @@ import { DigitalOceanError } from "../client.js";
 import { spacesRequest } from "./client.js";
 import {
     createSpace,
+    createSpacePresignedUrl,
+    copySpaceObject,
     deleteSpace,
     deleteSpaceObject,
+    deleteSpaceObjects,
     getSpaceAcl,
     listSpaceObjects,
     listSpaces,
@@ -253,5 +256,74 @@ describe("digitalocean spaces", () => {
         expect(mockedAxios.request.mock.calls.at(-1)?.[0].headers).toEqual(
             expect.objectContaining({ "x-amz-acl": "private" })
         );
+    });
+
+    it("deletes objects in bulk with Content-MD5", async () => {
+        mockedAxios.request.mockResolvedValueOnce({
+            status: 200,
+            data: `<DeleteResult><Deleted><Key>a.txt</Key></Deleted><Deleted><Key>b.txt</Key></Deleted><Error><Key>c.txt</Key><Code>AccessDenied</Code><Message>Denied</Message></Error></DeleteResult>`
+        });
+
+        await expect(
+            deleteSpaceObjects("juice-static", "nyc3", ["a.txt", "b.txt", "c.txt"], { credentials })
+        ).resolves.toEqual({
+            deleted: ["a.txt", "b.txt"],
+            errors: [{ key: "c.txt", code: "AccessDenied", message: "Denied" }]
+        });
+
+        const call = mockedAxios.request.mock.calls.at(-1)?.[0];
+        expect(call).toEqual(
+            expect.objectContaining({
+                method: "POST",
+                url: expect.stringContaining("https://juice-static.nyc3.digitaloceanspaces.com/?delete="),
+                data: expect.stringContaining("<Key>a.txt</Key>")
+            })
+        );
+        expect(call?.headers).toEqual(expect.objectContaining({ "content-md5": expect.any(String) }));
+    });
+
+    it("copies an object with an encoded x-amz-copy-source", async () => {
+        mockedAxios.request.mockResolvedValueOnce({
+            status: 200,
+            data: `<CopyObjectResult><ETag>&quot;etag-2&quot;</ETag></CopyObjectResult>`
+        });
+
+        await expect(
+            copySpaceObject("juice-static", "nyc3", "assets/a b.js", "backup/a b.js", {
+                credentials,
+                metadata_directive: "COPY"
+            })
+        ).resolves.toEqual({
+            bucket: "juice-static",
+            key: "backup/a b.js",
+            etag: "etag-2"
+        });
+        const call = mockedAxios.request.mock.calls.at(-1)?.[0];
+        expect(call).toEqual(
+            expect.objectContaining({
+                method: "PUT",
+                url: "https://juice-static.nyc3.digitaloceanspaces.com/backup/a%20b.js"
+            })
+        );
+        expect(call?.headers).toEqual(
+            expect.objectContaining({
+                "x-amz-copy-source": "/juice-static/assets/a%20b.js",
+                "x-amz-metadata-directive": "COPY"
+            })
+        );
+    });
+
+    it("presigns an object URL without a network call", () => {
+        const before = mockedAxios.request.mock.calls.length;
+        const url = createSpacePresignedUrl("juice-static", "nyc3", "assets/a b.js", {
+            credentials,
+            expires_seconds: 600
+        });
+
+        expect(mockedAxios.request.mock.calls.length).toBe(before);
+        expect(url).toContain("https://juice-static.nyc3.digitaloceanspaces.com/assets/a%20b.js?");
+        expect(url).toContain("X-Amz-Algorithm=AWS4-HMAC-SHA256");
+        expect(url).toContain("X-Amz-Expires=600");
+        expect(url).toContain("X-Amz-Signature=");
     });
 });

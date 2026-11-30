@@ -1,9 +1,11 @@
+import path from "node:path";
 import { createApp, listApps, type AppSpec } from "../providers/digitalocean/apps/apps.js";
 import {
     createCdnEndpoint,
     listCdnEndpoints,
     resolveCdnOrigin,
     updateCdnEndpoint,
+    waitForCdnEdge,
     type CdnEndpoint,
     type CdnUpdate
 } from "../providers/digitalocean/cdn/cdn.js";
@@ -21,6 +23,7 @@ import {
     spaceOriginHostname,
     type SpaceCallOptions
 } from "../providers/digitalocean/spaces/spaces.js";
+import { syncSpaceDirectory } from "../providers/digitalocean/spaces/sync.js";
 import {
     createDatabase,
     getDatabaseFirewall,
@@ -133,6 +136,12 @@ export interface AppliedSpace {
     acl?: string;
 }
 
+export interface AppliedSpaceSync {
+    space: string;
+    uploaded: number;
+    deleted: number;
+}
+
 export interface AppliedCertificate {
     id: string;
     name: string;
@@ -175,6 +184,7 @@ export interface ApplyResult {
     alert_policies: Array<{ uuid: string; description: string }>;
     apps: Array<{ id: string; name: string }>;
     spaces: AppliedSpace[];
+    space_syncs: AppliedSpaceSync[];
     certificates: AppliedCertificate[];
     cdn: AppliedCdn[];
     projects: Array<{ id: string; name: string }>;
@@ -495,6 +505,7 @@ export async function applyGrapeConfig(
         alert_policies: [],
         apps: [],
         spaces: [],
+        space_syncs: [],
         certificates: [],
         cdn: [],
         projects: [],
@@ -1144,6 +1155,27 @@ export async function applyGrapeConfig(
 
     const spaceRegions = new Map<string, string>();
     const spaceOptions = spacesCallOptions(config);
+    type SpaceEntry = NonNullable<typeof resources.spaces>[number];
+    const syncSpace = async (space: SpaceEntry, region: string): Promise<void> => {
+        if (!space.sync) {
+            return;
+        }
+        const synced = await syncSpaceDirectory(
+            space.name,
+            region,
+            path.resolve(baseDir, space.sync.dir),
+            {
+                prefix: space.sync.prefix,
+                delete: space.sync.delete,
+                cache_control: space.sync.cache_control,
+                ...spaceOptions
+            }
+        );
+        result.space_syncs.push({ space: space.name, ...synced });
+        warnings.push(
+            `Synced Space "${space.name}": ${synced.uploaded} uploaded, ${synced.deleted} deleted`
+        );
+    };
     if ((resources.spaces ?? []).length > 0) {
         const listRegion = resources.spaces?.[0]?.region ?? config.region ?? "nyc3";
         const liveSpaces = await listSpaces(listRegion, spaceOptions);
@@ -1178,6 +1210,7 @@ export async function applyGrapeConfig(
                     result.spaces.push({ name: existing.name, region, origin });
                     warnings.push(`Adopting existing Space "${existing.name}"; skipping create`);
                 }
+                await syncSpace(space, region);
                 continue;
             }
             const created = await createSpace({ name: space.name, region, acl: space.acl }, spaceOptions);
@@ -1187,6 +1220,7 @@ export async function applyGrapeConfig(
                 origin: created.origin,
                 acl: created.acl
             });
+            await syncSpace(space, region);
         }
     }
 
@@ -1299,17 +1333,22 @@ export async function applyGrapeConfig(
                 if (certificateId !== undefined && existing.certificate_id !== certificateId) {
                     update.certificate_id = certificateId;
                 }
+                let applied: CdnEndpoint;
                 if (Object.keys(update).length > 0) {
-                    const updated = await updateCdnEndpoint(existing.id, update);
-                    result.cdn.push(toAppliedCdn(updated));
+                    applied = await updateCdnEndpoint(existing.id, update);
+                    result.cdn.push(toAppliedCdn(applied));
                     warnings.push(
                         `Updated existing CDN endpoint for origin "${origin}" (id ${existing.id})`
                     );
                 } else {
-                    result.cdn.push(toAppliedCdn(existing));
+                    applied = existing;
+                    result.cdn.push(toAppliedCdn(applied));
                     warnings.push(
                         `Adopting existing CDN endpoint for origin "${origin}" (id ${existing.id})`
                     );
+                }
+                if (endpoint.wait) {
+                    await waitForCdnEdge(applied.endpoint);
                 }
                 continue;
             }
@@ -1321,6 +1360,9 @@ export async function applyGrapeConfig(
                 custom_domain: endpoint.custom_domain
             });
             result.cdn.push(toAppliedCdn(created));
+            if (endpoint.wait) {
+                await waitForCdnEdge(created.endpoint);
+            }
         }
     }
 
