@@ -31,6 +31,9 @@ There is no marketplace, no `grape blueprint pull`, and no GUI picker.
 | `05-static-site-spaces.yaml` | Space + certificate + CDN for a static site | Space + CDN | Placeholders; provider helpers can upload, but this blueprint does not sync `dist/` |
 | `06-citrode-secure-host.yaml` | VPC, SSH key, volume, droplet, reserved IP, backups, SSH-only firewall | Droplet + volume + backups | `grape audit --strict` passes |
 | `07-citrode-secure-web.yaml` | VPC, SSH key, volume, droplet, reserved IP, DNS, Traefik/Let's Encrypt stack | Droplet + volume + backups | `security.tls: app-managed`; replace placeholders |
+| `08-webstore-app.yaml` | Secure droplet, managed Postgres, private Spaces bucket, reserved IP, firewall, alerts, Traefik placeholder | Droplet (`s-2vcpu-2gb`) + DB + Space | App-shape starter; no DNS; swap the placeholder app image |
+| `09-blog-app.yaml` | Secure droplet, managed Postgres, private Spaces bucket, reserved IP, firewall, alerts, Traefik placeholder | Droplet (`s-1vcpu-2gb`) + DB + Space | App-shape starter; no DNS; swap the placeholder app image |
+| `10-social-network-app.yaml` | Secure droplet, managed Postgres, private Spaces bucket, reserved IP, firewall, alerts, Traefik placeholder | Droplet (`s-2vcpu-4gb`) + DB + Space | App-shape starter; no DNS; swap the placeholder app image |
 | `kiwipress-compose/` | Droplet + Compose (Traefik, MinIO, WP, MariaDB, Postgres) | Droplet (`s-2vcpu-4gb`) | `stack:` + assets; `security.secrets: external`; `security.tls: app-managed` |
 | `kiwipress-managed/` | Managed MySQL + Postgres + droplet app layer | Droplet + 2 DBs | `resources.databases`; `security.secrets: external`; `security.tls: app-managed` |
 
@@ -41,7 +44,7 @@ grape audit -c ./06-citrode-secure-host.yaml --strict
 grape apply -c ./01-vpc-and-tag.yaml
 ```
 
-`validate` checks the Grapevine schema only. `audit --strict` checks security-relevant config offline. `apply` calls DigitalOcean in dependency order (for these files: tags → SSH keys → VPCs → volumes → droplets → reserved IPs → firewalls). `grape init --wizard citrode` generates the `06` shape interactively. Add `--web` to generate the `07` shape; it requires a domain, an existing reserved IP, and an ACME email, and refuses to write unless the generated config passes the strict audit.
+`validate` checks the Grapevine schema only. `audit --strict` checks security-relevant config offline. `apply` calls DigitalOcean in dependency order (for these files: tags → SSH keys → VPCs → volumes → databases → droplets → reserved IPs → firewalls → alerts → Spaces). `grape init --wizard citrode` generates the `06` shape interactively. Add `--web` to generate the `07` shape; it requires a domain, an existing reserved IP, and an ACME email, and refuses to write unless the generated config passes the strict audit.
 
 The folder README is the operator source for placeholders. Summary:
 
@@ -155,7 +158,7 @@ Both create an account SSH key with `generate: true`. Grapevine uploads the publ
 
 ## Authoring a new blueprint
 
-1. Start from `01`, `04`, or a KiwiPress pack directory.
+1. Start from `01`, `04`, an app-shape starter (`08`–`10`), or a KiwiPress pack directory.
 2. Keep `provider: digitalocean` and `credentials.source: env`.
 3. Put everything you need in **one** file if names must resolve (`vpc:`, `droplets:`).
 4. `grape validate -c` until counts look right (remember shortcuts fold in).

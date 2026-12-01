@@ -2,11 +2,13 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { auditGrapeConfig } from "../config/audit.js";
+import { loadGrapeConfig } from "../config/load.js";
 import { copyBlueprint, listBlueprints, resolveBlueprint, resolveBlueprintsDir } from "./init.js";
 import { CliError } from "./errors.js";
 
 describe("grape init blueprints", () => {
-    it("lists packaged 01–07 blueprints", async () => {
+    it("lists packaged blueprints", async () => {
         const dir = resolveBlueprintsDir();
         const blueprints = await listBlueprints(dir);
         expect(blueprints.map((item) => item.id)).toEqual([
@@ -17,10 +19,30 @@ describe("grape init blueprints", () => {
             "05-static-site-spaces",
             "06-citrode-secure-host",
             "07-citrode-secure-web",
+            "08-webstore-app",
+            "09-blog-app",
+            "10-social-network-app",
             "kiwipress-compose",
             "kiwipress-managed"
         ]);
         expect(dir.replaceAll("\\", "/")).toMatch(/examples\/blueprints$/);
+    });
+
+    it("ships app-shape configs that load and pass the strict audit", async () => {
+        const dir = resolveBlueprintsDir();
+        for (const file of [
+            "08-webstore-app.yaml",
+            "09-blog-app.yaml",
+            "10-social-network-app.yaml"
+        ]) {
+            const config = await loadGrapeConfig(path.join(dir, file));
+            const report = auditGrapeConfig(config);
+            expect({
+                file,
+                errors: report.counts.error,
+                warnings: report.counts.warning
+            }).toEqual({ file, errors: 0, warnings: 0 });
+        }
     });
 
     it("resolves numeric and alias ids", async () => {

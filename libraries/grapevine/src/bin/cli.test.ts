@@ -509,6 +509,9 @@ describe("grape CLI", () => {
         expect(text).toContain("04-full-web-stack");
         expect(text).toContain("06-citrode-secure-host");
         expect(text).toContain("07-citrode-secure-web");
+        expect(text).toContain("08-webstore-app");
+        expect(text).toContain("09-blog-app");
+        expect(text).toContain("10-social-network-app");
     });
 
     it("rejects a wizard for a non-Citrode blueprint before prompting", async () => {
