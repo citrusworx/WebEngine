@@ -90,7 +90,8 @@ describe("digitalocean cdn", () => {
         await purgeCdnCache("cdn-1");
         expect(mockedRequest).toHaveBeenCalledWith({
             method: "DELETE",
-            url: "/cdn/endpoints/cdn-1/cache"
+            url: "/cdn/endpoints/cdn-1/cache",
+            data: { files: ["*"] }
         });
 
         mockedRequest.mockResolvedValueOnce(undefined);

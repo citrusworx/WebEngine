@@ -4,6 +4,8 @@ export interface SpaceSyncOptions extends SpaceCallOptions {
     /** Delete remote keys under the prefix that are not present locally. */
     delete?: boolean;
     cache_control?: string;
+    /** Object ACL to apply to each uploaded key. */
+    acl?: "private" | "public-read";
 }
 export interface SpaceSyncResult {
     uploaded: number;

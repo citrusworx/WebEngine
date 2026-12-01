@@ -12,6 +12,8 @@ export interface SpaceSyncOptions extends SpaceCallOptions {
     /** Delete remote keys under the prefix that are not present locally. */
     delete?: boolean;
     cache_control?: string;
+    /** Object ACL to apply to each uploaded key. */
+    acl?: "private" | "public-read";
 }
 
 export interface SpaceSyncResult {
@@ -84,6 +86,7 @@ export async function syncSpaceDirectory(
         await putSpaceObject(bucket, region, key, data, {
             content_type: contentTypeForPath(file),
             cache_control: options.cache_control,
+            acl: options.acl,
             credentials: options.credentials,
             accessKeyEnv: options.accessKeyEnv,
             secretKeyEnv: options.secretKeyEnv

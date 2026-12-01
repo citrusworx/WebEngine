@@ -97,11 +97,11 @@ export async function updateCdnEndpoint(id, update) {
  * purges only those paths.
  */
 export async function purgeCdnCache(id, files) {
-    const data = files && files.length > 0 ? { files } : undefined;
+    const data = { files: files && files.length > 0 ? files : ["*"] };
     await doRequest({
         method: "DELETE",
         url: `/cdn/endpoints/${encodeURIComponent(id)}/cache`,
-        ...(data ? { data } : {})
+        data
     });
 }
 //# sourceMappingURL=cdn.js.map

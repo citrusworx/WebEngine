@@ -150,10 +150,10 @@ export async function updateCdnEndpoint(id: string, update: CdnUpdate): Promise<
  * purges only those paths.
  */
 export async function purgeCdnCache(id: string, files?: string[]): Promise<void> {
-    const data = files && files.length > 0 ? { files } : undefined;
+    const data = { files: files && files.length > 0 ? files : ["*"] };
     await doRequest<void>({
         method: "DELETE",
         url: `/cdn/endpoints/${encodeURIComponent(id)}/cache`,
-        ...(data ? { data } : {})
+        data
     });
 }

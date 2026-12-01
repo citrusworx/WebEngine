@@ -58,6 +58,7 @@ export async function syncSpaceDirectory(bucket, region, dir, options = {}) {
         await putSpaceObject(bucket, region, key, data, {
             content_type: contentTypeForPath(file),
             cache_control: options.cache_control,
+            acl: options.acl,
             credentials: options.credentials,
             accessKeyEnv: options.accessKeyEnv,
             secretKeyEnv: options.secretKeyEnv
