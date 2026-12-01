@@ -152,13 +152,18 @@ export async function listRegistryGarbageCollections(
     );
 }
 
+/**
+ * Read one garbage collection from the history list. The single-GC path is a
+ * `PUT` cancel operation, not a GET.
+ */
 export async function getRegistryGarbageCollection(
     registryName: string,
     uuid: string
 ): Promise<RegistryGarbageCollection> {
-    const response = await doRequest<{ garbage_collection: RegistryGarbageCollection }>({
-        method: "GET",
-        url: `/registries/${encodeURIComponent(registryName)}/garbage-collection/${encodeURIComponent(uuid)}`
-    });
-    return response.garbage_collection;
+    const all = await listRegistryGarbageCollections(registryName);
+    const match = all.find((collection) => collection.uuid === uuid);
+    if (!match) {
+        throw new DigitalOceanError(`Garbage collection ${uuid} not found`, { status: 404 });
+    }
+    return match;
 }

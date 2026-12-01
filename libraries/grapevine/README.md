@@ -306,6 +306,10 @@ yarn workspace @citrusworx/grapevine build
 yarn workspace @citrusworx/grapevine test
 yarn workspace @citrusworx/grapevine test:live             # opt-in; full stack smoke, real resources
 yarn workspace @citrusworx/grapevine test:live:providers   # opt-in; volume/Functions/registry paths
+yarn workspace @citrusworx/grapevine test:live:spaces      # opt-in; Spaces/CDN paths
+yarn workspace @citrusworx/grapevine test:live:doks        # opt-in; DOKS create/upgrade/node replace
+yarn workspace @citrusworx/grapevine test:live:images      # opt-in; custom image import via YAML
+yarn workspace @citrusworx/grapevine test:live:registry-gc # opt-in; registry garbage collection
 ```
 
 `test:live` is excluded from `test` and requires `GRAPEVINE_LIVE=1`, a sandbox token, and `GRAPEVINE_LIVE_DOMAIN`. `test:live:providers` covers volume actions, Functions namespaces/keys, and an opt-in registry create/delete. See [docs/grapevine/grapevine-live-smoke.md](../../docs/grapevine/grapevine-live-smoke.md). The normal suite also includes a fixture-replayed contract harness under `src/contract/` that fails on unrecorded requests.

@@ -50,4 +50,8 @@ export declare function runRegistryGarbageCollection(registryName: string, type?
 /** GET the currently active garbage collection; null when none is running. */
 export declare function getActiveRegistryGarbageCollection(registryName: string): Promise<RegistryGarbageCollection | null>;
 export declare function listRegistryGarbageCollections(registryName: string): Promise<RegistryGarbageCollection[]>;
+/**
+ * Read one garbage collection from the history list. The single-GC path is a
+ * `PUT` cancel operation, not a GET.
+ */
 export declare function getRegistryGarbageCollection(registryName: string, uuid: string): Promise<RegistryGarbageCollection>;

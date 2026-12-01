@@ -25,7 +25,44 @@ Modules:
 - Functions namespace plus an access key (create/list/update/delete). Functions defaults to `nyc1`; override with `GRAPEVINE_LIVE_FUNCTIONS_REGION`.
 - Container registry create/list/delete when `GRAPEVINE_LIVE_REGISTRY=1`.
 
-Set `GRAPEVINE_LIVE_VOLUME=0` to skip the volume module. Spaces/CDN (needs Spaces keys), DOKS (cost/time), and custom image import are not in this harness.
+Set `GRAPEVINE_LIVE_VOLUME=0` to skip the volume module. Spaces/CDN, DOKS, image import, and registry GC have their own harnesses below.
+
+## Spaces/CDN live (opt-in)
+
+```bash
+GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_SPACES=1 \
+DO_SPACES_ACCESS_KEY_ID=... DO_SPACES_SECRET_ACCESS_KEY=... \
+yarn workspace @citrusworx/grapevine test:live:spaces
+```
+
+Creates a `public-read` bucket, exercises ACL/read/update, object put, presigned GET, copy, bulk delete, directory sync with pruning, and a CDN endpoint with edge wait and purge. Deletes the CDN, empties the bucket, and deletes it.
+
+## DOKS live (opt-in, paid)
+
+```bash
+GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_DOKS=1 \
+yarn workspace @citrusworx/grapevine test:live:doks
+```
+
+Creates a one-node cluster, waits for `running`, downloads kubeconfig, upgrades `1.36.6-do.0` → `1.37.2-do.0`, enables node-pool autoscaling, replaces a node, and deletes the cluster. Override with `GRAPEVINE_LIVE_DOKS_VERSION`, `GRAPEVINE_LIVE_DOKS_TARGET`, and `GRAPEVINE_LIVE_DOKS_SIZE`. This is the most expensive and slowest harness.
+
+## Custom image live (opt-in)
+
+```bash
+GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_IMAGES=1 \
+yarn workspace @citrusworx/grapevine test:live:images
+```
+
+Imports the Ubuntu minimal cloud image through `resources.images`, asserts it reaches `available`, runs `grape diff` against it, then destroys the config and checks the image is gone. Override the source with `GRAPEVINE_LIVE_IMAGE_URL`.
+
+## Registry GC live (opt-in)
+
+```bash
+GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_REGISTRY_GC=1 \
+yarn workspace @citrusworx/grapevine test:live:registry-gc
+```
+
+Uses the free Starter tier, runs a garbage collection to a terminal state, and deletes the registry. Garbage collection can take up to 15 minutes while write JWTs expire.
 
 ## What it creates
 
@@ -80,6 +117,11 @@ GRAPEVINE_LIVE_KEEP=1
 
 ```bash
 yarn workspace @citrusworx/grapevine test:live
+yarn workspace @citrusworx/grapevine test:live:providers
+yarn workspace @citrusworx/grapevine test:live:spaces
+yarn workspace @citrusworx/grapevine test:live:doks
+yarn workspace @citrusworx/grapevine test:live:images
+yarn workspace @citrusworx/grapevine test:live:registry-gc
 ```
 
 Normal checks stay offline:
@@ -91,8 +133,8 @@ yarn workspace @citrusworx/grapevine build
 
 ## What it does not cover
 
-- Managed databases, App Platform, load balancers, alert policies, Spaces, CDN, or certificates.
+- The `test:live` smoke itself does not cover managed databases, App Platform, load balancers, or alert policies. The newer provider harnesses cover volume actions, Functions namespace/keys, Spaces/CDN, DOKS, image import, and registry GC.
+- Functions triggers/actions: the API rejects a trigger whose function is not deployed (`function not found`), and actions/packages are deployed with `doctl`/faas rather than REST.
 - SSH login to the droplet or cloud-init execution.
-- Live verification of day-two volume and DOKS helpers (they are covered by mocked provider tests only).
 - Multi-value DNS records; apply intentionally manages one value per type+name.
-- Drift detection or state.
+- State-backed drift or reconcile.

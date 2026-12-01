@@ -107,12 +107,17 @@ describe("digitalocean registry", () => {
         );
         await expect(getActiveRegistryGarbageCollection("example")).resolves.toBeNull();
 
-        mockedRequest.mockResolvedValueOnce({ garbage_collection: gc });
+        mockedList.mockResolvedValueOnce([gc]);
         await expect(getRegistryGarbageCollection("example", "gc-1")).resolves.toEqual(gc);
-        expect(mockedRequest).toHaveBeenLastCalledWith({
-            method: "GET",
-            url: "/registries/example/garbage-collection/gc-1"
-        });
+        expect(mockedList).toHaveBeenCalledWith(
+            "/registries/example/garbage-collections",
+            "garbage_collections"
+        );
+
+        mockedList.mockResolvedValueOnce([]);
+        await expect(getRegistryGarbageCollection("example", "missing")).rejects.toThrow(
+            /Garbage collection missing not found/
+        );
 
         mockedList.mockResolvedValueOnce([gc]);
         await expect(listRegistryGarbageCollections("example")).resolves.toEqual([gc]);
