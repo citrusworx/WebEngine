@@ -1,0 +1,30 @@
+# Social network DNS (phase 2).
+#
+# Apply this after grape.config.yaml creates the reserved IP.
+#
+#   1. Apply phase 1 and note reserved_ips[0].ip in the apply result.
+#   2. Replace REPLACE_WITH_RESERVED_IP below with that address.
+#   3. Replace example.com with the zone that hosts social.example.com.
+#   4. grape validate -c ./grape.dns.yaml
+#      grape audit -c ./grape.dns.yaml --strict
+#      grape plan -c ./grape.dns.yaml
+#      grape apply -c ./grape.dns.yaml
+#
+# This file only creates/adopts the domain and the two records. It does not
+# re-apply the database, droplet, firewall, or Spaces resources.
+version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc3
+resources:
+  domains:
+    - name: example.com
+      records:
+        - type: A
+          name: social
+          data: REPLACE_WITH_RESERVED_IP
+        - type: CNAME
+          name: www.social
+          data: social.example.com.

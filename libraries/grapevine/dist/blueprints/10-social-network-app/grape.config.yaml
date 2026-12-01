@@ -1,33 +1,40 @@
-# Social network app-shape deployment starter.
+# Social network app-shape pack (phase 1: infrastructure + app host).
 #
-# Infrastructure for the Social Network reference app: a larger secure web
-# host, a private managed Postgres cluster, and a private Spaces bucket for
-# media. The `stack` block is a Traefik + whoami placeholder so the host
-# serves HTTPS immediately; replace the `app` service with the real WebEngine
-# image when that project ships.
+# This pack provisions one secure web host, a private managed Postgres
+# cluster, and a private Spaces bucket. It wires the database and Spaces
+# settings into the stack environment:
 #
-# This file does not build or upload an app. It also does not create DNS
-# records: apply creates/assigns the reserved IP, then point your domain at
-# the reported address.
+#   - PG_HOST / PG_PORT / PG_USER / PG_DB are written by apply from the
+#     managed database connection; PG_PASS is withheld.
+#   - PG_PASS, S3_ACCESS_KEY, and S3_SECRET_KEY come from the operator-
+#     provisioned secrets file on the droplet.
+#
+# The stack ships with a traefik/whoami placeholder so the host can serve
+# HTTPS immediately. Replace APP_IMAGE and APP_PORT in stack.env.keys with the
+# real WebEngine app image and port when that project ships.
+#
+# DNS is phase 2: apply this file, copy the reserved IP from the apply result
+# into grape.dns.yaml, then apply that file.
 #
 # Replace before apply:
-#   203.0.113.10/32       your admin IPv4/CIDR for SSH (never 0.0.0.0/0)
-#   social.example.com    the public hostname for the placeholder app
-#   ops@example.com       the ACME and alert contact email
-#   social-media          a DNS-style Space name unique in your account
+#   203.0.113.10/32   your admin IPv4/CIDR for SSH (never 0.0.0.0/0)
+#   social.example.com  the public hostname for the app
+#   ops@example.com   the ACME and alert contact email
+#   social-media    a DNS-style Space name unique in your account
 #
 # Required env:
 #   DO_TOKEN
 #   DO_SPACES_ACCESS_KEY_ID
 #   DO_SPACES_SECRET_ACCESS_KEY   # Spaces key with All (Buckets and Objects)
 #
-#   grape validate -c ./10-social-network-app.yaml
-#   grape audit -c ./10-social-network-app.yaml --strict
-#   grape plan -c ./10-social-network-app.yaml
-#   grape apply -c ./10-social-network-app.yaml
+#   grape validate -c ./grape.config.yaml
+#   grape audit -c ./grape.config.yaml --strict
+#   grape plan -c ./grape.config.yaml
+#   grape apply -c ./grape.config.yaml
+#   grape apply -c ./grape.dns.yaml   # after replacing REPLACE_WITH_RESERVED_IP
 #
-# Databases and alert policies are create-only: a second apply refuses a
-# duplicate identity instead of adopting it.
+# Managed databases and alert policies are create-only: a second apply refuses
+# a duplicate identity instead of adopting it.
 version: "0.1"
 provider: digitalocean
 credentials:
@@ -36,6 +43,7 @@ credentials:
 region: nyc3
 security:
   tls: app-managed
+  secrets: external
 
 resources:
   tags:
@@ -60,6 +68,12 @@ resources:
       trusted_sources:
         - type: tag
           value: social-network
+      connection_env:
+        host: PG_HOST
+        port: PG_PORT
+        user: PG_USER
+        password: PG_PASS
+        database: PG_DB
   droplets:
     - name: social-web-01
       size: s-2vcpu-4gb
@@ -71,7 +85,7 @@ resources:
   reserved_ips:
     - assign_to: social-web-01
   firewalls:
-    - name: social-web
+    - name: social-network-web
       droplets: [social-web-01]
       inbound:
         - protocol: tcp
@@ -136,13 +150,25 @@ stack:
             - traefik-letsencrypt:/letsencrypt
           restart: unless-stopped
         app:
-          image: ${APP_IMAGE:-traefik/whoami:v1.11}
+          image: ${APP_IMAGE}
+          environment:
+            PORT: ${APP_PORT}
+            PG_HOST: ${PG_HOST}
+            PG_PORT: ${PG_PORT}
+            PG_USER: ${PG_USER}
+            PG_PASS: ${PG_PASS}
+            PG_DB: ${PG_DB}
+            S3_ENDPOINT: ${S3_ENDPOINT}
+            S3_REGION: ${S3_REGION}
+            S3_BUCKET: ${S3_BUCKET}
+            S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+            S3_SECRET_KEY: ${S3_SECRET_KEY}
           labels:
             - traefik.enable=true
             - traefik.http.routers.app.rule=Host(`${DOMAIN}`)
             - traefik.http.routers.app.entrypoints=websecure
             - traefik.http.routers.app.tls.certresolver=le
-            - traefik.http.services.app.loadbalancer.server.port=80
+            - traefik.http.services.app.loadbalancer.server.port=${APP_PORT}
           restart: unless-stopped
       volumes:
         traefik-letsencrypt:
@@ -150,5 +176,13 @@ stack:
     keys:
       DOMAIN: social.example.com
       ACME_EMAIL: ops@example.com
+      APP_IMAGE: "traefik/whoami:v1.11"
+      APP_PORT: "80"
+      S3_ENDPOINT: https://nyc3.digitaloceanspaces.com
+      S3_REGION: nyc3
+      S3_BUCKET: social-media
+  secrets:
+    script: ./scripts/fetch-secrets.sh
+    env_file: .env
   health:
     command: "docker compose ps --quiet | grep -q ."

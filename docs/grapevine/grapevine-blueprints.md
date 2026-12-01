@@ -31,9 +31,9 @@ There is no marketplace, no `grape blueprint pull`, and no GUI picker.
 | `05-static-site-spaces.yaml` | Space + certificate + CDN for a static site | Space + CDN | Placeholders; provider helpers can upload, but this blueprint does not sync `dist/` |
 | `06-citrode-secure-host.yaml` | VPC, SSH key, volume, droplet, reserved IP, backups, SSH-only firewall | Droplet + volume + backups | `grape audit --strict` passes |
 | `07-citrode-secure-web.yaml` | VPC, SSH key, volume, droplet, reserved IP, DNS, Traefik/Let's Encrypt stack | Droplet + volume + backups | `security.tls: app-managed`; replace placeholders |
-| `08-webstore-app.yaml` | Secure droplet, managed Postgres, private Spaces bucket, reserved IP, firewall, alerts, Traefik placeholder | Droplet (`s-2vcpu-2gb`) + DB + Space | App-shape starter; no DNS; swap the placeholder app image |
-| `09-blog-app.yaml` | Secure droplet, managed Postgres, private Spaces bucket, reserved IP, firewall, alerts, Traefik placeholder | Droplet (`s-1vcpu-2gb`) + DB + Space | App-shape starter; no DNS; swap the placeholder app image |
-| `10-social-network-app.yaml` | Secure droplet, managed Postgres, private Spaces bucket, reserved IP, firewall, alerts, Traefik placeholder | Droplet (`s-2vcpu-4gb`) + DB + Space | App-shape starter; no DNS; swap the placeholder app image |
+| `08-webstore-app/` | Secure droplet, managed Postgres, private Space, reserved IP, firewall, alerts, DB-wired Traefik stack, phase-2 DNS | Droplet (`s-2vcpu-2gb`) + DB + Space | App-shape pack; `connection_env` + external secrets; swap `APP_IMAGE` |
+| `09-blog-app/` | Secure droplet, managed Postgres, private Space, reserved IP, firewall, alerts, DB-wired Traefik stack, phase-2 DNS | Droplet (`s-1vcpu-2gb`) + DB + Space | App-shape pack; `connection_env` + external secrets; swap `APP_IMAGE` |
+| `10-social-network-app/` | Secure droplet, managed Postgres, private Space, reserved IP, firewall, alerts, DB-wired Traefik stack, phase-2 DNS | Droplet (`s-2vcpu-4gb`) + DB + Space | App-shape pack; `connection_env` + external secrets; swap `APP_IMAGE` |
 | `kiwipress-compose/` | Droplet + Compose (Traefik, MinIO, WP, MariaDB, Postgres) | Droplet (`s-2vcpu-4gb`) | `stack:` + assets; `security.secrets: external`; `security.tls: app-managed` |
 | `kiwipress-managed/` | Managed MySQL + Postgres + droplet app layer | Droplet + 2 DBs | `resources.databases`; `security.secrets: external`; `security.tls: app-managed` |
 
@@ -46,15 +46,21 @@ grape apply -c ./01-vpc-and-tag.yaml
 
 `validate` checks the Grapevine schema only. `audit --strict` checks security-relevant config offline. `apply` calls DigitalOcean in dependency order (for these files: tags → SSH keys → VPCs → volumes → databases → droplets → reserved IPs → firewalls → alerts → Spaces). `grape init --wizard citrode` generates the `06` shape interactively. Add `--web` to generate the `07` shape; it requires a domain, an existing reserved IP, and an ACME email, and refuses to write unless the generated config passes the strict audit.
 
+The `08`–`10` packs split into two phases. `grape.config.yaml` creates the database, droplet, firewall, and Space, writes the non-secret `PG_*` connection fields into the droplet `.env`, and runs `scripts/fetch-secrets.sh` for `PG_PASS`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY`. `grape.dns.yaml` is applied second, after replacing `REPLACE_WITH_RESERVED_IP` with the reserved IP from the phase-1 apply. The stack ships with `traefik/whoami`; replace `APP_IMAGE` and `APP_PORT` in `stack.env.keys` with the real app image and port.
+
 The folder README is the operator source for placeholders. Summary:
 
 | Placeholder | Used in | Replace with | When |
 |---|---|---|---|
 | `REPLACE_DROPLET_ID` | `03` | Numeric DigitalOcean droplet id | **Before validate** (schema is `number[]`) |
 | `REPLACE_WITH_YOUR_IP` | `03`, `04` | Your public IPv4 for SSH `/32` | Before apply (`04` can still validate) |
-| `203.0.113.10/32` | `06`, `07` | Your admin IPv4 `/32` or CIDR | Before apply; never `0.0.0.0/0` for SSH |
-| `REPLACE_WITH_RESERVED_IP` | `07` | Existing reserved IP assigned to the droplet | Before apply; used by DNS A |
+| `203.0.113.10/32` | `06`, `07`, `08`–`10` | Your admin IPv4 `/32` or CIDR | Before apply; never `0.0.0.0/0` for SSH |
+| `REPLACE_WITH_RESERVED_IP` | `07`, `08`–`10` phase-2 DNS | Existing reserved IP assigned to the droplet | Before the DNS apply; copy from phase 1 |
 | `app.example.com`, `ops@example.com` | `07` | Your hostname and ACME contact email | Before apply |
+| `shop.example.com`, `blog.example.com`, `social.example.com` | `08`–`10` | Your public app hostname | Before apply |
+| `webstore-media`, `blog-media`, `social-media` | `08`–`10` | DNS-style Space names unique in your account | Before apply |
+| `example.com` | `08`–`10` `grape.dns.yaml` | The DNS zone that hosts your app hostname | Before the DNS apply |
+| `REPLACE_ME` | KiwiPress and `08`–`10` `stack/secrets.env.example` | Local secrets | Never commit real values |
 
 Do not commit real IPs, droplet ids, or VPC UUIDs.
 
@@ -158,7 +164,7 @@ Both create an account SSH key with `generate: true`. Grapevine uploads the publ
 
 ## Authoring a new blueprint
 
-1. Start from `01`, `04`, an app-shape starter (`08`–`10`), or a KiwiPress pack directory.
+1. Start from `01`, `04`, an app-shape pack (`08`–`10`), or a KiwiPress pack directory.
 2. Keep `provider: digitalocean` and `credentials.source: env`.
 3. Put everything you need in **one** file if names must resolve (`vpc:`, `droplets:`).
 4. `grape validate -c` until counts look right (remember shortcuts fold in).

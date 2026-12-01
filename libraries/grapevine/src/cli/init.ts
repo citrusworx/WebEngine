@@ -64,24 +64,24 @@ const CATALOG: Array<Omit<BlueprintInfo, "file"> & { file: string }> = [
     },
     {
         id: "08-webstore-app",
-        file: "08-webstore-app.yaml",
-        summary: "WebStore app host: secure droplet, managed Postgres, private Spaces bucket, Traefik placeholder",
+        file: "08-webstore-app",
+        summary: "WebStore app pack: secure droplet, managed Postgres, private Spaces bucket, DB-wired stack + DNS phase",
         aliases: ["08", "webstore", "webstore-app"],
-        kind: "file"
+        kind: "pack"
     },
     {
         id: "09-blog-app",
-        file: "09-blog-app.yaml",
-        summary: "Blog app host: secure droplet, managed Postgres, private Spaces bucket, Traefik placeholder",
+        file: "09-blog-app",
+        summary: "Blog app pack: secure droplet, managed Postgres, private Spaces bucket, DB-wired stack + DNS phase",
         aliases: ["09", "blog", "blog-app"],
-        kind: "file"
+        kind: "pack"
     },
     {
         id: "10-social-network-app",
-        file: "10-social-network-app.yaml",
-        summary: "Social network app host: larger droplet, managed Postgres, private Spaces bucket, Traefik placeholder",
+        file: "10-social-network-app",
+        summary: "Social network app pack: larger droplet, managed Postgres, private Spaces bucket, DB-wired stack + DNS phase",
         aliases: ["10", "social", "social-network", "social-network-app"],
-        kind: "file"
+        kind: "pack"
     },
     {
         id: "kiwipress-compose",
