@@ -1,0 +1,21 @@
+order:
+  read:
+    byId:
+      type: SELECT
+      table: orders
+      fields: '*'
+      where: id = $1
+
+    byCustomer:
+      type: SELECT
+      table: orders
+      fields: '*'
+      where: customer_id = $1
+      orderBy: id ASC
+
+  create:
+    newOrder:
+      type: INSERT
+      table: orders
+      fields: [id, customer_id, status, total_cents]
+      returning: [id, customer_id, status, total_cents]

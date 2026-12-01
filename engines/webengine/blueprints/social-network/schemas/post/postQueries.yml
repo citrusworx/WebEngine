@@ -1,0 +1,21 @@
+post:
+  read:
+    byAuthor:
+      type: SELECT
+      table: posts
+      fields: '*'
+      where: author_id = $1
+      orderBy: created_at DESC
+
+    byId:
+      type: SELECT
+      table: posts
+      fields: '*'
+      where: id = $1
+
+  create:
+    newPost:
+      type: INSERT
+      table: posts
+      fields: [id, author_id, body, created_at]
+      returning: [id, author_id, body, created_at]

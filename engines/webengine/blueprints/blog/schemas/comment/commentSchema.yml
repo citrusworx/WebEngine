@@ -1,0 +1,7 @@
+Comment:
+  table: comments
+  fields:
+    id: string PRIMARY KEY
+    post_id: string NOT NULL
+    author_id: string NOT NULL
+    body: string NOT NULL

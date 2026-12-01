@@ -1,0 +1,17 @@
+{
+  "name": "social-network",
+  "version": "0.1.0",
+  "description": "Social network blueprint: posts, follows, and a Seltzer API",
+  "modules": [
+    "core",
+    "web",
+    "nectarine"
+  ],
+  "adapters": {
+    "storage": "s3"
+  },
+  "services": [
+    "web",
+    "api"
+  ]
+}

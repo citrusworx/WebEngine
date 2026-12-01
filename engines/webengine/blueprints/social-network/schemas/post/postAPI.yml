@@ -1,0 +1,25 @@
+post:
+  read:
+    byAuthor:
+      api:
+        method: GET
+        endpoint: /api/posts/author/:authorId
+        query: byAuthor
+
+    byId:
+      api:
+        method: GET
+        endpoint: /api/posts/:id
+        query: byId
+
+  create:
+    newPost:
+      api:
+        method: POST
+        endpoint: /api/posts
+        query: newPost
+        body:
+          id: string.required
+          author_id: string.required
+          body: string.required
+          created_at: string.required

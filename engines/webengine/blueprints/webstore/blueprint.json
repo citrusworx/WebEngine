@@ -1,0 +1,18 @@
+{
+  "name": "webstore",
+  "version": "0.1.0",
+  "description": "WebStore blueprint: catalog, orders, and a Seltzer API",
+  "modules": [
+    "core",
+    "web",
+    "nectarine"
+  ],
+  "adapters": {
+    "commerce": "native",
+    "storage": "s3"
+  },
+  "services": [
+    "web",
+    "api"
+  ]
+}

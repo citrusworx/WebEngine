@@ -1,0 +1,15 @@
+follow:
+  read:
+    byFollowee:
+      type: SELECT
+      table: follows
+      fields: '*'
+      where: followee_id = $1
+      orderBy: id ASC
+
+  create:
+    newFollow:
+      type: INSERT
+      table: follows
+      fields: [id, follower_id, followee_id]
+      returning: [id, follower_id, followee_id]

@@ -1,0 +1,18 @@
+follow:
+  read:
+    byFollowee:
+      api:
+        method: GET
+        endpoint: /api/users/:followeeId/followers
+        query: byFollowee
+
+  create:
+    newFollow:
+      api:
+        method: POST
+        endpoint: /api/follows
+        query: newFollow
+        body:
+          id: string.required
+          follower_id: string.required
+          followee_id: string.required

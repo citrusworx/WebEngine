@@ -1,0 +1,18 @@
+comment:
+  read:
+    byPost:
+      api:
+        method: GET
+        endpoint: /api/posts/:postId/comments
+        query: byPost
+
+  create:
+    newComment:
+      api:
+        method: POST
+        endpoint: /api/posts/:postId/comments
+        query: newComment
+        body:
+          id: string.required
+          author_id: string.required
+          body: string.required

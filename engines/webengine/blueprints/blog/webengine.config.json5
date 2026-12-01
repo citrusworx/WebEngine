@@ -1,0 +1,15 @@
+{
+  name: "blog-blueprint",
+  description: "Blog reference project",
+  version: "0.1.0",
+  network: {
+    host: "127.0.0.1",
+    port: 9202,
+    dns: {
+      enabled: false,
+    },
+  },
+  development: {},
+  staging: {},
+  deployment: {},
+}

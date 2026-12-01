@@ -1,0 +1,7 @@
+Order:
+  table: orders
+  fields:
+    id: string PRIMARY KEY
+    customer_id: string NOT NULL
+    status: string NOT NULL
+    total_cents: integer NOT NULL

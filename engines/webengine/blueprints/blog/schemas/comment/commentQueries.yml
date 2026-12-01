@@ -1,0 +1,15 @@
+comment:
+  read:
+    byPost:
+      type: SELECT
+      table: comments
+      fields: '*'
+      where: post_id = $1
+      orderBy: id ASC
+
+  create:
+    newComment:
+      type: INSERT
+      table: comments
+      fields: [id, post_id, author_id, body]
+      returning: [id, post_id, author_id, body]

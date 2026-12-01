@@ -1,0 +1,6 @@
+Follow:
+  table: follows
+  fields:
+    id: string PRIMARY KEY
+    follower_id: string NOT NULL
+    followee_id: string NOT NULL

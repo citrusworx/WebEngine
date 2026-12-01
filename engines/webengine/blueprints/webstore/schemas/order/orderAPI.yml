@@ -1,0 +1,25 @@
+order:
+  read:
+    byId:
+      api:
+        method: GET
+        endpoint: /api/orders/:id
+        query: byId
+
+    byCustomer:
+      api:
+        method: GET
+        endpoint: /api/orders/customer/:customerId
+        query: byCustomer
+
+  create:
+    newOrder:
+      api:
+        method: POST
+        endpoint: /api/orders
+        query: newOrder
+        body:
+          id: string.required
+          customer_id: string.required
+          status: string.required
+          total_cents: string.required

@@ -1,0 +1,25 @@
+product:
+  read:
+    allProducts:
+      api:
+        method: GET
+        endpoint: /api/products
+        query: allProducts
+
+    byId:
+      api:
+        method: GET
+        endpoint: /api/products/:id
+        query: byId
+
+  create:
+    newProduct:
+      api:
+        method: POST
+        endpoint: /api/products
+        query: newProduct
+        body:
+          id: string.required
+          name: string.required
+          price_cents: string.required
+          inventory: string

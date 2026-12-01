@@ -12,6 +12,7 @@
     },
     "files": [
         "dist",
+        "blueprints",
         "kiwi.config.toml",
         "webengine.config.json5"
     ],

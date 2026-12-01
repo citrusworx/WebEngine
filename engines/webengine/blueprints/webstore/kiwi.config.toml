@@ -1,0 +1,15 @@
+version = "0.1.0"
+
+[kernel]
+modules = ["core", "web", "nectarine"]
+
+[runtimes.web]
+path = "webengine.config.json5"
+
+[webengine]
+app_name = "webstore-blueprint"
+description = "WebStore reference project"
+host = "127.0.0.1"
+port = 9201
+debug_mode = true
+log_level = "info"

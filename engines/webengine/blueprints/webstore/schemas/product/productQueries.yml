@@ -1,0 +1,20 @@
+product:
+  read:
+    allProducts:
+      type: SELECT
+      table: products
+      fields: '*'
+      orderBy: name ASC
+
+    byId:
+      type: SELECT
+      table: products
+      fields: '*'
+      where: id = $1
+
+  create:
+    newProduct:
+      type: INSERT
+      table: products
+      fields: [id, name, price_cents, inventory]
+      returning: [id, name, price_cents, inventory]

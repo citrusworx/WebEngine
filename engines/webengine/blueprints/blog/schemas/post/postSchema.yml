@@ -1,0 +1,8 @@
+Post:
+  table: posts
+  fields:
+    id: string PRIMARY KEY
+    title: string NOT NULL
+    body: string NOT NULL
+    author_id: string NOT NULL
+    published_at: string
