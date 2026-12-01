@@ -55,7 +55,7 @@ The feature is more of a direction than a hardened part of the runtime.
 | Telemetry | Emerging | Alert policies, uptime checks, and droplet bandwidth/CPU/memory. CPU and memory need the monitoring agent. |
 | Projects / volumes / DOKS clusters | Emerging | List/get/create/delete. YAML apply adopts a unique name (clusters do not reconcile node pools). A droplet `volumes: [name]` resolves same-apply volume ids; day-two volume and DOKS helpers exist outside apply. |
 | Reserved IPs / registry / account | Emerging | Reserved IPs are YAML via `resources.reserved_ips`, identified by explicit `ip` or by the droplet they are assigned to. Registry is list/get/create/delete plus repository and garbage-collection helpers. Account summary omits the token. |
-| Billing | Early | Balance, invoice list/preview, invoice PDF/CSV/summary, and billing history. Payment methods are not in the public API. A missing billing scope is `billing.error`, not a failed inventory. |
+| Billing | Early | Balance, invoice list/preview, invoice PDF/CSV/summary, and billing history. Payment methods are not in the public API. A 403 is reported with a team-role/organization hint. A missing billing scope is `billing.error`, not a failed inventory. |
 | Images / Insight security | Early | YAML `resources.images` imports or adopts a custom image and waits for `available`; a droplet `image:` name resolves to it. Insight scans stay provider/CLI helpers with `waitForSecurityScan`. |
 | `generate: true` SSH | Emerging | Writes OpenSSH private key to `.grape/ssh/<name>` (or `private_key_path`); apply reports the path. |
 | Docs as product surface | Emerging to Stable | Tutorial, topics, patterns, anti-patterns now exist next to the API. |

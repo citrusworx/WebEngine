@@ -1,4 +1,10 @@
-import { DO_API_BASE, doRequest, doRequestBuffer, doRequestText } from "../client.js";
+import {
+    DigitalOceanError,
+    DO_API_BASE,
+    doRequest,
+    doRequestBuffer,
+    doRequestText
+} from "../client.js";
 
 /** GET /customers/my/balance. Amounts are decimal strings from DigitalOcean. */
 export interface CustomerBalance {
@@ -45,15 +51,56 @@ export interface BillingHistoryEntry {
     type?: string;
 }
 
+type BillingRequestConfig = Parameters<typeof doRequest>[0];
+
+const BILLING_403_HINT =
+    "Billing access denied. A Full Access token is still limited by the token creator's team role; use an Owner/Biller token. If the team belongs to an organization, organization billing may require an owner/biller token for that organization.";
+
+function rethrowBilling(error: unknown): never {
+    if (error instanceof DigitalOceanError && error.status === 403) {
+        throw new DigitalOceanError(BILLING_403_HINT, {
+            status: 403,
+            id: error.id,
+            requestId: error.requestId,
+            details: error.details
+        });
+    }
+    throw error;
+}
+
+async function billingRequest<T>(config: BillingRequestConfig): Promise<T> {
+    try {
+        return await doRequest<T>(config);
+    } catch (error) {
+        return rethrowBilling(error);
+    }
+}
+
+async function billingBuffer(config: BillingRequestConfig): Promise<Buffer> {
+    try {
+        return await doRequestBuffer(config);
+    } catch (error) {
+        return rethrowBilling(error);
+    }
+}
+
+async function billingText(config: BillingRequestConfig): Promise<string> {
+    try {
+        return await doRequestText(config);
+    } catch (error) {
+        return rethrowBilling(error);
+    }
+}
+
 export async function getCustomerBalance(): Promise<CustomerBalance> {
-    return doRequest<CustomerBalance>({
+    return billingRequest<CustomerBalance>({
         method: "GET",
         url: "/customers/my/balance"
     });
 }
 
 export async function listInvoices(): Promise<InvoiceList> {
-    const response = await doRequest<{
+    const response = await billingRequest<{
         invoices?: Invoice[];
         invoice_preview?: InvoicePreview;
         links?: { pages?: { next?: string } };
@@ -68,7 +115,7 @@ export async function listInvoices(): Promise<InvoiceList> {
     const seen = new Set<string>();
     while (next && !seen.has(next)) {
         seen.add(next);
-        const page = await doRequest<{
+        const page = await billingRequest<{
             invoices?: Invoice[];
             links?: { pages?: { next?: string } };
         }>({
@@ -93,7 +140,7 @@ export async function listInvoiceRows(): Promise<Invoice[]> {
 
 /** GET the invoice PDF as bytes. */
 export async function getInvoicePdf(invoiceUuid: string): Promise<Buffer> {
-    return doRequestBuffer({
+    return billingBuffer({
         method: "GET",
         url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/pdf`,
         headers: { Accept: "application/pdf" }
@@ -102,7 +149,7 @@ export async function getInvoicePdf(invoiceUuid: string): Promise<Buffer> {
 
 /** GET the invoice line-item CSV as text. */
 export async function getInvoiceCsv(invoiceUuid: string): Promise<string> {
-    return doRequestText({
+    return billingText({
         method: "GET",
         url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/csv`,
         headers: { Accept: "text/csv" }
@@ -110,7 +157,7 @@ export async function getInvoiceCsv(invoiceUuid: string): Promise<string> {
 }
 
 export async function getInvoiceSummary(invoiceUuid: string): Promise<InvoiceSummary> {
-    return doRequest<InvoiceSummary>({
+    return billingRequest<InvoiceSummary>({
         method: "GET",
         url: `/customers/my/invoices/${encodeURIComponent(invoiceUuid)}/summary`
     });
@@ -127,7 +174,7 @@ export async function listBillingHistory(): Promise<BillingHistoryEntry[]> {
         const response: {
             billing_history?: BillingHistoryEntry[];
             links?: { pages?: { next?: string } };
-        } = await doRequest<{
+        } = await billingRequest<{
             billing_history?: BillingHistoryEntry[];
             links?: { pages?: { next?: string } };
         }>({

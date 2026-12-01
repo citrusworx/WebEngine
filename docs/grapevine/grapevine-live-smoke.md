@@ -71,7 +71,7 @@ GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_BILLING=1 \
 yarn workspace @citrusworx/grapevine test:live:billing
 ```
 
-Reads invoices, billing history, and the first invoice summary/CSV/PDF. Requires a token with `billing:read`; the harness skips with a warning when the token lacks that scope.
+Reads invoices, billing history, and the first invoice summary/CSV/PDF. Requires `billing:read`. A Full Access token is still capped by the creator's team role; a 403 means the role/organization lacks billing access, not that the scope is missing. GrapeVine’s billing errors now state that hint.
 
 ## App Platform live (opt-in)
 

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { doRequest, doRequestBuffer, doRequestText } from "../client.js";
+import { DigitalOceanError, doRequest, doRequestBuffer, doRequestText } from "../client.js";
 import {
+    getCustomerBalance,
     getInvoiceCsv,
     getInvoicePdf,
     getInvoiceSummary,
@@ -58,6 +59,14 @@ describe("digitalocean billing extras", () => {
             method: "GET",
             url: "/customers/my/invoices/inv-1/summary"
         });
+    });
+
+    it("explains a 403 as a team-role/organization billing restriction", async () => {
+        mockedRequest.mockRejectedValueOnce(
+            new DigitalOceanError("Forbidden", { status: 403, id: "forbidden", requestId: "req-1" })
+        );
+
+        await expect(getCustomerBalance()).rejects.toThrow(/Owner\/Biller/);
     });
 
     it("lists billing history across pages", async () => {
