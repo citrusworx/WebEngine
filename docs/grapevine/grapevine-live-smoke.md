@@ -73,6 +73,28 @@ yarn workspace @citrusworx/grapevine test:live:billing
 
 Reads invoices, billing history, and the first invoice summary/CSV/PDF. Requires a token with `billing:read`; the harness skips with a warning when the token lacks that scope.
 
+## App Platform live (opt-in)
+
+```bash
+GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_APPS=1 \
+yarn workspace @citrusworx/grapevine test:live:apps
+```
+
+Creates a small nginx app from Docker Hub, asserts a second apply refuses the duplicate app name before creating, and deletes the app.
+
+## Functions triggers live (manual)
+
+The provider client can create/list/get/update/delete scheduled triggers once a function is deployed. Deploy one with:
+
+```bash
+doctl serverless install
+doctl serverless namespaces create --label <label> --region nyc1
+doctl serverless init <project>
+doctl serverless deploy <project>
+```
+
+Then create a trigger with `function: "sample/hello"` (or your package/function). Trigger creation fails with `function not found` when the function is not deployed. Function actions/packages themselves have no public REST API; `doctl`/faas is the deployment path.
+
 ## What it creates
 
 One uniquely named stack in a sandbox region:
