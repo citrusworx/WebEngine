@@ -35,7 +35,8 @@
         "test:live:spaces": "vitest run --config vitest.live.spaces.config.ts",
         "test:live:doks": "vitest run --config vitest.live.doks.config.ts",
         "test:live:images": "vitest run --config vitest.live.images.config.ts",
-        "test:live:registry-gc": "vitest run --config vitest.live.registry-gc.config.ts"
+        "test:live:registry-gc": "vitest run --config vitest.live.registry-gc.config.ts",
+        "test:live:billing": "vitest run --config vitest.live.billing.config.ts"
     },
     "dependencies": {
         "@citrusworx/types": "^0.2.0",

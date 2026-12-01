@@ -64,6 +64,15 @@ yarn workspace @citrusworx/grapevine test:live:registry-gc
 
 Uses the free Starter tier, runs a garbage collection to a terminal state, and deletes the registry. Garbage collection can take up to 15 minutes while write JWTs expire.
 
+## Billing read live (opt-in)
+
+```bash
+GRAPEVINE_LIVE=1 GRAPEVINE_LIVE_BILLING=1 \
+yarn workspace @citrusworx/grapevine test:live:billing
+```
+
+Reads invoices, billing history, and the first invoice summary/CSV/PDF. Requires a token with `billing:read`; the harness skips with a warning when the token lacks that scope.
+
 ## What it creates
 
 One uniquely named stack in a sandbox region:
