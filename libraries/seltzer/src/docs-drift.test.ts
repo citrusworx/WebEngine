@@ -166,4 +166,50 @@ describe("docs drift", () => {
         const drift = declarations.filter((entry) => !entry.endsWith(version));
         expect(drift, "docs still naming an older current version").toEqual([]);
     });
+
+    it("keeps the todo-app example and course pins on the published version", () => {
+        const version = manifest.version ?? "";
+        expect(version, "package.json version").toMatch(/^\d+\.\d+\.\d+$/);
+
+        const example = JSON.parse(
+            read(join(repoRoot, "examples", "todo-app", "package.json")),
+        ) as { dependencies?: Record<string, string> };
+        expect(example.dependencies?.["@citrusworx/seltzer"], "todo-app package.json").toBe(version);
+
+        const lock = JSON.parse(
+            read(join(repoRoot, "examples", "todo-app", "package-lock.json")),
+        ) as {
+            packages?: Record<
+                string,
+                { dependencies?: Record<string, string>; version?: string; resolved?: string }
+            >;
+        };
+        expect(lock.packages?.[""]?.dependencies?.["@citrusworx/seltzer"], "todo-app lock root").toBe(
+            version,
+        );
+        const installed = lock.packages?.["node_modules/@citrusworx/seltzer"];
+        expect(installed?.version, "todo-app lock version").toBe(version);
+        expect(installed?.resolved, "todo-app lock resolved").toContain(`seltzer-${version}.tgz`);
+
+        const pinPatterns = [
+            /@citrusworx\/seltzer@(\d+\.\d+\.\d+)/g,
+            /"@citrusworx\/seltzer":\s*"(\d+\.\d+\.\d+)"/g,
+        ];
+        for (const file of [
+            join(repoRoot, "examples", "todo-app", "README.md"),
+            join(repoRoot, "docs", "webengine", "todo-course", "00-setup.md"),
+            join(repoRoot, "docs", "webengine", "make-a-web-app.md"),
+        ]) {
+            const text = read(file);
+            const pins: string[] = [];
+            for (const pattern of pinPatterns) {
+                pattern.lastIndex = 0;
+                for (const match of text.matchAll(pattern)) {
+                    pins.push(match[1]);
+                }
+            }
+            expect(pins.length, `${file} has Seltzer pins`).toBeGreaterThan(0);
+            expect(pins.filter((pin) => pin !== version), file).toEqual([]);
+        }
+    });
 });

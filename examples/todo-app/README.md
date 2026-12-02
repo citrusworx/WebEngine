@@ -12,7 +12,7 @@ The API is Seltzer + Nectarine on Postgres. The browser is Sig + Juice, built by
 mkdir todo-app
 cd todo-app
 npm init -y
-npm install @citrusworx/grapevine@0.2.2 @citrusworx/juiceui@0.9.2 @citrusworx/nectarine@0.5.0 @citrusworx/seltzer@0.10.1 @citrusworx/sigjs@^1.0.0 @citrusworx/webengine@0.2.1 pg@8.23.0
+npm install @citrusworx/grapevine@0.2.2 @citrusworx/juiceui@0.9.2 @citrusworx/nectarine@0.5.0 @citrusworx/seltzer@0.11.0 @citrusworx/sigjs@^1.0.0 @citrusworx/webengine@0.2.1 pg@8.23.0
 npm install -D @types/node@25.6.0 @types/pg@8.23.1 tsx@4.22.3 typescript@5.9.3 vite@8.0.8
 ```
 

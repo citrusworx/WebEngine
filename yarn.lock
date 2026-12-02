@@ -1788,7 +1788,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@citrusworx/juiceui@npm:^0.9.1, @citrusworx/juiceui@npm:^0.9.7":
+"@citrusworx/juiceui@npm:^0.9.1":
   version: 0.9.7
   resolution: "@citrusworx/juiceui@npm:0.9.7"
   dependencies:
@@ -1797,7 +1797,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@citrusworx/juiceui@workspace:*, @citrusworx/juiceui@workspace:^, @citrusworx/juiceui@workspace:libraries/juice":
+"@citrusworx/juiceui@npm:^1.0.0, @citrusworx/juiceui@workspace:*, @citrusworx/juiceui@workspace:^, @citrusworx/juiceui@workspace:libraries/juice":
   version: 0.0.0-use.local
   resolution: "@citrusworx/juiceui@workspace:libraries/juice"
   dependencies:
@@ -2015,7 +2015,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@citrusworx/sugar@workspace:tooling/sugar"
   dependencies:
-    "@citrusworx/juiceui": "npm:^0.9.7"
+    "@citrusworx/juiceui": "npm:^1.0.0"
     "@citrusworx/sigjs": "npm:^1.0.0"
     json5: "npm:^2.2.3"
     typescript: "npm:^6.0.2"

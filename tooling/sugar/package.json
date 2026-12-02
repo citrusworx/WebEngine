@@ -18,7 +18,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "@citrusworx/juiceui": "^0.9.7",
+        "@citrusworx/juiceui": "^1.0.0",
         "@citrusworx/sigjs": "^1.0.0"
     },
     "devDependencies": {

@@ -14,7 +14,7 @@ this page records Seltzer's own policy and the state of the current cut.
 | Honest status label | met | [Status](./seltzer-status.md), [Roadmap](./seltzer-roadmap.md), and [API](./seltzer-api.md) describe the published 0.11.0 surface. Client, idempotency, and `adapter()` stay **Emerging**; a version bump does not promote them. The 0.12.0 breaking candidate is called out explicitly. |
 | `exports` / README / `dist` agree | met | `package.json` exports `.` → `dist/index.js` / `dist/index.d.ts`; `prepack` runs `yarn build`. `docs-drift.test.ts` guards the README install pin, public names, and every current-version statement in the docs set. Committed `dist/` is rebuilt from `src/`. |
 | Verify script green | met locally | `yarn verify:seltzer` (`typecheck` → `build` → `test` → `pack:check`). `.github/workflows/seltzer-package.yml` runs `yarn install --immutable` + `verify` + `changeset status`; a green master run is still pending. |
-| Changeset + changelog | met | `.changeset/seltzer-remove-handler-config.md`; `libraries/seltzer/CHANGELOG.md` `## Unreleased` with a 0.12.0 migration step. Released changelog entries are never rewritten. |
+| Changeset + changelog | met | `.changeset/seltzer-remove-handler-config.md`; `libraries/seltzer/CHANGELOG.md` `## Unreleased` with a 0.12.0 migration step. Released changelog entries are kept as published; the stray `changeset overdue` placeholder was removed as a one-time cleanup. |
 | Golden-path example | met | [examples/hello-world](../../libraries/seltzer/examples/hello-world/README.md): a fresh consumer installs the published tarball and runs `init().route().listen()`. |
 | Semver policy written | met | Below. |
 
