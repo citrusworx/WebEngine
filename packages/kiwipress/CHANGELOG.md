@@ -1,5 +1,12 @@
 # @citrusworx/kiwipress
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [8bba824]
+  - @citrusworx/seltzer@0.12.0
+
 ## 0.5.0
 
 ### Minor Changes

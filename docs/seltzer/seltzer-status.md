@@ -1,10 +1,10 @@
 # Seltzer Status
 
-Snapshot of `@citrusworx/seltzer` **0.11.0** (published 2026-11-04, npm `latest`). `libraries/seltzer/package.json` is **0.11.0**. 0.10.0 added no-arg `app.handler()` and moved the options stash to `app.adapter(config)`; 0.11.0 adds the builtin `idempotency` stage and `MemoryIdempotencyStore` ([changelog](../../libraries/seltzer/CHANGELOG.md)). A pending `minor` changeset removes the deprecated `handler(config)` alias in 0.12.0, so this tree is the 0.12.0 candidate until `version-packages` runs. Rows marked **Emerging** (client, idempotency, `adapter()`) are not promoted by a version bump. `handleRequest` is still private.
+Snapshot of `@citrusworx/seltzer` **0.12.0** (release candidate; `version-packages` has cut the release, `release-packages` has not run, so npm `latest` is still 0.11.0 published 2026-11-04). `libraries/seltzer/package.json` is **0.12.0**. 0.10.0 added no-arg `app.handler()` and moved the options stash to `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore` ([changelog](../../libraries/seltzer/CHANGELOG.md)). The 0.12.0 cut removes the deprecated `handler(config)` alias. Rows marked **Emerging** (client, idempotency, `adapter()`) are not promoted by a version bump. `handleRequest` is still private.
 
 The goal is the same as Juice’s and Sig.js’s maturity writing: make it easy to answer what is ready today, what is usable but still evolving, and what is still a design-doc future.
 
-**0.9.0 is the HTTP core.** It includes loopback `listen`, server timeouts, default `validate`, `replace`, strict `ResponseData`, and the fetch client. **0.10.0** added no-arg `app.handler()` and `app.adapter(config)`; **0.11.0** adds the builtin `idempotency` stage for POST/PATCH with `Idempotency-Key`. The package declares `engines.node` `>=18` and has no runtime dependencies: the client uses global `fetch` only. Earlier 0.2.0 examples use a different API; do not mix those examples with current handler contracts. The [HTTP course source map](./http-course/source-map.md) records the baseline and capability boundaries used by the lessons.
+**0.9.0 is the HTTP core.** It includes loopback `listen`, server timeouts, default `validate`, `replace`, strict `ResponseData`, and the fetch client. **0.10.0** added no-arg `app.handler()` and `app.adapter(config)`; **0.11.0** added the builtin `idempotency` stage for POST/PATCH with `Idempotency-Key`. The package declares `engines.node` `>=18` and has no runtime dependencies: the client uses global `fetch` only. Earlier 0.2.0 examples use a different API; do not mix those examples with current handler contracts. The [HTTP course source map](./http-course/source-map.md) records the baseline and capability boundaries used by the lessons.
 
 Related: [Roadmap](./seltzer-roadmap.md). [API](./seltzer-api.md). [JSON API tutorial](./seltzer-api-tutorial.md). [Changelog](../../libraries/seltzer/CHANGELOG.md).
 
@@ -139,7 +139,7 @@ yarn workspace @citrusworx/seltzer typecheck
 
 ## Recommended positioning right now
 
-> Seltzer 0.11.0 is a small Node HTTP runtime with object routes, `ResponseData` handlers, a named request pipeline, and a builtin idempotency stage. It parses JSON, matches `/resources/:id`, validates `.required` body fields (presence only, `ctx.valid` left unset), and maps Nectarine `ApiOperation[]` through `generateRoutes`. Richer checks are `replace("validate")` plus `validationError()`; Zod is not a Seltzer dependency. It is not Express, and it is not the 0.2.0 `ctx.json` listener. `listen(port)` binds `127.0.0.1`. No-arg `app.handler()` is the request listener for a host-owned server. `app.adapter(config)` stores options.
+> Seltzer 0.12.0 is a small Node HTTP runtime with object routes, `ResponseData` handlers, a named request pipeline, and a builtin idempotency stage. It parses JSON, matches `/resources/:id`, validates `.required` body fields (presence only, `ctx.valid` left unset), and maps Nectarine `ApiOperation[]` through `generateRoutes`. Richer checks are `replace("validate")` plus `validationError()`; Zod is not a Seltzer dependency. It is not Express, and it is not the 0.2.0 `ctx.json` listener. `listen(port)` binds `127.0.0.1`. No-arg `app.handler()` is the request listener for a host-owned server. `app.adapter(config)` stores options.
 
 Less accurate positioning:
 

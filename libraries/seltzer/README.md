@@ -7,10 +7,10 @@ Requires Node 18+. No runtime dependencies. The outbound client uses global `fet
 ## Install
 
 ```bash
-npm install @citrusworx/seltzer@0.11.0
+npm install @citrusworx/seltzer@0.12.0
 ```
 
-Documented version: `0.11.0`.
+Documented version: `0.12.0`.
 
 ## Names this README checks
 
@@ -139,7 +139,7 @@ A host-owned server owns its timeouts. Seltzer does not change them. Copy the de
 
 `app.adapter(config)` stores `{ adapter, options }` and returns the app. `options` is copied onto `ctx.options`. `adapter` is unused inbound. Last call wins. That call is not a request listener. KiwiPress uses it to stash a base URL. It does not mount HTTP.
 
-`app.handler(config)` was **removed**. It was a deprecated alias of `adapter(config)`, documented for removal in the next minor after 0.10.0; 0.11.0 still shipped it, and it is removed in the following minor. Use `app.adapter(config)` to store `{ adapter, options }`. `app.handler()` takes no arguments and returns the request listener.
+`app.handler(config)` was **removed**. It was a deprecated alias of `adapter(config)`, documented for removal in the next minor after 0.10.0; 0.11.0 still shipped it, and it was removed in 0.12.0. Use `app.adapter(config)` to store `{ adapter, options }`. `app.handler()` takes no arguments and returns the request listener.
 
 `handleRequest` stays private. There is no method that accepts an already-built `http.Server`. Pass the listener into `http.createServer` or `https.createServer` instead.
 

@@ -1,6 +1,6 @@
 {
     "name": "@citrusworx/seltzer",
-    "version": "0.11.0",
+    "version": "0.12.0",
     "description": "Small Node HTTP runtime: object routes, ResponseData handlers, and a named request pipeline",
     "type": "module",
     "engines": {

@@ -1,19 +1,22 @@
 # @citrusworx/seltzer
 
+## 0.12.0
+
+### Minor Changes
+
+- 8bba824: **Breaking:** remove the deprecated `app.handler(config)` alias. `app.handler()` now takes no arguments and returns the Node request listener; passing a config is a type error and no longer stores options on `ctx.options`. Migrate `app.handler({ adapter, options })` to `app.adapter({ adapter, options })`. No-arg `app.handler()` and `app.adapter(config)` are unchanged, and `handleRequest` stays private.
+
+  This is a breaking public-API removal, so it ships as a minor under the 0.x rule. The alias was documented for removal in the next minor after 0.10.0 (0.11.0), but 0.11.0 shipped with it intact; the removal lands in the following minor.
+
+### Migrating
+
+- **Breaking:** `app.handler(config)` was removed. Replace `app.handler({ adapter, options })` with `app.adapter({ adapter, options })`. No-arg `app.handler()` is the Node request listener and is unchanged; `handleRequest` stays private. On the published 0.11.0 tarball the alias still exists as a deprecated overload.
+
 ## 0.11.0
 
 ### Minor Changes
 
 - 3d9489f: Add a builtin `idempotency` pipeline stage for POST and PATCH requests that send `Idempotency-Key`. A matching replay returns the stored response with `Idempotent-Replayed: true`. The same key in flight is 409. A different body is 422. Status 200–499 is cached. 5xx and thrown errors release the key. Disable with `init({ idempotency: false })`, or pass `{ ttlMs, store }` to customize. `IdempotencyStore` is the swap point. The client still does not retry.
-
-## Unreleased
-
-### Minor Changes
-
-- **Breaking:** Remove the deprecated `app.handler(config)` alias. `app.handler()` now takes no arguments and returns the Node request listener; a config argument is no longer accepted, and a config is no longer stored on `ctx.options`. Store `{ adapter, options }` with `app.adapter(config)` instead. No-arg `app.handler()` and `app.adapter(config)` are unchanged, and `handleRequest` stays private. The alias was documented for removal in the next minor after 0.10.0 (0.11.0), but 0.11.0 shipped with the alias intact, so the removal lands in the following minor.
-### Migrating to 0.12.0
-
-- **Breaking:** `app.handler(config)` was removed. Replace `app.handler({ adapter, options })` with `app.adapter({ adapter, options })`. No-arg `app.handler()` is the Node request listener and is unchanged; `handleRequest` stays private. On the published 0.11.0 tarball the alias still exists as a deprecated overload.
 
 ## 0.10.0
 

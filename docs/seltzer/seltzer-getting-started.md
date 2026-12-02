@@ -1,10 +1,10 @@
 # Getting Started With Seltzer
 
-This is the best starting point if you want to use Seltzer the way the library works in **0.11.0**.
+This is the best starting point if you want to use Seltzer the way the library works in **0.12.0**.
 
 After this page, the [JSON API tutorial](./seltzer-api-tutorial.md) is the guided build — health, collection, JSON POST, `/notes/:id`, a generated Nectarine-shaped route, and `client.*` — analogous to [Juice’s page tutorial](../juice/juice-page-tutorial.md).
 
-Build against the API in `libraries/seltzer/src` at 0.11.0, not the 0.2.0 `ctx.json` story.
+Build against the API in `libraries/seltzer/src` at 0.12.0, not the 0.2.0 `ctx.json` story.
 
 ## What Seltzer is
 
@@ -27,14 +27,14 @@ It is not Express. There is no `app.use` (that chain is a [non-goal](../../libra
 ## Install
 
 ```bash
-yarn add @citrusworx/seltzer@0.11.0
+yarn add @citrusworx/seltzer@0.12.0
 # or
-npm install @citrusworx/seltzer@0.11.0
+npm install @citrusworx/seltzer@0.12.0
 ```
 
 Requires Node 18+. The package has no runtime dependencies. `client` uses global `fetch`.
 
-Package version today: **0.11.0** (published 2026-11-04). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
+Package version today: **0.12.0** (release candidate; the published npm tarball is 0.11.0 from 2026-11-04). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
 
 ## Hello World
 

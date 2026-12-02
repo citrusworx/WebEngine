@@ -1,5 +1,12 @@
 # @citrusworx/webengine
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [8bba824]
+  - @citrusworx/seltzer@0.12.0
+
 ## 0.3.0
 
 ### Minor Changes

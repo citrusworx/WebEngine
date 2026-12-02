@@ -36,7 +36,7 @@ More: [Seltzer README](../../README.md) ·
 [Getting started](../../../../docs/seltzer/seltzer-getting-started.md) ·
 [Release checklist](../../../../docs/seltzer/seltzer-release-checklist.md).
 
-> **Note (0.12.0 candidate):** the deprecated `app.handler(config)` alias is
-> removed in the next minor. Store options with `app.adapter(config)`;
+> **Note (0.12.0):** the deprecated `app.handler(config)` alias is removed in
+> this release. Store options with `app.adapter(config)`;
 > `app.handler()` (no arguments) is the request listener. See the
 > [migration note](../../CHANGELOG.md).

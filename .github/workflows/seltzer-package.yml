@@ -50,11 +50,28 @@ jobs:
       # A release-relevant change (manifest, committed dist/, or src/ excluding
       # tests/fixtures) must carry a changeset. Docs-only and test-only PRs are
       # exempt; `verify` still runs for any `libraries/seltzer/**` hit.
+      #
+      # `version-packages` PRs are also exempt: they bump versions and DELETE the
+      # consumed changesets, so `changeset status` necessarily reports "packages
+      # changed but no changesets found". Detecting a deleted .changeset/*.md is
+      # the signal. Adding an empty changeset to force green would be wrong: it
+      # would be consumed by the next version run for no reason.
       - name: Check changeset status
         if: github.event_name == 'pull_request'
         run: |
-          CHANGED="$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)"
+          BASE="origin/${{ github.base_ref }}"
+          CHANGED="$(git diff --name-only "$BASE"...HEAD)"
           echo "$CHANGED"
+          CONSUMED="$(
+            echo "$CHANGED" | grep -E '^\.changeset/[^/]+\.md$' \
+              | while read -r f; do git diff --name-status "$BASE"...HEAD -- "$f"; done \
+              | grep -E '^D' || true
+          )"
+          if [ -n "$CONSUMED" ]; then
+            echo "Version-cut PR (changesets consumed); skipping changeset status:"
+            echo "$CONSUMED"
+            exit 0
+          fi
           RELEASE_CHANGED="$(
             echo "$CHANGED" | grep -E '^libraries/seltzer/(package\.json|dist/|src/)' \
               | grep -Ev '/(__fixtures__|__tests__)/|\.(test|spec)\.[^/]+$' \
@@ -63,7 +80,7 @@ jobs:
           if [ -n "$RELEASE_CHANGED" ]; then
             echo "Release-relevant Seltzer paths changed:"
             echo "$RELEASE_CHANGED"
-            yarn changeset status --since="origin/${{ github.base_ref }}"
+            yarn changeset status --since="$BASE"
           else
             echo "Skipping changeset status; no release-relevant Seltzer sources changed."
           fi

@@ -1,5 +1,13 @@
 # @citrusworx/kiwipressapp-back
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [8bba824]
+  - @citrusworx/seltzer@0.12.0
+  - @citrusworx/kiwipress@0.5.1
+
 ## 0.1.5
 
 ### Patch Changes

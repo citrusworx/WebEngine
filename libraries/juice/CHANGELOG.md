@@ -1,5 +1,16 @@
 # @citrusworx/juiceui
 
+## 1.0.1
+
+### Patch Changes
+
+- b57d075: Stop shipping declaration files that no package export or types entry can reach: `dist/js/juice.d.ts`, `dist/components/index.d.ts`, and `dist/components/form/cc/cc.d.ts`. The types build no longer includes `src/js/juice.ts`, `src/components/index.ts`, or `src/components/form/cc/cc.tsx`, and `package.json` `files` omits those three outputs. `dist/components/accordion/accordion.d.ts` stays, because `dist/index.d.ts` re-exports `Accordion` from it. Declare `license` (`MIT`, the license `@citrusworx/nectarine` publishes), `repository` (`directory`: `libraries/juice`), and `description`, and ship `LICENSE`.
+- d0ef7ca: Load `font="poppins"`, `font="poppins-light"`, and `font="luckiest-guy"`. Poppins is requested with the static weights Google Fonts serves, including 300 for Poppins Light. Luckiest Guy is imported from Google Fonts.
+
+  `font="alientz"`, `font="darka"`, `font="grange"`, `font="p22-sting"`, and `font="private-sans"` still depend on Adobe Fonts kit `iuv1iky`, which only publishes Korolev.
+
+- 8eaf9ab: Give the Sheet resize handle an accessible name and a visible focus indicator. Activate the handle with Enter, Space, click, or tap to cycle through allowed heights without dragging.
+
 ## 1.0.0
 
 Published to npm **2026-11-17** at 4:13 PM CT (`gitHead` `bd5b25f8ed8c3210dcf41ea5448e025e38354668`).

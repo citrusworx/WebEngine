@@ -6,6 +6,13 @@ import { describe, expect, it } from "vitest";
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(packageRoot, "..", "..");
 
+/**
+ * The tarball currently on npm. Between `version-packages` (cut) and
+ * `release-packages` (publish) this differs from `package.json`. Bump it, and
+ * every consumer install pin, in the same commit that publishes 0.12.0.
+ */
+const PUBLISHED_VERSION = "0.11.0";
+
 function read(path: string): string {
     return readFileSync(path, "utf8");
 }
@@ -52,18 +59,14 @@ function isPublicName(name: string, sources: string[]): boolean {
     );
 }
 
-/**
- * Docs that state the *current* Seltzer version. Walk `docs/seltzer` and the
- * package `examples/` recursively so new docs with a version pin are covered.
- */
+/** Docs that describe the version of *this source tree*. */
 function seltzerDocs(): string[] {
     const files = [join(packageRoot, "README.md")];
-    files.push(...walk(join(packageRoot, "examples"), (name) => name.endsWith(".md")));
     files.push(...walk(join(repoRoot, "docs", "seltzer"), (name) => name.endsWith(".md")));
     return files;
 }
 
-/** Multi-package WebEngine docs: only Seltzer-scoped phrases may be checked. */
+/** Multi-package WebEngine docs: only Seltzer-scoped phrases are safe to check. */
 function webengineDocs(): string[] {
     return [
         join(repoRoot, "docs", "webengine", "library-release-gates.md"),
@@ -72,9 +75,9 @@ function webengineDocs(): string[] {
 }
 
 /**
- * Phrases that declare the current version. Historical mentions
- * ("shipped in 0.10.0", "0.9.0 is the HTTP core") are deliberately not matched:
- * those are facts about past releases, not drift.
+ * Phrases that describe the version of the source tree. Historical mentions
+ * ("shipped in 0.10.0", "0.11.0 added the idempotency stage") are deliberately
+ * not matched: those are facts about past releases, not drift.
  */
 const CURRENT_VERSION_PATTERNS: RegExp[] = [
     /(?:npm install|yarn add)[^\n]*@citrusworx\/seltzer@(\d+\.\d+\.\d+)/g,
@@ -83,49 +86,40 @@ const CURRENT_VERSION_PATTERNS: RegExp[] = [
     /Public surface of `@citrusworx\/seltzer` \*\*(\d+\.\d+\.\d+)\*\*/g,
     /Snapshot of `@citrusworx\/seltzer` \*\*(\d+\.\d+\.\d+)\*\*/g,
     /package\.json` is \*\*(\d+\.\d+\.\d+)\*\*/g,
+    /\*\*Source version:\*\* \*\*(\d+\.\d+\.\d+)\*\*/g,
     /workspace manifest is \*\*(\d+\.\d+\.\d+)\*\*/g,
     /matches `libraries\/seltzer\/src` at (\d+\.\d+\.\d+)/g,
     /Build against the API in `libraries\/seltzer\/src` at (\d+\.\d+\.\d+)/g,
     /way the library works in \*\*(\d+\.\d+\.\d+)\*\*/g,
-    /a shipped (\d+\.\d+\.\d+) runtime/g,
+    /It is a (\d+\.\d+\.\d+) release-candidate runtime/g,
     /describe the (\d+\.\d+\.\d+) runtime on/g,
     /locked to (\d+\.\d+\.\d+) source/g,
     /APIs in `libraries\/seltzer\/src` at (\d+\.\d+\.\d+)/g,
     /The current package is `@citrusworx\/seltzer@(\d+\.\d+\.\d+)`/g,
-    /\*\*Published version:\*\* \*\*(\d+\.\d+\.\d+)\*\*/g,
 ];
 
 /**
- * The WebEngine docs name many packages (Sig, Nectarine, Juice). Only phrases
- * that explicitly mention Seltzer, or its own "Release label" line, are safe to
- * check there — a bare `**X.Y.Z** is published` would match other packages.
+ * Phrases that name the *published npm tarball*. A bare `**X.Y.Z** is published`
+ * would match other packages, so keep these Seltzer-scoped. These stay on the
+ * published version until `release-packages` runs.
  */
-const WEBENGINE_SELTZER_PATTERNS: RegExp[] = [
-    /(?:npm install|yarn add)[^\n]*@citrusworx\/seltzer@(\d+\.\d+\.\d+)/g,
+const PUBLISHED_VERSION_PATTERNS: RegExp[] = [
+    /\*\*Published version:\*\* \*\*(\d+\.\d+\.\d+)\*\*/g,
     /npm `@citrusworx\/seltzer@(\d+\.\d+\.\d+)` \([^)]*\) is the current publish/g,
     /\*\*Release label:\*\* \*\*(\d+\.\d+\.\d+)\*\* is published/g,
-    /npm `@citrusworx\/seltzer@(\d+\.\d+\.\d+)` \([^)]*\) matches the workspace manifest/g,
     /Seltzer \(8\/8 at published \*\*(\d+\.\d+\.\d+)\*\*\)/g,
 ];
 
-function collect(file: string, patterns: RegExp[], found: string[]): void {
-    const text = read(file);
-    const label = file.slice(repoRoot.length);
-    for (const pattern of patterns) {
-        pattern.lastIndex = 0;
-        for (const match of text.matchAll(pattern)) {
-            found.push(`${label}: ${match[1]}`);
-        }
-    }
-}
-
-function currentVersionDeclarations(): string[] {
+function collect(docs: string[], patterns: RegExp[]): string[] {
     const found: string[] = [];
-    for (const file of seltzerDocs()) {
-        collect(file, CURRENT_VERSION_PATTERNS, found);
-    }
-    for (const file of webengineDocs()) {
-        collect(file, WEBENGINE_SELTZER_PATTERNS, found);
+    for (const file of docs) {
+        const text = read(file);
+        for (const pattern of patterns) {
+            pattern.lastIndex = 0;
+            for (const match of text.matchAll(pattern)) {
+                found.push(`${file.slice(repoRoot.length)}: ${match[1]}`);
+            }
+        }
     }
     return found;
 }
@@ -155,26 +149,37 @@ describe("docs drift", () => {
         expect(missing, "names missing from public source").toEqual([]);
     });
 
-    it("keeps every current-version statement across the docs set on package.json", () => {
+    it("keeps source-tree statements on the manifest and publish claims on the published version", () => {
         const version = manifest.version ?? "";
         expect(version, "package.json version").toMatch(/^\d+\.\d+\.\d+$/);
-        const declarations = currentVersionDeclarations();
+
+        const current = collect(seltzerDocs(), CURRENT_VERSION_PATTERNS);
+        expect(current.length, "current-version statements found in docs").toBeGreaterThanOrEqual(12);
         expect(
-            declarations.length,
-            "current-version statements found in docs",
-        ).toBeGreaterThanOrEqual(15);
-        const drift = declarations.filter((entry) => !entry.endsWith(version));
-        expect(drift, "docs still naming an older current version").toEqual([]);
+            current.filter((entry) => !entry.endsWith(version)),
+            "docs naming a stale source version",
+        ).toEqual([]);
+
+        const published = collect(
+            [...seltzerDocs(), ...webengineDocs()],
+            PUBLISHED_VERSION_PATTERNS,
+        );
+        expect(published.length, "published-version statements found in docs").toBeGreaterThanOrEqual(2);
+        expect(
+            published.filter((entry) => !entry.endsWith(PUBLISHED_VERSION)),
+            "docs naming the wrong published version",
+        ).toEqual([]);
     });
 
-    it("keeps the todo-app example and course pins on the published version", () => {
-        const version = manifest.version ?? "";
-        expect(version, "package.json version").toMatch(/^\d+\.\d+\.\d+$/);
+    it("keeps standalone consumer examples pinned to the published tarball", () => {
+        expect(PUBLISHED_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
 
         const example = JSON.parse(
             read(join(repoRoot, "examples", "todo-app", "package.json")),
         ) as { dependencies?: Record<string, string> };
-        expect(example.dependencies?.["@citrusworx/seltzer"], "todo-app package.json").toBe(version);
+        expect(example.dependencies?.["@citrusworx/seltzer"], "todo-app package.json").toBe(
+            PUBLISHED_VERSION,
+        );
 
         const lock = JSON.parse(
             read(join(repoRoot, "examples", "todo-app", "package-lock.json")),
@@ -185,11 +190,13 @@ describe("docs drift", () => {
             >;
         };
         expect(lock.packages?.[""]?.dependencies?.["@citrusworx/seltzer"], "todo-app lock root").toBe(
-            version,
+            PUBLISHED_VERSION,
         );
         const installed = lock.packages?.["node_modules/@citrusworx/seltzer"];
-        expect(installed?.version, "todo-app lock version").toBe(version);
-        expect(installed?.resolved, "todo-app lock resolved").toContain(`seltzer-${version}.tgz`);
+        expect(installed?.version, "todo-app lock version").toBe(PUBLISHED_VERSION);
+        expect(installed?.resolved, "todo-app lock resolved").toContain(
+            `seltzer-${PUBLISHED_VERSION}.tgz`,
+        );
 
         const pinPatterns = [
             /@citrusworx\/seltzer@(\d+\.\d+\.\d+)/g,
@@ -199,6 +206,7 @@ describe("docs drift", () => {
             join(repoRoot, "examples", "todo-app", "README.md"),
             join(repoRoot, "docs", "webengine", "todo-course", "00-setup.md"),
             join(repoRoot, "docs", "webengine", "make-a-web-app.md"),
+            join(packageRoot, "examples", "hello-world", "README.md"),
         ]) {
             const text = read(file);
             const pins: string[] = [];
@@ -209,7 +217,7 @@ describe("docs drift", () => {
                 }
             }
             expect(pins.length, `${file} has Seltzer pins`).toBeGreaterThan(0);
-            expect(pins.filter((pin) => pin !== version), file).toEqual([]);
+            expect(pins.filter((pin) => pin !== PUBLISHED_VERSION), file).toEqual([]);
         }
     });
 });

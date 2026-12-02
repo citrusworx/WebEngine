@@ -66,13 +66,13 @@ app.route({
 app.listen(3000);
 ```
 
-That is `libraries/seltzer/src/example.ts`. Package version today: **0.11.0**. Requires Node 18+.
+That is `libraries/seltzer/src/example.ts`. Package version today: **0.12.0** (release candidate; npm `latest` remains 0.11.0 until publish). Requires Node 18+.
 
 Handlers and hooks return `ResponseData`. The runtime writes the HTTP response. `ctx.json` and `ctx.send` are gone (calling them throws). Writing `ctx.res` throws. Bare objects, arrays, and strings are not wrapped — return `{ body: ... }`. A wrong return is 500 and is logged with the route and the value.
 
 ## What it can do
 
-The sections below are the capability showcase. Every snippet matches `libraries/seltzer/src` at 0.11.0. If a pattern is not here, check [Status](./seltzer-status.md) before assuming an Express-shaped API.
+The sections below are the capability showcase. Every snippet matches `libraries/seltzer/src` at 0.12.0. If a pattern is not here, check [Status](./seltzer-status.md) before assuming an Express-shaped API.
 
 ### 1. JSON GET with `ResponseData`
 

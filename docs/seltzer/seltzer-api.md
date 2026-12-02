@@ -1,6 +1,6 @@
 # Seltzer API Reference
 
-Public surface of `@citrusworx/seltzer` **0.11.0** as implemented in `libraries/seltzer/src`.
+Public surface of `@citrusworx/seltzer` **0.12.0** as implemented in `libraries/seltzer/src`.
 
 This page is the compact contract. For the mental model, start with [Request and response](./seltzer-request-response.md), [Routing](./seltzer-routing.md), [Pipeline](./seltzer-pipeline.md), [Generate routes](./seltzer-generate.md), and [Client](./seltzer-client.md).
 
@@ -80,7 +80,7 @@ That listener runs the same pipeline as `listen`: `parse` → `context` → `rou
 
 ### Removed: `handler(config)`
 
-The deprecated `handler(config)` alias of `adapter(config)` was removed. `app.handler()` takes no arguments. Store options with `app.adapter(config)`. It was documented for removal in the next minor after 0.10.0; 0.11.0 shipped with the alias intact, so the removal lands in the following minor.
+The deprecated `handler(config)` alias of `adapter(config)` was removed. `app.handler()` takes no arguments. Store options with `app.adapter(config)`. It was documented for removal in the next minor after 0.10.0; 0.11.0 shipped with the alias intact, so the removal landed in 0.12.0.
 
 ## `adapter`
 

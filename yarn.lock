@@ -1788,16 +1788,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@citrusworx/juiceui@npm:^0.9.1":
-  version: 0.9.7
-  resolution: "@citrusworx/juiceui@npm:0.9.7"
-  dependencies:
-    "@citrusworx/sigjs": "npm:^1.0.0"
-  checksum: 10c0/fb23d228e85bd2adf5226d6b4e2743c4df1bb1feda3d39ccb5c2f1fe3cc62726c6ae17b646d76dcdf29c775d595c28d6e946b087e1abd17f6aac75dc58c1a943
-  languageName: node
-  linkType: hard
-
-"@citrusworx/juiceui@npm:^1.0.0, @citrusworx/juiceui@workspace:*, @citrusworx/juiceui@workspace:^, @citrusworx/juiceui@workspace:libraries/juice":
+"@citrusworx/juiceui@npm:^1.0.0, @citrusworx/juiceui@npm:^1.0.1, @citrusworx/juiceui@workspace:*, @citrusworx/juiceui@workspace:^, @citrusworx/juiceui@workspace:libraries/juice":
   version: 0.0.0-use.local
   resolution: "@citrusworx/juiceui@workspace:libraries/juice"
   dependencies:
@@ -1836,7 +1827,7 @@ __metadata:
   resolution: "@citrusworx/kiwipress@workspace:packages/kiwipress"
   dependencies:
     "@citrusworx/nectarine": "npm:^0.6.0"
-    "@citrusworx/seltzer": "npm:^0.11.0"
+    "@citrusworx/seltzer": "npm:^0.12.0"
     ts-node: "npm:^10.9.2"
     typescript: "npm:^6.0.3"
     zod: "npm:^4.3.6"
@@ -1977,7 +1968,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@citrusworx/seltzer@npm:^0.11.0, @citrusworx/seltzer@workspace:*, @citrusworx/seltzer@workspace:libraries/seltzer":
+"@citrusworx/seltzer@npm:^0.12.0, @citrusworx/seltzer@workspace:*, @citrusworx/seltzer@workspace:libraries/seltzer":
   version: 0.0.0-use.local
   resolution: "@citrusworx/seltzer@workspace:libraries/seltzer"
   dependencies:
@@ -1992,7 +1983,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@citrusworx/sigjs@workspace:libraries/sig"
   dependencies:
-    "@citrusworx/juiceui": "npm:^0.9.1"
+    "@citrusworx/juiceui": "npm:^1.0.1"
     jsdom: "npm:^29.0.1"
     typescript: "npm:^5.9.3"
   peerDependencies:
@@ -2034,7 +2025,7 @@ __metadata:
   resolution: "@citrusworx/webengine@workspace:engines/webengine"
   dependencies:
     "@citrusworx/nectarine": "npm:^0.6.0"
-    "@citrusworx/seltzer": "npm:^0.11.0"
+    "@citrusworx/seltzer": "npm:^0.12.0"
     "@citrusworx/types": "npm:^0.2.0"
     "@types/js-yaml": "npm:^4.0.9"
     "@types/node": "npm:^25.6.0"
