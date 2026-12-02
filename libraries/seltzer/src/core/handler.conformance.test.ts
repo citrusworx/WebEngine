@@ -147,7 +147,7 @@ describe("app.adapter()", () => {
 });
 
 describe("app.handler()", () => {
-    it("returns a request listener and does not emit the config deprecation", () => {
+    it("returns a request listener and emits no deprecation warning", () => {
         const calls: unknown[] = [];
         const original = process.emitWarning;
         process.emitWarning = ((warning: string | Error) => {
@@ -165,59 +165,27 @@ describe("app.handler()", () => {
         }
     });
 
-    it("forwards handler(config) to adapter and warns once per process", async () => {
-        const calls: Array<{ message: unknown; options: unknown }> = [];
-        const original = process.emitWarning;
-        process.emitWarning = ((message: string | Error, options?: { type?: string; code?: string }) => {
-            calls.push({ message, options });
-        }) as typeof process.emitWarning;
+    it("no longer stashes a config argument or returns the app (deprecated alias removed)", async () => {
+        const app = Seltzer.init().route({
+            method: "GET",
+            path: "/opts",
+            handler: (ctx): ResponseData => ({ body: ctx.options ?? null }),
+        });
 
-        try {
-            const app = Seltzer.init()
-                .handler({
-                    adapter: "node:http",
-                    options: {
-                        baseUrl: "https://first.example",
-                        headers: { "X-App": "1" },
-                    },
-                })
-                .handler({
-                    adapter: "memory",
-                    options: {
-                        baseUrl: "https://second.example",
-                        headers: { "X-App": "2" },
-                    },
-                })
-                .route({
-                    method: "GET",
-                    path: "/opts",
-                    handler: (ctx): ResponseData => ({ body: ctx.options ?? null }),
-                });
+        // A JS caller that still passes the old `handler(config)` shape gets a
+        // request listener, not the app, and the config is not stored on ctx.
+        const listener = (app.handler as unknown as (config: unknown) => unknown)({
+            adapter: "memory",
+            options: { baseUrl: "https://ignored.example" },
+        });
+        expect(listener).not.toBe(app);
+        expect(listener).toBeTypeOf("function");
 
-            Seltzer.init().handler({
-                adapter: "other",
-                options: { baseUrl: "https://third.example" },
-            });
-
-            expect(calls).toHaveLength(1);
-            expect(String(calls[0]?.message)).toContain("app.adapter(config)");
-            expect(String(calls[0]?.message)).toContain("next minor after 0.10.0");
-            expect(calls[0]?.options).toEqual({
-                type: "DeprecationWarning",
-                code: "SELTZER_DEP_HANDLER_CONFIG",
-            });
-
-            const server = mount(app.handler());
-            await listenOnLoopback(server);
-            const res = await request(`${httpBase(server)}/opts`);
-            expect(res.status).toBe(200);
-            expect(res.json).toEqual({
-                baseUrl: "https://second.example",
-                headers: { "X-App": "2" },
-            });
-        } finally {
-            process.emitWarning = original;
-        }
+        const server = mount(listener as http.RequestListener);
+        await listenOnLoopback(server);
+        const res = await request(`${httpBase(server)}/opts`);
+        expect(res.status).toBe(200);
+        expect(res.json).toBeNull();
     });
 
     it("serves routes registered after the listener was created", async () => {

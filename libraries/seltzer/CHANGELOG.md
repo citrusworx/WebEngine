@@ -11,8 +11,10 @@
 
 ### Minor Changes
 
-- Builtin `idempotency` pipeline stage between `validate` and `handle`. POST and PATCH requests that send `Idempotency-Key` store a SHA-256 of the raw body and, once `send` runs, the final `ResponseData`. A replay with the same key and body returns that response plus `Idempotent-Replayed: true` and does not run the handler again. The same key while the first request is in flight is **409**. The same key with a different body is **422**, including while the first request is still in flight. Status **200–499** is cached (handler 4xx included). **5xx** and thrown errors release the key so the client can retry. GET, PUT, DELETE, and requests without the header are unchanged. A 400 from `parse` or `validate` does not consume the key. Keys are scoped by method + path (not the query string) and must be 1–255 characters.
-- Default store is in-memory (`MemoryIdempotencyStore`) with a 24 hour TTL (`DEFAULT_IDEMPOTENCY_TTL_MS`). Expiry is lazy, plus a bounded scan. No timer is scheduled. `IdempotencyStore` (`begin`, `complete`, `release`) is the swap point for another database. `init({ idempotency: false })` disables the stage. `init({ idempotency: { ttlMs, store } })` customizes it. `listen` overrides `ttlMs` and `store` field by field. The outbound client still does not retry or replay.
+- **Breaking:** Remove the deprecated `app.handler(config)` alias. `app.handler()` now takes no arguments and returns the Node request listener; a config argument is no longer accepted, and a config is no longer stored on `ctx.options`. Store `{ adapter, options }` with `app.adapter(config)` instead. No-arg `app.handler()` and `app.adapter(config)` are unchanged, and `handleRequest` stays private. The alias was documented for removal in the next minor after 0.10.0 (0.11.0), but 0.11.0 shipped with the alias intact, so the removal lands in the following minor.
+### Migrating to 0.12.0
+
+- **Breaking:** `app.handler(config)` was removed. Replace `app.handler({ adapter, options })` with `app.adapter({ adapter, options })`. No-arg `app.handler()` is the Node request listener and is unchanged; `handleRequest` stays private. On the published 0.11.0 tarball the alias still exists as a deprecated overload.
 
 ## 0.10.0
 

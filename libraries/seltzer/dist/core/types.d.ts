@@ -4,8 +4,7 @@ import type { SeltzerLogger } from "./log.js";
 import type { ResponseData } from "./response.js";
 /**
  * Options stored by `adapter(config)` and copied onto inbound `ctx.options`.
- * `handler(config)` is a deprecated alias of that call. This is not the
- * `app.handler()` request listener. The config call returns the app.
+ * This is not the `app.handler()` request listener. The config call returns the app.
  * The outbound client does not read this object unless you pass it on an `Endpoint`.
  */
 export type HostOptions = {
@@ -109,7 +108,7 @@ export type Route<TContext = RequestContext> = {
 };
 /**
  * Stored by `adapter(config)`. `options` is copied onto `ctx.options`.
- * `adapter` is unused inbound. `handler(config)` is a deprecated alias.
+ * `adapter` is unused inbound.
  */
 export type HandlerConfig = {
     adapter: string;

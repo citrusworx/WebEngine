@@ -1,6 +1,6 @@
 # Seltzer API Reference
 
-Public surface of `@citrusworx/seltzer` **0.10.0** as implemented in `libraries/seltzer/src`.
+Public surface of `@citrusworx/seltzer` **0.11.0** as implemented in `libraries/seltzer/src`.
 
 This page is the compact contract. For the mental model, start with [Request and response](./seltzer-request-response.md), [Routing](./seltzer-routing.md), [Pipeline](./seltzer-pipeline.md), [Generate routes](./seltzer-generate.md), and [Client](./seltzer-client.md).
 
@@ -16,7 +16,7 @@ Exports from the package root (`libraries/seltzer/src/index.ts`):
 - listen defaults: `DEFAULT_LISTEN_HOST`, `DEFAULT_HEADERS_TIMEOUT_MS`, `DEFAULT_REQUEST_TIMEOUT_MS`, `DEFAULT_KEEP_ALIVE_TIMEOUT_MS`, `DEFAULT_BODY_LIMIT_BYTES`, `DEFAULT_CLIENT_TIMEOUT_MS` (`30000`, same number as the request timeout), `DEFAULT_IDEMPOTENCY_TTL_MS` (24 hours), `MAX_IDEMPOTENCY_KEY_LENGTH` (`255`)
 - `InitOptions`
 
-There are no subpath exports. `HandlerConfig` is used by `.adapter(config)` but is not re-exported from the package root. `handler(config)` is a deprecated alias of that call.
+There are no subpath exports. `HandlerConfig` is used by `.adapter(config)` but is not re-exported from the package root. The deprecated `handler(config)` alias was removed.
 
 ## `Seltzer.init`
 
@@ -78,16 +78,9 @@ That listener runs the same pipeline as `listen`: `parse` → `context` → `rou
 
 `handler()` does not take a config object. Storing options is `adapter(config)`.
 
-### Deprecated: `handler(config)`
+### Removed: `handler(config)`
 
-```ts
-handler(config: {
-  adapter: string;
-  options: { baseUrl?: string; headers?: Record<string, string> };
-}): this
-```
-
-This overload is deprecated. It forwards to `adapter(config)`, stores the same object, and returns the app. The first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive it. It will be removed in the next minor after 0.10.0. Editors flag the overload because the signature is marked `@deprecated`. `handler()` with no arguments does not warn.
+The deprecated `handler(config)` alias of `adapter(config)` was removed. `app.handler()` takes no arguments. Store options with `app.adapter(config)`. It was documented for removal in the next minor after 0.10.0; 0.11.0 shipped with the alias intact, so the removal lands in the following minor.
 
 ## `adapter`
 

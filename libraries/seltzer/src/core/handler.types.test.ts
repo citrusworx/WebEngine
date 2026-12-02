@@ -22,4 +22,10 @@ describe("app.handler() types", () => {
         expect(stashed).toBe(app);
         server.close();
     });
+
+    it("rejects the removed handler(config) overload at the type level", () => {
+        const app = Seltzer.init();
+        // @ts-expect-error handler(config) was removed; use adapter(config) to store options.
+        app.handler({ adapter: "node:http", options: { baseUrl: "https://example.test" } });
+    });
 });

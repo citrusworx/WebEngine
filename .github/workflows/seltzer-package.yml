@@ -1,0 +1,69 @@
+# Seltzer package gate: reproducible install, verify, and a changeset release
+# check. Mirrors the Nectarine Package workflow. Path filters keep unrelated
+# package PRs from running this job.
+name: Seltzer Package
+
+on:
+  pull_request:
+    paths:
+      - "libraries/seltzer/**"
+      - ".github/workflows/seltzer-package.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - "libraries/seltzer/**"
+      - ".github/workflows/seltzer-package.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # `yarn changeset status --since` compares against the PR base, not master.
+      - name: Fetch PR base for changesets
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags origin "${{ github.base_ref }}"
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.13.0 --activate
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Verify Seltzer package
+        run: yarn verify:seltzer
+
+      # A release-relevant change (manifest, committed dist/, or src/ excluding
+      # tests/fixtures) must carry a changeset. Docs-only and test-only PRs are
+      # exempt; `verify` still runs for any `libraries/seltzer/**` hit.
+      - name: Check changeset status
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED="$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)"
+          echo "$CHANGED"
+          RELEASE_CHANGED="$(
+            echo "$CHANGED" | grep -E '^libraries/seltzer/(package\.json|dist/|src/)' \
+              | grep -Ev '/(__fixtures__|__tests__)/|\.(test|spec)\.[^/]+$' \
+              || true
+          )"
+          if [ -n "$RELEASE_CHANGED" ]; then
+            echo "Release-relevant Seltzer paths changed:"
+            echo "$RELEASE_CHANGED"
+            yarn changeset status --since="origin/${{ github.base_ref }}"
+          else
+            echo "Skipping changeset status; no release-relevant Seltzer sources changed."
+          fi

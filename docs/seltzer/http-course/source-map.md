@@ -2,7 +2,7 @@
 
 [Course](./README.md)
 
-Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The workspace manifest is **0.10.0**, which adds no-arg `app.handler()` and `app.adapter(config)`. This page records source ownership so a future editor can update a lesson when behavior changes. It does not infer readiness from an npm version alone. An older note on this page cited merge `d25673e` at 0.8.1.
+Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The workspace manifest is **0.11.0**; 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 adds the builtin `idempotency` stage. This page records source ownership so a future editor can update a lesson when behavior changes. It does not infer readiness from an npm version alone. An older note on this page cited merge `d25673e` at 0.8.1.
 
 ## Implementation map
 
@@ -21,7 +21,7 @@ Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The wo
 
 `Seltzer.listen` in `core/seltzer.ts` is the only listener. The hello-world `src/core/server/server.ts` was removed. The course raw server is a teaching example, not a second runtime entrypoint.
 
-`.adapter(config)` stores configuration and exposes options on the context. Its adapter name does not automatically choose a database or execute a route. The course does not invent additional semantics for it. `handler(config)` is a deprecated alias of that stash, removed in the next minor after 0.10.0. `app.handler()` is a different call: a Node request listener for a host-owned server. The course lessons still use `listen`.
+`.adapter(config)` stores configuration and exposes options on the context. Its adapter name does not automatically choose a database or execute a route. The course does not invent additional semantics for it. The deprecated `handler(config)` alias was removed; use `adapter(config)`. `app.handler()` is a different call: a Node request listener for a host-owned server. The course lessons still use `listen`.
 
 ## Capability boundaries
 

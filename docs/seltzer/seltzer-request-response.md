@@ -57,7 +57,7 @@ There is no `ctx.json` and no `ctx.send`. Both were removed. Calling either thro
 | `valid` | `{ body?, params?, query? }` from a replacement `validate` stage. The default stage does not set it |
 | `headers` | Lowercased string map |
 | `locals` | From `listen({ locals })` |
-| `options` | From `.adapter(config)` if set. `handler(config)` is a deprecated alias |
+| `options` | From `.adapter(config)` if set. |
 
 Pipeline-only fields on `PipelineContext`:
 
@@ -180,7 +180,7 @@ You can still `try/catch` in the handler to send a domain-specific 400 instead o
 
 ## `.adapter(config)` options on `ctx`
 
-`app.adapter(config)` stores the stash and returns the app. `app.handler()` is the request listener in [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). `handler(config)` is a deprecated alias of `adapter(config)`. It still stores the same object, warns once per process (`SELTZER_DEP_HANDLER_CONFIG`), and will be removed in the next minor after 0.10.0.
+`app.adapter(config)` stores the stash and returns the app. `app.handler()` is the request listener in [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). The deprecated `handler(config)` alias was removed; use `app.adapter(config)` to store options.
 
 ```ts
 app.adapter({
