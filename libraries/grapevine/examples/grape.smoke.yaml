@@ -1,0 +1,14 @@
+﻿version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc1
+
+resources:
+  tags:
+    - grapevine-smoke
+  vpcs:
+    - name: grapevine-smoke
+      description: Temporary VPC created by Grapevine live smoke test
+      ip_range: 10.120.0.0/16

@@ -1,0 +1,17 @@
+﻿# Grapevine blueprint: VPC + tag only
+# Apply: grape apply -c ./01-vpc-and-tag.yaml
+# Safe first step — no droplet cost.
+version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc1
+
+resources:
+  tags:
+    - grapevine
+  vpcs:
+    - name: grapevine
+      description: Application VPC created by Grapevine
+      ip_range: 10.120.0.0/16

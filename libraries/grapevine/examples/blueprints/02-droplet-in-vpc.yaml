@@ -1,0 +1,31 @@
+﻿# Grapevine blueprint: SSH key + droplet in a VPC
+# Apply: grape apply -c ./02-droplet-in-vpc.yaml
+# Creates VPC, generated SSH key, and a small Ubuntu droplet in one apply.
+# Note: generate: true uploads the public key to DigitalOcean; persist the
+# private key yourself until grape supports writing it to disk.
+version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc1
+
+resources:
+  tags:
+    - grapevine
+  ssh_keys:
+    - name: grapevine
+      generate: true
+  vpcs:
+    - name: grapevine
+      description: Application VPC created by Grapevine
+      ip_range: 10.120.0.0/16
+  droplets:
+    - name: grapevine-web-01
+      size: s-1vcpu-1gb
+      image: ubuntu-24-04-x64
+      region: nyc1
+      vpc: grapevine
+      monitoring: true
+      tags:
+        - grapevine
