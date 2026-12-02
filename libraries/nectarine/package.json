@@ -116,6 +116,7 @@
         "prepack": "yarn build",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
+        "test:databases": "tsx examples/database-smoke.ts",
         "test:all": "playwright test && vitest run",
         "example": "tsx examples/showcase.ts",
         "pack:check": "npm pack --dry-run",

@@ -1,18 +1,18 @@
 import coreStyles from "@citrusworx/juiceui/styles?url";
-import aquafluxStyles from "@citrusworx/juiceui/styles/themes/aquaflux?url";
-import citrusmintStyles from "@citrusworx/juiceui/styles/themes/citrusmint?url";
-import kiwipressStyles from "@citrusworx/juiceui/styles/themes/kiwipress?url";
-import tideStyles from "@citrusworx/juiceui/styles/themes/tide?url";
-import retroAfterburnStyles from "@citrusworx/juiceui/styles/themes/retro-afterburn?url";
-import retroArcadeGlowStyles from "@citrusworx/juiceui/styles/themes/retro-arcade-glow?url";
-import retroBoardwalkStyles from "@citrusworx/juiceui/styles/themes/retro-boardwalk?url";
-import retroDenimDialStyles from "@citrusworx/juiceui/styles/themes/retro-denim-dial?url";
-import retroForestRadioStyles from "@citrusworx/juiceui/styles/themes/retro-forest-radio?url";
-import retroOrchardClubStyles from "@citrusworx/juiceui/styles/themes/retro-orchard-club?url";
-import retroPoolsidePopStyles from "@citrusworx/juiceui/styles/themes/retro-poolside-pop?url";
-import retroSignalGardenStyles from "@citrusworx/juiceui/styles/themes/retro-signal-garden?url";
-import retroSunsetMotelStyles from "@citrusworx/juiceui/styles/themes/retro-sunset-motel?url";
-import retroVioletParlorStyles from "@citrusworx/juiceui/styles/themes/retro-violet-parlor?url";
+import aquafluxStyles from "@citrusworx/juiceui/themes/aquaflux.css?url";
+import citrusmintStyles from "@citrusworx/juiceui/themes/citrusmint.css?url";
+import kiwipressStyles from "@citrusworx/juiceui/themes/kiwipress.css?url";
+import tideStyles from "@citrusworx/juiceui/themes/tide.css?url";
+import retroAfterburnStyles from "@citrusworx/juiceui/themes/retro-afterburn.css?url";
+import retroArcadeGlowStyles from "@citrusworx/juiceui/themes/retro-arcade-glow.css?url";
+import retroBoardwalkStyles from "@citrusworx/juiceui/themes/retro-boardwalk.css?url";
+import retroDenimDialStyles from "@citrusworx/juiceui/themes/retro-denim-dial.css?url";
+import retroForestRadioStyles from "@citrusworx/juiceui/themes/retro-forest-radio.css?url";
+import retroOrchardClubStyles from "@citrusworx/juiceui/themes/retro-orchard-club.css?url";
+import retroPoolsidePopStyles from "@citrusworx/juiceui/themes/retro-poolside-pop.css?url";
+import retroSignalGardenStyles from "@citrusworx/juiceui/themes/retro-signal-garden.css?url";
+import retroSunsetMotelStyles from "@citrusworx/juiceui/themes/retro-sunset-motel.css?url";
+import retroVioletParlorStyles from "@citrusworx/juiceui/themes/retro-violet-parlor.css?url";
 import { DEFAULT_THEME, isThemeId, type ThemeId } from "./themes";
 
 const PRESETS: Record<string, string> = {

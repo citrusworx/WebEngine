@@ -9,17 +9,25 @@ Product app that consumes `@citrusworx/kiwipress`. This is the only platform app
 
 There is no root `apps/kiwipress/package.json`. Library docs live in [`docs/kiwipress`](../../docs/kiwipress/README.md); this file is how to run the app locally and walk the wizard against real plan/apply.
 
+For installation and everyday use, see the [KiwiPress User Manual](../../docs/kiwipress/kiwipress-app-lifecycle.md).
+
 ## Install
 
 From the monorepo root:
 
 ```bash
 yarn install
+yarn workspace @citrusworx/dns build
+yarn exec tsc -b libraries/types
+yarn workspace @citrusworx/nectarine build
+yarn workspace @citrusworx/seltzer build
 yarn workspace @citrusworx/kiwipress build
 yarn workspace @citrusworx/grapevine build
+yarn workspace @citrusworx/sigjs build
+yarn workspace @citrusworx/juiceui build
 ```
 
-`@citrusworx/kiwipress` and `@citrusworx/grapevine` export from `dist`. The back process will not start without those builds.
+The dashboard workspaces resolve these dependencies from the monorepo. Build them before starting the app so the frontend and backend can resolve their package exports.
 
 ## Env
 
@@ -39,7 +47,7 @@ The API loads `apps/kiwipress/back/.env` on startup when that file exists (comme
 | Env | Role |
 | --- | --- |
 | `KIWIPRESS_API_PORT` | Listen port. Default `8787`. |
-| `KIWIPRESS_GATEWAY_TOKEN` | When set, `/__kiwipress` (except health) and `/provision/*` require `Authorization: Bearer …` or `X-KiwiPress-Token`. Leave unset for loopback-only laptop use. |
+| `KIWIPRESS_GATEWAY_TOKEN` | Server-side token for guarded gateway and provisioning routes. Required for deployments, including when requests reach the gateway through a reverse proxy. |
 | `DO_TOKEN` | **Server-only.** Required for `POST /provision/apply` and `POST /provision/destroy`. Plan works without it. Blueprints use `credentials.env: DO_TOKEN`. |
 | `KIWIPRESS_SECRET_KEY` | **Server-only.** 32 bytes as base64 or 64 hex characters. Required to pair a WordPress site. Encrypts the application password at rest with AES-256-GCM. Pairing returns **503** when it is missing or not 32 bytes. Generate with `node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('base64'))"`. |
 | `WP_URL` / `WP_API` / `WP_USER` / `WP_APP_PASSWORD` / `WP_TOKEN` / `WP_API_KEY` | Optional WordPress REST entry. Omit `WP_URL` for nectarine-only CMS. |
@@ -55,9 +63,11 @@ If no persistence env is set, the API writes `data/kiwipress-cms.json` under the
 | Env | Role |
 | --- | --- |
 | `KIWIPRESS_API_URL` | Vite proxy target for `/__kiwipress` and `/provision`. Default `http://localhost:8787`. Read by `vite.config.ts`, not `import.meta.env`. |
-| `VITE_KIWIPRESS_GATEWAY_TOKEN` | Same value as `KIWIPRESS_GATEWAY_TOKEN` when you set one. Sent as `Authorization: Bearer`. Optional on loopback. |
+| `VITE_KIWIPRESS_GATEWAY_TOKEN` | Local development only. Vite embeds this value in the browser bundle and the app sends it as a bearer token. |
 
 No other front env is required. Vite also proxies `/wp-json` to `https://wp.local.citrusworx.test` (hardcoded in `vite.config.ts`) and allows hosts `localhost`, `app.local.citrusworx.test`, `frontend.kiwi.local`.
+
+For a deployed dashboard, keep `KIWIPRESS_GATEWAY_TOKEN` on the server and use an authenticated backend or proxy to attach it to authorized requests. See [Gateway auth](../../docs/kiwipress/kiwipress-gateway.md#gateway-auth).
 
 ## Run
 
@@ -161,6 +171,8 @@ Restart the back after setting `KIWIPRESS_SECRET_KEY`. The Vite dev server proxi
 A real WordPress run of probe, pair, status, lockdown, and unpair is `yarn test:e2e:bridge` (Docker, opt-in). See the [plugin README](../../plugins/kiwipress-bridge/README.md#end-to-end-test).
 
 ## Local stack preview (secondary)
+
+To run the actual KiwiPress dashboard and backend alongside WordPress and MinIO in Docker, follow the [local Docker setup in the user manual](../../docs/kiwipress/kiwipress-app-lifecycle.md#run-the-local-docker-stack).
 
 For a local Docker WordPress / Traefik / MinIO look — **not** the platform app and **not** a second compose fork — use the existing blueprint stack:
 

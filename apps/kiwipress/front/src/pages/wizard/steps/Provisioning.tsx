@@ -8,6 +8,7 @@ type Phase = "planning" | "applying" | "failed" | "succeeded";
 
 export function Provisioning() {
     let bodyNode: HTMLElement | null = null;
+    const snapshot = wizardData.get();
     const steps = Signal<ProvisionStep[]>([]);
     const expanded = Signal<string | null>(null);
     const phase = Signal<Phase>("planning");
@@ -163,17 +164,20 @@ export function Provisioning() {
         try {
             if (!retryApply || steps.get().length === 0) {
                 phase.set("planning");
-                const plan = await planProvision(wizardData.get());
+                const plan = await planProvision(snapshot);
+                if (stopped) return;
                 steps.set(plan.steps);
                 warnings.set(plan.warnings ?? []);
                 packLabel.set(`${plan.packId} · ${plan.doSize}`);
             }
 
             phase.set("applying");
-            const job = await applyProvision(wizardData.get());
+            const job = await applyProvision(snapshot);
+            if (stopped) return;
             steps.set(job.steps);
             await pollJob(job.id, () => stopped);
         } catch (caught) {
+            if (stopped) return;
             const message = caught instanceof Error ? caught.message : "Provisioning request failed.";
             phase.set("failed");
             error.set(message);

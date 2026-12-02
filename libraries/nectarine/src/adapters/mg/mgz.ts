@@ -9,8 +9,12 @@ import type {
 } from "mongodb";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import type { LoadedResource } from "../../config/types.js";
+import type { CrudMethod } from "../../compiler/sql.js";
+import { executeMongoQuery, mongoCollectionName, mongoIndexes, type MongoQueryParams } from "./resources.js";
 
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+export type { MongoQueryParams } from "./resources.js";
 
 /**
  * MongoDB adapter for collection helpers on a connected client.
@@ -98,6 +102,27 @@ export class Mngz {
 
     async createCollection<T extends Document = Document>(name: string): Promise<Collection<T>> {
         return this.db().createCollection<T>(requireCollectionName(name));
+    }
+
+    /** Apply collection and index definitions from a loaded resource schema. */
+    async ensureResource(resource: LoadedResource): Promise<void> {
+        const name = mongoCollectionName(resource);
+        const indexes = mongoIndexes(resource.schema);
+        try {
+            await this.createCollection(name);
+        } catch (error) {
+            if (!(error instanceof Error) || !("code" in error) || error.code !== 48) {
+                throw error;
+            }
+        }
+        if (indexes.length > 0) {
+            await this.collection(name).createIndexes(indexes);
+        }
+    }
+
+    /** Run one named MongoDB operation from a loaded resource's query YAML. */
+    async runNamedQuery(resource: LoadedResource, method: CrudMethod | "read", name: string, params: MongoQueryParams = {}) {
+        return executeMongoQuery(this.collection(mongoCollectionName(resource)), resource, method, name, params);
     }
 
     async insertOne<T extends Document = Document>(

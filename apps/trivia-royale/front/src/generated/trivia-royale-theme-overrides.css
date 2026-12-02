@@ -1,0 +1,132 @@
+/*
+  Trivia! Royale theme corrections for the generated Juice theme.
+  - The page is a white/lavender gradient. Dark arena cards carry the color.
+  - The hero is a dark arena surface, so its copy uses light text.
+  - Badges are white on dark surfaces and purple on gold surfaces.
+  - Primary buttons use deep-purple ink on gold.
+*/
+
+[theme="trivia-royale"] {
+  --juice-badge-bg: rgba(255, 255, 255, 0.96);
+  --juice-badge-ink: #2B0B6E;
+  --juice-badge-border: rgba(255, 196, 0, 0.85);
+}
+
+[theme="trivia-royale"] :where(button),
+[theme="trivia-royale"] :where(button:hover, button:focus-visible) {
+  color: #1A0633;
+}
+
+[theme="trivia-royale"] :where(a:hover, a:focus-visible) {
+  color: var(--jx-accent-secondary);
+}
+
+[theme="trivia-royale"] [hero],
+[theme="trivia-royale"][hero] {
+  color: #1A0633;
+}
+
+[theme="trivia-royale"] [hero] :where(h1) {
+  color: #1A0633;
+}
+
+[theme="trivia-royale"] [hero] :where(h2, h3, h4, h5, h6, p, span:not([badge]), small, a) {
+  color: #2B0B6E;
+}
+
+[theme="trivia-royale"] [hero] [badge] {
+  --juice-badge-bg: #FFF4CC;
+  --juice-badge-ink: #2B0B6E;
+  --juice-badge-border: rgba(232, 164, 0, 0.65);
+}
+
+[theme="trivia-royale"] :where(#code, #modes, #rankings, #apply, #trailer) {
+  background: transparent;
+}
+
+[theme="trivia-royale"] :where(form) {
+  background: transparent;
+}
+
+[theme="trivia-royale"] [surface="tr-card"] :where(p, li),
+[theme="trivia-royale"] [surface="tr-stage"] :where(p, li),
+[theme="trivia-royale"] [surface="tr-signup"] :where(p, li) {
+  color: var(--jx-text-inverse);
+}
+
+[theme="trivia-royale"] [surface="tr-card"] :where(small:not([field-help])),
+[theme="trivia-royale"] [surface="tr-stage"] :where(small:not([field-help])),
+[theme="trivia-royale"] [surface="tr-signup"] :where(small:not([field-help])) {
+  color: var(--jx-text-inverse);
+}
+
+[theme="trivia-royale"] [surface="tr-gold"] :where(p, li) {
+  color: #1A0633;
+}
+
+[theme="trivia-royale"] [surface="tr-gold"] :where(small) {
+  color: #1A0633;
+}
+
+[theme="trivia-royale"] [surface="tr-gold"] [badge] {
+  --juice-badge-bg: rgba(26, 6, 51, 0.12);
+  --juice-badge-ink: #1A0633;
+  --juice-badge-border: rgba(26, 6, 51, 0.28);
+}
+
+[theme="trivia-royale"] :where(footer) :where(p, span, small, a, li) {
+  color: var(--jx-text-inverse);
+}
+
+/* Hero art swaps to the portrait lockup on narrow screens. */
+[keyart-tall] {
+  display: none;
+}
+
+[theme="trivia-royale"] [card] :where(ul, ol) {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+[theme="trivia-royale"] [card] :where(li) {
+  line-height: 1.65;
+}
+
+/* The player manual is long, so its sections need visible separation. */
+[theme="trivia-royale"] [manual-section]:not(:first-child) {
+  border-top: 1px solid rgba(43, 11, 110, 0.12);
+  padding-top: 1.6rem;
+}
+
+/* Each mode in the manual reads as its own block. */
+[theme="trivia-royale"] [mode-block] {
+  border-left: 3px solid rgba(255, 196, 0, 0.75);
+  padding-left: 1rem;
+}
+
+/* Keep status pills hugging their heading when the row stacks. */
+[theme="trivia-royale"] [manual-section] [badge] {
+  align-self: flex-start;
+  flex: 0 0 auto;
+}
+
+/* Keyword pills should hug their label, not stretch to the card width. */
+[theme="trivia-royale"] [card-header] :where([badge]) {
+  align-self: flex-start;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 44rem) {
+  [theme="trivia-royale"] [keyart-wide] {
+    display: none;
+  }
+
+  [theme="trivia-royale"] [keyart-tall] {
+    display: block;
+    width: 15rem;
+    height: auto;
+    margin-inline: auto;
+  }
+}

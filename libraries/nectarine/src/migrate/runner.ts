@@ -9,9 +9,9 @@
  * 5. `CREATE INDEX` from current schema (after rename, so existing volumes do
  *    not index a column that still has the old name)
  *
- * Each pending migration’s ops + ledger insert run in one transaction
- * (Postgres `BEGIN`/`COMMIT` on a pinned connection via `withTransaction`).
- * MySQL DDL implicit-commits, so a later op cannot undo an earlier ALTER.
+ * Postgres runs pending operations and the ledger insert in one transaction
+ * when the executor supplies a pinned connection. MySQL DDL implicit-commits
+ * and missing ledger entries are retried through the operation guards.
  *
  * Not Flyway: no down migrations, no raw SQL scripts, no silent schema-diff.
  */
@@ -131,24 +131,22 @@ function protectedTarget(op: CompiledMigrationOp): { table: string; column: stri
     }
 }
 
-function txBegin(vendor: string): string {
-    return vendor === "mysql" ? "START TRANSACTION" : "BEGIN";
-}
-
 /**
  * Wrap one migration’s ops + ledger insert.
  *
  * Postgres: real transactional DDL when `execute.withTransaction` pins a client.
- * MySQL: `START TRANSACTION` is still issued, but DDL implicit-commits, so a
- * failed later op cannot roll back an earlier ALTER.
+ * MySQL: DDL implicit-commits, so execute each operation directly.
  */
 async function runInTransaction<T>(
     execute: MigrationExecutor,
     vendor: string,
     work: (query: MigrationQuery) => Promise<T>,
 ): Promise<T> {
+    if (vendor === "mysql") {
+        return work((sql, params) => execute.query(sql, params));
+    }
     const run = async (query: MigrationQuery): Promise<T> => {
-        await query(txBegin(vendor));
+        await query("BEGIN");
         try {
             const result = await work(query);
             await query("COMMIT");
@@ -297,7 +295,15 @@ export async function applyMigrations(options: ApplyMigrationsOptions): Promise<
         }
     }
     for (const sql of schemaPlanStatements(plan, "indexes")) {
-        await execute.query(sql);
+        try {
+            await execute.query(sql);
+        } catch (error) {
+            // MySQL CREATE INDEX lacks IF NOT EXISTS. An existing name is
+            // retained, as on Postgres. Index definition changes need a migration.
+            if (vendor !== "mysql" || !isRecord(error) || error.code !== "ER_DUP_KEYNAME") {
+                throw error;
+            }
+        }
     }
 
     return { applied, skipped };

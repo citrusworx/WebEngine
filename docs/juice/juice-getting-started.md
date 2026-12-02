@@ -12,7 +12,7 @@ It gives you:
 - spacing and sizing in markup
 - structural hooks like `card`, `panel`, `hero`, `cta`, and `badge`
 - shared responsive behavior
-- a theme contract that can be generated from config
+- a CSS theme contract for brand identity
 
 Juice is not a behavior framework. Pair it with Sig.js or app code when the UI needs state and runtime interaction.
 
@@ -66,7 +66,7 @@ Juice core is intentionally separate from theme identity.
 You should import either:
 
 - a library theme (`aquaflux`, `kiwipress`, `citrusmint`, `tide`, `retro-afterburn`, `retro-arcade-glow`, `retro-boardwalk`, `retro-denim-dial`, `retro-forest-radio`, `retro-orchard-club`, `retro-poolside-pop`, `retro-signal-garden`, `retro-sunset-motel`, or `retro-violet-parlor`), or
-- an app-generated theme
+- CSS owned by your app
 
 Example with a library theme:
 
@@ -79,15 +79,15 @@ import "@citrusworx/juiceui/styles/themes/tide";
 <body theme="tide"></body>
 ```
 
-Example with an app-generated theme:
+Example with an app-owned stylesheet:
 
 ```ts
 import "@citrusworx/juiceui/styles";
-import "./generated/blackwatersound-theme.css";
+import "./harbor-theme.css";
 ```
 
 ```html
-<body theme="blackwatersound"></body>
+<body theme="harbor"></body>
 ```
 
 ## The mental model
@@ -121,7 +121,7 @@ That split is healthier than trying to push every visual decision into either ut
 
     <aside panel padding="1.25rem" stack gap="0.75rem">
       <h2>Identity</h2>
-      <p>Use the generated theme for typography, colors, and semantic defaults.</p>
+      <p>Use theme CSS for typography, colors, and semantic defaults.</p>
     </aside>
   </section>
 </main>
@@ -129,63 +129,15 @@ That split is healthier than trying to push every visual decision into either ut
 
 ## App-owned themes
 
-This is one of the most important current updates to Juice.
-
-An app can keep its own theme config, for example:
-
-```text
-apps/blackwatersound/front/juice.theme.yaml
-```
-
-Then generate local artifacts:
-
-```bash
-yarn workspace @citrusworx/juiceui generate:themes \
-  --config ../../apps/blackwatersound/front/juice.theme.yaml \
-  --css-out ../../apps/blackwatersound/front/src/generated/blackwatersound-theme.css \
-  --yaml-out ../../apps/blackwatersound/front/src/generated/blackwatersound-theme.yaml
-```
-
-This means:
-
-- the app owns the brand contract
-- Juice owns the generator
-- Juice still provides the shared layout/styling system
-
-## Theme config shape
-
-The generator currently expects:
-
-- `id`
-- `name`
-- `typography.body`
-- `typography.heading`
-- optional `typography.variants`
-- `palette`
-- optional `named_surfaces`
-
-Typography variants now matter because an app can define additional role fonts beyond just body and heading.
-
-Example roles:
-
-- `body_semicondensed`
-- `body_condensed`
-- `display_inline`
-- `display_rough`
-- `display_shadow`
-- `display_solid`
-
-The generator emits CSS custom properties for those variants, which the app can then use in its own selectors.
+Use the [app-owned CSS example](./juice-theme-authoring.md#2-app-owned-themes) to define your brand tokens and bind the Juice roles your components use. The YAML generator is **Draft / Post-v1** workspace tooling. Its [config and commands](./juice-theme-authoring.md#required-config-shape) are documented for contributors working in the source checkout.
 
 ## Hybrid usage
 
 The current recommended pattern for real apps is hybrid:
 
 - attribute-first markup for structure
-- theme-generated CSS for identity
+- theme CSS for identity
 - small app selectors for product-specific polish
-
-That is the model Blackwater Sound now demonstrates.
 
 ## Built-in runtime vs Sig.js
 
@@ -265,7 +217,7 @@ If you are not in a bundler app, use the CDN or copy-dist path under [Plain HTML
 - Let the theme own identity
 - Keep custom classes or selectors small and intentional
 - Do not wait on config to start using Juice
-- Do use app-owned theme config when a product needs a real brand system
+- Do use app-owned theme CSS when a product needs its own brand system
 
 ## Where to go next
 

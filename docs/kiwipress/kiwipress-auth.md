@@ -1,6 +1,6 @@
 # Auth
 
-WordPress credentials live on `WPAuth`. `WPCore` constructs one from the resolved config. `KiwiPress.connect` also exposes `kiwi.auth` for the same strategy.
+WordPress credentials live on `WPAuth`. `WPCore` constructs it from constructor settings and environment defaults. `KiwiPress.connect` exposes `kiwi.auth` for the credentials passed directly to the facade.
 
 Source: `packages/kiwipress/src/core/WPAuth.ts`. Tests: `WPAuth.test.ts`.
 
@@ -70,7 +70,7 @@ new Posts({
 });
 ```
 
-Merged into every `fetch`. Auth headers overwrite the same keys if they collide (`Authorization`, `X-API-Key`).
+Generated `Authorization` and `X-API-Key` values replace the corresponding extra headers. Version 0.5.0 replaces exact-case keys. The [unreleased change](../../packages/kiwipress/CHANGELOG.md#unreleased) matches header names case-insensitively. When KiwiPress has no credential for a header, it preserves the custom value.
 
 ## Encoding
 
@@ -97,4 +97,4 @@ kiwi.auth.strategy(); // "basic"
 
 `kiwi.auth` is built from the connect config even when WordPress clients are absent (`mode: "nectarine"` without a URL). In that case there is nothing to authenticate against.
 
-Gateway `GET /__kiwipress/cms` reports `auth: kiwi.auth.strategy()` next to mode and persistence. That is WordPress strategy, not the gateway bearer token.
+Gateway `GET /__kiwipress/cms` reports `auth: kiwi.auth.strategy()` next to mode and persistence. This reflects credentials passed to `KiwiPress.connect`. Individual WordPress clients can also use credentials resolved from environment variables.

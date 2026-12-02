@@ -6,6 +6,7 @@ exports.createMongoAdapterFromConfig = createMongoAdapterFromConfig;
 exports.requireMongoCredentials = requireMongoCredentials;
 exports.buildMongoUri = buildMongoUri;
 const mongodb_1 = require("mongodb");
+const resources_js_1 = require("./resources.js");
 /**
  * MongoDB adapter for collection helpers on a connected client.
  *
@@ -81,6 +82,26 @@ class Mngz {
     }
     async createCollection(name) {
         return this.db().createCollection(requireCollectionName(name));
+    }
+    /** Apply collection and index definitions from a loaded resource schema. */
+    async ensureResource(resource) {
+        const name = (0, resources_js_1.mongoCollectionName)(resource);
+        const indexes = (0, resources_js_1.mongoIndexes)(resource.schema);
+        try {
+            await this.createCollection(name);
+        }
+        catch (error) {
+            if (!(error instanceof Error) || !("code" in error) || error.code !== 48) {
+                throw error;
+            }
+        }
+        if (indexes.length > 0) {
+            await this.collection(name).createIndexes(indexes);
+        }
+    }
+    /** Run one named MongoDB operation from a loaded resource's query YAML. */
+    async runNamedQuery(resource, method, name, params = {}) {
+        return (0, resources_js_1.executeMongoQuery)(this.collection((0, resources_js_1.mongoCollectionName)(resource)), resource, method, name, params);
     }
     async insertOne(collection, document) {
         if (document == null || typeof document !== "object" || Array.isArray(document)) {

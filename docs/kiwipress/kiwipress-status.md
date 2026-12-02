@@ -1,12 +1,12 @@
 # KiwiPress Status
 
-Snapshot of `@citrusworx/kiwipress` **0.4.3** against `packages/kiwipress/src` and `apps/kiwipress` on current `master`.
+The package baseline is `@citrusworx/kiwipress` **0.5.0**. The matrix covers library source in `packages/kiwipress/src` and the dashboard in `apps/kiwipress`.
 
 The goal is the same as Juice / Sig / Seltzer maturity writing: what is ready, what is usable but evolving, what is dashboard chrome.
 
 Related: [Roadmap](./kiwipress-roadmap.md), [API](./kiwipress-api.md), [Tutorial](./kiwipress-tutorial.md).
 
-Older changelog entries name Seltzer 0.8.1. The dependency range is now `@citrusworx/seltzer@^0.9.0`. Treat **source**, not the changelog prose, as the feature list.
+The published manifest declares `@citrusworx/seltzer@^0.11.0` and `@citrusworx/nectarine@^0.6.0`. See the [package changelog](../../packages/kiwipress/CHANGELOG.md#050) for release history.
 
 ## Maturity levels
 
@@ -31,7 +31,7 @@ Direction or app chrome, not a hardened public surface.
 | Area | Maturity | Notes |
 |---|---|---|
 | `Posts` / `Pages` / `Users` WordPress CRUD | Stable | Collaborator spine; raw JSON in/out |
-| `Categories` / `Tags` / `Comments` WP reads | Stable | No WP writes |
+| `Categories` / `Tags` / `Comments` WP reads | Stable | Write methods and constraints are documented in [Domain objects](./kiwipress-domain.md) |
 | `WPAuth` Basic / Bearer / API key | Stable | Basic wins; key combines |
 | Route aliases (`?slug=`, `?after=`, …) | Stable | `createAliasedQueryRoute` |
 | `listAll` paging | Stable | `X-WP-TotalPages`, cap 1000 |
@@ -40,15 +40,15 @@ Direction or app chrome, not a hardened public surface.
 | `KiwiPress.connect` wordpress + nectarine modes | Stable | URL required only for wordpress mode |
 | `NativeCollection` get/create/update/delete | Emerging | Partial field copy on write |
 | File persistence | Stable | Atomic rename; `{ version: 1, types, collections }` |
-| Postgres persistence | Emerging | Nectarine `PgSql`; delete-then-insert; types stored as `__types` rows |
+| Postgres persistence | Emerging | Types stored as `__types` rows. The unreleased default adapter saves in a transaction. See [Postgres](./kiwipress-native-cms.md#postgres). |
 | `persistenceFromEnv` | Stable | File before PG |
 | `loadNectarineApi` | Emerging | Walker only; `parser.yaml` logs |
-| `registerKiwiPressGateway` | Emerging | `ResponseData` handlers; types + `/content/:kind` |
+| `registerKiwiPressGateway` | Emerging | Collection GET/POST, item PATCH/DELETE with `?id=`, and native type routes. See [gateway limits](./kiwipress-gateway.md#content-route-limits). |
 | Gateway token / loopback | Emerging | Timing-safe compare |
-| Native CPT registry | Emerging | Definitions + items; no WordPress CPT sync |
+| Native CPT registry | Emerging | Definition metadata and shared native item CRUD. The library supports explicit one-way import by WordPress REST base. See [limitations](./kiwipress-native-cms.md#native-custom-content-types). |
 | `apps/kiwipress` Content + Types UI | Early | Real consumer; `/app/types` and `/app/c/:slug` |
 | Dashboard wizard / billing / projects | Draft | Placeholders |
-| Media / WP CPT / plugin adapters | Draft | Not in source |
+| Additional plugin-specific adapters | Draft | See the shipped clients below for media, generic CPTs, taxonomies, and Bridge. |
 | MySQL / Mongo persistence | Draft | Not in source |
 | Echo visual CMS | Draft | Not in source |
 | WebEngine orchestration | Draft | No import |
@@ -64,12 +64,13 @@ Direction or app chrome, not a hardened public surface.
 | Normalize | `core/normalize.ts` |
 | Client spine | `WPCore`, `WPAuth`, `WPClient`, `WPRead`, `WPCreate`, `WPUpdate`, `WPDelete` |
 | Domain | `posts/`, `pages/`, `users/`, `categories/`, `tags/`, `comments/` |
+| Additional WordPress clients | `media/`, `cpt/`, `taxonomy/`, `wp-types/`, `wp-taxonomies/`, `search/`, `bridge/` |
 | Gateway | `gateway/register.ts`, `auth.ts` |
 | YAML walker | `nectarine/api.ts` |
 | Example | `src/example.ts` |
 | App | `apps/kiwipress/front`, `apps/kiwipress/back` |
 
-Tests exist beside the source (`*.test.ts`) and `vitest.config.ts`. The package.json has **no** `test` script (unlike Seltzer).
+Run `yarn workspace @citrusworx/kiwipress test` from the monorepo root, or `npm test` from `packages/kiwipress` with the monorepo dependencies installed. The script runs Vitest against `*.test.ts` files alongside the source.
 
 ## Honesty: Seltzer
 
@@ -86,8 +87,8 @@ Tests exist beside the source (`*.test.ts`) and `vitest.config.ts`. The package.
 | Claim | Reality |
 |---|---|
 | Default persist to disk | Library: in-memory. App backend: file fallback. |
-| Full parity of WP fields on native write | Only title/content/slug/status (+ string authorId/featuredImage on create) |
-| Media transfer | Ids only |
+| Full parity of WP fields on native write | Both methods accept title, content, slug, status, and meta. Create also accepts id, authorId, and featuredImage. See the [native write field list](./kiwipress-native-cms.md#create-fields-actually-copied). |
+| Media transfer | Opt-in WordPress media records and metadata. Transfer leaves binary files on the source site. |
 | Users `getByCity` is core WP | KiwiPress sends the query; WP may ignore it |
 | Dashboard is a complete PaaS | Content page is the live CMS demo |
 
@@ -98,6 +99,6 @@ Tests exist beside the source (`*.test.ts`) and `vitest.config.ts`. The package.
 | Default `apiBase` is `wp-json/v2` | `wp-json/wp/v2` |
 | KiwiPress requires WebEngine | Standalone package |
 | Persistence requires the kernel | File or Nectarine `PgSql` |
-| Categories have WP create | Read-only on WordPress |
+| Categories are read-only | `Categories` exposes create, update, and delete methods. See the [domain contract](./kiwipress-domain.md). |
 | Transfer uses `getAll()` | Uses `listAll` |
 | Seltzer inbound is exact-path only | Seltzer 0.9.0 is parametric; gateway is still query-id |

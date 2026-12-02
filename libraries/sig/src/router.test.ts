@@ -84,6 +84,64 @@ test("SigRouter.navigate normalizes paths the same way as set and has", () => {
     router.stop();
 });
 
+test("SigRouter follows links to sections on another route and on the same page", () => {
+    document.body.innerHTML = '<a href="/#features">Features</a><a href="#pricing">Pricing</a><div id="app"></div>';
+    window.history.replaceState({}, "", "/about");
+    const router = new SigRouter("#app");
+    const scrolled: string[] = [];
+    let homeRenders = 0;
+    router.set("/about", document.createTextNode("about"));
+    router.set("/", () => {
+        homeRenders++;
+        const home = document.createElement("main");
+        for (const id of ["features", "pricing"]) {
+            const section = document.createElement("section");
+            section.id = id;
+            section.scrollIntoView = () => { scrolled.push(id); };
+            home.append(section);
+        }
+        return home;
+    });
+
+    router.start();
+    try {
+        document.querySelector<HTMLAnchorElement>('a[href="/#features"]')!.click();
+        expect(window.location.pathname).toBe("/");
+        expect(window.location.hash).toBe("#features");
+        document.querySelector<HTMLAnchorElement>('a[href="#pricing"]')!.click();
+        expect(window.location.hash).toBe("#pricing");
+        expect(scrolled).toEqual(["features", "pricing"]);
+        expect(homeRenders).toBe(1);
+    } finally {
+        router.stop();
+    }
+});
+
+test("SigRouter scrolls to the fragment after direct loads and history navigation", () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    window.history.replaceState({}, "", "/#price%20plans");
+    const router = new SigRouter("#app");
+    let scrollCount = 0;
+    router.set("/", () => {
+        const section = document.createElement("section");
+        section.id = "price plans";
+        section.scrollIntoView = () => { scrollCount++; };
+        return section;
+    });
+    router.set("/about", document.createTextNode("about"));
+    router.start();
+    try {
+        expect(window.location.hash).toBe("#price%20plans");
+        expect(scrollCount).toBe(1);
+        router.navigate("/about");
+        window.history.replaceState({}, "", "/#price%20plans");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        expect(scrollCount).toBe(2);
+    } finally {
+        router.stop();
+    }
+});
+
 test("SigRouter.navigate is a no-op for unknown paths without a fallback", () => {
     document.body.innerHTML = '<div id="app"></div>';
     window.history.pushState({}, "", "/");

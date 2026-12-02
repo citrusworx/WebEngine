@@ -1,0 +1,25 @@
+# Trivia! Royale waitlist - Nectarine root config.
+# Secrets stay in env; this file names the keys.
+
+version: "0.1"
+app: trivia-royale
+engine: WebEngine
+
+database:
+  default: postgres
+  postgres:
+    env:
+      user: PG_USER
+      password: PG_PASS
+      host: PG_HOST
+      port: PG_PORT
+      database: PG_DB
+
+transport:
+  server: seltzer
+
+resources:
+  - name: playtestSignup
+    schema: ./src/schemas/playtestSignup/playtestSignupSchema.yml
+    queries: ./src/schemas/playtestSignup/playtestSignupQueries.yml
+    api: ./src/schemas/playtestSignup/playtestSignupAPI.yml

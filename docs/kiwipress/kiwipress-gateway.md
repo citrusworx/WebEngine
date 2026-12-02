@@ -1,10 +1,10 @@
 # Seltzer Gateway
 
-`registerKiwiPressGateway(app, kiwi, options?)` attaches inbound routes under `/__kiwipress` for the optional dashboard and any host that wants the same façade.
+`registerKiwiPressGateway(app, kiwi, options?)` is an **Emerging** API. It attaches inbound CMS routes under `/__kiwipress` for the optional dashboard and other hosts.
 
 Source: `packages/kiwipress/src/gateway/register.ts`, `auth.ts`. Used by `apps/kiwipress/back/src/server.ts`.
 
-This is **not** “Seltzer serving WordPress.” Outbound WordPress is still `requestWordPress`. The gateway is an inbound proxy onto `KiwiPress`.
+The gateway invokes KiwiPress methods. WordPress-mode operations use the library's outbound REST client.
 
 ## Register
 
@@ -24,12 +24,13 @@ await kiwi.ready();
 
 const app = Seltzer.init();
 registerKiwiPressGateway(app, kiwi, {
-  token: process.env.KIWIPRESS_GATEWAY_TOKEN?.trim() || undefined
+  token: process.env.KIWIPRESS_GATEWAY_TOKEN,
+  allowLoopbackWithoutToken: false
 });
 app.listen(Number(process.env.KIWIPRESS_API_PORT ?? 8787));
 ```
 
-`listen` binds `127.0.0.1` unless the host passes `host`. Treat the token as required in any non-loopback deploy.
+`listen` defaults to `127.0.0.1`. Set `KIWIPRESS_GATEWAY_TOKEN` to enable guarded routes in this configuration. For a private local development server, omit `allowLoopbackWithoutToken: false` to restore the loopback default.
 
 ## Routes
 
@@ -41,11 +42,34 @@ app.listen(Number(process.env.KIWIPRESS_API_PORT ?? 8787));
 | POST | `/__kiwipress/transfer` | guarded | `sync.transfer(collections?)`, then `promote()`, then `persist()` |
 | GET/POST | `/__kiwipress/types` | guarded | list / create native CPT definitions |
 | GET/PATCH/DELETE | `/__kiwipress/types/:slug` | guarded | read / update / delete a definition (delete drops its items) |
-| GET/POST/PATCH/DELETE | `/__kiwipress/content/:kind` | guarded | posts, pages, or a registered CPT slug |
+| GET/POST | `/__kiwipress/content/:kind` | guarded | list or create in posts, pages, or a registered native type |
+| PATCH/DELETE | `/__kiwipress/content/:kind?id=<id>` | guarded | update or delete one item by ID |
 
-There are **no** inbound content routes for users, categories, tags, or comments. Transfer can still move those collections. CPT slugs are rejected on transfer — WordPress CPT sync is out of scope.
+See the [error handling contract](./kiwipress-api.md#error-handling) for status codes and the JSON error response.
 
-PATCH/DELETE without `id` respond `{ error: "id query parameter is required." }` with status 400.
+### Content route limits
+
+- Use `?id=` for PATCH and DELETE. Encode the item ID with `URLSearchParams`. Both methods use the same collection path, and requests to `/content/:kind/:id` return `404`. For a single-record read, use the library's `getById()` methods. The gateway's content GET lists the collection.
+- PATCH or DELETE without `id` returns `400` with `{ error: "id query parameter is required." }`. The unreleased gateway also rejects whitespace-only IDs. A native PATCH for a missing item returns `404`. A native DELETE for a missing item returns `200` with `{ deleted: false }` when saving succeeds.
+- Posts and pages follow `kiwi.mode`. Registered custom collections always use native storage. For item operations in other built-in collections, use the relevant package client.
+- The transfer endpoint accepts built-in collection slugs, including `media` when requested explicitly. For custom WordPress REST bases or [migration preview](./kiwipress-transfer.md#preview-a-migration), call the library API directly.
+
+```ts
+const query = new URLSearchParams({ id: item.id });
+await fetch(`/__kiwipress/content/posts?${query}`, {
+  method: "PATCH",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ title: "Updated title" })
+});
+```
+
+Use your host's gateway authentication for this request.
+
+### Request validation
+
+In the unreleased gateway, content and type POST/PATCH requests and CMS mode changes require a JSON object. Arrays, scalars, `null`, and missing bodies return `400`. An explicit `{}` passes the body-shape check and the route applies its usual field rules. For example, native create still uses `Untitled` when the title is missing. Seltzer rejects malformed JSON before the route handler runs.
+
+Transfer accepts an omitted body or an object with the optional `collections` array. Other fields return `400` in the unreleased gateway. To pass `cpts`, `taxonomies`, or `includeMedia`, call the library transfer API. Switching the gateway to WordPress mode requires a configured WordPress URL.
 
 `GET /__kiwipress/cms` body (success):
 
@@ -77,19 +101,19 @@ type KiwiPressGatewayOptions = {
 
 `authorizeKiwiPressGateway(req, options)`:
 
-1. If `options.token` is set, the request must present the **same** token. Comparison is SHA-256 then `timingSafeEqual`. Presentation: `Authorization: Bearer …` or `X-KiwiPress-Token`.
-2. If no token is configured and `allowLoopbackWithoutToken` is not `false`, loopback remotes (`127.0.0.1`, `::1`, `::ffff:127.0.0.1`) pass. Anyone else is denied.
-3. `allowLoopbackWithoutToken: false` with no token denies everyone.
+1. A nonblank `options.token` is required on every guarded request. `Authorization: Bearer …` takes precedence over `X-KiwiPress-Token`. The guard compares the fixed-length SHA-256 digests with Node's [`timingSafeEqual`](https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b).
+2. With no token configured, the default permits only socket peers at `127.0.0.1`, `::1`, and `::ffff:127.0.0.1`. A reverse proxy is the socket peer from the gateway's perspective.
+3. Setting `allowLoopbackWithoutToken: false` denies guarded requests when no token is configured. Denied requests receive `401` with `{ error: "Unauthorized" }`.
 
 `/__kiwipress/health` skips this guard.
 
-The Vite app sends `VITE_KIWIPRESS_GATEWAY_TOKEN` as Bearer when that env is set. The local proxy is loopback, so a token is optional on a developer laptop and **required** once the API is reachable off-box.
+For a deployed dashboard, configure a gateway token and keep it on the server. An authenticated backend or proxy can attach the token when forwarding authorized requests. Use `VITE_KIWIPRESS_GATEWAY_TOKEN` only for a local development token. Vite embeds that value in the browser bundle. [Vite environment variables](https://vite.dev/guide/env-and-mode#env-variables)
 
 This token is not `WPAuth`. It does not become a WordPress application password.
 
 ## Seltzer handlers
 
-Gateway handlers return Seltzer `ResponseData` (`{ status, body }`), read `ctx.body` / `ctx.query.id` / `ctx.params`, and use the same `authorizeKiwiPressGateway` guard as before. Content PATCH/DELETE still use `?id=` so the dashboard does not have to change.
+Gateway handlers return Seltzer `ResponseData` (`{ status, body }`) and read `ctx.body`, `ctx.query.id`, and `ctx.params`. The gateway's query ID convention is part of its registered route shape. Seltzer supports path parameters for routes a host registers itself.
 
 Seltzer `.adapter({ adapter: "node:http", options })` on `WPClient` only stashes outbound options. It does not make `listen` speak WordPress. Adapter string in source is `"node:http"`; Seltzer does not interpret it.
 

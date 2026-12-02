@@ -1,6 +1,6 @@
 # KiwiPress API Reference
 
-Public surface of `@citrusworx/kiwipress` **0.4.3** as exported from `packages/kiwipress/src/index.ts`.
+Public API overview for `@citrusworx/kiwipress` **0.5.0**. The package entry point is defined in `packages/kiwipress/src/index.ts`.
 
 This page is the compact contract. Mental model: [README](./README.md). Behavior: the topic pages.
 
@@ -22,9 +22,11 @@ From the package root (no subpath exports):
 
 **Routes / domain** — `Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments` and their `createWordPressRoute` / `createAliasedQueryRoute` route constants (`getAllPosts`, `getPostBySlug`, …)
 
+**Additional WordPress clients** — `Media`, `CustomPostType`, `CustomTaxonomy`, `WordPressTypes`, `WordPressTaxonomies`, `WordPressSearch`, and `Bridge`. Bridge errors use `BridgeError`.
+
 **Route utils** — `requestWordPress`, `requestWordPressPage`, `createWordPressRoute`, `createAliasedQueryRoute`, `createAliasedQueryRouteFromKeys`, `getLastParam`, `buildCollectionQueryEndpoint`
 
-**Types** — `WPCoreConfig`, `RouteParams`, `AuthStrategy`, `WPAuthCredentials`, `WordPressPayload`, `ApiDefinition`, `CmsMode`, `CmsCollection`, `CollectionSlug`, `CollectionTypeDefinition`, `CmsDocument`, `ContentRecord`, `ContentStatus`, `NectarinePost`, `CmsSnapshot`, `TransferResult`, `TransferPreview`, `CmsPersistence`, `CmsPersistenceKind`, `PostgresPersistenceOptions`, `SqlExecutor`, `KiwiPressConfig`, `KiwiPressGatewayOptions`, `NectarineApiRoute`, `WordPressClients`, `WordPressPage`, `NativeCms`
+**Types** — `WPCoreConfig`, `RouteParams`, `AuthStrategy`, `WPAuthCredentials`, `CmsMode`, `CmsCollection`, `CollectionSlug`, `CollectionTypeDefinition`, `CmsDocument`, `ContentRecord`, `ContentStatus`, `NectarinePost`, `CmsSnapshot`, `TransferRequest`, `TransferOptions`, `TransferResult`, `TransferPreview`, `CmsPersistence`, `CmsPersistenceKind`, `PostgresPersistenceOptions`, `SqlExecutor`, `KiwiPressConfig`, `KiwiPressGatewayOptions`, `NectarineApiRoute`, `WordPressClients`, `WordPressPage`, `NativeCms`
 
 `example.ts` is not exported.
 
@@ -38,6 +40,7 @@ ready(): Promise<this>
 persist(): Promise<void>
 get persistence(): CmsPersistence | undefined
 get wordpress(): WordPressClients  // throws without URL
+get bridge(): Bridge               // throws without URL
 toNectarine(store?: NectarineStore): KiwiPress
 promote(): this
 useWordPress(): this              // throws without URL
@@ -70,11 +73,13 @@ headers(): Record<string, string>
 ## `WPSync`
 
 ```ts
-preview(collections?: CmsCollection[]): Promise<TransferPreview>
-transfer(collections?: CmsCollection[]): Promise<TransferResult>
+preview(request?: TransferRequest): Promise<TransferPreview>
+transfer(request?: TransferRequest): Promise<TransferResult>
 ```
 
-Default collections: all six.
+The default collections are posts, pages, users, categories, tags, and comments. Pass a collection array or a `TransferOptions` object. The object can opt into media with `includeMedia` and select custom post types and taxonomies by REST base with `cpts` and `taxonomies`.
+
+`preview()` reports source counts before a migration. See [Preview a migration](./kiwipress-transfer.md#preview-a-migration) for its result shape, errors, and side effects.
 
 ## Persistence helpers
 
@@ -102,11 +107,28 @@ authorizeKiwiPressGateway(req: IncomingMessage, options?: KiwiPressGatewayOption
 
 Route table: [Gateway](./kiwipress-gateway.md).
 
+## Error handling
+
+The failure format depends on which API you call.
+
+| API | Failure contract |
+|---|---|
+| WordPress REST clients, such as `Posts` | Non-2xx responses reject with an `Error` whose message starts with `WordPress request failed: <status>`. The client includes the HTTP status text when available. Fetch and JSON parsing errors propagate. The error has no documented structured HTTP status or WordPress error-code field. |
+| `WPSync.preview()` and `transfer()` | A collection read or normalization failure rejects with an `Error` identifying the collection, using `WPSync failed to read WordPress <collection>: …`. A final save failure propagates from the persistence adapter. Earlier imports can remain in memory after transfer rejects. |
+| Native collections | Missing ID or slug lookups resolve to `undefined`. An update of a missing ID rejects. A delete of a missing ID resolves to `false` if saving succeeds. |
+| Native persistence | Adapter failures reject `ready()`, `persist()`, or whichever mutation triggers the save. A failed save leaves the in-memory mutation applied. Inspect the store before retrying the save. |
+| `kiwi.bridge` | `isBridgeError(error)` narrows a Bridge failure to `BridgeError`. Branch on `code`, such as `bad_credentials`, `site_unreachable`, or `preview_expired`. `status` is optional. |
+| Inbound `/__kiwipress` gateway | KiwiPress route failures use HTTP status and JSON `{ error: string }`. Use the status for the client decision and the message for diagnosis. |
+
+The gateway uses `401` for failed gateway authorization, `400` for rejected inputs, `404` for missing native resources on routes that report them, and `500` for unexpected handler errors. An outbound WordPress status is part of the error message and may differ from the gateway response status. Seltzer can also reject a request before it reaches a KiwiPress handler.
+
+See [transfer failure behavior](./kiwipress-transfer.md#when-a-transfer-fails), [native persistence](./kiwipress-native-cms.md#persistence-interface), and [troubleshooting](./kiwipress-troubleshooting.md).
+
 ## Normalize
 
 ```ts
-normalizeWordPressItem(collection: CmsCollection, value: unknown, sourceUrl?: string): ContentRecord
-normalizeWordPressCollection(collection, value, sourceUrl?): ContentRecord[]
+normalizeWordPressItem(collection: CollectionSlug, value: unknown, sourceUrl?: string): ContentRecord
+normalizeWordPressCollection(collection: CollectionSlug, value: unknown, sourceUrl?: string): ContentRecord[]
 toNectarinePost(record: ContentRecord): NectarinePost
 extractTextValue(value: unknown): string
 asCollection(value: unknown): unknown[]
@@ -145,4 +167,4 @@ requestWordPressPage(ctx: Endpoint, init?: RequestInit): Promise<WordPressPage>
 | `KIWIPRESS_PG_DB` / `PG_DB` | `persistenceFromEnv` Postgres |
 | `KIWIPRESS_GATEWAY_TOKEN` | dashboard backend (not read by the library constructor) |
 | `KIWIPRESS_API_PORT` | dashboard backend |
-| `VITE_KIWIPRESS_GATEWAY_TOKEN` | dashboard front |
+| `VITE_KIWIPRESS_GATEWAY_TOKEN` | Local dashboard development only. Vite embeds it in the browser bundle. |

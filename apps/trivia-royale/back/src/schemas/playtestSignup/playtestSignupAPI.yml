@@ -1,0 +1,16 @@
+playtestSignup:
+  read:
+    ListWaitlist:
+      api:
+        method: GET
+        endpoint: /api/playtest-signups
+        query: ListWaitlist
+
+  create:
+    JoinWaitlist:
+      api:
+        method: POST
+        endpoint: /api/playtest-signups
+        query: JoinWaitlist
+        body:
+          email: string.required

@@ -90,10 +90,9 @@ export function Developers() {
                 <div container>
                     <header dev-hero-header>
                         <span badge warm>For Developers</span>
-                        <h1>Source-first. Self-host friendly.</h1>
+                        <h1>Build for the sites you hand over.</h1>
                         <p lede>
-                            KiwiPress is open core. Clone it, fork it, ship on top of it. The wizard is for
-                            people who want a managed deploy &mdash; you&rsquo;re here for the code.
+                            Read the source, run the dashboard locally, or use the KiwiPress Node package to connect a client&rsquo;s WordPress content to an app.
                         </p>
                         <div dev-hero-actions row gap="cozy">
                             <button scale="lg" type="button" onclick={scrollToInstall}>
@@ -114,7 +113,7 @@ export function Developers() {
             <section dev-install id="get-the-source" paddingY="roomy">
                 <div container>
                     <header section-header centered>
-                        <h2>Three ways to get the code.</h2>
+                        <h2>Choose how to try KiwiPress.</h2>
                         <p lede>
                             Pick the one that matches what you&rsquo;re trying to do. Mix and match later.
                         </p>

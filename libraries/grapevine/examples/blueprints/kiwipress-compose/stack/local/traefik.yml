@@ -1,0 +1,11 @@
+entryPoints:
+  local:
+    address: ":8080"
+
+providers:
+  file:
+    filename: /etc/traefik/routes.yml
+    watch: false
+
+ping:
+  entryPoint: local

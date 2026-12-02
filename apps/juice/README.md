@@ -1,22 +1,22 @@
 # Juice showcase (`apps/juice`)
 
-Vanilla Vite + HTML / TypeScript site that consumes the workspace package `@citrusworx/juiceui`. Landing, Getting started, live Emerging runtime demos, a Themes gallery, a Reference hub, and an on-site Juice Docs reader for `docs/juice`.
+Vanilla Vite + HTML / TypeScript site that installs `@citrusworx/juiceui` from npm. The site includes a landing page, Getting Started, live demos, a theme gallery, a reference index, and a reader for `docs/juice`.
 
 Package name: `@citrusworx/juiceapp`.
 
 ## Run locally
 
-From the monorepo root:
+Use Node.js 24 and Yarn 4.13.0. From the repository root:
 
 ```bash
-yarn install
-yarn workspace @citrusworx/juiceui build
-yarn workspace @citrusworx/juiceapp dev
+cd apps/juice
+yarn install --immutable
+yarn dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173).
 
-`@citrusworx/juiceui` exports compiled CSS and JS from `libraries/juice/dist`. Build Juice if that output is missing or stale. Turbo `build` already depends on workspace dependencies, so `yarn workspace @citrusworx/juiceapp build` will build Juice first.
+The app has its own lockfile. Its install provides Juice UI's compiled CSS, themes, and JavaScript, including the Sig.js dependency. Keep the full Git checkout available because the docs generator reads Markdown from `docs/juice`.
 
 The KiwiPress app also uses port 5173. Run one Vite app at a time, or change the port in `apps/juice/package.json`.
 
@@ -24,9 +24,15 @@ The KiwiPress app also uses port 5173. Run one Vite app at a time, or change the
 
 | Command | What it does |
 | --- | --- |
-| `yarn workspace @citrusworx/juiceapp dev` | Vite dev server on `0.0.0.0:5173` |
-| `yarn workspace @citrusworx/juiceapp build` | Typecheck, then production build to `dist/` |
-| `yarn workspace @citrusworx/juiceapp preview` | Serve the production build |
+| `yarn dev` | Vite dev server on `0.0.0.0:5173` |
+| `yarn build` | Typecheck, then production build to `dist/` |
+| `yarn preview` | Serve the production build |
+
+## DigitalOcean App Platform
+
+Configure a **Static Site** from the Git repository. Set the source directory to `apps/juice`, use the Node.js buildpack with the app's Node and Yarn pins, and publish `dist` relative to that directory. The buildpack installs from the app lockfile and runs `yarn build`. Set `404.html` as the error document. The build reads `docs/juice` from the repository checkout and writes the generated docs pages into the same `dist` directory.
+
+See [DigitalOcean monorepo deployments](https://docs.digitalocean.com/products/app-platform/how-to/deploy-from-monorepo/) and [static site settings](https://docs.digitalocean.com/products/app-platform/how-to/manage-static-sites/).
 
 ## What this slice includes
 

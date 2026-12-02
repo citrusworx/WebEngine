@@ -51,9 +51,11 @@ Treat these library themes as equal references. Each lives at `libraries/juice/s
 
 Both published spellings are Frozen for 1.0: `@citrusworx/juiceui/themes/<id>.css` and `@citrusworx/juiceui/styles/themes/<id>`. The wildcard exports `./themes/*.css` and `./styles/themes/*` are Frozen too. A wildcard match does not require the file to exist. `@citrusworx/juiceui/themes/index.css` matches the pattern and is not one of the fourteen theme files. The classification is the [public contract](./juice-public-contract.md#frozen-theme-paths).
 
-App-owned generated themes are a second, recommended source for product branding. They use the `--jx-*` prefix. See [Theme authoring](./juice-theme-authoring.md).
+App-owned themes can be written in CSS and loaded after core. Workspace-generated themes use the `--jx-*` identity prefix. See [Theme authoring](./juice-theme-authoring.md) for both workflows.
 
 ## 3. Required YAML / identity
+
+This section describes the **Draft / Post-v1** workspace generator. The published authoring contract is the theme selector and CSS role bindings below.
 
 Do not invent a second schema. The generator already has one: `ThemeGeneratorConfig` in `libraries/juice/src/tools/theme-generator/index.ts`. `normalizeConfig()` requires `id`, `name`, `typography`, and `palette`. Missing those fields fail generation.
 
@@ -99,7 +101,7 @@ Optional config sections (not chrome roles): `selector`, `summary`, `philosophy`
 
 **Named surfaces** are required only when the theme has a branded recipe that Juice primitives (`[hero]`, `[card]`, `[panel]`) should not invent a second layout system for. Aquaflux (`aqua-card` / `aqua-panel` / `aqua-hero`) and Tide (`tide-card` / `tide-panel`) ship them. KiwiPress paints Juice primitives instead. Citrusmint has none.
 
-Library companion YAML (`<id>.yaml` next to `<id>.scss`) is an identity record, not always a generator input. Hand-authored library YAML may use token names and extra sections (`warm`, `semantic_elements`). The **enforceable** CSS contract is the `--juice-*` bind list below. New app-owned themes should follow the generator shape above.
+Library companion YAML (`<id>.yaml` next to `<id>.scss`) records theme identity. Hand-authored library YAML may use token names and extra sections (`warm`, `semantic_elements`). Use the schema above when trying the Draft generator in the workspace. Use the `--juice-*` bind list below when authoring CSS.
 
 ## 4. Required `--juice-*` binds
 

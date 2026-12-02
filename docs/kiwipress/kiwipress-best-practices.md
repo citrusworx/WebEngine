@@ -16,9 +16,9 @@ Use Seltzer to express HTTP **you** own (`ResponseData`). Use Nectarine for YAML
 
 `getAll()` / `getBySlug()` are raw. Normalize or transfer before application logic. Do not spread `{ rendered }` objects into native `create`.
 
-## Use `listAll` when you mean the site
+## Use `listAll` for paginated collections
 
-`getAll()` is a first page. Transfer, backups, and “export everything” should call `listAll` (or `sync.transfer`).
+`getAll()` returns the first page. `listAll()` follows a collection's reported pagination up to 1,000 pages. Use your WordPress backup tooling for complete site backups, including media files and plugin data.
 
 ## Persist only when you need a restart
 
@@ -38,7 +38,7 @@ Basic + app password is the tested self-hosted path. Bearer is a fallback. `X-AP
 
 ## Share a store, do not clone snapshots by hand
 
-`toNectarine()` shares `store`. `connect({ store })` shares `store`. Two `createFilePersistence` paths to the same file still need `ready()` / `flush()` discipline.
+`toNectarine()` shares `store`. `connect({ store })` shares `store`. Use a single writable store for each snapshot file. Separate stores can replace each other's snapshots.
 
 ## Be honest about the gateway
 
@@ -52,6 +52,6 @@ Wizard, billing, projects, “KiwiPress Cloud” — those are `apps/kiwipress` 
 
 New `WPRead` subclasses should be route + `this.read`. Do not reimplement `fetch`. Do not put WordPress query translation in the page.
 
-## Postgres: inject in tests, name the crash window
+## Test PostgreSQL saves through an executor
 
-Production Postgres uses Nectarine `PgSql` and a delete-then-insert save. Tests should pass `executor`. Do not document a transaction that is not there.
+Pass `executor` in unit tests. Include its `transaction(work)` method when testing the transactional save path, and make it pass a transaction-bound query executor to `work`.

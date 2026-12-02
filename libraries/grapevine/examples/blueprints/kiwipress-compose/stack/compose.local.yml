@@ -1,0 +1,152 @@
+name: kiwipress-local
+
+services:
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    command: ["--configFile=/etc/traefik/traefik.yml"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./local/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./local/routes.yml:/etc/traefik/routes.yml:ro
+    depends_on:
+      api:
+        condition: service_started
+      front:
+        condition: service_started
+      wp-bootstrap:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+    networks:
+      kiwipress_net:
+        aliases:
+          - kiwipress.test
+          - wp.kiwipress.test
+
+  front:
+    build:
+      context: ../../../../../..
+      dockerfile: libraries/grapevine/examples/blueprints/kiwipress-compose/stack/local/Dockerfile
+      target: front
+    restart: unless-stopped
+    networks: [kiwipress_net]
+
+  api:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    environment:
+      KIWIPRESS_GATEWAY_TOKEN: ${KIWIPRESS_GATEWAY_TOKEN:?Set KIWIPRESS_GATEWAY_TOKEN in .env.local}
+      NGINX_ENVSUBST_FILTER: "^KIWIPRESS_GATEWAY_TOKEN$"
+    volumes:
+      - ./local/api.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [kiwipress_net]
+
+  backend:
+    build:
+      context: ../../../../../..
+      dockerfile: libraries/grapevine/examples/blueprints/kiwipress-compose/stack/local/Dockerfile
+      target: backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      KIWIPRESS_API_PORT: "8787"
+      KIWIPRESS_CMS_FILE: /workspace/apps/kiwipress/back/data/kiwipress-cms.json
+      KIWIPRESS_GATEWAY_TOKEN: ${KIWIPRESS_GATEWAY_TOKEN:?Set KIWIPRESS_GATEWAY_TOKEN in .env.local}
+      KIWIPRESS_SECRET_KEY: ${KIWIPRESS_SECRET_KEY:-}
+      WP_URL: ${KIWIPRESS_WP_URL:-}
+      WP_USER: ${WP_USER:-}
+      WP_APP_PASSWORD: ${WP_APP_PASSWORD:-}
+    volumes:
+      - kiwipress_data:/workspace/apps/kiwipress/back/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/__kiwipress/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [kiwipress_net]
+
+  mariadb:
+    extends:
+      file: docker-compose.yml
+      service: mariadb
+    container_name: !reset null
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD in .env.local}
+      MYSQL_ROOT_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD in .env.local}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+
+  wordpress:
+    extends:
+      file: docker-compose.yml
+      service: wordpress
+    container_name: !reset null
+    labels: !reset []
+    environment:
+      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD in .env.local}
+      WORDPRESS_DB_NAME: wordpress
+      WP_ENVIRONMENT_TYPE: local
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://wp.kiwipress.test:8080');
+        define('WP_SITEURL', 'http://wp.kiwipress.test:8080');
+
+  wp-bootstrap:
+    extends:
+      file: docker-compose.yml
+      service: wp-bootstrap
+    container_name: !reset null
+    # Match the Apache worker's UID so files created during setup stay writable.
+    user: "33:33"
+    environment:
+      HOME: /tmp
+      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD in .env.local}
+      WORDPRESS_DB_NAME: wordpress
+      WP_URL: http://wp.kiwipress.test:8080
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-kiwipress}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:?Set WP_ADMIN_PASSWORD in .env.local}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@kiwipress.test}
+      WP_ENVIRONMENT_TYPE: local
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://wp.kiwipress.test:8080');
+        define('WP_SITEURL', 'http://wp.kiwipress.test:8080');
+
+  minio:
+    extends:
+      file: docker-compose.yml
+      service: minio
+    container_name: !reset null
+    labels: !reset []
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-kiwipress}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env.local}
+      MINIO_BROWSER_REDIRECT_URL: http://minio-console.kiwipress.test:8080
+
+  minio-init:
+    extends:
+      file: docker-compose.yml
+      service: minio-init
+    container_name: !reset null
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-kiwipress}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env.local}
+      S3_BUCKET_MEDIA: ${S3_BUCKET_MEDIA:-kiwipress-media}
+
+networks:
+  kiwipress_net:
+
+volumes:
+  kiwipress_data:
+  wp_data:
+  mariadb_data:
+  minio_data:

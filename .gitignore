@@ -54,6 +54,12 @@ apps/kiwipress/front/src/pages/*
 !apps/kiwipress/front/src/pages/site/
 !apps/trivia-royale/
 !apps/trivia-royale/front/
+!apps/sigjs/
+!apps/sigjs/**
+apps/sigjs/front/dist/
+apps/sigjs/back/dist/
+apps/sigjs/**/node_modules/
+apps/sigjs/**/.vite/
 
 ./kiwipresser/*
 kiwipresser/*

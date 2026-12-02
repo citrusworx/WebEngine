@@ -3,86 +3,86 @@ export function Pricing() {
         <section type="pricing" id="pricing" paddingY="roomy">
             <div container>
                 <div section-header>
-                    <h2>Pricing that grows with your site.</h2>
-                    <p>Start free. Upgrade when you outgrow it. No surprises in either direction.</p>
+                    <h2>Plan the cost of a client site.</h2>
+                    <p>Start with a local evaluation. For a live site, budget for the services you choose to run.</p>
                 </div>
 
                 <div grid="3x1" gap="comfortable">
                     <div card="pricing">
                         <div plan>
                             <div plan-header>
-                                <div>Hobby</div>
+                                <div>Local evaluation</div>
                                 <div plan-price>
-                                    <span plan-currency>$</span>
-                                    <span plan-amount>0</span>
-                                    <span plan-period>/month</span>
+                                    <span plan-currency></span>
+                                    <span plan-amount>Local</span>
+                                    <span plan-period></span>
                                 </div>
-                                <p plan-description>For your blog, your portfolio, your weekend idea.</p>
+                                <p plan-description>Try the dashboard on your computer with a test site.</p>
                             </div>
 
                             <ul plan-features>
-                                <li>1 site</li>
-                                <li>100GB bandwidth</li>
-                                <li>SSL &amp; updates, handled for you</li>
-                                <li>Global CDN</li>
-                                <li>Daily backups</li>
-                                <li>Community support</li>
+                                <li>One test installation</li>
+                                <li>Posts and pages</li>
+                                <li>Custom collections</li>
+                                <li>Local content storage</li>
+                                <li>Optional WordPress connection</li>
+                                <li>Docker setup</li>
                             </ul>
 
-                            <button btn="outline" full type="button">Start for free</button>
+                            <button btn="outline" full type="button">Review local setup</button>
                         </div>
                     </div>
 
                     <div card="pricing" featured>
-                        <span badge="ribbon">Most popular</span>
+                        <span badge="ribbon">Self-hosting</span>
                         <div plan>
                             <div plan-header>
-                                <div>Pro</div>
+                                <div>Self-hosted</div>
                                 <div plan-price>
-                                    <span plan-currency>$</span>
-                                    <span plan-amount>20</span>
-                                    <span plan-period>/month</span>
+                                    <span plan-currency></span>
+                                    <span plan-amount>Custom</span>
+                                    <span plan-period></span>
                                 </div>
-                                <p plan-description>When your site is doing real work.</p>
+                                <p plan-description>Run KiwiPress on infrastructure you manage.</p>
                             </div>
 
                             <ul plan-features>
-                                <li>Up to 10 sites</li>
-                                <li>1TB bandwidth</li>
-                                <li>Custom frontend support</li>
-                                <li>Built-in analytics</li>
-                                <li>Staging environments</li>
-                                <li>Priority support</li>
-                                <li>Fast API access</li>
+                                <li>Server or hosting costs</li>
+                                <li>Storage and media</li>
+                                <li>Domain and certificates</li>
+                                <li>Access for editors</li>
+                                <li>Test environment</li>
+                                <li>Updates and maintenance</li>
+                                <li>Backup and recovery</li>
                             </ul>
 
-                            <button full type="button">Start free trial</button>
+                            <button full type="button">Review self-hosting</button>
                         </div>
                     </div>
 
                     <div card="pricing">
                         <div plan>
                             <div plan-header>
-                                <div>Scale</div>
+                                <div>Hosted</div>
                                 <div plan-price>
-                                    <span plan-currency>$</span>
-                                    <span plan-amount>200</span>
-                                    <span plan-period>/month</span>
+                                    <span plan-currency></span>
+                                    <span plan-amount>TBD</span>
+                                    <span plan-period></span>
                                 </div>
-                                <p plan-description>When uptime is a paycheck.</p>
+                                <p plan-description>Hosted plans and pricing are in development.</p>
                             </div>
 
                             <ul plan-features>
-                                <li>Unlimited sites</li>
-                                <li>Unlimited bandwidth</li>
-                                <li>99.99% uptime SLA</li>
-                                <li>Hardened security</li>
-                                <li>Dedicated infrastructure</li>
-                                <li>Custom configurations</li>
-                                <li>A real engineer on speed dial</li>
+                                <li>Sites in your rollout</li>
+                                <li>Expected traffic</li>
+                                <li>Storage needs</li>
+                                <li>Access requirements</li>
+                                <li>Hosting region</li>
+                                <li>Backup requirements</li>
+                                <li>Support needs</li>
                             </ul>
 
-                            <button btn="outline" full type="button">Talk to us</button>
+                            <button btn="outline" full type="button">Review hosted setup</button>
                         </div>
                     </div>
                 </div>

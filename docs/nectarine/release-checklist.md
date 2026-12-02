@@ -2,9 +2,7 @@
 
 Use this before publishing `@citrusworx/nectarine`.
 
-**npm `0.4.0` is already published** (2026-09-15). Workspace `libraries/nectarine/package.json` is **0.4.0** so it matches. That bump was missing from git after publish. Do not publish 0.4.0 again.
-
-Git is ahead of the 0.4.0 tarball. Pending Changesets stay in place on purpose. The highest bump is minor (INSERT `onConflict`, plus an unconsumed COUNT/EXISTS/JSONB note that already shipped in 0.4.0) with patches alongside. The next intentional `yarn version-packages` from this **0.4.0** baseline is **0.5.0**. Do not run `yarn version-packages` in an unrelated PR. It versions every package that has a pending changeset.
+The release baseline is **0.6.0**. The database integration work has a pending Nectarine minor and WebEngine patch Changeset. `yarn version-packages` versions every package with a pending changeset.
 
 **Never publish a version that git does not record.** Commit the `package.json` and `CHANGELOG.md` bump before `npm publish`. Publishing 0.4.0 without that commit is why this manifest had to be restored by hand.
 
@@ -28,9 +26,19 @@ yarn verify:nectarine
 
 That must pass before publishing. It typechecks, rebuilds `dist/` (`prepack` runs the same `yarn build`), runs Vitest, and dry-runs `npm pack`.
 
+For the 1.0 database gates, record a passing [Nectarine Package workflow](../../.github/workflows/nectarine-package.yml) with live MySQL 8.4 and MongoDB 8.0. To run the same check against disposable local databases, set `NECTARINE_SMOKE_HOST`, `NECTARINE_SMOKE_DATABASE`, `NECTARINE_SMOKE_USER`, and `NECTARINE_SMOKE_PASSWORD`. The database name and credentials must work on both servers. Override the default ports with `NECTARINE_SMOKE_MYSQL_PORT` and `NECTARINE_SMOKE_MONGO_PORT` if needed.
+
+```bash
+yarn workspace @citrusworx/nectarine build
+yarn workspace @citrusworx/webengine build
+yarn workspace @citrusworx/nectarine test:databases
+```
+
+The smoke test creates uniquely named tables and collections in the supplied databases. See the [release gates](../webengine/library-release-gates.md#4-nectarine--citrusworxnectarine) for the acceptance criteria.
+
 ## Release Review
 
-- confirm `libraries/nectarine/package.json` versioning is driven by Changesets. Do not hand-edit `version` to invent the next release. The 0.4.0 manifest restore only recorded an already-published version. After that, the next number comes from `yarn version-packages`
+- confirm Changesets generated the version in `libraries/nectarine/package.json`
 - confirm `LICENSE` is MIT and `license` / `publishConfig.access` are set
 - confirm `files` is `["dist"]` and every `exports` target exists after build
 - confirm `js-yaml` is a runtime `dependency` (not only a devDependency)
@@ -48,12 +56,7 @@ That must pass before publishing. It typechecks, rebuilds `dist/` (`prepack` run
    yarn version-packages
    ```
 
-   That is `changeset version`. From the restored **0.4.0** manifest it will:
-
-   - bump `@citrusworx/nectarine` **0.4.0 → 0.5.0** (highest pending bump is minor)
-   - write `libraries/nectarine/CHANGELOG.md` (the unconsumed 0.4.0 COUNT/EXISTS/JSONB note will appear here)
-   - also version **every other package with a pending changeset**
-   - patch internal dependents (`updateInternalDependencies`)
+   Changesets updates each package with a pending change and writes its changelog. Verify that the generated WebEngine dependency range includes the Nectarine release before publishing WebEngine.
 
 4. Review the generated Nectarine changelog and `package.json` version. Do not publish from a dirty worktree.
 5. Commit the version files Changesets wrote (`package.json`, `CHANGELOG.md`, deleted `.changeset/*.md`) **before** publishing. Never publish without that commit.

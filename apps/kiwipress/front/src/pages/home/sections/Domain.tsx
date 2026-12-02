@@ -182,9 +182,9 @@ export function Domain() {
             <div container>
                 <div search-panel>
                     <div search-panel-header>
-                        <h2>Find a Name That Fits</h2>
+                        <h2>Explore domain names</h2>
                         <p>
-                            Search for something new, or bring one you already own. We&rsquo;ll handle everything that comes after.
+                            Look up a domain idea for a client site. Check availability and pricing with your registrar before registering it.
                         </p>
                     </div>
 
@@ -193,7 +193,7 @@ export function Domain() {
                             <i icon="magnifying-glass" lib="solid" iconSize="sm"></i>
                             <input
                                 type="text"
-                                placeholder="Search for your perfect domain..."
+                                placeholder="Enter a domain name"
                                 onkeydown={handleKeydown}
                                 ref={(node: HTMLInputElement) => { inputNode = node; }}
                             />
@@ -212,10 +212,10 @@ export function Domain() {
                     />
 
                     <div grid="4x1" gap="cozy">
-                        <div center>✓ Free WHOIS privacy</div>
-                        <div center>✓ Auto-renewal</div>
-                        <div center>✓ DNS management</div>
-                        <div center>✓ Instant deployment</div>
+                        <div center>Registration</div>
+                        <div center>Renewals</div>
+                        <div center>DNS settings</div>
+                        <div center>Site setup</div>
                     </div>
                 </div>
             </div>

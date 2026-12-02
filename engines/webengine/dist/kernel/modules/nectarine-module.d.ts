@@ -1,15 +1,17 @@
-import { type ApiOperation, type DatabaseVendor, type MigrationExecutor, type MigrationRunResult, type NectarineConfig, type ProtectedColumn } from "@citrusworx/nectarine";
+import { type ApiOperation, type DatabaseVendor, type LoadedResource, type MigrationExecutor, type MigrationRunResult, type NectarineConfig, type ProtectedColumn } from "@citrusworx/nectarine";
 import type { RequestContext, Route } from "@citrusworx/seltzer";
 import type { KernelModule } from "../types.js";
-import { type CreateNectarineReadRoutesOptions, type CreateNectarineRoutesOptions, type CreateNectarineWriteRoutesOptions } from "./nectarine-routes.js";
+import { type CreateNectarineReadRoutesOptions, type CreateNectarineRoutesOptions, type CreateNectarineWriteRoutesOptions, type NectarineMongoQueryFn } from "./nectarine-routes.js";
 export declare const NECTARINE_MODULE_ID = "nectarine";
 /**
  * Minimal adapter surface the kernel hosts. SQL adapters expose `query`
- * (+ optional `withTransaction`). Mongo uses connect/disconnect only.
+ * (+ optional `withTransaction`). Mongo adapters can bootstrap and query resources.
  */
 export interface NectarineKernelAdapter {
     connect: () => Promise<unknown>;
     disconnect: () => Promise<void>;
+    ensureResource?: (resource: LoadedResource) => Promise<void>;
+    runNamedQuery?: NectarineMongoQueryFn;
     query?: (sql: string, params?: readonly unknown[]) => Promise<unknown>;
     withTransaction?: <T>(work: (query: (sql: string, params?: readonly unknown[]) => Promise<unknown>) => Promise<T>) => Promise<T>;
 }

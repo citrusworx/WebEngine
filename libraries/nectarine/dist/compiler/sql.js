@@ -64,8 +64,8 @@ function assertIdentifier(name, label) {
         throw new errors_js_1.QueryCompileError(`Invalid ${label}: ${name}`);
     }
 }
-function ident(name) {
-    return (0, identifiers_js_1.quoteIdentPath)(name);
+function ident(name, scope) {
+    return (0, identifiers_js_1.quoteIdentPath)(name, scope?.options?.vendor);
 }
 function compileFunction(fn) {
     if (typeof fn !== "string") {
@@ -158,7 +158,7 @@ function rawColumnNames(columns) {
     }
     return columns.map((column) => (typeof column === "string" ? column.trim() : ""));
 }
-function normalizeColumns(columns, label, allowStar) {
+function normalizeColumns(columns, label, allowStar, scope) {
     if (typeof columns === "string") {
         const trimmed = columns.trim();
         if (trimmed === "*") {
@@ -168,7 +168,7 @@ function normalizeColumns(columns, label, allowStar) {
             return ["*"];
         }
         assertIdentifier(trimmed, label);
-        return [ident(trimmed)];
+        return [ident(trimmed, scope)];
     }
     if (!Array.isArray(columns) || columns.length === 0) {
         throw new errors_js_1.QueryCompileError(`${label} must be a non-empty string or array`);
@@ -184,7 +184,7 @@ function normalizeColumns(columns, label, allowStar) {
             return "*";
         }
         assertIdentifier(column, label);
-        return ident(column);
+        return ident(column, scope);
     });
 }
 function normalizeJsonPath(path) {
@@ -209,8 +209,8 @@ function normalizeJsonPath(path) {
  * `payload`, `payload->>'catalog'`, or `payload->'tags'` (JSONB ops keep jsonb).
  * Path keys are compile-time constants — never interpolated user input.
  */
-function compileJsonOperand(column, path, operator) {
-    const root = ident(column);
+function compileJsonOperand(column, path, operator, scope) {
+    const root = ident(column, scope);
     if (path === undefined || path.length === 0) {
         return root;
     }
@@ -224,7 +224,7 @@ function compileJsonOperand(column, path, operator) {
     const head = path.slice(0, -1).reduce((expr, key) => `${expr}->${compileConst(key)}`, root);
     return `${head}->>${compileConst(path[path.length - 1])}`;
 }
-function compileCount(item) {
+function compileCount(item, scope) {
     if (typeof item.fn !== "string" || item.fn.toLowerCase() !== "count") {
         throw new errors_js_1.QueryCompileError(`Unknown select function: ${String(item.fn)}; allowed: count`);
     }
@@ -235,7 +235,7 @@ function compileCount(item) {
         }
         if (item.column !== "*") {
             assertIdentifier(item.column, "count");
-            inner = ident(item.column);
+            inner = ident(item.column, scope);
         }
     }
     let sql = `COUNT(${inner})`;
@@ -244,23 +244,23 @@ function compileCount(item) {
             throw new errors_js_1.QueryCompileError("count.as must be an identifier");
         }
         assertIdentifier(item.as, "alias");
-        sql += ` AS ${ident(item.as)}`;
+        sql += ` AS ${ident(item.as, scope)}`;
     }
     return sql;
 }
-function compileSelectList(select) {
+function compileSelectList(select, scope) {
     if ((0, errors_js_1.isRecord)(select) && "fn" in select) {
-        return compileCount(select);
+        return compileCount(select, scope);
     }
     if (typeof select === "string") {
-        return normalizeColumns(select, "select", true).join(", ");
+        return normalizeColumns(select, "select", true, scope).join(", ");
     }
     if (!Array.isArray(select) || select.length === 0) {
         throw new errors_js_1.QueryCompileError("select must be a non-empty string or array");
     }
     const items = select.map((item, index) => {
         if ((0, errors_js_1.isRecord)(item) && "fn" in item) {
-            return { kind: "count", sql: compileCount(item) };
+            return { kind: "count", sql: compileCount(item, scope) };
         }
         if (typeof item !== "string") {
             throw new errors_js_1.QueryCompileError(`select[${index}] must be a string or { fn: count }`);
@@ -269,7 +269,7 @@ function compileSelectList(select) {
             return { kind: "column", sql: "*" };
         }
         assertIdentifier(item, "select");
-        return { kind: "column", sql: ident(item) };
+        return { kind: "column", sql: ident(item, scope) };
     });
     const counts = items.filter((item) => item.kind === "count");
     if (counts.length > 0 && items.length !== counts.length) {
@@ -323,7 +323,7 @@ function compilePredicate(where, scope) {
     const token = operator;
     const sqlOp = exports.OP_TOKENS[token];
     const path = normalizeJsonPath(where.path);
-    const left = compileJsonOperand(column, path, token);
+    const left = compileJsonOperand(column, path, token, scope);
     if (operator === "is_null" || operator === "is_not_null") {
         if (value !== undefined) {
             throw new errors_js_1.QueryCompileError(`${operator} does not take a value`);
@@ -369,7 +369,7 @@ function compileWhere(where, parent, scope) {
     }
     return compilePredicate(where, scope);
 }
-function compileOrderBy(orderBy) {
+function compileOrderBy(orderBy, scope) {
     const terms = typeof orderBy === "string" ? (0, fragments_js_1.parseOrderByFragment)(orderBy) : orderBy;
     if (!Array.isArray(terms) || terms.length === 0) {
         throw new errors_js_1.QueryCompileError("orderBy must be a non-empty list");
@@ -378,19 +378,19 @@ function compileOrderBy(orderBy) {
         .map((term, index) => {
         if (typeof term === "string") {
             assertIdentifier(term, "orderBy");
-            return ident(term);
+            return ident(term, scope);
         }
         if (!(0, errors_js_1.isRecord)(term) || typeof term.column !== "string") {
             throw new errors_js_1.QueryCompileError(`orderBy[${index}] requires column`);
         }
         assertIdentifier(term.column, "orderBy");
         if (term.direction === undefined) {
-            return ident(term.column);
+            return ident(term.column, scope);
         }
         if (term.direction !== "ASC" && term.direction !== "DESC") {
             throw new errors_js_1.QueryCompileError(`Invalid orderBy direction: ${String(term.direction)}`);
         }
-        return `${ident(term.column)} ${term.direction}`;
+        return `${ident(term.column, scope)} ${term.direction}`;
     })
         .join(", ");
 }
@@ -400,8 +400,8 @@ function compileSelect(query, scope) {
     }
     assertIdentifier(query.from, "table");
     const tableScope = { ...scope, table: query.from };
-    const fields = compileSelectList(query.select);
-    let sql = `SELECT ${fields} FROM ${ident(query.from)}`;
+    const fields = compileSelectList(query.select, scope);
+    let sql = `SELECT ${fields} FROM ${ident(query.from, scope)}`;
     if (query.where !== undefined) {
         sql += ` WHERE ${compileWhere(query.where, undefined, tableScope)}`;
     }
@@ -409,7 +409,7 @@ function compileSelect(query, scope) {
         if (isCountSelect(query.select)) {
             throw new errors_js_1.QueryCompileError("COUNT cannot include orderBy (GROUP BY is not compiled)");
         }
-        sql += ` ORDER BY ${compileOrderBy(query.orderBy)}`;
+        sql += ` ORDER BY ${compileOrderBy(query.orderBy, scope)}`;
     }
     return sql;
 }
@@ -438,7 +438,7 @@ function compileExists(query, scope) {
         throw new errors_js_1.QueryCompileError("EXISTS cannot include orderBy");
     }
     const tableScope = { ...scope, table: from };
-    let sql = `SELECT EXISTS(SELECT 1 FROM ${ident(from)}`;
+    let sql = `SELECT EXISTS(SELECT 1 FROM ${ident(from, scope)}`;
     if (where !== undefined) {
         sql += ` WHERE ${compileWhere(where, undefined, tableScope)}`;
     }
@@ -529,7 +529,7 @@ function compileInsert(query, scope) {
         throw new errors_js_1.QueryCompileError("INSERT requires insert.into");
     }
     assertIdentifier(into, "table");
-    const cols = normalizeColumns(columns, "columns", false);
+    const cols = normalizeColumns(columns, "columns", false, scope);
     const rawCols = rawColumnNames(columns);
     if (!Array.isArray(values) || values.length === 0) {
         throw new errors_js_1.QueryCompileError("INSERT requires insert.values");
@@ -539,8 +539,22 @@ function compileInsert(query, scope) {
     }
     const tableScope = { ...scope, table: into };
     const compiled = values.map((value, index) => compileBoundValue(value, tableScope, rawCols[index]));
-    let sql = `INSERT INTO ${ident(into)} (${cols.join(", ")}) VALUES (${compiled.join(", ")})`;
+    let sql = `INSERT INTO ${ident(into, scope)} (${cols.join(", ")}) VALUES (${compiled.join(", ")})`;
     const onConflict = query.onConflict ?? query.insert.onConflict;
+    const duplicate = query.onDuplicateKeyUpdate ?? query.insert.onDuplicateKeyUpdate;
+    if (duplicate !== undefined) {
+        if (scope.options?.vendor !== "mysql" || onConflict !== undefined) {
+            throw new errors_js_1.QueryCompileError("onDuplicateKeyUpdate requires MySQL and cannot be combined with onConflict");
+        }
+        const assignments = normalizeColumns(duplicate, "onDuplicateKeyUpdate", false, scope).map((column) => {
+            const index = cols.indexOf(column);
+            if (index < 0) {
+                throw new errors_js_1.QueryCompileError(`onDuplicateKeyUpdate column must be in insert.columns: ${column}`);
+            }
+            return `${cols[index]} = ${compiled[index]}`;
+        });
+        sql += ` ON DUPLICATE KEY UPDATE ${assignments.join(", ")}`;
+    }
     if (onConflict !== undefined) {
         sql += ` ${compileOnConflict(onConflict)}`;
     }
@@ -552,7 +566,7 @@ function compileUpdate(query, scope) {
         throw new errors_js_1.QueryCompileError("UPDATE requires table");
     }
     assertIdentifier(query.table, "table");
-    const cols = normalizeColumns(query.set, "set", false);
+    const cols = normalizeColumns(query.set, "set", false, scope);
     const rawCols = rawColumnNames(query.set);
     const values = query.values;
     if (!Array.isArray(values) || values.length === 0) {
@@ -566,7 +580,7 @@ function compileUpdate(query, scope) {
     }
     const tableScope = { ...scope, table: query.table };
     const assignments = cols.map((column, index) => `${column} = ${compileBoundValue(values[index], tableScope, rawCols[index])}`);
-    return `UPDATE ${ident(query.table)} SET ${assignments.join(", ")} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
+    return `UPDATE ${ident(query.table, scope)} SET ${assignments.join(", ")} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
 }
 function compileDelete(query, scope) {
     if (typeof query.from !== "string") {
@@ -577,7 +591,7 @@ function compileDelete(query, scope) {
         throw new errors_js_1.QueryCompileError("DELETE requires a where clause");
     }
     const tableScope = { ...scope, table: query.from };
-    return `DELETE FROM ${ident(query.from)} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
+    return `DELETE FROM ${ident(query.from, scope)} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
 }
 function inferQueryKind(query) {
     const hasInsert = "insert" in query;
@@ -605,6 +619,9 @@ function rejectOnConflictUnlessInsert(query, method) {
     }
     if ("onConflict" in query) {
         throw new errors_js_1.QueryCompileError("onConflict is only valid on INSERT");
+    }
+    if ("onDuplicateKeyUpdate" in query) {
+        throw new errors_js_1.QueryCompileError("onDuplicateKeyUpdate is only valid on INSERT");
     }
 }
 function compileByMethod(query, method, options) {

@@ -477,9 +477,9 @@ Current release policy:
 - keep `dist/icons/` under a separate icon payload budget
 - avoid adding new runtime asset directories unless they are part of the published package contract
 
-## Optional config
+## Draft workspace config
 
-Juice also includes an optional config surface at `juice.config.yaml`.
+The source workspace includes `juice.config.yaml` and an experimental theme generator. Both remain **Draft / Post-v1**. For themes in an npm app, [author CSS and import it after core](../../docs/juice/juice-theme-authoring.md#2-app-owned-themes).
 
 This is intended for describing project-level branding concerns like:
 
@@ -495,7 +495,7 @@ The generator writes those derived theme contracts into `src/.generated/themes/<
 App-owned themes can be generated from an app config and committed or imported locally:
 
 ```bash
-yarn workspace @citrusworx/juiceui generate:themes --config ../../apps/blackwatersound/front/juice.theme.yaml --css-out ../../apps/blackwatersound/front/src/generated/blackwatersound-theme.css
+yarn workspace @citrusworx/juiceui generate:themes --config ../../apps/miamakes/front/juice.theme.yaml --css-out ../../apps/miamakes/front/src/generated/miamakes-theme.css
 ```
 
 That lets an app keep its brand config while still relying on Juice for spacing, layout, surfaces, and responsive structure.

@@ -1,0 +1,16 @@
+playtestSignup:
+  read:
+    ListWaitlist:
+      type: SELECT
+      table: playtest_signups
+      fields: [id, email, created_at]
+      orderBy: created_at DESC
+
+  create:
+    JoinWaitlist:
+      type: INSERT
+      table: playtest_signups
+      fields: [email]
+      onConflict:
+        target: email
+        do: nothing

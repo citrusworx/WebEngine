@@ -44,11 +44,16 @@ export function slugFromTitle(title: string): string {
 
 export function itemDate(value: {
     date?: unknown;
+    modified?: unknown;
     createdAt?: unknown;
     updatedAt?: unknown;
 }): string {
     if (typeof value.updatedAt === "string" && value.updatedAt) {
         return value.updatedAt;
+    }
+
+    if (typeof value.modified === "string" && value.modified) {
+        return value.modified;
     }
 
     if (typeof value.date === "string" && value.date) {
@@ -95,6 +100,7 @@ export function normalizeItem(kind: CollectionKind, value: unknown): ContentItem
         slug?: unknown;
         status?: unknown;
         date?: unknown;
+        modified?: unknown;
         createdAt?: unknown;
         updatedAt?: unknown;
         title?: unknown;

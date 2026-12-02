@@ -1,8 +1,14 @@
 # KiwiPress
 
+Start with [KiwiPress: From Scratch](./from-scratch/README.md) to build a publishing site, connect WordPress, and rehearse a migration and deployment.
+
+To install and use the dashboard, start with the [KiwiPress User Manual](./kiwipress-app-lifecycle.md).
+
+For upcoming work on the site editor's workspace, see the [per-site dashboard plan](./kiwipress-site-dashboard-plan.md).
+
 Standalone WordPress REST client and Nectarine-shaped CMS.
 
-`@citrusworx/kiwipress` **0.4.3** hides WordPress query-string quirks behind domain objects (`Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments`), then **transfers** that content into a Nectarine-shaped store you persist with a JSON file or Nectarine's Postgres adapter.
+`@citrusworx/kiwipress` **0.5.0** hides WordPress query-string quirks behind domain objects (`Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments`), then **transfers** that content into a Nectarine-shaped store you persist with a JSON file or Nectarine's Postgres adapter.
 
 WordPress Headless is how many people start. It is not required. Greenfield apps can run `mode: "nectarine"` only.
 
@@ -75,7 +81,7 @@ Seltzer should not become a WordPress runtime. Nectarine should not become a CMS
 import { KiwiPress, Posts, createFilePersistence } from "@citrusworx/kiwipress";
 ```
 
-Package version today: **0.4.3**. Depends on `@citrusworx/seltzer@^0.9.0` and `@citrusworx/nectarine@^0.4.0`. Requires Node 18+ for the WordPress client and persistence helpers (`fs`, `fetch`, optional `pg` / `undici`).
+Version **0.5.0** declares `@citrusworx/seltzer@^0.11.0` and `@citrusworx/nectarine@^0.6.0` as runtime dependencies. The WordPress client uses `fetch`, and file persistence uses Node's filesystem APIs.
 
 WordPress client:
 
@@ -143,7 +149,7 @@ await posts.update(draft.id, { status: "publish" });
 await posts.delete(draft.id);
 ```
 
-Bodies are `WordPressPayload` (`Record<string, unknown>`). There is no generated post schema. WordPress decides which fields it accepts. The same write methods exist on `Pages` and `Users`. `Categories`, `Tags`, and `Comments` are **read-only** on the WordPress side.
+Bodies are `WordPressPayload` (`Record<string, unknown>`). WordPress decides which fields it accepts. See [Domain objects](./kiwipress-domain.md) for the write methods on `Pages`, `Users`, `Categories`, `Tags`, and `Comments` and the requirements for deletion.
 
 ### 3. Authenticate with the first complete strategy
 
@@ -231,7 +237,9 @@ createPostgresPersistence({ executor }); // tests / custom SQL
 persistenceFromEnv(); // KIWIPRESS_CMS_FILE, else KIWIPRESS_PG_DB / PG_DB
 ```
 
-Without `persistence`, the store is in memory. `await kiwi.ready()` hydrates once. Native mutations and `WPSync.transfer()` flush after they write. File saves write `{ version: 1, collections }` atomically (temp file + rename). Postgres uses table `kiwipress_content` through Nectarine `PgSql` and save is delete-then-insert.
+Without `persistence`, the store is in memory. `await kiwi.ready()` hydrates once. Native mutations and `WPSync.transfer()` flush after they write. The file adapter writes `{ version: 1, types, collections }` to a temporary file in the same directory, then renames it over the snapshot. Use one writer per file when updates must be preserved. Separate writers replace the entire snapshot, and the last successful rename wins. Postgres uses table `kiwipress_content` through Nectarine `PgSql`. See [Postgres persistence](./kiwipress-native-cms.md#postgres) for the transactional save behavior and the 0.5.0 limitation.
+
+Native edits stay in memory if a save fails. A failed transfer can also leave earlier imports in memory, and any later save can persist them. See [transfer failure behavior](./kiwipress-transfer.md#when-a-transfer-fails) and [persistence behavior](./kiwipress-native-cms.md#persistence-interface).
 
 ### 8. Register an inbound Seltzer gateway
 
@@ -332,7 +340,7 @@ There is no `docs/kiwipress/course/`. A progressive course would retell the tuto
 
 ## Status
 
-**0.4.3** (`@citrusworx/kiwipress`). WordPress read/write for Posts, Pages, and Users is the strongest path. Native CMS is real (in-memory by default; JSON file and Nectarine Postgres when you pass `persistence`). The inbound gateway and dashboard Content page are usable and **early** — the gateway still speaks a pre-`ResponseData` Seltzer shape.
+WordPress read/write for Posts, Pages, and Users is the strongest path. The native CMS defaults to in-memory storage and accepts JSON file and Nectarine Postgres persistence adapters. The inbound gateway returns Seltzer `ResponseData`. See the [status matrix](./kiwipress-status.md) for maturity levels.
 
 Shipped:
 
@@ -376,7 +384,7 @@ Course hub: [Make A Web App With WebEngine](../webengine/make-a-web-app.md) — 
 
 ## Source of truth
 
-- Package: `packages/kiwipress/package.json` (0.4.3)
+- Package manifest: `packages/kiwipress/package.json`
 - Entry: `packages/kiwipress/src/index.ts`
 - Core: `packages/kiwipress/src/core/`
 - Facade: `packages/kiwipress/src/cms/KiwiPress.ts`

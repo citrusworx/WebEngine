@@ -1,6 +1,6 @@
 # KiwiPress Tutorial — Connect, Transfer, Persist
 
-This tutorial walks through the product path in `@citrusworx/kiwipress` **0.4.3**.
+This tutorial walks through the product path in `@citrusworx/kiwipress` **0.5.0**.
 
 The goal is to show how the library should be composed in real Node code:
 
@@ -112,7 +112,7 @@ console.log(record.slug);
 console.log(record.meta.raw); // original payload
 ```
 
-`publish` → `published`. `title.rendered` / `title.raw` → `title`. Featured media becomes a **string id**, not a file. See [Normalization](./kiwipress-normalize.md).
+`publish` becomes `published`. Normalization prefers raw text when supplied. Featured media becomes a URL or a string ID. See [Normalization](./kiwipress-normalize.md).
 
 You do not have to normalize by hand before transfer. `WPSync` does it. This step exists so you see the shape before the store writes it.
 
@@ -200,7 +200,7 @@ const created = await again.native.posts.create({
 await again.native.posts.update(created.id, { title: "After transfer (edited)" });
 ```
 
-Native `create` / `update` persist a **subset**: `title`, `content`, `slug`, `status`, and on create `authorId` / `featuredImage` only when those values are already strings. Extra WordPress keys are not copied into `meta`. Do not pass `{ title: { rendered: "…" } }` here — that becomes the fallback title `"Untitled"`.
+Native `create` and `update` accept string `title`, `content`, `slug`, and `status` values and an explicit `meta` object. Create also accepts `id` and string `authorId` and `featuredImage` values. A WordPress `{ title: { rendered: "…" } }` passed to native `create` becomes `"Untitled"`. See the [native write field list](./kiwipress-native-cms.md#create-fields-actually-copied).
 
 ## Path B — no WordPress
 

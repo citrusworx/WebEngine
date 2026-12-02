@@ -6,8 +6,8 @@ export function Footer(){
                     <div stack gap="cozy">
                         <h4>KiwiPress</h4>
                         <p>
-                            Modern WordPress, fully managed. From your first post to your busiest day &mdash;
-                            we keep your site fast, safe, and yours.
+                            KiwiPress gives agencies a publishing workspace for the sites they build
+                            and hand over to clients.
                         </p>
                     </div>
 
@@ -43,7 +43,7 @@ export function Footer(){
 
                 <div center marginY="comfortable">
                     <p>&copy; 2026 KiwiPress. All rights reserved.</p>
-                    <p>Built with WebEngine. Powered by Citrode.</p>
+                    <p>KiwiPress by CitrusWorx.</p>
                 </div>
             </div>
         </footer>

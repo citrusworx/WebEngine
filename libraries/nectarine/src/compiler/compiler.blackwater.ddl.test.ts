@@ -6,11 +6,11 @@ import { applyMigrations } from "../migrate/index.js";
 
 const schemas = path.resolve(
     import.meta.dirname,
-    "../../../../apps/blackwatersound/back/src/schemas",
+    "__fixtures__/blackwater/schemas",
 );
 const initSqlPath = path.resolve(
     import.meta.dirname,
-    "../../../../apps/blackwatersound/docker/postgres/init.sql",
+    "__fixtures__/blackwater/init.sql",
 );
 
 const BLACKWATER_SCHEMA_FILES = [

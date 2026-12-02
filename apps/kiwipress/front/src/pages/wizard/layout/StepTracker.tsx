@@ -45,7 +45,7 @@ export function StepTracker({ active }: { active: StepId }) {
                             : "pending";
 
                     return (
-                        <li step={state}>
+                        <li step={state} aria-current={state === "active" ? "step" : undefined}>
                             <div step-indicator>
                                 {state === "completed"
                                     ? <i icon="check" lib="solid" iconSize="sm"></i>

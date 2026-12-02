@@ -1,8 +1,8 @@
 # KiwiPress Troubleshooting
 
-Usual failures against `packages/kiwipress/src` at **0.4.3**.
+Common issues when using `@citrusworx/kiwipress` **0.5.0**.
 
-Related: [Anti-patterns](./kiwipress-anti-patterns.md), [Auth](./kiwipress-auth.md), [Gateway](./kiwipress-gateway.md).
+Related: [Error handling](./kiwipress-api.md#error-handling), [Anti-patterns](./kiwipress-anti-patterns.md), [Auth](./kiwipress-auth.md), [Gateway](./kiwipress-gateway.md).
 
 ## `WPCore requires a WordPress URL`
 
@@ -54,9 +54,11 @@ Library default is memory. Pass `createFilePersistence`. `ready()` hydrates; `tr
 
 Set `PG_USER`, `PG_PASS`, `PG_HOST`, `PG_PORT`, and `database` / `PG_DB`. Inject `executor` in tests.
 
+For a refused connection, a rolled-back write, or a partial table, see [Recover after a PostgreSQL failure](./kiwipress-native-cms.md#recover-after-a-postgresql-failure).
+
 ## Postgres `query failed`
 
-Nectarine returned `undefined`. KiwiPress throws. Check SQL / credentials. Remember save is delete-then-insert.
+An injected executor returned `undefined` for a query. Check the executor and SQL. For query-only executors, inspect the table after a failed save because earlier statements may have succeeded. See [Postgres persistence](./kiwipress-native-cms.md#postgres).
 
 ## `Unable to encode WordPress credentials`
 
@@ -72,7 +74,7 @@ KiwiPress sent `?city=`. Core WordPress may ignore it. Not a client bug.
 
 ## Gateway `401 Unauthorized`
 
-Non-loopback caller and no matching `KIWIPRESS_GATEWAY_TOKEN`. Send `Authorization: Bearer` or `X-KiwiPress-Token`. Health stays public.
+When the gateway has a configured token, every guarded request must send it as `Authorization: Bearer …` or `X-KiwiPress-Token`. The public health route is available regardless of token configuration. See [gateway auth](./kiwipress-gateway.md#gateway-auth) for tokenless loopback behavior.
 
 ## Gateway `400` `id query parameter is required`
 

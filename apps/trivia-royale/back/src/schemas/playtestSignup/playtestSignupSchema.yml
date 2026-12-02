@@ -1,0 +1,10 @@
+PlaytestSignup:
+  table: playtest_signups
+  description: Founding Contender waitlist signup
+  fields:
+    id: integer PRIMARY KEY AUTO_INCREMENT
+    email: string NOT NULL UNIQUE
+    created_at: timestamp NOT NULL DEFAULT NOW()
+  indexes:
+    playtest_signups_created_idx:
+      columns: [created_at]

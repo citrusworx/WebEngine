@@ -14,21 +14,21 @@ const PHILOSOPHY: PhilosophyCard[] = [
     {
         tier: "content",
         badge: "WP",
-        title: "WordPress as Content Engine",
+        title: "Keep the existing WordPress site",
         body: "Your familiar CMS remains the source of truth for posts, pages, taxonomies, users, and media. No migration needed."
     },
     {
         tier: "application",
         badge: "KP",
-        title: "KiwiPress as Application Layer",
-        body: "Handles CRUD operations, editorial workflows, structured content, and the publishing bridge between WordPress and Web Engine.",
+        title: "Use the KiwiPress dashboard",
+        body: "Create drafts, edit pages, and set up custom collections from the dashboard.",
         featured: true
     },
     {
         tier: "runtime",
         badge: "SG",
-        title: "Sugar as Composition Surface",
-        body: "Visual scripting and drag-and-drop composition layer for building interactive experiences without touching code."
+        title: "Run it on your infrastructure",
+        body: "Start on a local installation and decide who will run the server and maintain access after launch."
     }
 ];
 
@@ -104,7 +104,7 @@ const DEVELOPER_TERMS = [
 ];
 
 const ENGINEERING = [
-    { title: "API-first content access",            body: "GraphQL and REST endpoints for all content operations" },
+    { title: "API-first content access",            body: "Connect to WordPress through its REST API" },
     { title: "Clear content/runtime separation",    body: "No coupling between WordPress and your application layer" },
     { title: "Structured content modeling",         body: "Schema-first approach with TypeScript type generation" },
     { title: "Extensible component architecture",   body: "Register custom components, hooks, and runtime behaviors" },
@@ -126,13 +126,13 @@ export function HowItWorks() {
             <section architecture-hero paddingY="roomy">
                 <div container>
                     <header arch-hero-header>
-                        <h1>See How KiwiPress Works</h1>
+                        <h1>How KiwiPress works</h1>
                         <p lede>
-                            WordPress is the on-ramp. KiwiPress normalizes that content and transfers it into a Nectarine CMS you can run in any Node app — more expressive, modern, and yours.
+                            Connect an existing WordPress site or start with KiwiPress&rsquo;s own content store. Try the workflow on one client site before you hand it over.
                         </p>
                         <div arch-hero-actions row gap="cozy">
-                            <button scale="lg" type="button" onclick={startBuilding}>Start Building</button>
-                            <button btn="outline" scale="lg" type="button" onclick={scrollToArchitecture}>Read the Architecture</button>
+                            <button scale="lg" type="button" onclick={startBuilding}>Explore setup</button>
+                            <button btn="outline" scale="lg" type="button" onclick={scrollToArchitecture}>See the technical details</button>
                         </div>
                     </header>
 
@@ -168,9 +168,9 @@ export function HowItWorks() {
             <section philosophy paddingY="roomy">
                 <div container>
                     <header section-header centered>
-                        <h2>The Philosophy</h2>
+                        <h2>Choose where your content lives</h2>
                         <p lede>
-                            WordPress is exceptional at content management, but not designed to be your entire application. KiwiPress separates content from application behavior, letting each do what it does best.
+                            Keep posts and pages in WordPress when that suits the client. KiwiPress also has its own content store for new projects and imports.
                         </p>
                     </header>
 
@@ -191,7 +191,7 @@ export function HowItWorks() {
                 <div container>
                     <header section-header centered>
                         <h2>How It Works</h2>
-                        <p lede>From content creation to published application in four simple steps</p>
+                        <p lede>Try the editorial workflow before you go live</p>
                     </header>
 
                     <ol four-steps-list>

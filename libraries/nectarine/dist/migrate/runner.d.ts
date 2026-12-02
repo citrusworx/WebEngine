@@ -9,9 +9,9 @@
  * 5. `CREATE INDEX` from current schema (after rename, so existing volumes do
  *    not index a column that still has the old name)
  *
- * Each pending migration’s ops + ledger insert run in one transaction
- * (Postgres `BEGIN`/`COMMIT` on a pinned connection via `withTransaction`).
- * MySQL DDL implicit-commits, so a later op cannot undo an earlier ALTER.
+ * Postgres runs pending operations and the ledger insert in one transaction
+ * when the executor supplies a pinned connection. MySQL DDL implicit-commits
+ * and missing ledger entries are retried through the operation guards.
  *
  * Not Flyway: no down migrations, no raw SQL scripts, no silent schema-diff.
  */

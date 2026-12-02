@@ -102,6 +102,7 @@ export class SigRouter {
     };
     private readonly onPopState = () => {
         this.render(window.location.pathname);
+        this.scrollToFragment(window.location.hash);
     };
 
     constructor(target: string = "#root") {
@@ -114,6 +115,12 @@ export class SigRouter {
         }
 
         return path.startsWith("/") ? path : `/${path}`;
+    }
+
+    private scrollToFragment(hash: string): void {
+        if (hash) {
+            document.getElementById(decodeSegment(hash.slice(1)))?.scrollIntoView?.();
+        }
     }
 
     private resolveRoute(path: string): ResolvedRoute | undefined {
@@ -203,22 +210,25 @@ export class SigRouter {
 
     start(): void {
         if (this.started) {
-            this.render(window.location.pathname);
+            this.onPopState();
             return;
         }
 
         this.started = true;
         this.attachNavigationListeners();
-        this.render(window.location.pathname);
+        this.onPopState();
     }
     
     navigate(path: string): void {
-        const normalizedPath = this.normalizePath(path);
-        const resolved = this.resolveRoute(normalizedPath);
-        if(!resolved) return;
+        const destination = new URL(path.startsWith("#") ? path : this.normalizePath(path), window.location.href);
+        if (destination.origin !== window.location.origin || !this.resolveRoute(destination.pathname)) return;
 
-        window.history.pushState({}, "", normalizedPath);
-        this.render(normalizedPath);
+        const samePageFragment = this.started && destination.hash
+            && destination.pathname === window.location.pathname
+            && destination.search === window.location.search;
+        window.history.pushState({}, "", destination.pathname + destination.search + destination.hash);
+        if (!samePageFragment) this.render(destination.pathname);
+        this.scrollToFragment(destination.hash);
     }
 
     goBack(): void {

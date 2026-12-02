@@ -5,6 +5,8 @@
     "workspaces": [
         "apps/*",
         "apps/*/*",
+        "!apps/juice",
+        "!apps/juice/**",
         "engines/*",
         "libraries/*",
         "packages/*",

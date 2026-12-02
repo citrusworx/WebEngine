@@ -3,47 +3,42 @@ export function Features() {
         <section type="features" id="features" paddingY="roomy">
             <div container>
                 <div section-header>
-                    <h2>Everything you need to ship and keep shipping.</h2>
+                    <h2>From first draft to client handoff.</h2>
                     <p>
-                        We handle what&rsquo;s beneath the surface so you can spend your time on the
-                        parts your readers actually see.
+                        Choose where content lives, then walk your clients through the work they&rsquo;ll do after launch.
                     </p>
                 </div>
 
                 <div grid="2x2" gap="comfortable">
                     <div card="feature">
                         <i icon="bolt" lib="solid" iconSize="lg"></i>
-                        <h3>Fast where it counts</h3>
+                        <h3>Keep working with WordPress</h3>
                         <p>
-                            Your site loads in a blink. Pages stay snappy under traffic. Visitors notice
-                            without knowing why.
+                            Connect an existing WordPress site. Edits to its posts and pages save back to WordPress.
                         </p>
                     </div>
 
                     <div card="feature" warm>
                         <i icon="shield" lib="solid" iconSize="lg"></i>
-                        <h3>We mind the boring stuff</h3>
+                        <h3>Give clients a place to edit</h3>
                         <p>
-                            Updates, backups, patches, certificates. The plumbing that tends to break on
-                            Saturday at 2am &mdash; that&rsquo;s on us, not you.
+                            Write drafts, update pages, and set up collections for content such as case studies or events.
                         </p>
                     </div>
 
                     <div card="feature">
                         <i icon="server" lib="solid" iconSize="lg"></i>
-                        <h3>Quiet weeks and viral days</h3>
+                        <h3>Start fresh or bring content over</h3>
                         <p>
-                            Whether ten people show up or ten thousand, your site stays up. No emergency
-                            upgrades, no panicked emails from your host.
+                            Use KiwiPress&rsquo;s own content store for a new project, or rehearse a WordPress import on a test copy.
                         </p>
                     </div>
 
                     <div card="feature" warm>
                         <i icon="headphones" lib="solid" iconSize="lg"></i>
-                        <h3>People who actually know WordPress</h3>
+                        <h3>Practice the handoff together</h3>
                         <p>
-                            Real engineers, not a chatbot. They&rsquo;ve seen every plugin conflict you can
-                            think of, and they&rsquo;ll help you sort yours.
+                            Ask a client to make a draft and revise it. Agree on who will manage the installation and its backups.
                         </p>
                     </div>
                 </div>

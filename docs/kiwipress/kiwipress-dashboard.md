@@ -1,5 +1,7 @@
 # Dashboard App (`apps/kiwipress`)
 
+The [KiwiPress User Manual](./kiwipress-app-lifecycle.md) covers installation, everyday dashboard use, WordPress setup, and running the app.
+
 `apps/kiwipress` is an optional **product app** that consumes `@citrusworx/kiwipress`. It is not the library. WebEngine does not start it, orchestrate it, or import it.
 
 Two workspaces:
@@ -33,7 +35,7 @@ There is no root `apps/kiwipress/package.json`.
 - Home, How it works, Developers, Get KiwiPress, Contact, Login
 - Wizard steps (Welcome → Blueprints → Configure → Database → Domain → Payment → Provisioning → Live → Scale). Provisioning calls `POST /provision/plan` then `POST /provision/apply` and polls `GET /provision/:id`. Live and Projects can confirm and `POST /provision/destroy`. The browser never sends `DO_TOKEN`.
 - Dashboard pages: Projects, Blueprints, Billing, Activity, Settings, Account — copy + empty placeholders. Posts, Pages, Types, and `/app/c/:slug` are live against the gateway.
-- Sidebar brand “KiwiPress Cloud” and `v0.0.1` — UI chrome, not `@citrusworx/kiwipress` 0.4.3
+- The sidebar shows the “KiwiPress Cloud” app label and app version `v0.0.1`.
 - Vite also proxies `/wp-json` to `https://wp.local.citrusworx.test` for local WP; that is app config, not a library default
 - `front/src/tools/wysiwyg/` is a spec + editor experiment, not a shipped CMS
 
@@ -72,7 +74,7 @@ Useful env (backend):
 | `KIWIPRESS_API_PORT` | listen port |
 | `DO_TOKEN` (or blueprint `credentials.env`) | required for `POST /provision/apply` and `POST /provision/destroy`; plan works without it |
 
-Frontend: `VITE_KIWIPRESS_GATEWAY_TOKEN` (same value as the gateway token when you set one). Vite `allowedHosts` includes `app.local.citrusworx.test`, `frontend.kiwi.local`, `localhost`.
+For local development, the frontend can send `VITE_KIWIPRESS_GATEWAY_TOKEN` as a bearer token. For deployments, keep the gateway token server-side and follow the [gateway auth setup](./kiwipress-gateway.md#gateway-auth). Vite `allowedHosts` includes `app.local.citrusworx.test`, `frontend.kiwi.local`, and `localhost`.
 
 Without `WP_URL`, Posts, Pages, and custom types still work in nectarine mode: empty native collections until you create records in the dashboard. The transfer button will 400 (`Transfer requires a WordPress URL.`). Transfer stays limited to the six WordPress-oriented collections.
 
@@ -97,7 +99,7 @@ Without `WP_URL`, Posts, Pages, and custom types still work in nectarine mode: e
 
 `databaseType: "dedicated"` loads `libraries/grapevine/examples/blueprints/kiwipress-managed`. Shared / self-hosted / default loads `kiwipress-compose`. Pack paths are resolved from the monorepo root, not `cwd`.
 
-Responses are sanitized: DigitalOcean tokens and password fields are stripped. The browser only sends `VITE_KIWIPRESS_GATEWAY_TOKEN`.
+Responses strip DigitalOcean tokens and password fields. In local development, the browser sends the gateway token when `VITE_KIWIPRESS_GATEWAY_TOKEN` is set.
 
 ## Gateway honesty
 

@@ -1,0 +1,39 @@
+http:
+  routers:
+    front:
+      rule: "Host(`kiwipress.test`) || Host(`localhost`) || Host(`127.0.0.1`)"
+      service: front
+    api:
+      rule: "(Host(`kiwipress.test`) || Host(`localhost`) || Host(`127.0.0.1`)) && (PathPrefix(`/__kiwipress/`) || PathPrefix(`/projects/`) || PathPrefix(`/provision/`))"
+      priority: 100
+      service: api
+    wordpress:
+      rule: "Host(`wp.kiwipress.test`)"
+      service: wordpress
+    minio:
+      rule: "Host(`minio.kiwipress.test`)"
+      service: minio
+    minio-console:
+      rule: "Host(`minio-console.kiwipress.test`)"
+      service: minio-console
+  services:
+    front:
+      loadBalancer:
+        servers:
+          - url: http://front:80
+    api:
+      loadBalancer:
+        servers:
+          - url: http://api:80
+    wordpress:
+      loadBalancer:
+        servers:
+          - url: http://wordpress:80
+    minio:
+      loadBalancer:
+        servers:
+          - url: http://minio:9000
+    minio-console:
+      loadBalancer:
+        servers:
+          - url: http://minio:9001

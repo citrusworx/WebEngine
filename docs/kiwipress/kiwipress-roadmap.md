@@ -2,11 +2,11 @@
 
 ## Current position
 
-KiwiPress is no longer “a README and three topic pages.” The **library** at 0.4.3 is a real WordPress client, a real transfer, and a real in-process CMS with file / Postgres persistence.
+KiwiPress 0.5.0 provides a WordPress REST client, content transfer, and an in-process CMS with opt-in file and Postgres persistence.
 
 The strongest part today is the WordPress domain spine plus `WPSync` → `NectarineStore`. The next strongest is native collections and file persistence.
 
-The inbound gateway now returns Seltzer `ResponseData` and hosts native type definitions plus `/content/:kind`. Dashboard chrome (wizard, billing, projects) is not a library roadmap item. WordPress CPT sync is still out of scope.
+The inbound gateway returns Seltzer `ResponseData` and hosts native type definitions plus `/content/:kind`. The library's `WPSync` can import selected WordPress custom post types by REST base.
 
 This page is engineer-honest direction, not a committed release plan. For the matrix, see [Status](./kiwipress-status.md).
 
@@ -16,7 +16,7 @@ This page is engineer-honest direction, not a committed release plan. For the ma
 
 ### 1. WordPress is an elective on-ramp
 
-`Posts` / `Pages` / `Users` CRUD and read-only taxonomies/comments exist. Greenfield `mode: "nectarine"` exists. Transfer is explicit.
+`Posts`, `Pages`, and `Users` support CRUD. See the [domain contract](./kiwipress-domain.md) for taxonomy and comment methods. Greenfield `mode: "nectarine"` exists. Transfer is explicit.
 
 ### 2. The destination is `ContentRecord`, not `wp-json`
 
@@ -40,19 +40,19 @@ File and Nectarine Postgres adapters ship. WebEngine is not in the import graph.
 
 ### 2. Native writes are a subset
 
-`NativeCollection.create` / `update` drop most WordPress keys and ignore numeric `author`. A small, documented field list — or “normalize then upsert” — would stop silent Untitled posts.
+Native `create` and `update` read the fields in the [native write contract](./kiwipress-native-cms.md#create-fields-actually-copied). For WordPress REST data, use `WPSync.transfer()` or normalize the record and upsert it directly to preserve the normalized fields.
 
-### 3. Postgres save is delete-then-insert
+### 3. PostgreSQL snapshot replacement
 
-No transactions. A crash can empty `kiwipress_content`. Worth fixing when someone actually runs that adapter in production.
+Version 0.5.0 can leave an empty or partly populated table after a save failure. The unreleased default adapter wraps the replacement in a transaction. Query-only injected executors retain the 0.5.0 behavior. See [Postgres persistence](./kiwipress-native-cms.md#postgres).
 
-### 4. No media / WordPress CPT sync / plugin objects
+### 4. Media binaries and plugin-specific models
 
-Native custom types exist. Featured image ids still have no blobs. No `Media` class. No WooCommerce. No WordPress CPT pull. Do not fake those in docs.
+The library provides media CRUD and upload, plus opt-in transfer of media records, custom post types, and custom taxonomies. Transferred media and featured image references still point to the source. Plugin-specific models such as WooCommerce products are outside this library's current scope.
 
 ### 5. Package DX
 
-No `test` script in `package.json` despite Vitest files. No `.env` loader (correct for a library; the app should document its own).
+The package `test` script runs Vitest from the monorepo. Hosts are responsible for loading environment files.
 
 ### 6. Echo / visual CMS
 
@@ -69,7 +69,6 @@ Not started in this package. The dashboard wysiwyg folder is an experiment. Do n
 - A `docs/kiwipress/course/` that retells the tutorial
 - Teaching `ctx.json` as the future
 - Pulling WebEngine in to get a JSON file
-- MySQL/Mongo adapters before the Postgres crash window is honest
 - Pretending apply works without a server-side DigitalOcean token
 
 ---
@@ -78,8 +77,5 @@ Not started in this package. The dashboard wysiwyg folder is an experiment. Do n
 
 1. Gateway `ResponseData` — done. Handlers return `{ status, body }` and read `ctx.body`.
 2. Native write field honesty (or reuse `normalizeWordPressItem`)
-3. Postgres transactional save (or document + warn only — already documented)
-4. Media as a `WPRead` when a host needs it
-5. Package `test` script
 
 Docs in this folder should stay aligned with source after each of those, not ahead of them.

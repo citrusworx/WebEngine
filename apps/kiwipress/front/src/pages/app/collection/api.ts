@@ -69,7 +69,7 @@ export async function createCollectionItem(
 export async function updateCollectionItem(
     kind: CollectionKind,
     id: string,
-    body: ContentPayload
+    body: Partial<ContentPayload>
 ): Promise<ContentItem> {
     const response = await gatewayFetch(collectionPath(kind, id), {
         method: "PATCH",

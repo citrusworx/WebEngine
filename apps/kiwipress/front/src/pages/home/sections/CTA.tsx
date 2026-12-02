@@ -1,15 +1,15 @@
 export function CTA() {
     return (
         <section cta>
-            <h2 cta-title>Ready when you are.</h2>
+            <h2 cta-title>Start with one client site.</h2>
             <p cta-subtitle>
-                Pick a domain, point it at KiwiPress, and you&rsquo;re live. We&rsquo;ll take care of the rest.
+                Use a test site to write a draft, confirm where it saves, and walk through the handoff together.
             </p>
 
             <div cta-actions>
-                <button scale="lg" type="button">Start your site</button>
+                <button scale="lg" type="button">Explore setup</button>
                 <p cta-note>
-                    Free to start &bull; No credit card required
+                    Try the dashboard in a local installation.
                 </p>
             </div>
         </section>

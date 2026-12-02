@@ -1,0 +1,382 @@
+<div theme="kiwipress">
+  <header>
+    <div container stack gap="0.5">
+      <div row space="between" wrap gap="1">
+        <a href="#overview" fontSize="lg"><strong>Juice field guide</strong></a>
+        <span fontSize="sm">@citrusworx/juiceui@1.0.0</span>
+      </div>
+
+      <nav row wrap gap="0.5" aria-label="Showcase views">
+        <button type="button" btn="flat" fontSize="md" fontWeight="700" data-route="overview" aria-current="page">Overview</button>
+        <button type="button" btn="outline" fontSize="md" fontWeight="700" data-route="components">Components</button>
+        <button type="button" btn="outline" fontSize="md" fontWeight="700" data-route="example">Complete example</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" aria-labelledby="overview-title">
+      <div container stack gap="2">
+        <div stack gap="0.75">
+          <span badge>Attribute-first UI</span>
+          <h1 id="overview-title" fontSize="xxl">Structure lives in the markup.</h1>
+          <p>
+            Juice is an attribute-first CSS library: layout, spacing, surfaces,
+            and control intent live in your HTML, while a theme owns color and type.
+          </p>
+          <div row wrap gap="1">
+            <a href="#components">Browse the component gallery</a>
+            <a href="#example">See the complete Juice UI page</a>
+          </div>
+        </div>
+
+        <section aria-labelledby="overview-demo-title">
+          <div stack gap="1">
+            <div row space="between" wrap gap="1">
+              <h2 id="overview-demo-title">One card, two recipes</h2>
+              <span badge="square">CSS only</span>
+            </div>
+
+            <div zone gap="1" role="group" aria-label="Card example preview and HTML">
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="1">
+                  <span badge="square">Live preview</span>
+                  <div stack gap="1">
+                    <article card width="100%" padding="1.25rem" surfaceTone="soft" borderStrength="soft">
+                      <h3>Default card</h3>
+                      <p>Compact padding, a quiet frost, and a soft hairline.</p>
+                      <span badge>card</span>
+                    </article>
+
+                    <article card="compact" width="100%" surfaceTone="muted" borderStrength="bold">
+                      <h3>Compact card</h3>
+                      <p>Tighter rhythm, a recessed fill, and a heavier rule.</p>
+                      <span badge="square">card="compact"</span>
+                    </article>
+                  </div>
+                </div>
+              </article>
+
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="0.5">
+                  <span badge="square">HTML</span>
+                  <pre code-block tabindex="0">&lt;article card width="100%" padding="1.25rem"
+  surfaceTone="soft" borderStrength="soft"&gt;
+  &lt;h3&gt;Default card&lt;/h3&gt;
+  &lt;p&gt;Compact padding, a quiet frost, and a soft hairline.&lt;/p&gt;
+  &lt;span badge&gt;card&lt;/span&gt;
+&lt;/article&gt;
+
+&lt;article card="compact" width="100%"
+  surfaceTone="muted" borderStrength="bold"&gt;
+  &lt;h3&gt;Compact card&lt;/h3&gt;
+  &lt;p&gt;Tighter rhythm, a recessed fill, and a heavier rule.&lt;/p&gt;
+  &lt;span badge="square"&gt;card="compact"&lt;/span&gt;
+&lt;/article&gt;</pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <div panel="compact" surfaceTone="soft">
+          <p>
+            <strong>No build step.</strong> Core CSS plus one theme is enough.
+            The optional JavaScript entry only adds runtime behavior such as disclosures.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="components" aria-labelledby="components-title" hidden>
+      <div container stack gap="2">
+        <div stack gap="0.75">
+          <span badge>Component gallery</span>
+          <h1 id="components-title" fontSize="xxl">Small pieces, readable markup.</h1>
+          <p>
+            Three groups cover the patterns used on the complete page. Each preview
+            is live, and each snippet is the same HTML.
+          </p>
+        </div>
+
+        <div stack gap="2">
+          <article panel="compact" surfaceTone="soft">
+            <div stack gap="0.5">
+              <h2>Layout &amp; surfaces</h2>
+              <p>Stacks, wrapping rows, a responsive card shelf, and the two card recipes.</p>
+            </div>
+
+            <div zone gap="1" role="group" aria-label="Layout example preview and HTML">
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="1">
+                  <span badge="square">Live preview</span>
+                  <div stack gap="1">
+                    <div row wrap gap="1">
+                      <span badge>stack</span>
+                      <span badge>row</span>
+                      <span badge>gap</span>
+                    </div>
+
+                    <div zone gap="1" role="group" aria-label="Responsive card shelf">
+                      <article card="compact" width="100%" surfaceTone="soft">
+                        <h3>One</h3>
+                        <p>Stacked on narrow screens.</p>
+                      </article>
+                      <article card="compact" width="100%" surfaceTone="strong">
+                        <h3>Two</h3>
+                        <p>Side by side when there is room.</p>
+                      </article>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="0.5">
+                  <span badge="square">HTML</span>
+                  <pre code-block tabindex="0">&lt;div stack gap="1"&gt;
+  &lt;div row wrap gap="1"&gt;
+    &lt;span badge&gt;stack&lt;/span&gt;
+    &lt;span badge&gt;row&lt;/span&gt;
+    &lt;span badge&gt;gap&lt;/span&gt;
+  &lt;/div&gt;
+
+  &lt;div zone gap="1" role="group" aria-label="Responsive card shelf"&gt;
+    &lt;article card="compact" width="100%" surfaceTone="soft"&gt;
+      &lt;h3&gt;One&lt;/h3&gt;
+      &lt;p&gt;Stacked on narrow screens.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article card="compact" width="100%" surfaceTone="strong"&gt;
+      &lt;h3&gt;Two&lt;/h3&gt;
+      &lt;p&gt;Side by side when there is room.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+                </div>
+              </article>
+            </div>
+          </article>
+
+          <article panel="compact" surfaceTone="soft">
+            <div stack gap="0.5">
+              <h2>Controls &amp; form states</h2>
+              <p>Buttons, text inputs, helper text, a disabled control, and an invalid field.</p>
+            </div>
+
+            <div zone gap="1" role="group" aria-label="Controls example preview and HTML">
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="1">
+                  <span badge="square">Live preview</span>
+                  <form stack gap="1">
+                    <div field stack>
+                      <label for="gallery-email">Email</label>
+                      <input input id="gallery-email" type="email" placeholder="you@example.com">
+                      <small field-help>Tab here to see the theme focus ring.</small>
+                    </div>
+
+                    <div field stack>
+                      <label for="gallery-project">Project</label>
+                      <input input id="gallery-project" type="text" value="juice-field-guide" disabled>
+                      <small field-help>Disabled control.</small>
+                    </div>
+
+                    <div field stack invalid>
+                      <label for="gallery-code">Invite code</label>
+                      <input input id="gallery-code" type="text" value="TRIAL" aria-invalid="true">
+                      <small field-error>That code is not valid.</small>
+                    </div>
+
+                    <div form actions>
+                      <button type="button" btn="flat">Primary</button>
+                      <button type="button" btn="outline">Secondary</button>
+                    </div>
+                  </form>
+                </div>
+              </article>
+
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="0.5">
+                  <span badge="square">HTML</span>
+                  <pre code-block tabindex="0">&lt;form stack gap="1"&gt;
+  &lt;div field stack&gt;
+    &lt;label for="gallery-email"&gt;Email&lt;/label&gt;
+    &lt;input input id="gallery-email" type="email"
+      placeholder="you@example.com"&gt;
+    &lt;small field-help&gt;Tab here to see the theme focus ring.&lt;/small&gt;
+  &lt;/div&gt;
+
+  &lt;div field stack&gt;
+    &lt;label for="gallery-project"&gt;Project&lt;/label&gt;
+    &lt;input input id="gallery-project" type="text"
+      value="juice-field-guide" disabled&gt;
+    &lt;small field-help&gt;Disabled control.&lt;/small&gt;
+  &lt;/div&gt;
+
+  &lt;div field stack invalid&gt;
+    &lt;label for="gallery-code"&gt;Invite code&lt;/label&gt;
+    &lt;input input id="gallery-code" type="text"
+      value="TRIAL" aria-invalid="true"&gt;
+    &lt;small field-error&gt;That code is not valid.&lt;/small&gt;
+  &lt;/div&gt;
+
+  &lt;div form actions&gt;
+    &lt;button type="button" btn="flat"&gt;Primary&lt;/button&gt;
+    &lt;button type="button" btn="outline"&gt;Secondary&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/form&gt;</pre>
+                </div>
+              </article>
+            </div>
+          </article>
+
+          <article panel="compact" surfaceTone="soft">
+            <div stack gap="0.5">
+              <h2>Interaction</h2>
+              <p>One disclosure pair. The optional Juice module wires the trigger and panel.</p>
+            </div>
+
+            <div zone gap="1" role="group" aria-label="Disclosure example preview and HTML">
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="1">
+                  <span badge="square">Live preview</span>
+                  <section disclosure name="juice-demo">
+                    <button type="button" disclosure-trigger aria-expanded="false">What does the runtime do?</button>
+                    <div disclosure-panel hidden>
+                      <p>
+                        It pairs the trigger and panel, wires <code>aria-controls</code>,
+                        and toggles the panel's native <code>hidden</code> attribute.
+                      </p>
+                    </div>
+                  </section>
+                </div>
+              </article>
+
+              <article panel="compact" surfaceTone="soft" width="100%">
+                <div stack gap="0.5">
+                  <span badge="square">HTML</span>
+                  <pre code-block tabindex="0">&lt;section disclosure name="juice-demo"&gt;
+  &lt;button type="button" disclosure-trigger
+    aria-expanded="false"&gt;
+    What does the runtime do?
+  &lt;/button&gt;
+  &lt;div disclosure-panel hidden&gt;
+    &lt;p&gt;
+      It pairs the trigger and panel, wires
+      &lt;code&gt;aria-controls&lt;/code&gt;, and toggles the panel's
+      native &lt;code&gt;hidden&lt;/code&gt; attribute.
+    &lt;/p&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</pre>
+                </div>
+              </article>
+            </div>
+          </article>
+        </div>
+
+        <div panel="compact" surfaceTone="soft">
+          <p>
+            <strong>Runtime setup:</strong> the HTML panel loads the Juice runtime
+            once. It auto-enhances valid <code>[disclosure]</code> markup; no custom
+            toggle JavaScript is needed.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="example" aria-labelledby="example-title" hidden>
+      <div container stack gap="2">
+        <div stack gap="0.75">
+          <span badge>Complete example</span>
+          <h1 id="example-title" fontSize="xl">Juice UI landing page</h1>
+          <p>
+            The same attributes, assembled into a responsive Juice landing page
+            with a local-only update form.
+          </p>
+        </div>
+
+        <section hero aria-labelledby="juice-hero-title">
+          <div container stack gap="1">
+            <span hero-eyebrow><span badge="square">Juice UI v1.0.0</span></span>
+            <h2 id="juice-hero-title" hero-title>Juice UI</h2>
+            <p hero-subtitle>
+              Attribute-first layout, surfaces, and controls for plain HTML.
+              Compose the page in markup and let one theme own the identity.
+            </p>
+            <p hero-meta>CSS-first &middot; No build step &middot; Optional runtime</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="ingredients-title">
+          <div stack gap="1">
+            <div row space="between" wrap gap="1">
+              <h2 id="ingredients-title">Three layers, one markup language</h2>
+              <span badge="square">3 layers</span>
+            </div>
+
+            <div zone id="ingredient-grid" gap="1" role="group" aria-label="Juice UI layers">
+              <article card="compact" width="100%" surfaceTone="soft">
+                <span badge>CSS only</span>
+                <h3>Layout</h3>
+                <p>Stacks, wrapping rows, responsive shelves, and gap tokens live in the markup.</p>
+              </article>
+
+              <article card="compact" width="100%" surfaceTone="strong">
+                <span badge="square">Theme-ready</span>
+                <h3>Surfaces</h3>
+                <p>Cards, panels, heroes, and surface tones keep structure separate from identity.</p>
+              </article>
+
+              <article card="compact" width="100%" surfaceTone="soft">
+                <span badge="square">Optional runtime</span>
+                <h3>Controls</h3>
+                <p>Native buttons, fields, inputs, and a disclosure that auto-enhances from valid markup.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="juice-signup" aria-labelledby="juice-signup-title">
+          <div card="feature" width="100%" surfaceTone="strong">
+            <div stack gap="1">
+              <div stack gap="0.5">
+                <span badge>Stay in the loop</span>
+                <h2 id="juice-signup-title">Get the next Juice example</h2>
+                <p>
+                  Leave an email for the local demo confirmation. This demo
+                  does not submit or store your email.
+                </p>
+              </div>
+
+              <form id="juice-form" stack gap="1">
+                <div field stack>
+                  <label for="juice-email">Email</label>
+                  <input input id="juice-email" name="email" type="email"
+                    autocomplete="email" placeholder="you@example.com" required>
+                  <small field-help>Used only for this local demo state.</small>
+                </div>
+
+                <div field stack>
+                  <label for="juice-project">What are you building? (optional)</label>
+                  <input input id="juice-project" name="project" type="text"
+                    autocomplete="off" placeholder="A docs site, an app shell...">
+                </div>
+
+                <div form actions>
+                  <button type="submit" btn="flat" scale="lg" full>Join the update list</button>
+                </div>
+
+                <p>
+                  Demo only: this form does not submit or store an email.
+                  Submitting shows a confirmation in this page.
+                </p>
+                <p id="juice-status" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.js"></script>
+</div>

@@ -1,6 +1,6 @@
 # Getting Started With KiwiPress
 
-This is the usable product path for `@citrusworx/kiwipress` **0.4.3** — a **standalone library**, not a WebEngine module.
+This guide covers `@citrusworx/kiwipress` **0.5.0**, a standalone WordPress client and native CMS library.
 
 There are two honest first paths:
 
@@ -15,15 +15,16 @@ The destination CMS path (transfer + persist + native read) is the [tutorial](./
 yarn add @citrusworx/kiwipress
 ```
 
-Peers come along: `@citrusworx/seltzer@^0.9.0` and `@citrusworx/nectarine@^0.4.0`.
+The package installs `@citrusworx/seltzer@^0.11.0` and `@citrusworx/nectarine@^0.6.0` as runtime dependencies.
 
 In this monorepo:
 
 ```bash
 yarn workspace @citrusworx/kiwipress build
+yarn workspace @citrusworx/kiwipress test
 ```
 
-The package.json has `build` / `dev` / `prepack`. There is **no** `test` script. Tests live next to the source (`*.test.ts`) and a `vitest.config.ts`; run them with Vitest from that package if you need to.
+The `test` script runs the source-level Vitest suite. In the current checkout, KiwiPress declares Vitest as a development dependency. The published 0.5.0 script resolves Vitest from the monorepo root. Run these tests from a repository checkout with its dependencies installed. The [KiwiPress Package workflow](../../.github/workflows/kiwipress-package.yml) builds and tests the workspace on pull requests and pushes to `master` that touch the package, dependencies, or shared tooling.
 
 The published package does not load `.env` files. The app or test harness must.
 
@@ -105,7 +106,7 @@ Aliased reads (slug, author, tag, category, date) become collection query string
 
 `Pages` also has `getByCategory` and `getByTag` (`string | number` arguments, same as posts) plus the write methods. `Users` has `getByEmail`, `getByCity`, and `getByCityState(state, city)`.
 
-`getAll()` is WordPress’s default first page (usually 10 items). To page the whole collection the way transfer does, use `posts.listAll("posts", { status: "any", context: "edit" })` — `listAll` is public on `WPClient`.
+`getAll()` returns WordPress’s default first page (usually 10 items). To follow pagination the way transfer does, use `posts.listAll("posts", { status: "any", context: "edit" })`. See [paging and query flags](./kiwipress-transfer.md#paging-and-query-flags) for the page cap and header behavior.
 
 ### First writes
 
@@ -125,7 +126,7 @@ Bodies are `WordPressPayload` (`Record<string, unknown>`). There is no generated
 
 `packages/kiwipress/src/example.ts` is this create-then-`getBySlug` flow against `http://localhost:8080`, then a `KiwiPress.connect().sync.transfer(["posts"])` into a file-backed native store.
 
-### Read-only taxonomies and comments
+### Read taxonomies and comments
 
 ```ts
 import { Categories, Tags, Comments } from "@citrusworx/kiwipress";
@@ -141,7 +142,7 @@ const comments = new Comments(config);
 await comments.getByPost(12);
 ```
 
-There are no `create` / `update` / `delete` methods on these three WordPress classes. After transfer, the **native** collections for the same names do have writes. See [Domain objects](./kiwipress-domain.md).
+For write methods and their WordPress requirements, see [Domain objects](./kiwipress-domain.md).
 
 ## Path B — Nectarine-only / transfer
 
@@ -183,7 +184,7 @@ const native = kiwi.toNectarine();
 await native.native.posts.getAll();
 ```
 
-Pass `persistence` only when you want the store to survive process restart. Default is in-memory. Postgres uses Nectarine `PgSql` (`createPostgresPersistence({ database })` or `PG_DB`); inject an `SqlExecutor` in tests so `pg` is not loaded at import time.
+Pass `persistence` when you want the store to survive process restart. The default is in-memory. For Postgres, install `pg@8` in the host project and configure Nectarine's connection. See [Postgres persistence](./kiwipress-native-cms.md#postgres).
 
 Full walkthrough: [Tutorial](./kiwipress-tutorial.md) and [Transfer](./kiwipress-transfer.md).
 
@@ -218,7 +219,7 @@ const getMediaBySlug = createAliasedQueryRoute(
 );
 ```
 
-That is how `getPostBySlug` is defined in `packages/kiwipress/src/posts/routes.ts`. There is no shipped `Media` class.
+That is how `getPostBySlug` is defined in `packages/kiwipress/src/posts/routes.ts`.
 
 ## Pitfalls
 

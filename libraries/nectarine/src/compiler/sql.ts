@@ -58,6 +58,7 @@ export type JsonColumnCast = "json" | "jsonb";
  */
 export type CompileQueryOptions = {
     jsonColumns?: ReadonlyMap<string, JsonColumnCast>;
+    vendor?: "postgres" | "mysql";
 };
 
 type CompileScope = {
@@ -99,8 +100,8 @@ function assertIdentifier(name: string, label: string): void {
     }
 }
 
-function ident(name: string): string {
-    return quoteIdentPath(name);
+function ident(name: string, scope?: CompileScope): string {
+    return quoteIdentPath(name, scope?.options?.vendor);
 }
 
 function compileFunction(fn: unknown): string {
@@ -213,7 +214,7 @@ function rawColumnNames(columns: unknown): string[] {
     return columns.map((column) => (typeof column === "string" ? column.trim() : ""));
 }
 
-function normalizeColumns(columns: unknown, label: string, allowStar: boolean): string[] {
+function normalizeColumns(columns: unknown, label: string, allowStar: boolean, scope?: CompileScope): string[] {
     if (typeof columns === "string") {
         const trimmed = columns.trim();
         if (trimmed === "*") {
@@ -223,7 +224,7 @@ function normalizeColumns(columns: unknown, label: string, allowStar: boolean): 
             return ["*"];
         }
         assertIdentifier(trimmed, label);
-        return [ident(trimmed)];
+        return [ident(trimmed, scope)];
     }
 
     if (!Array.isArray(columns) || columns.length === 0) {
@@ -241,7 +242,7 @@ function normalizeColumns(columns: unknown, label: string, allowStar: boolean): 
             return "*";
         }
         assertIdentifier(column, label);
-        return ident(column);
+        return ident(column, scope);
     });
 }
 
@@ -270,8 +271,8 @@ function normalizeJsonPath(path: unknown): string[] | undefined {
  * `payload`, `payload->>'catalog'`, or `payload->'tags'` (JSONB ops keep jsonb).
  * Path keys are compile-time constants — never interpolated user input.
  */
-function compileJsonOperand(column: string, path: string[] | undefined, operator: OperatorToken): string {
-    const root = ident(column);
+function compileJsonOperand(column: string, path: string[] | undefined, operator: OperatorToken, scope: CompileScope): string {
+    const root = ident(column, scope);
     if (path === undefined || path.length === 0) {
         return root;
     }
@@ -289,7 +290,7 @@ function compileJsonOperand(column: string, path: string[] | undefined, operator
     return `${head}->>${compileConst(path[path.length - 1])}`;
 }
 
-function compileCount(item: Record<string, unknown>): string {
+function compileCount(item: Record<string, unknown>, scope: CompileScope): string {
     if (typeof item.fn !== "string" || item.fn.toLowerCase() !== "count") {
         throw new QueryCompileError(
             `Unknown select function: ${String(item.fn)}; allowed: count`,
@@ -303,7 +304,7 @@ function compileCount(item: Record<string, unknown>): string {
         }
         if (item.column !== "*") {
             assertIdentifier(item.column, "count");
-            inner = ident(item.column);
+            inner = ident(item.column, scope);
         }
     }
 
@@ -313,18 +314,18 @@ function compileCount(item: Record<string, unknown>): string {
             throw new QueryCompileError("count.as must be an identifier");
         }
         assertIdentifier(item.as, "alias");
-        sql += ` AS ${ident(item.as)}`;
+        sql += ` AS ${ident(item.as, scope)}`;
     }
     return sql;
 }
 
-function compileSelectList(select: unknown): string {
+function compileSelectList(select: unknown, scope: CompileScope): string {
     if (isRecord(select) && "fn" in select) {
-        return compileCount(select);
+        return compileCount(select, scope);
     }
 
     if (typeof select === "string") {
-        return normalizeColumns(select, "select", true).join(", ");
+        return normalizeColumns(select, "select", true, scope).join(", ");
     }
 
     if (!Array.isArray(select) || select.length === 0) {
@@ -333,7 +334,7 @@ function compileSelectList(select: unknown): string {
 
     const items = select.map((item, index) => {
         if (isRecord(item) && "fn" in item) {
-            return { kind: "count" as const, sql: compileCount(item) };
+            return { kind: "count" as const, sql: compileCount(item, scope) };
         }
         if (typeof item !== "string") {
             throw new QueryCompileError(`select[${index}] must be a string or { fn: count }`);
@@ -342,7 +343,7 @@ function compileSelectList(select: unknown): string {
             return { kind: "column" as const, sql: "*" };
         }
         assertIdentifier(item, "select");
-        return { kind: "column" as const, sql: ident(item) };
+        return { kind: "column" as const, sql: ident(item, scope) };
     });
 
     const counts = items.filter((item) => item.kind === "count");
@@ -406,7 +407,7 @@ function compilePredicate(where: Record<string, unknown>, scope: CompileScope): 
     const token = operator as OperatorToken;
     const sqlOp = OP_TOKENS[token];
     const path = normalizeJsonPath(where.path);
-    const left = compileJsonOperand(column, path, token);
+    const left = compileJsonOperand(column, path, token, scope);
 
     if (operator === "is_null" || operator === "is_not_null") {
         if (value !== undefined) {
@@ -463,7 +464,7 @@ function compileWhere(where: unknown, parent: "and" | "or" | undefined, scope: C
     return compilePredicate(where, scope);
 }
 
-function compileOrderBy(orderBy: unknown): string {
+function compileOrderBy(orderBy: unknown, scope: CompileScope): string {
     const terms = typeof orderBy === "string" ? parseOrderByFragment(orderBy) : orderBy;
 
     if (!Array.isArray(terms) || terms.length === 0) {
@@ -474,19 +475,19 @@ function compileOrderBy(orderBy: unknown): string {
         .map((term, index) => {
             if (typeof term === "string") {
                 assertIdentifier(term, "orderBy");
-                return ident(term);
+                return ident(term, scope);
             }
             if (!isRecord(term) || typeof term.column !== "string") {
                 throw new QueryCompileError(`orderBy[${index}] requires column`);
             }
             assertIdentifier(term.column, "orderBy");
             if (term.direction === undefined) {
-                return ident(term.column);
+                return ident(term.column, scope);
             }
             if (term.direction !== "ASC" && term.direction !== "DESC") {
                 throw new QueryCompileError(`Invalid orderBy direction: ${String(term.direction)}`);
             }
-            return `${ident(term.column)} ${term.direction}`;
+            return `${ident(term.column, scope)} ${term.direction}`;
         })
         .join(", ");
 }
@@ -498,8 +499,8 @@ function compileSelect(query: Record<string, unknown>, scope: CompileScope): str
     assertIdentifier(query.from, "table");
 
     const tableScope: CompileScope = { ...scope, table: query.from };
-    const fields = compileSelectList(query.select);
-    let sql = `SELECT ${fields} FROM ${ident(query.from)}`;
+    const fields = compileSelectList(query.select, scope);
+    let sql = `SELECT ${fields} FROM ${ident(query.from, scope)}`;
 
     if (query.where !== undefined) {
         sql += ` WHERE ${compileWhere(query.where, undefined, tableScope)}`;
@@ -508,7 +509,7 @@ function compileSelect(query: Record<string, unknown>, scope: CompileScope): str
         if (isCountSelect(query.select)) {
             throw new QueryCompileError("COUNT cannot include orderBy (GROUP BY is not compiled)");
         }
-        sql += ` ORDER BY ${compileOrderBy(query.orderBy)}`;
+        sql += ` ORDER BY ${compileOrderBy(query.orderBy, scope)}`;
     }
 
     return sql;
@@ -541,7 +542,7 @@ function compileExists(query: Record<string, unknown>, scope: CompileScope): str
     }
 
     const tableScope: CompileScope = { ...scope, table: from };
-    let sql = `SELECT EXISTS(SELECT 1 FROM ${ident(from)}`;
+    let sql = `SELECT EXISTS(SELECT 1 FROM ${ident(from, scope)}`;
     if (where !== undefined) {
         sql += ` WHERE ${compileWhere(where, undefined, tableScope)}`;
     }
@@ -658,7 +659,7 @@ function compileInsert(query: Record<string, unknown>, scope: CompileScope): str
     }
     assertIdentifier(into, "table");
 
-    const cols = normalizeColumns(columns, "columns", false);
+    const cols = normalizeColumns(columns, "columns", false, scope);
     const rawCols = rawColumnNames(columns);
 
     if (!Array.isArray(values) || values.length === 0) {
@@ -672,9 +673,23 @@ function compileInsert(query: Record<string, unknown>, scope: CompileScope): str
     const compiled = values.map((value, index) =>
         compileBoundValue(value, tableScope, rawCols[index]),
     );
-    let sql = `INSERT INTO ${ident(into)} (${cols.join(", ")}) VALUES (${compiled.join(", ")})`;
+    let sql = `INSERT INTO ${ident(into, scope)} (${cols.join(", ")}) VALUES (${compiled.join(", ")})`;
 
     const onConflict = query.onConflict ?? query.insert.onConflict;
+    const duplicate = query.onDuplicateKeyUpdate ?? query.insert.onDuplicateKeyUpdate;
+    if (duplicate !== undefined) {
+        if (scope.options?.vendor !== "mysql" || onConflict !== undefined) {
+            throw new QueryCompileError("onDuplicateKeyUpdate requires MySQL and cannot be combined with onConflict");
+        }
+        const assignments = normalizeColumns(duplicate, "onDuplicateKeyUpdate", false, scope).map((column) => {
+            const index = cols.indexOf(column);
+            if (index < 0) {
+                throw new QueryCompileError(`onDuplicateKeyUpdate column must be in insert.columns: ${column}`);
+            }
+            return `${cols[index]} = ${compiled[index]}`;
+        });
+        sql += ` ON DUPLICATE KEY UPDATE ${assignments.join(", ")}`;
+    }
     if (onConflict !== undefined) {
         sql += ` ${compileOnConflict(onConflict)}`;
     }
@@ -690,7 +705,7 @@ function compileUpdate(query: Record<string, unknown>, scope: CompileScope): str
     }
     assertIdentifier(query.table, "table");
 
-    const cols = normalizeColumns(query.set, "set", false);
+    const cols = normalizeColumns(query.set, "set", false, scope);
     const rawCols = rawColumnNames(query.set);
     const values = query.values;
 
@@ -710,7 +725,7 @@ function compileUpdate(query: Record<string, unknown>, scope: CompileScope): str
             `${column} = ${compileBoundValue(values[index], tableScope, rawCols[index])}`,
     );
 
-    return `UPDATE ${ident(query.table)} SET ${assignments.join(", ")} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
+    return `UPDATE ${ident(query.table, scope)} SET ${assignments.join(", ")} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
 }
 
 function compileDelete(query: Record<string, unknown>, scope: CompileScope): string {
@@ -724,7 +739,7 @@ function compileDelete(query: Record<string, unknown>, scope: CompileScope): str
     }
 
     const tableScope: CompileScope = { ...scope, table: query.from };
-    return `DELETE FROM ${ident(query.from)} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
+    return `DELETE FROM ${ident(query.from, scope)} WHERE ${compileWhere(query.where, undefined, tableScope)}${returningClause(query)}`;
 }
 
 function inferQueryKind(query: Record<string, unknown>): CrudMethod {
@@ -760,6 +775,9 @@ function rejectOnConflictUnlessInsert(query: Record<string, unknown>, method: Cr
     }
     if ("onConflict" in query) {
         throw new QueryCompileError("onConflict is only valid on INSERT");
+    }
+    if ("onDuplicateKeyUpdate" in query) {
+        throw new QueryCompileError("onDuplicateKeyUpdate is only valid on INSERT");
     }
 }
 

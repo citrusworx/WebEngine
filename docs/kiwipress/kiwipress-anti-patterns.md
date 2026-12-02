@@ -47,7 +47,7 @@ Bad:
 await kiwi.native.posts.create(await posts.getById(12));
 ```
 
-Why: native `title` must be a string. `{ rendered }` becomes `"Untitled"`. `author` as number is dropped. `meta` is wiped.
+Native `create` expects a string `title`. A `{ rendered }` title falls back to `"Untitled"`, and the WordPress `author` field is ignored. An explicit `meta` object is copied. See the [native write field list](./kiwipress-native-cms.md#create-fields-actually-copied).
 
 Better: `normalizeWordPressItem("posts", wpPost)` then `store.upsert`, or `transfer()`.
 
@@ -109,9 +109,9 @@ Why: that is `@citrusworx/juiceui` branding CSS.
 
 ## 13. Silent Postgres save
 
-Bad: assuming `PgSql.query` failures throw through KiwiPress without checking.
+Bad: assuming a `query`-only executor preserves the last saved snapshot on failure.
 
-Why: Nectarine may swallow; KiwiPress throws only when the result is `undefined`. A delete-then-insert save is still not transactional.
+The save rejects on a thrown SQL error or an `undefined` result. A query-only executor can leave an empty or partial table. Implement `transaction(work)` when testing or supplying an executor that must roll back the whole save.
 
 ## 14. Mixing `published` and `publish` without a map
 

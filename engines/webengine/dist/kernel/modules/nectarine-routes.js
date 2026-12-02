@@ -1,5 +1,5 @@
-import { CCompiler, listApiOperations, } from "@citrusworx/nectarine";
-import { generateRoutes, } from "@citrusworx/seltzer";
+import { CCompiler, listApiOperations, resolveCrudMethod, } from "@citrusworx/nectarine";
+import { generateRoutes, response, } from "@citrusworx/seltzer";
 export const NECTARINE_READ_METHODS = ["GET"];
 export const NECTARINE_WRITE_METHODS = [
     "POST",
@@ -52,6 +52,9 @@ function rowsFromQueryResult(result) {
 function rowCountFromQueryResult(result) {
     if (isRecord(result) && typeof result.rowCount === "number") {
         return result.rowCount;
+    }
+    if (isRecord(result) && isRecord(result.rows) && typeof result.rows.affectedRows === "number") {
+        return result.rows.affectedRows;
     }
     return undefined;
 }
@@ -300,8 +303,8 @@ export function resolveResourceQueries(nectarine, resourceName) {
  *
  * YAML tokens → CCompiler → SQL. Hosts must not embed SQL in TypeScript.
  */
-export function compileResourceQuery(source, resource, method, name) {
-    const coordKey = `${resource}::${method}::${name}`;
+export function compileResourceQuery(source, resource, method, name, vendor = "postgres") {
+    const coordKey = `${vendor}::${resource}::${method}::${name}`;
     if (typeof source === "string") {
         const cacheKey = `${source}::${coordKey}`;
         const cached = pathCompileCache.get(cacheKey);
@@ -312,7 +315,7 @@ export function compileResourceQuery(source, resource, method, name) {
         if (!isQueryDocument(parsed)) {
             throw new Error(`Nectarine queries for "${resource}" must be an object`);
         }
-        const sql = compiler.buildQuery(compiler.clean_parse(parsed, resource, method), name);
+        const sql = compiler.buildQuery(compiler.clean_parse(parsed, resource, method), name, undefined, { vendor });
         pathCompileCache.set(cacheKey, sql);
         return sql;
     }
@@ -328,9 +331,42 @@ export function compileResourceQuery(source, resource, method, name) {
     if (cached) {
         return cached;
     }
-    const sql = compiler.buildQuery(compiler.clean_parse(source, resource, method), name);
+    const sql = compiler.buildQuery(compiler.clean_parse(source, resource, method), name, undefined, { vendor });
     docCache.set(coordKey, sql);
     return sql;
+}
+function mongoParams(operation, params, body) {
+    const entries = [];
+    if (isRecord(body)) {
+        for (const key of Object.keys(operation.body ?? {})) {
+            if (!Object.prototype.hasOwnProperty.call(body, key))
+                continue;
+            const value = body[key];
+            if (value === null || typeof value === "string" || typeof value === "boolean" ||
+                (typeof value === "number" && Number.isFinite(value))) {
+                entries.push([key, value]);
+            }
+            else if (value !== undefined) {
+                return null;
+            }
+        }
+    }
+    const pathValues = pathBindValues(operation.path, params);
+    if (!pathValues)
+        return null;
+    for (const [index, match] of [...operation.path.matchAll(PATH_PARAM)].entries()) {
+        entries.push([match[1], pathValues[index]]);
+    }
+    return Object.fromEntries(entries);
+}
+function mongoRouteResult(result, method) {
+    if (method === "get") {
+        return Array.isArray(result) ? result.filter(isRecord) : isRecord(result) ? result : null;
+    }
+    if (!isRecord(result) || result.acknowledged !== true)
+        return null;
+    const rowCount = method === "create" ? 1 : method === "update" ? result.matchedCount : result.deletedCount;
+    return typeof rowCount === "number" && rowCount > 0 ? { ok: true, rowCount } : null;
 }
 /**
  * Execute via CCompiler + the resource `*Queries.yml` + `operation.query`.
@@ -344,13 +380,25 @@ export function compileResourceQuery(source, resource, method, name) {
  * duplicates) stay in host `execute` callbacks.
  */
 export function createCompiledNectarineExecute(options) {
+    const vendor = options.config.getVendor();
     return async ({ resource, query, params, body, operation }) => {
         const write = isWriteOperation(operation);
         if (!query) {
             return write || isSingularRead(operation.name) ? null : [];
         }
-        if (!adapterConnected(options.connected, options.query)) {
+        const adapterQuery = vendor === "mongodb" ? options.runNamedQuery : options.query;
+        if (!adapterConnected(options.connected, adapterQuery)) {
             return write || isSingularRead(operation.name) ? null : [];
+        }
+        if (vendor === "mongodb" && options.runNamedQuery) {
+            const method = resolveCrudMethod(compilerMethod(operation));
+            if (!method)
+                throw new Error(`Invalid Nectarine CRUD method: ${operation.crud}`);
+            const binds = mongoParams(operation, params, body);
+            if (!binds)
+                return response({ status: 400, body: { error: "Invalid MongoDB query parameters" } });
+            const result = await options.runNamedQuery(options.config.getResource(resource), method, query, binds);
+            return mongoRouteResult(result, method);
         }
         if (typeof options.query !== "function") {
             return write || isSingularRead(operation.name) ? null : [];
@@ -367,7 +415,7 @@ export function createCompiledNectarineExecute(options) {
         if (binds === null) {
             return write || isSingularRead(operation.name) ? null : [];
         }
-        const sql = compileResourceQuery(resolveResourceQueries(options.config, resource), resource, method, query);
+        const sql = compileResourceQuery(resolveResourceQueries(options.config, resource), resource, method, query, vendor === "mysql" ? "mysql" : "postgres");
         const result = await options.query(sql, binds);
         if (write) {
             return mutationResult(result);
@@ -393,6 +441,7 @@ function withSourceDefaults(source, options) {
     return {
         ...options,
         query: queryFromSource(source, options.query),
+        runNamedQuery: options.runNamedQuery ?? source.adapter?.runNamedQuery?.bind(source.adapter),
         connected: options.connected ??
             (source.connected !== undefined
                 ? () => source.connected === true
@@ -438,6 +487,7 @@ export function createNectarineRoutes(nectarine, options) {
         createCompiledNectarineExecute({
             config: nectarine,
             query: options.query,
+            runNamedQuery: options.runNamedQuery,
             connected: options.connected,
         });
     return generateRoutes(operations, {

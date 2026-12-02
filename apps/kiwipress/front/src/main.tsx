@@ -1,5 +1,5 @@
 import { mount } from "@citrusworx/sigjs";
-import "@citrusworx/juiceui";
+import { stopWizardRuntime } from "@citrusworx/juiceui";
 import "@citrusworx/juiceui/styles";
 import "@citrusworx/juiceui/styles/themes/kiwipress";
 import { App } from "./App";
@@ -31,17 +31,29 @@ import { Activity } from "./pages/app/pages/Activity";
 import { Settings } from "./pages/app/pages/Settings";
 import { Account } from "./pages/app/pages/Account";
 import { PreviewPage } from "./pages/preview/Preview";
+import { SiteOverview, SiteDraftEditor } from "./pages/site/SiteDashboard";
 
-mount(<App />, document.getElementById("root")!);
+// KiwiPress mounts one wizard step per route. Juice's controller expects all steps in one shell.
+stopWizardRuntime();
+const sitePath = window.location.pathname;
+const isSiteDashboard = sitePath === "/site" || sitePath.startsWith("/site/");
+mount(
+    isSiteDashboard ? <div id="page-content" theme="kiwipress" /> : <App />,
+    document.getElementById("root")!
+);
 
 router
-    .set("/", <Home />)
+    .set("/", () => <Home />)
     .set("/contact", <Contact />)
     .set("/developers", <Developers />)
     .set("/get-kiwipress", <GetKiwiPress />)
     .set("/how-it-works", <HowItWorks />)
     .set("/login", <Login />)
     .set("/preview", () => <PreviewPage />)
+    .set("/site", () => <SiteOverview />)
+    .set("/site/", () => <SiteOverview />)
+    .set("/site/drafts/:kind", ({ kind }) => <SiteDraftEditor kind={kind} />)
+    .set("/site/drafts/:kind/:id", ({ kind, id }) => <SiteDraftEditor kind={kind} id={id} />)
     .set("/wizard", () => <Welcome />)
     .set("/wizard/welcome", () => <Welcome />)
     .set("/wizard/blueprints", () => <WizardBlueprints />)
@@ -66,4 +78,3 @@ router
     .set("/app/account", () => <Account />)
 
 router.start();
-router.navigate(window.location.pathname);

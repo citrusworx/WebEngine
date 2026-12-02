@@ -3,6 +3,28 @@ import { compileQuery } from "../../compiler/sql.js";
 import { rewriteMysqlPlaceholders } from "./placeholders.js";
 
 describe("rewriteMysqlPlaceholders", () => {
+    it("reuses the declared insert binds for a native MySQL upsert", () => {
+        const query = {
+            insert: { into: "users", columns: ["id", "displayName"], values: ["$1", "$2"] },
+            onDuplicateKeyUpdate: ["displayName"],
+        };
+        expect(() => compileQuery(query, "create")).toThrow("requires MySQL");
+        expect(rewriteMysqlPlaceholders(compileQuery(query, "create", { vendor: "mysql" }), ["one", "Ada"])).toEqual({
+            sql: "INSERT INTO users (id, `displayName`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `displayName` = ?",
+            params: ["one", "Ada", "Ada"],
+        });
+    });
+
+    it("rewrites JSON operations on MySQL-quoted identifiers", () => {
+        const sql = compileQuery({
+            select: ["id"], from: "users",
+            where: { column: "userData", path: "tag", operator: "eq", value: "$1" },
+        }, "get", { vendor: "mysql" });
+        const rewritten = rewriteMysqlPlaceholders(sql, ["new"]);
+        expect(rewritten.sql).toContain("JSON_EXTRACT(`userData`");
+        expect(rewritten.params).toEqual(["new"]);
+    });
+
     it("passes through SQL that already uses ?", () => {
         expect(rewriteMysqlPlaceholders("SELECT id FROM users WHERE id = ?", [1])).toEqual({
             sql: "SELECT id FROM users WHERE id = ?",

@@ -1,0 +1,109 @@
+id: trivia-royale
+name: Trivia Royale
+selector: theme="trivia-royale"
+version: 1
+summary: White arena gradient with royal purple, gold, magenta, and electric-blue cards.
+philosophy:
+  role: Light arena surface with high-contrast colored cards, based on the crown-and-question-mark key art.
+  owns:
+    - white and lavender arena background
+    - royal purple, gold, magenta, and electric-blue card surfaces
+    - Lilita One display headings and Poppins body copy
+  does_not_own:
+    - layout
+    - spacing
+    - row and stack behavior
+    - responsive breakpoints
+typography:
+  body:
+    family: '"Poppins"'
+    fallback: sans-serif
+    tone: clear, modern game-show copy
+  heading:
+    family: '"Lilita One"'
+    fallback: sans-serif
+    tone: rounded, bold arena display
+palette:
+  page:
+    background: '#FFFDF8'
+    tint: '#F3E8FF'
+    deep: '#2B0B6E'
+  text:
+    default: '#2B0B6E'
+    muted: '#5B3A8E'
+    soft: '#7A5AA6'
+    heading: '#1A0633'
+    inverse: '#FFF7F0'
+  accents:
+    primary: '#FFC400'
+    primaryStrong: '#E8A400'
+    secondary: '#FF1FA8'
+    secondaryStrong: '#C7007D'
+    soft: '#F3E8FF'
+    tint: '#FFF4CC'
+    warm: '#2F8CFF'
+    warmSoft: '#E7F1FF'
+    warmTint: '#F4F8FF'
+  surfaces:
+    default: '#FFFDF8'
+    muted: '#F6F0FF'
+    strong: '#FFFFFF'
+    deep: '#1A0633'
+    border: 'rgba(43, 11, 110, 0.14)'
+    borderStrong: 'rgba(255, 196, 0, 0.55)'
+    hero: >-
+      radial-gradient(circle at 50% 10%, rgba(255, 196, 0, 0.28), transparent 32%),
+      radial-gradient(circle at 15% 80%, rgba(255, 31, 168, 0.18), transparent 42%),
+      radial-gradient(circle at 85% 70%, rgba(47, 140, 255, 0.18), transparent 42%),
+      linear-gradient(160deg, #FFFFFF 0%, #F6EEFF 55%, #EAD8FF 100%)
+    cta: 'linear-gradient(135deg, #FFD21A 0%, #FFC400 42%, #E8A400 100%)'
+    panel: '#FFF9F2'
+    shadow: '0 24px 60px -36px rgba(43, 11, 110, 0.25)'
+    shadowStrong: '0 32px 80px -42px rgba(43, 11, 110, 0.32)'
+named_surfaces:
+  - name: tr-gold
+    purpose: Gold arena card for the Royale path and the All Knower.
+    background: >-
+      radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.55), transparent 34%),
+      linear-gradient(135deg, #FFE066 0%, #FFC400 48%, #E8A400 100%)
+    color: '#1A0633'
+    border: 'rgba(26, 6, 51, 0.18)'
+    shadow: '0 28px 70px -42px rgba(232, 164, 0, 0.45)'
+  - name: tr-card
+    purpose: Elevated dark-purple arena card with magenta and electric-blue lights.
+    background: >-
+      radial-gradient(circle at 88% 12%, rgba(255, 31, 168, 0.28), transparent 34%),
+      radial-gradient(circle at 12% 88%, rgba(47, 140, 255, 0.24), transparent 38%),
+      linear-gradient(165deg, #3B0F8A 0%, #24095A 100%)
+    color: '#FFF7F0'
+    border: 'rgba(255, 196, 0, 0.65)'
+    shadow: '0 28px 70px -42px rgba(43, 11, 110, 0.55)'
+  - name: tr-signup
+    purpose: Arena stage photography behind the Founding Contender email signup.
+    background: >-
+      linear-gradient(180deg, rgba(10, 3, 25, 0.32), rgba(10, 3, 25, 0.62)),
+      url("/trivia-royale-stage-bg.jpg") center / cover no-repeat
+    color: '#FFF7F0'
+    border: 'rgba(255, 196, 0, 0.75)'
+    shadow: '0 36px 90px -48px rgba(43, 11, 110, 0.55)'
+  - name: tr-stage
+    purpose: Deep arena stage for recruitment and prestige moments.
+    background: >-
+      radial-gradient(circle at 18% 18%, rgba(255, 196, 0, 0.18), transparent 30%),
+      radial-gradient(circle at 84% 82%, rgba(255, 31, 168, 0.35), transparent 38%),
+      radial-gradient(circle at 78% 12%, rgba(47, 140, 255, 0.35), transparent 34%),
+      linear-gradient(145deg, #08021F 0%, #24095A 55%, #3A0E8A 100%)
+    color: '#FFF7F0'
+    border: 'rgba(255, 196, 0, 0.65)'
+    shadow: '0 36px 90px -48px rgba(43, 11, 110, 0.55)'
+recommended_use_cases:
+  - game-show landing pages
+  - competitive trivia and tournament products
+  - light editorial pages with colored arena cards
+authoring_rules:
+  - The page is a white/lavender gradient. Cards carry the arena color.
+  - Gold is the primary action color and the strongest card.
+  - Magenta and electric blue are arena lights inside dark cards.
+  - Headings are deep purple on the page and light on dark cards.
+  - Gold cards use deep-purple ink.
+  - Let Juice own layout, spacing, grids, and responsive behavior.

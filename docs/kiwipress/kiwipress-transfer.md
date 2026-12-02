@@ -2,7 +2,7 @@
 
 KiwiPress is a standalone on-ramp: moving WordPress content onto a Nectarine-shaped CMS **this library owns**. WebEngine is not required.
 
-WordPress stays available as a headless source until you call `transfer()`. After that, `KiwiPress` can read from `NectarineStore` instead of `wp-json`. Persist the store if you want it to survive restart.
+`transfer()` reads WordPress and writes the import to `NectarineStore`. WordPress remains available as a source, and the transfer sends no writes to it. Call `promote()` to switch the gateway to the native store. Attach a persistence adapter to save the store outside the process.
 
 Related: [Tutorial](./kiwipress-tutorial.md), [Normalization](./kiwipress-normalize.md), [Native CMS](./kiwipress-native-cms.md).
 
@@ -32,7 +32,7 @@ const record = normalizeWordPressItem("posts", wpPost, "https://example.com");
 const nectarinePost = toNectarinePost(record);
 ```
 
-`publish` becomes `published`. `title.rendered` becomes `title`. The original payload is kept on `record.meta.raw`.
+`publish` becomes `published`. The title prefers `title.raw` when present, and the original item is available through `record.meta.raw`. See the [normalization rules](./kiwipress-normalize.md) for text fallback and metadata.
 
 ## Transfer
 
@@ -65,6 +65,19 @@ await native.native.posts.getBySlug("hello-world");
 
 `kiwi.sync` is `undefined` without a WordPress URL. Optional chaining is the public pattern.
 
+### Preview a migration
+
+`preview(request)` reads and normalizes the selected WordPress records using the same pagination and credentials as `transfer(request)`. Pass a collection array or an options object with `collections`, `includeMedia`, `cpts`, and `taxonomies`. Omit the request for the six default collections.
+
+```ts
+const preview = await kiwi.sync?.preview({ collections: ["posts"], cpts: ["books"] });
+console.log(preview?.counts.posts, preview?.counts.books);
+```
+
+The result is `{ collections, cpts, taxonomies, counts }`. The counts report normalized source records read, including records with IDs that might replace native items. Built-in collections have zero entries when unselected. Custom counts use lowercase REST bases, so use distinct bases for custom post types and taxonomies you want to count separately.
+
+Preview leaves the native store, persistence, and `kiwi.mode` untouched. The source can change between preview and transfer, and transfer reads the source again. A failed collection rejects with its name in the error and returns no counts. This preview API is available through `kiwi.sync`.
+
 ### What `transfer()` does
 
 1. `store.hydrate()` if persistence is attached
@@ -72,15 +85,24 @@ await native.native.posts.getBySlug("hello-world");
 3. `normalizeWordPressCollection`
 4. `store.upsert` each record (source becomes `nectarine`)
 5. `store.flush()`
-6. return `{ mode: "nectarine", counts, records }`
+6. return `{ mode: "nectarine", collections, cpts, taxonomies, counts, records }`
 
-`preview()` runs the same reads and returns `{ collections, counts }` without upsert or flush.
+The default transfer covers posts, pages, users, categories, tags, and comments. The gateway accepts built-in collection slugs on `POST /__kiwipress/transfer`.
 
-Default collections if you omit the argument: all six. Custom type slugs are not WordPress collections; the gateway rejects them on `POST /__kiwipress/transfer`.
+### Import a WordPress custom post type
+
+Call the library with the WordPress type's REST base. An empty `collections` array skips the built-in collections.
+
+```ts
+await kiwi.sync?.transfer({ collections: [], cpts: ["books"] });
+const books = await kiwi.native.collection("books").getAll();
+```
+
+The importer uses the lowercase REST base as the native collection slug. It reuses an existing definition or registers one with native defaults. The import is one-way and copies normalized items. WordPress field definitions and workflow rules remain on the source site. See [Native custom content types](./kiwipress-native-cms.md#native-custom-content-types).
 
 ### Paging and query flags
 
-`listAll` walks pages with `per_page=100` and `X-WP-TotalPages` (capped at 1000 pages). Extra query per collection:
+`listAll` starts at page 1 and follows `X-WP-TotalPages` up to 1,000 pages per collection. It defaults to `per_page=100`, which callers can override. KiwiPress uses one page when the header is missing, zero, or nonnumeric. At the cap it returns the records gathered so far without a truncation marker. A page request that fails rejects the call. Transfer adds these query parameters per collection:
 
 | Collection | Query |
 |---|---|
@@ -91,19 +113,21 @@ Default collections if you omit the argument: all six. Custom type slugs are not
 
 `Posts.getAll()` still returns WordPress’s default first page. Transfer does not use that method, so drafts, private posts, and sites with more than ten items are included — **if** the credentials allow `context=edit`.
 
-A failed collection throws `WPSync failed to read WordPress <collection>: …` and stops. There is no partial-commit flag. Persistence flush happens only after every requested collection succeeds.
+### When a transfer fails
+
+A failed read throws `WPSync failed to read WordPress <collection>: …` and stops the import. The transfer skips its final `flush()`. Records upserted from earlier collections stay in memory, and a later native write or manual save can persist them. A failure during the final flush also leaves the imported records in memory. Inspect the native store before using or saving it after an error.
 
 ### After upsert
 
-`NectarineStore.upsert` overwrites by `id` in that collection. Re-running transfer replaces records with the same WordPress id. It does not delete native-only records whose ids were never on WordPress.
+`NectarineStore.upsert` replaces a record with the same collection and ID. This can overwrite native edits, including when a native record shares an ID with an imported record. Records with unmatched IDs stay in the store, including records whose originals were deleted from WordPress.
 
-`promote()` does not call transfer. It only sets `mode`. The gateway uses `mode` to decide WordPress vs native on `/__kiwipress/content/*`.
+The result's `mode: "nectarine"` describes the destination. `kiwi.mode` stays as it was until you call `promote()` or use another mode-switching method. The gateway uses `kiwi.mode` to decide which store serves `/__kiwipress/content/*`.
 
 ## Persistence during transfer
 
 Without `persistence`, the store is **in memory**. That is still the library default.
 
-`transfer()` always calls `flush()`. With no adapter, `flush` is a no-op. With a file or Postgres adapter, the snapshot is saved. Details: [Native CMS](./kiwipress-native-cms.md).
+`transfer()` calls `flush()` after all upserts complete. With no adapter, the result stays in memory. With an adapter, the call resolves after that adapter's save succeeds. Details: [Native CMS](./kiwipress-native-cms.md).
 
 The `apps/kiwipress` gateway defaults to `./data/kiwipress-cms.json` so the product app survives restart. The published library does not create that file unless you pass persistence.
 
@@ -135,6 +159,6 @@ That is the same collection API transfer fills.
 
 Those belong on top of this contract, not instead of it.
 
-## Stale claim, corrected
+## Inbound gateway
 
-Older transfer docs said Seltzer still matches exact pathnames and therefore the gateway must use `?id=`. **Seltzer 0.9.0 matches `:param`.** The inbound KiwiPress gateway still uses `?id=` because `registerKiwiPressGateway` was written that way (and still uses a pre-`ResponseData` handler shape). See [Gateway](./kiwipress-gateway.md).
+The gateway uses `/content/:kind` and reads item IDs from `?id=` on update and delete. Handlers return Seltzer `ResponseData`. See [Gateway](./kiwipress-gateway.md).

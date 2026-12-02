@@ -2,25 +2,17 @@
 
 What an outside reader can rely on. Capability claims in this file were checked against `libraries/nectarine/src`, its tests, and the published npm tarball. If another doc disagrees, this page wins.
 
-## Current published version: 0.5.0
+## Release baseline
 
 | | |
 |---|---|
-| npm `@citrusworx/nectarine` | **0.5.0** (published 2026-10-04; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0) |
-| Workspace `libraries/nectarine/package.json` | **0.5.0** |
+| npm `@citrusworx/nectarine` | **0.6.0** |
+| Workspace `libraries/nectarine/package.json` | **0.6.0** |
 | Maturity | **Hostable alpha** |
 
 Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named DML/DDL, migrate, and query Postgres without embedding SQL. It does not mean a finished ORM, joins, or a stable 1.0 API.
 
-The workspace manifest is **0.5.0**. The 0.4.0 publish did not commit its bump; that version was restored in git afterward. `libraries/nectarine/CHANGELOG.md` in git still ends at **0.3.0** because later publishes also skipped the changelog commit. Do not publish 0.4.0 again.
-
-**npm 0.5.0 is published (2026-10-04).** The workspace manifest is **0.5.0**. Maturity is still **hostable alpha**. INSERT `onConflict` (Postgres `ON CONFLICT`; MySQL rejects it) is in git and in the npm 0.5.0 tarball. Pending Changesets were not consumed by that publish and remain in place:
-
-- minor: `nectarine-on-conflict.md` (INSERT `onConflict`, in git and in the npm 0.5.0 tarball)
-- minor: `nectarine-compiler-ops.md` (COUNT / EXISTS / JSONB `@>` / `?` / `->>`, already inside the 0.4.0 tarball, never consumed)
-- patches: `nectarine-on-conflict-dist.md`, `nectarine-mysql-json-escape.md`, `nectarine-ops-review-fixes.md`, `nectarine-align-npm-0-4-0.md`
-
-The COUNT/EXISTS/JSONB changeset was not consumed when 0.5.0 was published. That is bookkeeping, not a second feature. Do not run full-monorepo `yarn version-packages` to “clean this up”; master has unrelated pending changesets.
+The working tree adds MySQL native upserts and MongoDB named CRUD with collection and index setup. WebEngine uses these features in its default Nectarine integration. The live MySQL and MongoDB release gates are still open. See the [release gates](../webengine/library-release-gates.md#4-nectarine--citrusworxnectarine).
 
 `0.x` minors can break import paths. Adapters are not exported from the package root (that split landed in 0.2.0).
 
@@ -117,7 +109,7 @@ Still ideas. Not scheduled, not started.
 - OpenAPI export, full-text search, geospatial queries
 - CLI scaffolding and down migrations
 
-MySQL and MongoDB stay peer adapters. “Full MySQL parity” (including `ON DUPLICATE KEY`) is not a committed milestone.
+MySQL and MongoDB are optional peer adapters. See the [MySQL guide](./nectarine-mysql.md) and [MongoDB guide](./nectarine-mongodb.md) for their supported integration paths.
 
 ---
 
@@ -155,7 +147,7 @@ MySQL and MongoDB stay peer adapters. “Full MySQL parity” (including `ON DUP
 
 The 0.4.0 tarball’s compiler comments include `COUNT`, `EXISTS`, and JSONB `@>` / `?` / `->>`. They do **not** include `ON CONFLICT`. Git never received the version or changelog commit for this publish.
 
-### 0.5.0 (npm, 2026-10-04) — current published version
+### 0.5.0 (npm, 2026-10-04)
 
 INSERT `onConflict` is in git and in the npm 0.5.0 tarball.
 
@@ -171,11 +163,12 @@ INSERT `onConflict` is in git and in the npm 0.5.0 tarball.
 0.2.0   listApiOperations, DDL, JSONB binds, MySQL placeholder rewrite, adapter subpaths
 0.3.0   applyMigrations
 0.4.0   COUNT / EXISTS / JSONB operators
-0.5.0   ON CONFLICT   ← npm latest (2026-10-04); workspace manifest matches; in the 0.5.0 tarball
+0.5.0   ON CONFLICT
+0.6.0   UPDATE / DELETE RETURNING and schema-aware JSON binds
 later   joins, GROUP BY, LIMIT, Zod-backed validate — not scheduled
 ```
 
-1.0 is not the next tag. The release-gate label for kernel work is **0.4+ hostable alpha**. 1.0 waits on migrations plus a non-Blackwater consumer staying dull, and on the gaps above staying documented instead of implied.
+The 1.0 checklist requires a verified PostgreSQL consumer and live MySQL and MongoDB integration checks. [Nectarine release gates](../webengine/library-release-gates.md#4-nectarine--citrusworxnectarine)
 
 ---
 

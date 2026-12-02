@@ -1,0 +1,13 @@
+example:
+  read:
+    listExamples:
+      api:
+        method: GET
+        endpoint: /api/examples
+        query: listExamples
+
+    bySlug:
+      api:
+        method: GET
+        endpoint: /api/examples/:slug
+        query: bySlug

@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked, type Tokens } from "marked";
@@ -9,6 +10,7 @@ const VIRTUAL_ID = "virtual:juice-docs";
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
 
 const pluginDir = dirname(fileURLToPath(import.meta.url));
+const requireFromApp = createRequire(import.meta.url);
 const repoRoot = resolve(pluginDir, "../..");
 const docsRoot = resolve(repoRoot, "docs/juice");
 
@@ -126,13 +128,13 @@ const START_ORDER = [
 ];
 
 const readJuiceVersion = (): string => {
-  try {
-    const raw = readFileSync(join(repoRoot, "libraries/juice/package.json"), "utf8");
-    const parsed = JSON.parse(raw) as { version?: string };
-    return parsed.version ?? "0.9.1";
-  } catch {
-    return "0.9.1";
+  const stylesPath = requireFromApp.resolve("@citrusworx/juiceui/styles");
+  const manifestPath = resolve(dirname(stylesPath), "../package.json");
+  const { version } = JSON.parse(readFileSync(manifestPath, "utf8")) as { version?: string };
+  if (!version) {
+    throw new Error(`Missing Juice UI version in ${manifestPath}`);
   }
+  return version;
 };
 
 const toPosix = (value: string): string => value.split(sep).join("/");

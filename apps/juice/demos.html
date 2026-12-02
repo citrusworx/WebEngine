@@ -122,6 +122,7 @@
               </div>
             </div>
             <div row wrap gap="1" centered marginY="comfortable">
+              <button type="button" btn="outline" scale="sm" data-href="#composition">Composition</button>
               <button type="button" btn="outline" scale="sm" data-href="#navigation">Navigation</button>
               <button type="button" btn="outline" scale="sm" data-href="#accordion">Accordion</button>
               <button type="button" btn="outline" scale="sm" data-href="#tabs">Tabs</button>
@@ -142,6 +143,101 @@
               <button type="button" btn="outline" scale="sm" data-href="#breadcrumb">Breadcrumb</button>
               <button type="button" btn="outline" scale="sm" data-href="#progress">Progress</button>
             </div>
+          </div>
+        </section>
+
+        <section type="workflow" paddingY="roomy" id="composition">
+          <div container>
+            <div section-header>
+              <span badge>CSS-first · no runtime</span>
+              <h2>One section, three layers.</h2>
+              <p>
+                Semantic HTML carries the meaning. Juice attributes carry the
+                layout and the surface. Behavior stays optional — this example
+                is markup and CSS only, with no JavaScript runtime involved.
+              </p>
+            </div>
+
+            <div grid="3x1" gap="comfortable">
+              <article card width="100%">
+                <div card-header>
+                  <span badge>Structure</span>
+                  <h3>Semantic first</h3>
+                </div>
+                <div card-body>
+                  <p>
+                    Start with the element that matches the content:
+                    <code>section</code>, <code>article</code>,
+                    <code>aside</code>, <code>nav</code>. Then compose inside it
+                    with <code>div stack</code> or <code>div row</code> — the
+                    visual boundary does not have to be the semantic one.
+                  </p>
+                </div>
+                <div card-actions>
+                  <a href="/docs/juice-layout-flow.html">Layout flow guide</a>
+                </div>
+              </article>
+
+              <article card width="100%">
+                <div card-header>
+                  <span badge>Layout</span>
+                  <h3>Attributes, not classes</h3>
+                </div>
+                <div card-body>
+                  <p>
+                    <code>stack</code>, <code>row</code>, <code>grid</code>,
+                    <code>gap</code>, and spacing tokens like
+                    <code>paddingY="roomy"</code> describe intent directly in the
+                    markup. <code>row</code> collapses on small screens; the
+                    <code>grid</code> cascade follows.
+                  </p>
+                </div>
+                <div card-actions>
+                  <a href="/docs/juice-attributes.html">Attribute reference</a>
+                </div>
+              </article>
+
+              <article card width="100%">
+                <div card-header>
+                  <span badge>Surface</span>
+                  <h3>Theme-owned paint</h3>
+                </div>
+                <div card-body>
+                  <p>
+                    <code>card</code>, <code>panel</code>, and
+                    <code>surfaceTone</code> describe how a region looks. The
+                    active theme owns the color, border, shadow, and frost, so
+                    the same markup works across every shipped face.
+                  </p>
+                </div>
+                <div card-actions>
+                  <a href="/docs/juice-surfaces.html">Surfaces guide</a>
+                </div>
+              </article>
+            </div>
+
+            <aside panel surfaceTone="soft" marginY="comfortable">
+              <h3>Same markup, every theme</h3>
+              <p>
+                Switch the face above. Nothing in this block changes — only the
+                theme tokens behind <code>card</code>, <code>panel</code>, and
+                <code>badge</code> do.
+              </p>
+              <div stats>
+                <div stat>
+                  <span stat-value>3</span>
+                  <span stat-label>layout primitives</span>
+                </div>
+                <div stat>
+                  <span stat-value>0</span>
+                  <span stat-label>runtime dependencies</span>
+                </div>
+                <div stat>
+                  <span stat-value>14</span>
+                  <span stat-label>shipped themes</span>
+                </div>
+              </div>
+            </aside>
           </div>
         </section>
 

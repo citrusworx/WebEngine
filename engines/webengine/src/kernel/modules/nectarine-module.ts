@@ -6,6 +6,7 @@ import {
     loadNectarineConfig,
     type ApiOperation,
     type DatabaseVendor,
+    type LoadedResource,
     type MigrationExecutor,
     type MigrationRunResult,
     type NectarineConfig,
@@ -20,17 +21,20 @@ import {
     type CreateNectarineReadRoutesOptions,
     type CreateNectarineRoutesOptions,
     type CreateNectarineWriteRoutesOptions,
+    type NectarineMongoQueryFn,
 } from "./nectarine-routes.js";
 
 export const NECTARINE_MODULE_ID = "nectarine";
 
 /**
  * Minimal adapter surface the kernel hosts. SQL adapters expose `query`
- * (+ optional `withTransaction`). Mongo uses connect/disconnect only.
+ * (+ optional `withTransaction`). Mongo adapters can bootstrap and query resources.
  */
 export interface NectarineKernelAdapter {
     connect: () => Promise<unknown>;
     disconnect: () => Promise<void>;
+    ensureResource?: (resource: LoadedResource) => Promise<void>;
+    runNamedQuery?: NectarineMongoQueryFn;
     query?: (
         sql: string,
         params?: readonly unknown[],
@@ -276,7 +280,13 @@ export function createNectarineModule(
                     await adapter.connect();
                     connected = true;
                     const execute = asMigrationExecutor(adapter);
-                    if (execute) {
+                    if (vendor === "mongodb" && adapter.ensureResource) {
+                        for (const resource of config.resources.values()) {
+                            if (Object.prototype.hasOwnProperty.call(resource.schema, "collection")) {
+                                await adapter.ensureResource(resource);
+                            }
+                        }
+                    } else if (execute) {
                         const creds = status.credentials;
                         migrations = await applyNectarineMigrations(
                             config,

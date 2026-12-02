@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="sig-mark-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4937BE" />
+      <stop offset="1" stop-color="#382890" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#sig-mark-gradient)" />
+  <path
+    d="M5 20c3.6-9.4 7.2-9.4 10.8 0s7.2 9.4 10.8 0"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+</svg>

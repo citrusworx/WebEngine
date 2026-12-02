@@ -8,34 +8,34 @@ export function Hero(){
         <section hero>
             <div container>
                 <span hero-eyebrow>
-                    <span badge warm>Modern WordPress, fully managed</span>
+                    <span badge warm>For agencies building client sites</span>
                 </span>
 
-                <h1 hero-title>Make a site you&rsquo;re proud of.</h1>
+                <h1 hero-title>Build client sites. Make editing easy.</h1>
 
                 <p hero-subtitle>
-                    KiwiPress runs the hosting, scaling, and backups. WordPress runs your content.
-                    You ship the things only you can ship.
+                    Give clients a clear place to write and edit. Connect the WordPress site they already use,
+                    or start with KiwiPress&rsquo;s own content store.
                 </p>
 
                 <div hero-actions>
-                    <button scale="lg" onclick={startBuilding}>Start building</button>
+                    <button scale="lg" onclick={startBuilding}>Explore setup</button>
                     <button btn="outline" scale="lg" onclick={seeHowItWorks}>See how it works</button>
                 </div>
 
                 <div hero-meta>
                     <div stats>
                         <div stat>
-                            <div stat-value>99.99%</div>
-                            <div stat-label>Uptime SLA</div>
+                            <div stat-value>2</div>
+                            <div stat-label>Content stores</div>
                         </div>
                         <div stat>
-                            <div stat-value>&lt;50ms</div>
-                            <div stat-label>Edge Response</div>
+                            <div stat-value>1</div>
+                            <div stat-label>Site to try first</div>
                         </div>
                         <div stat>
-                            <div stat-value>170+</div>
-                            <div stat-label>Edge Locations</div>
+                            <div stat-value>3</div>
+                            <div stat-label>Posts, pages, and types</div>
                         </div>
                     </div>
                 </div>

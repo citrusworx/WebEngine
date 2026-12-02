@@ -17,7 +17,7 @@ A library is “ready to release” when an outside developer can:
 
 ## Shared bar (every package)
 
-Nectarine’s own status label is **hostable alpha** at published **0.4.0** ([nectarine-status.md](../nectarine/nectarine-status.md)). These boxes stay open: they apply to every package. Sig’s own record of this list is in section 2. That record does not tick these boxes, and it does not audit Juice or Seltzer.
+Nectarine’s status is **hostable alpha** at the **0.6.0** release baseline. The boxes below apply to every package. Sig’s package-specific record is in section 2. [Nectarine status](../nectarine/nectarine-status.md)
 
 - [ ] Honest status label in docs (alpha / beta / 0.x) matches the code
 - [ ] `package.json` `exports`, README entrypoints, and `dist/` agree
@@ -104,15 +104,20 @@ Nectarine’s own status label is **hostable alpha** at published **0.4.0** ([ne
 **Ready when:** (see [production.md](../nectarine/production.md), [release-checklist.md](../nectarine/release-checklist.md), [nectarine-kernel-contract.md](./nectarine-kernel-contract.md))
 
 - [x] `loadNectarineConfig` is the only Nectarine bootstrap: YAML names env **keys**; secrets stay in the environment (`libraries/nectarine/src/config/loadConfig.ts`, `NectarineConfig.resolveCredentials` / `requireCredentials`, `loadConfig.test.ts`). Incomplete env returns null. Partial env is a boot error in the kernel module and in Blackwater (`engines/webengine/src/kernel/modules/nectarine-module.ts`, `apps/blackwatersound/back/src/context.ts`)
-- [x] Named DML from `*Queries.yml` and DDL from `*Schema.yml` go through the compiler. Postgres and MySQL adapters only `query(sql, params)` (`compiler/sql.ts`, `compiler/ddl.ts`, `compiler/no-hardcoded-sql.test.ts`, `adapters/pg/pgz.ts`, `adapters/ms/msqlz.ts`). MongoDB is collection helpers (`adapters/mg/mgz.ts`), not a SQL compiler
+- [x] Postgres and MySQL named DML from `*Queries.yml` and DDL from `*Schema.yml` go through the SQL compiler. MongoDB uses its resource adapter to apply collection and index definitions and execute named CRUD. Live acceptance is tracked below.
 - [x] `applyMigrations` ledger + versioned phonics migrations; destructive ops require `destructive` + `confirm` (`src/migrate/runner.ts`, `src/compiler/migration.ts`, `runner.test.ts`, `migration.test.ts`). Forward-only — no down migrations
 - [x] Postgres path uses a `pg.Pool` with connect checkout, idle-client errors, and `disconnect` (`adapters/pg/pgz.ts`). Partial vendor env fails boot (kernel + Blackwater, above). MySQL and MongoDB are peer subpath exports (`package.json` `exports`), not loaded from the package root
 - [x] `listApiOperations` is exported for Seltzer / WebEngine (`src/config/api.ts`, engine `createNectarineRoutes`). Adapters are **not** loaded from the package root (`src/index.ts`, `src/package-exports.test.ts`)
-- [ ] `yarn verify:nectarine` (typecheck, build, tests, pack dry-run) is green **on master CI**. Local run on this honesty branch: exit 0, 197 tests passed, pack dry-run of `@citrusworx/nectarine@0.4.0`. The only `Nectarine Package` run on `master` (2026-09-15, run 35019588809, commit `da3d9ce7`) failed at `yarn install --immutable` before verify. Later green runs were on `cursor/blackwater-phase0-backend`, not `master`. This box stays open until a master workflow run is green
+- [x] `yarn verify:nectarine` (typecheck, build, tests, pack dry-run) passed on `master` in [Nectarine Package run 37223531237](https://github.com/citrusworx/WebEngine/actions/runs/37223531237). Live database verification for the integration work is tracked below.
 - [x] Showcase dry-run compiles the named-query path (`libraries/nectarine/examples/showcase.ts`; `yarn workspace @citrusworx/nectarine example` printed user CRUD SQL, exit 0). Live mode is `SELECT 1` and was not run. Blackwater is the host reference (`apps/blackwatersound/back/src/db/postgres.ts`, `named-ddl.ts`). Compiler fixtures for that YAML passed inside the nectarine suite (`compiler.blackwater.test.ts`, `compiler.blackwater.ddl.test.ts`). This box does not claim the Blackwater app’s own Vitest suite or a separate host CI job
-- [x] Status docs do not oversell. Label is **hostable alpha** at published **0.4.0** ([nectarine-status.md](../nectarine/nectarine-status.md)), not “early alpha” / 0.0.1. CREATE, `applyMigrations`, named query, and credential boot exist. Joins, `GROUP BY`, `LIMIT`, GraphQL, and Zod-on-the-hosted-path do not. INSERT `onConflict` is in git and not in the npm 0.4.0 tarball (next publish 0.5.0)
+- [x] Status docs use **hostable alpha** and describe the supported query, schema, and adapter behavior. [Nectarine status](../nectarine/nectarine-status.md)
 
-**Release label:** **0.4+ hostable alpha** for kernel work; **1.0** after migrations + a non-Blackwater consumer.
+**Release label:** **Hostable alpha** at the 0.6.0 release baseline. For 1.0, verify the PostgreSQL workflow in a consumer such as MiaMakes and close both live integration gates:
+
+- [ ] **MySQL 8.4.** A live run proves schema setup, successful retry after a migration ledger write fails, named upsert and CRUD, and WebEngine startup and HTTP requests. [MySQL guide](../nectarine/nectarine-mysql.md)
+- [ ] **MongoDB 8.0.** A live run proves repeatable collection and unique index setup, named CRUD, and WebEngine startup and HTTP requests. [MongoDB guide](../nectarine/nectarine-mongodb.md)
+
+Record the passing workflow run alongside both gates. The [database smoke test](../../libraries/nectarine/examples/database-smoke.ts) is run by the [Nectarine Package workflow](../../.github/workflows/nectarine-package.yml).
 
 ---
 

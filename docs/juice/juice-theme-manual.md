@@ -20,6 +20,8 @@ If a theme starts replacing layout primitives, it is leaving its layer.
 
 The canonical required-versus-optional list is the [Theme Contract](./juice-theme-contract.md). Use this manual for the authoring flow; use the contract for the bind checklist and theme × role-family matrix.
 
+For an npm app, start with the [app-owned CSS example](./juice-theme-authoring.md#2-app-owned-themes). The YAML workflow below uses the **Draft / Post-v1** generator in the WebEngine workspace.
+
 ## What a theme must decide
 
 Every real Juice theme should decide:
@@ -82,7 +84,7 @@ apps/my-app/src/generated/my-theme.yaml
 
 App-owned themes are now a normal, recommended use case.
 
-## Preferred authoring flow
+## Draft workspace generator flow
 
 ### 1. Write the app or library theme config
 

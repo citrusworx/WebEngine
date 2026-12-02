@@ -2,6 +2,30 @@
 
 Using Nectarine with MongoDB for flexible document storage.
 
+## Named resources with WebEngine
+
+Install `@citrusworx/nectarine` with the optional `mongodb` peer. Select `database.default: mongodb` and declare the credential environment keys under `database.mongodb.env`. For each managed resource, declare the collection and optional indexes in `*Schema.yml`:
+
+```yaml
+collection: items
+indexes:
+  item_id:
+    keys: { id: 1 }
+    unique: true
+```
+
+Define operations in `*Queries.yml` under `resource.method.name`. Reads accept `filter` and optional `one: true`. Creates accept `document`. Updates accept `filter` and `set`. Deletes accept `filter`. Updates and deletes require a nonempty filter and affect one document.
+
+```yaml
+item:
+  get:
+    byId:
+      filter: { id: { $param: id } }
+      one: true
+```
+
+Set `query: byId` in the API operation. WebEngine binds named path parameters and declared body fields. Parameters are finite numbers, strings, booleans, or null. Keep filter operators in the YAML. For direct use, connect the adapter and call `ensureResource(resource)` and `runNamedQuery(resource, method, name, params)`. WebEngine applies collection and index definitions on startup. The native driver remains available through `db()` and `collection()` for operations such as aggregation or document migrations.
+
 ## Why MongoDB?
 
 - **Schemaless**: Store any JSON structure

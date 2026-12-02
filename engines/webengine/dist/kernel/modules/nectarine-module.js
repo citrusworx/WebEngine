@@ -127,7 +127,14 @@ export function createNectarineModule(options = {}) {
                     await adapter.connect();
                     connected = true;
                     const execute = asMigrationExecutor(adapter);
-                    if (execute) {
+                    if (vendor === "mongodb" && adapter.ensureResource) {
+                        for (const resource of config.resources.values()) {
+                            if (Object.prototype.hasOwnProperty.call(resource.schema, "collection")) {
+                                await adapter.ensureResource(resource);
+                            }
+                        }
+                    }
+                    else if (execute) {
                         const creds = status.credentials;
                         migrations = await applyNectarineMigrations(config, execute, {
                             migrationsDir: options.migrationsDir,

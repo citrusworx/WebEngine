@@ -1,6 +1,6 @@
 {
     "name": "@citrusworx/kiwipress",
-    "version": "0.5.0",
+    "version": "1.0.0",
     "type": "module",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -19,12 +19,13 @@
     "scripts": {
         "build": "tsc -p tsconfig.json",
         "dev": "tsc -w -p tsconfig.json",
-        "test": "node ../../node_modules/vitest/vitest.mjs run",
+        "test": "vitest run",
         "prepack": "yarn build"
     },
     "devDependencies": {
         "ts-node": "^10.9.2",
         "typescript": "^6.0.3",
+        "vitest": "^4.1.4",
         "zod": "^4.3.6"
     },
     "dependencies": {

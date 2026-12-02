@@ -18,7 +18,7 @@ export function Contact() {
         };
 
         console.log("Contact form submitted:", payload);
-        status.set("Thanks — we'll be in touch soon.");
+        status.set("This preview does not send your message.");
     }
 
     effect(() => {
@@ -33,7 +33,7 @@ export function Contact() {
                 <div container>
                     <h1 hero-title>Get in Touch</h1>
                     <p hero-subtitle>
-                        Have questions about KiwiPress? Our team is here to help you get started.
+                        Use this preview to try the contact form. For implementation questions, see the developer page.
                     </p>
                 </div>
             </section>

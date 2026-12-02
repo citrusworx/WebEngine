@@ -22,7 +22,7 @@ export function Nav(props: NavProps){
                     <a href="/#domains">Domains</a>
                     <a href="/#features">Features</a>
                     <a href="/#pricing">Pricing</a>
-                    <a href="/contact">Get In Touch</a>
+                    <a href="/contact">Contact</a>
                 </div>
 
                 <div nav-actions>
@@ -41,7 +41,7 @@ export function Nav(props: NavProps){
                         <a href="/#domains">Domains</a>
                         <a href="/#features">Features</a>
                         <a href="/#pricing">Pricing</a>
-                        <a href="/contact">Get In Touch</a>
+                        <a href="/contact">Contact</a>
                     </div>
 
                     <div stack gap="0.75rem">
