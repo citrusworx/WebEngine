@@ -27,7 +27,8 @@
         "prepack": "yarn build",
         "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.types.json",
         "test": "vitest run",
-        "verify": "yarn typecheck && yarn build && yarn test"
+        "pack:check": "npm pack --dry-run --ignore-scripts",
+        "verify": "yarn typecheck && yarn build && yarn test && yarn pack:check"
     },
     "devDependencies": {
         "@types/node": "^25.6.0",

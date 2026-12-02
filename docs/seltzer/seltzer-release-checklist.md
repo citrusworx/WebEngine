@@ -13,7 +13,7 @@ this page records Seltzer's own policy and the state of the current cut.
 |---|---|---|
 | Honest status label | met | [Status](./seltzer-status.md), [Roadmap](./seltzer-roadmap.md), and [API](./seltzer-api.md) describe the published 0.11.0 surface. Client, idempotency, and `adapter()` stay **Emerging**; a version bump does not promote them. The 0.12.0 breaking candidate is called out explicitly. |
 | `exports` / README / `dist` agree | met | `package.json` exports `.` → `dist/index.js` / `dist/index.d.ts`; `prepack` runs `yarn build`. `docs-drift.test.ts` guards the README install pin, public names, and every current-version statement in the docs set. Committed `dist/` is rebuilt from `src/`. |
-| Verify script green | met locally | `yarn verify:seltzer` (`typecheck` → `build` → `test`). `.github/workflows/seltzer-package.yml` runs `yarn install --immutable` + `verify` + `changeset status`; a green master run is still pending. |
+| Verify script green | met locally | `yarn verify:seltzer` (`typecheck` → `build` → `test` → `pack:check`). `.github/workflows/seltzer-package.yml` runs `yarn install --immutable` + `verify` + `changeset status`; a green master run is still pending. |
 | Changeset + changelog | met | `.changeset/seltzer-remove-handler-config.md`; `libraries/seltzer/CHANGELOG.md` `## Unreleased` with a 0.12.0 migration step. Released changelog entries are never rewritten. |
 | Golden-path example | met | [examples/hello-world](../../libraries/seltzer/examples/hello-world/README.md): a fresh consumer installs the published tarball and runs `init().route().listen()`. |
 | Semver policy written | met | Below. |
@@ -44,5 +44,42 @@ yarn verify:seltzer
 yarn changeset status
 ```
 
-Then, only with explicit authorization: `yarn version-packages` followed by
-`yarn release-packages`. Do not publish from a local run.
+`yarn verify:seltzer` runs `typecheck` → `build` → `test` → `pack:check`.
+`pack:check` is `npm pack --dry-run --ignore-scripts`: it checks the publish
+tarball (`dist/`, `README.md`, `CHANGELOG.md`, `package.json`) without
+re-running `prepack`. The committed `dist/` must match `src/` — verify builds
+it first, so a stale `dist/` fails the artifact check or the consumer tests.
+
+### Version cut procedure
+
+`version-packages` is **not** a Seltzer-only operation. It consumes every
+pending changeset in `.changeset/` and bumps all affected packages and their
+dependents. Inspect the plan first:
+
+```bash
+yarn changeset status --output=.release-plan.json
+# read .release-plan.json, then delete it
+```
+
+At the time this checklist was written, the plan contained **four** changesets
+(one Seltzer `minor`, three Juice `patch`) and **ten** releases: Seltzer
+0.11.0 → 0.12.0, `juiceui` 1.0.0 → 1.0.1, and eight dependent patch bumps.
+To cut only Seltzer, the other pending changesets must be handled separately
+(consumed, or moved out of `.changeset/` by their owners) — do not silently
+delete someone else's pending release.
+
+After `version-packages` bumps the manifest, **`docs-drift.test.ts` will fail**
+until every current-version statement in `docs/seltzer/**`,
+`libraries/seltzer/README.md`, `libraries/seltzer/examples/**`, and the two
+WebEngine docs is bumped to the new version. The guard checks them against
+`package.json`; treat that failure as a required release step, not noise:
+
+1. `yarn version-packages` (explicit authorization only).
+2. Bump the documented version pins and current-version statements to the new
+   version, and move the `## Unreleased` migration note into the new version's
+   `## <version>` section.
+3. Re-run `yarn verify:seltzer`, `yarn install --immutable`, and
+   `yarn changeset status`. All must be green.
+4. `yarn release-packages` (publish) only under a second, separate instruction.
+
+Do not publish from a local run.
