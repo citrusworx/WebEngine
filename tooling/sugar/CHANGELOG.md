@@ -1,5 +1,16 @@
 # @citrusworx/sugar
 
+## 0.3.1
+
+### Patch Changes
+
+- Depend on the published `@citrusworx/juiceui` `^1.0.0` range. The published 0.3.0 manifest still carried `^0.9.7`, which excludes the 1.0 line.
+- Updated dependencies [051ff31]
+- Updated dependencies [b57d075]
+- Updated dependencies [d0ef7ca]
+- Updated dependencies [8eaf9ab]
+  - @citrusworx/juiceui@1.0.1
+
 ## 0.3.0
 
 ### Minor Changes

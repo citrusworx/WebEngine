@@ -100,14 +100,14 @@ Drew publishes. This checklist does not publish.
    yarn workspace @citrusworx/sigjs npm publish --access public
    ```
 
-   `yarn release-packages` publishes **every** versioned public package in that commit. Use it only when that is intended.
+   `yarn release-packages` is not usable in this repo; it does not publish the workspace version. Publish one package at a time with `yarn workspace @citrusworx/<package> npm publish --access public`.
 
 7. `libraries/sig/examples/counter` and `examples/todo-app` pin `@citrusworx/sigjs@^1.0.0`. Each `package-lock.json` records **1.0.0**. The ToDo course uses that same range. Neither folder is a Yarn workspace member.
-8. If you used `changeset publish`, push any tags it created. The **1.0.0** publish did not use it.
+8. Create and push a tag for the published version (`git tag -a "@citrusworx/sigjs@<version>" -m ...`). `changeset publish` does not run here, so it creates no tags.
 
 ## Notes
 
 - Do **not** run `npm publish` from CI in this repository until a documented workflow exists with a real org token.
-- Keep published packages on a caret range that matches the workspace version being published (`^1.0.0`). Do not use `workspace:^` on packages that `changeset publish` will pack; npm does not rewrite Yarn workspace protocol.
+- Keep published packages on a caret range that matches the workspace version being published (`^1.0.0`). Do not use `workspace:^` on packages you publish; `yarn npm publish` packs the active workspace.
 - Private apps may keep `workspace:*` / `workspace:^`.
 - `libraries/sig/examples/counter` installs `@citrusworx/sigjs@^1.0.0` from the registry. The committed `package-lock.json` records `@citrusworx/sigjs@1.0.0`, and `npm ci` in that folder installs it.

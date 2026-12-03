@@ -2,11 +2,11 @@
 
 Use this before publishing `@citrusworx/nectarine`.
 
-The release baseline is **0.6.0**. The database integration work has a pending Nectarine minor and WebEngine patch Changeset. `yarn version-packages` versions every package with a pending changeset.
+npm `latest` is **0.6.0**. The workspace manifest is **0.7.0** (cut, pending publish); `yarn version-packages` consumed the Nectarine minor and the WebEngine patch.
 
 **Never publish a version that git does not record.** Commit the `package.json` and `CHANGELOG.md` bump before `npm publish`. Publishing 0.4.0 without that commit is why this manifest had to be restored by hand.
 
-There is **no** Changesets GitHub Action and **no** `NPM_TOKEN` in this repo. Publish is manual, same as Juice (`yarn version-packages` then `yarn release-packages`). Do not invent CI credentials.
+There is **no** Changesets GitHub Action and **no** `NPM_TOKEN` in this repo. Publish is manual: `yarn version-packages`, then `yarn workspace @citrusworx/nectarine npm publish --access public`. The root `yarn release-packages` path is not usable in this repo. Do not invent CI credentials.
 
 ## Semver
 
@@ -62,7 +62,7 @@ The smoke test creates uniquely named tables and collections in the supplied dat
 5. Commit the version files Changesets wrote (`package.json`, `CHANGELOG.md`, deleted `.changeset/*.md`) **before** publishing. Never publish without that commit.
 6. Publish:
 
-   **Nectarine only** (recommended until Seltzer is intentionally released from this branch):
+   **Nectarine only:**
 
    ```bash
    yarn npm login
@@ -71,15 +71,21 @@ The smoke test creates uniquely named tables and collections in the supplied dat
 
    `prepack` rebuilds `dist/` immediately before the tarball is packed. npm also includes `LICENSE` and `README.md` even though `files` is `["dist"]`.
 
-   **Every versioned public package** (Nectarine + anything else `version-packages` bumped):
+   **Each other package this cut bumped** — publish them one at a time:
 
    ```bash
-   yarn release-packages
+   yarn workspace @citrusworx/webengine npm publish --access public
+   yarn workspace @citrusworx/kiwipress npm publish --access public
+   yarn workspace @citrusworx/sugar npm publish --access public
    ```
 
-   That is `changeset publish`. It needs an npm user who can publish `@citrusworx/*` (the 0.1.0 publisher was `drewnitro`). This repo does not store that token.
+   `yarn release-packages` (`changeset publish`) is **not** usable here. It does not publish the workspace versions and fails on already-published ones. Do not retry it.
 
-7. Push the version commit and any git tags `changeset publish` created.
+7. Push the version commit, then create and push a tag for each package you published:
+
+   ```bash
+   git tag -a "@citrusworx/nectarine@0.7.0" -m "@citrusworx/nectarine@0.7.0"
+   ```
 
 ## Notes
 

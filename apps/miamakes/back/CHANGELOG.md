@@ -1,5 +1,13 @@
 # @citrusworx/miamakes-back
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [051ff31]
+  - @citrusworx/nectarine@0.7.0
+  - @citrusworx/webengine@0.3.1
+
 ## 0.1.1
 
 ### Patch Changes

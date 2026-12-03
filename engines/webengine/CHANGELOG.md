@@ -1,5 +1,16 @@
 # @citrusworx/webengine
 
+## 0.3.1
+
+### Patch Changes
+
+- 051ff31: Add MySQL named upserts and repeatable schema bootstrap. Add MongoDB resource collection and index setup plus named CRUD with scalar parameter binding.
+
+  Use MySQL query compilation and MongoDB resource setup and named CRUD in WebEngine's default Nectarine integration.
+
+- Updated dependencies [051ff31]
+  - @citrusworx/nectarine@0.7.0
+
 ## 0.3.0
 
 ### Minor Changes

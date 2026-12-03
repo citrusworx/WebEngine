@@ -7,10 +7,10 @@ Requires Node 18+. No runtime dependencies. The outbound client uses global `fet
 ## Install
 
 ```bash
-npm install @citrusworx/seltzer@0.10.0
+npm install @citrusworx/seltzer@0.12.0
 ```
 
-Documented version: `0.10.0`.
+Documented version: `0.12.0`.
 
 ## Names this README checks
 

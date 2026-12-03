@@ -53,7 +53,7 @@
     "test": "yarn run --top-level playwright test --config ../../playwright.config.ts --project=sigjs"
   },
   "devDependencies": {
-    "@citrusworx/juiceui": "^0.9.1",
+    "@citrusworx/juiceui": "^1.0.0",
     "jsdom": "^29.0.1",
     "typescript": "^5.9.3"
   }

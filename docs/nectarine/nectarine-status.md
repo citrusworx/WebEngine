@@ -7,7 +7,7 @@ What an outside reader can rely on. Capability claims in this file were checked 
 | | |
 |---|---|
 | npm `@citrusworx/nectarine` | **0.6.0** |
-| Workspace `libraries/nectarine/package.json` | **0.6.0** |
+| Workspace `libraries/nectarine/package.json` | **0.7.0** (cut, pending publish) |
 | Maturity | **Hostable alpha** |
 
 Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named DML/DDL, migrate, and query Postgres without embedding SQL. It does not mean a finished ORM, joins, or a stable 1.0 API.

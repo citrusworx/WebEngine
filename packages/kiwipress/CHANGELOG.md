@@ -1,5 +1,12 @@
 # @citrusworx/kiwipress
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [051ff31]
+  - @citrusworx/nectarine@0.7.0
+
 ## Unreleased
 
 - File persistence uses a unique temporary file for each save and attempts cleanup when the write or rename fails.

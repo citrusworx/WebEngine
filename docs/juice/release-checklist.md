@@ -33,8 +33,21 @@ That must pass before publishing.
 1. Create a Changeset for Juice when the change is release-worthy.
 2. Merge with CI passing.
 3. Run `yarn version-packages` when preparing the release branch or release commit.
-4. Review the generated Juice changelog entry.
-5. Publish with `yarn release-packages`.
+4. Review the generated Juice changelog entry and commit the version files.
+5. Publish Juice only:
+
+   ```bash
+   yarn npm login
+   yarn workspace @citrusworx/juiceui npm publish --access public
+   ```
+
+   `yarn release-packages` is not usable in this repo; it does not publish the
+   workspace versions. Do not retry it.
+6. Tag the published version:
+
+   ```bash
+   git tag -a "@citrusworx/juiceui@1.0.1" -m "@citrusworx/juiceui@1.0.1"
+   ```
 
 ## Notes
 
@@ -54,7 +67,7 @@ That must pass before publishing.
 - Core `--juice-badge-*` roles shipped in 0.9.3. See [Badge](./juice-badge.md).
 - Safe area (`[safe-area]`) is CSS-only inset chrome. It does not auto-start, it is not one of those runtimes, and it shipped in 0.9.3.
 - See [Safe Area](./juice-safe-area.md).
-- Keep `@citrusworx/sigjs` on a caret range that matches the workspace version being published (currently `^1.0.0`), not `workspace:^`. This repo publishes with `changeset publish`, which uses `npm publish` and does not rewrite Yarn workspace protocol.
+- Keep `@citrusworx/sigjs` on a caret range that matches the workspace version being published (currently `^1.1.2`), not `workspace:^`. Publish with `yarn npm publish`, which packs the active workspace.
 - Yarn resolves `^1.0.0` to the local `libraries/sig` workspace during development. `^0.7.0` does not include workspace **1.0.0** and would install a nested registry copy.
-- `@citrusworx/sigjs@1.0.0` is on npm (published 2026-10-29). `@citrusworx/juiceui@1.0.0` is the current Juice latest (published 2026-11-17, `gitHead` `bd5b25f8`). Workspace `libraries/juice/package.json` is still **0.9.7**. The workspace optional peer on `@citrusworx/sigjs` is `@citrusworx/juiceui` `>=0.9.1 <2`. Published npm `@citrusworx/sigjs` through **1.1.2** still declares `>=0.9.1 <1`.
+- `@citrusworx/sigjs@1.1.2` is on npm (published 2026-11-03). npm `@citrusworx/juiceui` latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`); the workspace manifest is **1.0.1** (cut, pending publish). The workspace optional peer on `@citrusworx/sigjs` is `@citrusworx/juiceui` `>=0.9.1 <2`. Published npm `@citrusworx/sigjs` through **1.1.2** still declares `>=0.9.1 <1`.
 - The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. That stack shipped in the 0.9.7 tarball and is in the published 1.0.0 tarball.
