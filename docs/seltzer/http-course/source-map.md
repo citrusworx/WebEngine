@@ -2,7 +2,7 @@
 
 [Course](./README.md)
 
-Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The workspace manifest is **0.12.0** (release candidate; npm `latest` is 0.11.0); 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 added the builtin `idempotency` stage. This page records source ownership so a future editor can update a lesson when behavior changes. It does not infer readiness from an npm version alone. An older note on this page cited merge `d25673e` at 0.8.1.
+Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The workspace manifest is **0.12.0** (npm `latest`, published 2026-12-03); 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 added the builtin `idempotency` stage. This page records source ownership so a future editor can update a lesson when behavior changes. It does not infer readiness from an npm version alone. An older note on this page cited merge `d25673e` at 0.8.1.
 
 ## Implementation map
 

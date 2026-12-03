@@ -1,6 +1,6 @@
 # Seltzer Status
 
-Snapshot of `@citrusworx/seltzer` **0.12.0** (release candidate; `version-packages` has cut the release, `release-packages` has not run, so npm `latest` is still 0.11.0 published 2026-11-04). `libraries/seltzer/package.json` is **0.12.0**. 0.10.0 added no-arg `app.handler()` and moved the options stash to `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore` ([changelog](../../libraries/seltzer/CHANGELOG.md)). The 0.12.0 cut removes the deprecated `handler(config)` alias. Rows marked **Emerging** (client, idempotency, `adapter()`) are not promoted by a version bump. `handleRequest` is still private.
+Snapshot of `@citrusworx/seltzer` **0.12.0** (npm `latest`, published 2026-12-03). `libraries/seltzer/package.json` is **0.12.0**. 0.10.0 added no-arg `app.handler()` and moved the options stash to `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore` ([changelog](../../libraries/seltzer/CHANGELOG.md)). The 0.12.0 cut removes the deprecated `handler(config)` alias. Rows marked **Emerging** (client, idempotency, `adapter()`) are not promoted by a version bump. `handleRequest` is still private.
 
 The goal is the same as Juice’s and Sig.js’s maturity writing: make it easy to answer what is ready today, what is usable but still evolving, and what is still a design-doc future.
 

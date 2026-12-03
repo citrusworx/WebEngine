@@ -10,7 +10,7 @@ compiler or a `"type": "module"` setting.
 ```bash
 mkdir hello-seltzer && cd hello-seltzer
 npm init -y
-npm install @citrusworx/seltzer@0.11.0
+npm install @citrusworx/seltzer@0.12.0
 # copy server.mjs into this folder
 node server.mjs
 ```

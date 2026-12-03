@@ -7,11 +7,12 @@ const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(packageRoot, "..", "..");
 
 /**
- * The tarball currently on npm. Between `version-packages` (cut) and
- * `release-packages` (publish) this differs from `package.json`. Bump it, and
- * every consumer install pin, in the same commit that publishes 0.12.0.
+ * The tarball currently on npm. It equals `package.json` once a release is
+ * published, and differs only between `version-packages` (cut) and the publish
+ * step. Bump it, and every consumer install pin, in the same commit that
+ * publishes the next version.
  */
-const PUBLISHED_VERSION = "0.11.0";
+const PUBLISHED_VERSION = "0.12.0";
 
 function read(path: string): string {
     return readFileSync(path, "utf8");
@@ -91,7 +92,7 @@ const CURRENT_VERSION_PATTERNS: RegExp[] = [
     /matches `libraries\/seltzer\/src` at (\d+\.\d+\.\d+)/g,
     /Build against the API in `libraries\/seltzer\/src` at (\d+\.\d+\.\d+)/g,
     /way the library works in \*\*(\d+\.\d+\.\d+)\*\*/g,
-    /It is a (\d+\.\d+\.\d+) release-candidate runtime/g,
+    /It is a shipped (\d+\.\d+\.\d+) runtime/g,
     /describe the (\d+\.\d+\.\d+) runtime on/g,
     /locked to (\d+\.\d+\.\d+) source/g,
     /APIs in `libraries\/seltzer\/src` at (\d+\.\d+\.\d+)/g,
@@ -100,8 +101,8 @@ const CURRENT_VERSION_PATTERNS: RegExp[] = [
 
 /**
  * Phrases that name the *published npm tarball*. A bare `**X.Y.Z** is published`
- * would match other packages, so keep these Seltzer-scoped. These stay on the
- * published version until `release-packages` runs.
+ * would match other packages, so keep these Seltzer-scoped. These track the
+ * published version, not the source-tree version.
  */
 const PUBLISHED_VERSION_PATTERNS: RegExp[] = [
     /\*\*Published version:\*\* \*\*(\d+\.\d+\.\d+)\*\*/g,

@@ -4,14 +4,14 @@ Release gate for `@citrusworx/seltzer`, the small Node HTTP runtime. The
 workspace-wide bar lives in [library-release-gates.md](../webengine/library-release-gates.md);
 this page records Seltzer's own policy and the state of the current cut.
 
-- **Published version:** **0.11.0** (2026-11-04, npm `latest`). `release-packages` has not run, so 0.12.0 is not on npm yet.
-- **Source version:** **0.12.0** — `version-packages` has cut the release (the `minor` changeset was consumed); `libraries/seltzer/package.json` is **0.12.0**. Publish is pending: at the time of the cut npm auth returned `E401` and `@citrusworx/seltzer@0.12.0` returned `E404`.
+- **Published version:** **0.12.0** (npm `latest`, published 2026-12-03). `libraries/seltzer/package.json` is **0.12.0**.
+- **Source version:** **0.12.0** — `version-packages` cut the release and the package was published manually. Source and published versions now match.
 
 ## Shared bar
 
 | Box | State | Evidence |
 |---|---|---|
-| Honest status label | met | [Status](./seltzer-status.md), [Roadmap](./seltzer-roadmap.md), and [API](./seltzer-api.md) describe the 0.12.0 release-candidate surface and state that it is cut but unpublished. Client, idempotency, and `adapter()` stay **Emerging**; a version bump does not promote them. The 0.12.0 breaking change is called out explicitly. |
+| Honest status label | met | [Status](./seltzer-status.md), [Roadmap](./seltzer-roadmap.md), and [API](./seltzer-api.md) describe the published 0.12.0 surface. Client, idempotency, and `adapter()` stay **Emerging**; a version bump does not promote them. The 0.12.0 breaking change is called out explicitly. |
 | `exports` / README / `dist` agree | met | `package.json` exports `.` → `dist/index.js` / `dist/index.d.ts`; `prepack` runs `yarn build`. `docs-drift.test.ts` guards the README install pin, public names, and every current-version statement in the docs set. Committed `dist/` is rebuilt from `src/`. |
 | Verify script green | met locally | `yarn verify:seltzer` (`typecheck` → `build` → `test` → `pack:check`). `.github/workflows/seltzer-package.yml` runs `yarn install --immutable` + `verify` + `changeset status`; a green master run is still pending. |
 | Changeset + changelog | met | `libraries/seltzer/CHANGELOG.md` `## 0.12.0` with the breaking change and a migration step. Released changelog entries are kept as published; the stray `changeset overdue` placeholder was removed as a one-time cleanup. |
@@ -63,29 +63,37 @@ yarn changeset status --output=.release-plan.json
 
 The **2026-12-02 cut** consumed **four** changesets (one Seltzer `minor`, three
 Juice `patch`) and produced **ten** releases: Seltzer 0.11.0 → 0.12.0,
-`juiceui` 1.0.0 → 1.0.1, and eight dependent patch bumps. The changesets are
-consumed and the manifests, changelogs, and dependent ranges are updated.
-`release-packages` has **not** run: npm auth returned `E401` and 0.12.0 returns
-`E404`, so 0.11.0 is still the published tarball.
+`juiceui` 1.0.0 → 1.0.1, and eight dependent patch bumps.
 
-`docs-drift.test.ts` distinguishes the two versions during this window:
+`yarn release-packages` (`changeset publish`) could not complete: it failed at
+the npm login step (the CLI also reported `E401 Unauthorized` for `npm whoami`).
+`@citrusworx/seltzer@0.12.0` was therefore **published manually** and is live as
+npm `latest`; the other nine cut versions were **not** published. Whether the
+monorepo publish path is broadly unsupported is not verified from this
+checkout — record the exact command and error if it recurs. Do not assume those
+nine versions will appear via a retry; a broken login step means they never
+reach the registry. Publishing them, or reverting their version bumps, is a
+separate decision.
+
+`docs-drift.test.ts` guards two version classes:
 
 - **Source version** (`package.json`, 0.12.0): statements in `docs/seltzer/**`
   and `libraries/seltzer/README.md` that describe this tree. These must match
-  the manifest and were bumped by the cut.
-- **Published version** (0.11.0): the `**Published version:**` line here, the
+  the manifest.
+- **Published version** (0.12.0): the `**Published version:**` line here, the
   "is the current publish" / "Release label" claims in the two WebEngine docs,
   and every standalone consumer install pin (`examples/todo-app/**`,
   `docs/webengine/todo-course/00-setup.md`,
   `docs/webengine/make-a-web-app.md`,
-  `libraries/seltzer/examples/hello-world/README.md`). Those stay on 0.11.0
-  because `examples/todo-app/package-lock.json` carries a real npm integrity
-  hash; pointing it at an unpublished version would fabricate that hash.
+  `libraries/seltzer/examples/hello-world/README.md`). Those pins must point at
+  a version that is really on npm, because
+  `examples/todo-app/package-lock.json` carries a real integrity hash.
 
-`PUBLISHED_VERSION` in `docs-drift.test.ts` is the single switch. **When
-`release-packages` publishes 0.12.0**, bump it to 0.12.0 in the same commit as
-every consumer install pin (and regenerate `examples/todo-app/package-lock.json`
-with `npm install --package-lock-only`). Until then, do not bump those pins.
+`PUBLISHED_VERSION` in `docs-drift.test.ts` is the single switch. Between a cut
+and its publish it differs from the manifest; bump it in the same commit as
+every consumer install pin, and regenerate `examples/todo-app/package-lock.json`
+with `npm install --package-lock-only` so the integrity is real. Never point the
+lockfile at an unpublished version.
 
 `yarn changeset status` is **expected to be red** after a cut: `version-packages`
 consumes every changeset and bumps the manifests, so Changesets reports "packages
@@ -101,9 +109,11 @@ Full procedure for the next cut:
 2. `yarn version-packages` (explicit authorization only).
 3. Bump source-tree version statements to the new version; fold the
    `## Unreleased` migration note into the new `## <version>` section.
-4. Re-run `yarn verify:seltzer`, `yarn install --immutable`, and
-   `yarn changeset status`. All must be green.
-5. `yarn release-packages` (publish) only under a second, separate instruction,
-   together with the consumer-pin bump above.
+4. Re-run `yarn verify:seltzer` and `yarn install --immutable`. All must be green.
+5. Publish (only under a second, separate instruction), then bump
+   `PUBLISHED_VERSION` and the consumer pins together.
+6. Re-run `yarn verify:seltzer` and `yarn install --immutable` (both green).
+   `yarn changeset status` stays red until the next changeset is added — see the
+   note above; that is expected, not a failure.
 
 Do not publish from a local run.
