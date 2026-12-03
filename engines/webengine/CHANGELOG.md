@@ -1,6 +1,14 @@
 # @citrusworx/webengine
 
+## 0.3.2
+
+### Patch Changes
+
+- Depend on `@citrusworx/nectarine` `^0.8.0`. The published 0.3.1 tarball declared `^0.7.0`, but 0.7.0 was never published, so `npm install @citrusworx/webengine@0.3.1` fails with `ETARGET`.
+
 ## 0.3.1
+
+> The published 0.3.1 tarball declares `@citrusworx/nectarine` `^0.7.0`, which was never published, so `npm install @citrusworx/webengine@0.3.1` fails with `ETARGET`. Use **0.3.2**.
 
 ### Patch Changes
 

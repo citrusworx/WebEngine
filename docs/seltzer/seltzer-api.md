@@ -1,6 +1,6 @@
 # Seltzer API Reference
 
-Public surface of `@citrusworx/seltzer` **0.10.0** as implemented in `libraries/seltzer/src`.
+Public surface of `@citrusworx/seltzer` **0.12.0** as implemented in `libraries/seltzer/src`.
 
 This page is the compact contract. For the mental model, start with [Request and response](./seltzer-request-response.md), [Routing](./seltzer-routing.md), [Pipeline](./seltzer-pipeline.md), [Generate routes](./seltzer-generate.md), and [Client](./seltzer-client.md).
 
@@ -87,7 +87,7 @@ handler(config: {
 }): this
 ```
 
-This overload is deprecated. It forwards to `adapter(config)`, stores the same object, and returns the app. The first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive it. It will be removed in the next minor after 0.10.0. Editors flag the overload because the signature is marked `@deprecated`. `handler()` with no arguments does not warn.
+This overload is deprecated. It forwards to `adapter(config)`, stores the same object, and returns the app. The first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive it. 0.11.0 and 0.12.0 kept it; removal is deferred to a later minor. Editors flag the overload because the signature is marked `@deprecated`. `handler()` with no arguments does not warn.
 
 ## `adapter`
 

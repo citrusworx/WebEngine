@@ -131,7 +131,7 @@ Start with the course if you want a curriculum. The pages after it stay the look
 
 #### Overlays
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
+The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.2** (published 2026-12-03, `gitHead` `d710fe00`). The 1.0.1 version was cut but never published; 1.0.2 is the registry version. Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
 
 - [Modal Runtime](./juice-modal-runtime.md)
 - [Drawer Runtime](./juice-drawer-runtime.md)
@@ -186,7 +186,7 @@ The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (publishe
 ### Practice and roadmap
 
 - [Best Practices](./juice-best-practices.md)
-- [Roadmap](./juice-roadmap.md) (`@citrusworx/juiceui@1.0.0` live on npm, published 2026-11-17, `gitHead` `bd5b25f8`. The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0**.)
+- [Roadmap](./juice-roadmap.md) (`@citrusworx/juiceui@1.0.2` live on npm, published 2026-12-03, `gitHead` `d710fe00`. The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.2**.)
 
 ## Status
 

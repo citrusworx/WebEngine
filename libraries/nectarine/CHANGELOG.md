@@ -1,6 +1,8 @@
 # @citrusworx/nectarine
 
-## 0.7.0
+## 0.8.0
+
+> Published as **0.8.0**. The 0.7.0 version was cut but never published; 0.8.0 is the registry version.
 
 ### Minor Changes
 

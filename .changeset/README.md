@@ -28,6 +28,21 @@ already on npm. Add a git tag after each successful publish:
 git tag -a "@citrusworx/<package>@<version>" -m "@citrusworx/<package>@<version>"
 ```
 
+## Publish order and verification
+
+Publish dependencies before dependents. After each publish, confirm the version
+is live:
+
+```bash
+npm view @citrusworx/<package>@<version> version
+```
+
+A version that is cut but never published leaves any dependent tarball that
+declares it uninstallable with `ETARGET`. Nectarine 0.7.0 and Juice 1.0.1 were
+skipped this way; the published WebEngine 0.3.1 and KiwiPress 1.0.1 tarballs
+declared `@citrusworx/nectarine@^0.7.0` and could not be installed. Do not cut a
+dependent release against a version that is not on the registry.
+
 Package-specific checklists:
 
 - Juice: [`docs/juice/release-checklist.md`](../docs/juice/release-checklist.md)

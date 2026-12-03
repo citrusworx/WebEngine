@@ -1,5 +1,9 @@
 # @citrusworx/seltzer
 
+## 0.12.0
+
+Published 2026-12-03. Version bump only; no functional changes. `handler(config)` remains a deprecated alias of `adapter(config)`; removal is deferred to a later minor.
+
 ## 0.11.0
 
 ### Minor Changes
@@ -22,7 +26,7 @@ Published 2026-10-21.
 
 - `app.handler()` returns a Node `(req, res) => void` request listener. Mount it with `http.createServer(app.handler())` or `https.createServer(tlsOptions, app.handler())`. It runs the same pipeline as `listen` (body limit, CORS / OPTIONS, logger, debug, strict `ResponseData`). `handleRequest` stays private. This call takes no arguments.
 - `app.adapter(config)` stores `{ adapter, options }` and returns the app. `options` is copied onto `ctx.options`. `adapter` is unused inbound. Last call wins. This is the options stash.
-- `app.handler(config)` still stores that config and returns the app, but it is deprecated. It forwards to `adapter(config)`. The first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive it. Node prints the warning to stderr unless a `warning` listener is attached or deprecation warnings are disabled. The alias will be removed in the next minor after 0.10.0.
+- `app.handler(config)` still stores that config and returns the app, but it is deprecated. It forwards to `adapter(config)`. The first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive it. Node prints the warning to stderr unless a `warning` listener is attached or deprecation warnings are disabled. The alias was scheduled for removal in the next minor after 0.10.0, but 0.11.0 and 0.12.0 kept it; removal is deferred to a later minor.
 - `Seltzer.init({ bodyLimit, cors, logger, debug, locals })` accepts those request options. `credentials: true` with `origin: "*"` throws at `init`. `listen` still accepts the same fields. A field passed to `listen` replaces the init value for that server only. `cors` is replaced as a whole object, not merged. An omitted field keeps the init value. `host`, port, and the three server timeouts stay on `listen`. A host-owned server does not receive those timeouts. Set `DEFAULT_HEADERS_TIMEOUT_MS`, `DEFAULT_REQUEST_TIMEOUT_MS`, and `DEFAULT_KEEP_ALIVE_TIMEOUT_MS` on it when you want Seltzer's defaults.
 - Built-in HTTPS `listen` stays a non-goal. The bring-your-own-server recipe is how a host terminates TLS.
 

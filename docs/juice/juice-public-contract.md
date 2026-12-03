@@ -2,7 +2,7 @@
 
 Classification of the `@citrusworx/juiceui` public surface for 1.0. This page records what is **Frozen**, what is **Emerging**, and what is **not contract**. It does not change runtime, CSS, themes, or package exports.
 
-The published package checked for this page is npm `@citrusworx/juiceui@1.0.0` (published 2026-11-17, `gitHead` `bd5b25f8`). Its `package.json` matches `libraries/juice/package.json` except `version`, which is still `0.9.7` in the workspace. The earlier audit baseline was master `7f24f46f` and npm `@citrusworx/juiceui@0.9.7` (published 2026-11-03, `gitHead` `403cbdb9`). Behavior stays on the pages linked below. The machine check for required theme binds is `requiredJuiceBinds()` in `libraries/juice/src/juice.theme-contract.ts`, exercised by `juice.theme-contract.test.ts`. The Frozen surface guard is `libraries/juice/src/juice.public-contract.test.ts`.
+The published package checked for this page is npm `@citrusworx/juiceui@1.0.2` (published 2026-12-03, `gitHead` `d710fe00`; 1.0.1 was cut but never published). Its `package.json` matches `libraries/juice/package.json` at the same **1.0.2** version. The earlier audit baseline was master `7f24f46f` and npm `@citrusworx/juiceui@0.9.7` (published 2026-11-03, `gitHead` `403cbdb9`). Behavior stays on the pages linked below. The machine check for required theme binds is `requiredJuiceBinds()` in `libraries/juice/src/juice.theme-contract.ts`, exercised by `juice.theme-contract.test.ts`. The Frozen surface guard is `libraries/juice/src/juice.public-contract.test.ts`.
 
 ## How to read the classes
 
@@ -316,7 +316,7 @@ These six are Emerging. They have no component page of their own. File comments 
 | `search-panel` | Centered search panel, input row, result list | `[search-panel]`, `[search-panel-header]`, `[search-input-group]`, `[search-results]`, `[search-result]` |
 | `workflow` | Three-column step row. The connector's `::after` is the character `→` | `[workflow]`, `[workflow-step]`, `[workflow-step-marker]`, `[workflow-connector]` |
 
-These additional selectors are in the same SCSS and in `@citrusworx/juiceui@1.0.0` `dist/index.css`. They are Emerging with that folder or component. They are not Frozen host hooks. `architecture-overview`, `dev-categories`, `dev-install`, and `dev-resources` are not selectors in that CSS or in this source.
+These additional selectors are in the same SCSS and in `@citrusworx/juiceui@1.0.2` `dist/index.css`. They are Emerging with that folder or component. They are not Frozen host hooks. `architecture-overview`, `dev-categories`, `dev-install`, and `dev-resources` are not selectors in that CSS or in this source.
 
 | Source | Emerging selectors |
 | --- | --- |

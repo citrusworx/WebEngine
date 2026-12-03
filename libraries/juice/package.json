@@ -1,6 +1,6 @@
 {
     "name": "@citrusworx/juiceui",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Attribute-first styling library for CitrusWorx apps. Structure lives in markup, and themes own identity.",
     "license": "MIT",
     "repository": {

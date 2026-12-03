@@ -1,6 +1,6 @@
 # Juice Naming
 
-`@citrusworx/juiceui@1.0.0` selects compound names in `card.scss`, `plan.scss`, `cta.scss`, `hero.scss`, and `stat.scss`. Bare names such as `header`, `body`, `action`, `name`, `price`, `currency`, `amount`, `period`, `description`, and `features` are not selectors in that package.
+`@citrusworx/juiceui@1.0.2` selects compound names in `card.scss`, `plan.scss`, `cta.scss`, `hero.scss`, and `stat.scss`. Bare names such as `header`, `body`, `action`, `name`, `price`, `currency`, `amount`, `period`, `description`, and `features` are not selectors in that package.
 
 ## What the stylesheets select
 

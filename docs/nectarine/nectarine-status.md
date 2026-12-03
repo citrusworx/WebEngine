@@ -6,8 +6,8 @@ What an outside reader can rely on. Capability claims in this file were checked 
 
 | | |
 |---|---|
-| npm `@citrusworx/nectarine` | **0.6.0** |
-| Workspace `libraries/nectarine/package.json` | **0.7.0** (cut, pending publish) |
+| npm `@citrusworx/nectarine` | **0.8.0** |
+| Workspace `libraries/nectarine/package.json` | **0.8.0** |
 | Maturity | **Hostable alpha** |
 
 Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named DML/DDL, migrate, and query Postgres without embedding SQL. It does not mean a finished ORM, joins, or a stable 1.0 API.
@@ -42,11 +42,11 @@ Adapters do not build SQL. The compiler does.
 
 `onConflict` compiles to Postgres `ON CONFLICT … DO NOTHING` or `DO UPDATE SET col = EXCLUDED.col`. The MySQL adapter throws at `query()` instead of emitting `ON DUPLICATE KEY UPDATE`. It is in git and in the npm 0.5.0 tarball (published 2026-10-04).
 
-### UPDATE / DELETE `returning` and JSON binds (git, not in the 0.5.0 tarball)
+### UPDATE / DELETE `returning` and JSON binds (npm 0.6.0 and later)
 
 UPDATE and DELETE accept `returning` the same way INSERT does. Postgres SQL includes `RETURNING`. The MySQL adapter throws at `query()` instead of issuing a second SELECT.
 
-Schema `json` / `jsonb` columns can drive bind casts: `schemaJsonColumns(schema)` passed as `compileQuery` `jsonColumns` adds `::json` / `::jsonb` to bare `$N` on those columns. `{ cast: jsonb }` still works. The Postgres adapter JSON-encodes objects and arrays on `$N::json` and `$N::jsonb` so `pg` does not send a JavaScript array as a Postgres array. Strings are not encoded twice. This is in git and is not in the published 0.5.0 tarball. The pending changeset is `nectarine-update-returning-json.md`. Do not publish from this note.
+Schema `json` / `jsonb` columns can drive bind casts: `schemaJsonColumns(schema)` passed as `compileQuery` `jsonColumns` adds `::json` / `::jsonb` to bare `$N` on those columns. `{ cast: jsonb }` still works. The Postgres adapter JSON-encodes objects and arrays on `$N::json` and `$N::jsonb` so `pg` does not send a JavaScript array as a Postgres array. Strings are not encoded twice. This shipped in npm 0.6.0.
 
 ### Migrator
 
@@ -122,7 +122,7 @@ MySQL and MongoDB are optional peer adapters. See the [MySQL guide](./nectarine-
 5. **No caching, auth, or authorization inside Nectarine.** Hosts guard Seltzer handlers themselves.
 6. **Blog `queries:` YAML is not the compiler grammar.**
 7. **`ON CONFLICT` is Postgres-only.** It is in git and in the npm 0.5.0 tarball.
-8. **`RETURNING` is Postgres-only.** INSERT, UPDATE, and DELETE can emit it. MySQL throws at `query()`. It is in git and not in the 0.5.0 tarball.
+8. **`RETURNING` is Postgres-only.** INSERT, UPDATE, and DELETE can emit it. MySQL throws at `query()`. It shipped in npm 0.6.0.
 9. **MongoDB does not run the SQL compiler.**
 
 ---
@@ -151,6 +151,18 @@ The 0.4.0 tarball’s compiler comments include `COUNT`, `EXISTS`, and JSONB `@>
 
 INSERT `onConflict` is in git and in the npm 0.5.0 tarball.
 
+### 0.6.0 (npm, 2026-11-04)
+
+UPDATE / DELETE `RETURNING`, schema-aware JSON binds, and MySQL JSONB constant escaping.
+
+### 0.7.0 (cut, never published)
+
+MySQL named upserts and repeatable schema bootstrap; MongoDB resource collection and index setup plus named CRUD with scalar parameter binding. The version was cut but never reached npm.
+
+### 0.8.0 (npm, 2026-12-03)
+
+Registry version for the 0.7.0 changeset content. MySQL named upserts and repeatable schema bootstrap; MongoDB resource collection and index setup plus named CRUD with scalar parameter binding.
+
 ### Older npm tags
 
 0.0.2 and 0.1.0 are historical publish tags. They are not the current product.
@@ -165,6 +177,8 @@ INSERT `onConflict` is in git and in the npm 0.5.0 tarball.
 0.4.0   COUNT / EXISTS / JSONB operators
 0.5.0   ON CONFLICT
 0.6.0   UPDATE / DELETE RETURNING and schema-aware JSON binds
+0.7.0   cut but never published
+0.8.0   MySQL named upserts, MongoDB resource setup and named CRUD
 later   joins, GROUP BY, LIMIT, Zod-backed validate — not scheduled
 ```
 

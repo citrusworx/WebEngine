@@ -8,7 +8,7 @@ For upcoming work on the site editor's workspace, see the [per-site dashboard pl
 
 Standalone WordPress REST client and Nectarine-shaped CMS.
 
-`@citrusworx/kiwipress` **0.5.0** hides WordPress query-string quirks behind domain objects (`Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments`), then **transfers** that content into a Nectarine-shaped store you persist with a JSON file or Nectarine's Postgres adapter.
+`@citrusworx/kiwipress` **1.0.2** hides WordPress query-string quirks behind domain objects (`Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments`), then **transfers** that content into a Nectarine-shaped store you persist with a JSON file or Nectarine's Postgres adapter.
 
 WordPress Headless is how many people start. It is not required. Greenfield apps can run `mode: "nectarine"` only.
 
@@ -81,7 +81,7 @@ Seltzer should not become a WordPress runtime. Nectarine should not become a CMS
 import { KiwiPress, Posts, createFilePersistence } from "@citrusworx/kiwipress";
 ```
 
-Version **0.5.0** declares `@citrusworx/seltzer@^0.11.0` and `@citrusworx/nectarine@^0.6.0` as runtime dependencies. The WordPress client uses `fetch`, and file persistence uses Node's filesystem APIs.
+Version **1.0.2** declares `@citrusworx/seltzer@^0.12.0` and `@citrusworx/nectarine@^0.8.0` as runtime dependencies. The WordPress client uses `fetch`, and file persistence uses Node's filesystem APIs.
 
 WordPress client:
 

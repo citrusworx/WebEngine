@@ -48,7 +48,7 @@ For `createPostgresPersistence({ database })`, install Nectarine's optional driv
 - `WPSync.transfer()` reads WordPress and writes normalized records to the KiwiPress store. An import replaces an existing record with the same collection and ID, including native edits to that record. If a later collection fails to load, earlier changes stay in memory and the transfer skips its final save. A subsequent save can persist those changes.
 - Native mutations update the in-memory store before saving. If persistence fails, the call rejects and the change stays in memory. Inspect the store before retrying a write, and use `kiwi.persist()` to retry saving the current snapshot.
 - File persistence replaces one JSON snapshot by renaming a temporary file. Use one writer per file. Power-loss durability requires additional measures.
-- The unreleased default PostgreSQL adapter replaces the snapshot inside one transaction. Version 0.5.0 and custom executors that supply only `query` still save with separate delete and insert statements. A failed save in either of those cases can leave an empty or partial table.
+- The unreleased default PostgreSQL adapter replaces the snapshot inside one transaction. Versions through 1.0.2 and custom executors that supply only `query` still save with separate delete and insert statements. A failed save in either of those cases can leave an empty or partial table.
 
 ## Raw vs rendered WordPress fields
 

@@ -1,5 +1,12 @@
 # @citrusworx/kiwipressapp-back
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies
+  - @citrusworx/kiwipress@1.0.2
+
 ## 0.1.6
 
 ### Patch Changes

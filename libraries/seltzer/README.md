@@ -139,7 +139,7 @@ A host-owned server owns its timeouts. Seltzer does not change them. Copy the de
 
 `app.adapter(config)` stores `{ adapter, options }` and returns the app. `options` is copied onto `ctx.options`. `adapter` is unused inbound. Last call wins. That call is not a request listener. KiwiPress uses it to stash a base URL. It does not mount HTTP.
 
-`app.handler(config)` is a deprecated alias of `adapter(config)`. It still stores the same object and returns the app, and the first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive that warning. The alias will be removed in the next minor after 0.10.0. `app.handler()` with no arguments does not warn.
+`app.handler(config)` is a deprecated alias of `adapter(config)`. It still stores the same object and returns the app, and the first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive that warning. The alias was scheduled for removal in the next minor after 0.10.0, but 0.11.0 and 0.12.0 kept it; removal is deferred to a later minor. `app.handler()` with no arguments does not warn.
 
 `handleRequest` stays private. There is no method that accepts an already-built `http.Server`. Pass the listener into `http.createServer` or `https.createServer` instead.
 

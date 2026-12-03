@@ -2,9 +2,11 @@
 
 ## 0.3.1
 
+> Published as **0.3.1**. The manifest declares `@citrusworx/juiceui` `^1.0.1`, which resolves to published **1.0.2**. The 1.0.1 Juice version was cut but never published.
+
 ### Patch Changes
 
-- Depend on the published `@citrusworx/juiceui` `^1.0.0` range. The published 0.3.0 manifest still carried `^0.9.7`, which excludes the 1.0 line.
+- Depend on the published `@citrusworx/juiceui` 1.x range. The published 0.3.0 manifest still carried `^0.9.7`, which excludes the 1.0 line.
 - Updated dependencies [051ff31]
 - Updated dependencies [b57d075]
 - Updated dependencies [d0ef7ca]

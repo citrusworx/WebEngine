@@ -1,6 +1,8 @@
 # @citrusworx/juiceui
 
-## 1.0.1
+## 1.0.2
+
+> Published as **1.0.2**. The 1.0.1 version was cut but never published; 1.0.2 is the registry version.
 
 ### Patch Changes
 

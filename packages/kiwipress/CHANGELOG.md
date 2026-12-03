@@ -1,11 +1,23 @@
 # @citrusworx/kiwipress
 
+## 1.0.2
+
+### Patch Changes
+
+- Depend on `@citrusworx/nectarine` `^0.8.0`. The published 1.0.1 tarball declared `^0.7.0`, but 0.7.0 was never published, so `npm install @citrusworx/kiwipress@1.0.1` fails with `ETARGET`.
+
 ## 1.0.1
+
+> The published 1.0.1 tarball declares `@citrusworx/nectarine` `^0.7.0`, which was never published, so `npm install @citrusworx/kiwipress@1.0.1` fails with `ETARGET`. Use **1.0.2**.
 
 ### Patch Changes
 
 - Updated dependencies [051ff31]
   - @citrusworx/nectarine@0.7.0
+
+## 1.0.0
+
+Published 2026-11-24 (`gitHead` `8db7cbf5`). Version bump only; no changelog entry was recorded at publish time. Its tarball declared `@citrusworx/seltzer` `^0.11.0` and `@citrusworx/nectarine` `^0.6.0`.
 
 ## Unreleased
 

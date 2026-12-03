@@ -2,7 +2,7 @@
 
 Use this before publishing `@citrusworx/nectarine`.
 
-npm `latest` is **0.6.0**. The workspace manifest is **0.7.0** (cut, pending publish); `yarn version-packages` consumed the Nectarine minor and the WebEngine patch.
+npm `latest` is **0.8.0**. The workspace manifest is **0.8.0**; `yarn version-packages` consumed the Nectarine minor and the WebEngine patch.
 
 **Never publish a version that git does not record.** Commit the `package.json` and `CHANGELOG.md` bump before `npm publish`. Publishing 0.4.0 without that commit is why this manifest had to be restored by hand.
 
@@ -84,7 +84,7 @@ The smoke test creates uniquely named tables and collections in the supplied dat
 7. Push the version commit, then create and push a tag for each package you published:
 
    ```bash
-   git tag -a "@citrusworx/nectarine@0.7.0" -m "@citrusworx/nectarine@0.7.0"
+   git tag -a "@citrusworx/nectarine@0.8.0" -m "@citrusworx/nectarine@0.8.0"
    ```
 
 ## Notes

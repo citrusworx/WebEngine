@@ -4,7 +4,7 @@ Combobox is an editable input plus a listbox popup on `[combobox]`, with `[combo
 
 It is Emerging and shipped in `@citrusworx/juiceui@0.9.2`.
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). See [Nesting and Escape](./juice-runtime-behavior.md#nesting-and-escape).
+The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.2** (published 2026-12-03, `gitHead` `d710fe00`). See [Nesting and Escape](./juice-runtime-behavior.md#nesting-and-escape).
 
 Importing `@citrusworx/juiceui` enhances valid markup ([Automatic behavior](./juice-runtime-behavior.md#automatic-behavior)).
 

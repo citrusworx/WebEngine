@@ -27,13 +27,13 @@ come from Juice attributes and the KiwiPress theme.
 Add these two version-pinned stylesheets in **CodePen > CSS > External Stylesheets**,
 in this order:
 
-1. `https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.css`
-2. `https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/themes/kiwipress.css`
+1. `https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.2/dist/index.css`
+2. `https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.2/dist/themes/kiwipress.css`
 
 The Juice runtime is already referenced at the bottom of `panel.html`:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.2/dist/index.js"></script>
 ```
 
 It is an ES module. Do not add it under **JS > External Scripts**, which loads classic
@@ -44,7 +44,7 @@ If your CodePen configuration strips module scripts from the HTML panel, remove 
 script tag and add this documented runtime import to the top of `panel.js`:
 
 ```js
-import("https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.js");
+import("https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.2/dist/index.js");
 ```
 
 Do not do both at once.
@@ -82,7 +82,7 @@ There is no custom scroll, focus, skip-link, disclosure, or visual-state JavaScr
 
 ## Verification performed
 
-Verified against the published `@citrusworx/juiceui@1.0.0` package:
+Verified against the published `@citrusworx/juiceui@1.0.2` package:
 
 - `dist/index.css` returns `200` with `Content-Type: text/css`
 - `dist/themes/kiwipress.css` returns `200` with `Content-Type: text/css`
