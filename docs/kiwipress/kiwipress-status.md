@@ -1,6 +1,6 @@
 # KiwiPress Status
 
-The package baseline is `@citrusworx/kiwipress` **1.0.2** (published 1.0.1 is broken by a Nectarine `^0.7.0` range that was never published). The matrix covers library source in `packages/kiwipress/src` and the dashboard in `apps/kiwipress`.
+The package baseline is `@citrusworx/kiwipress` **1.0.2** (published; 1.0.1 was broken by a Nectarine `^0.7.0` range that was never published). The matrix covers library source in `packages/kiwipress/src` and the dashboard in `apps/kiwipress`.
 
 The goal is the same as Juice / Sig / Seltzer maturity writing: what is ready, what is usable but evolving, what is dashboard chrome.
 
