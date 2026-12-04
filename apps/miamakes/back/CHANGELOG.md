@@ -1,5 +1,12 @@
 # @citrusworx/miamakes-back
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies
+  - @citrusworx/seltzer@0.12.1
+
 ## 0.1.3
 
 ### Patch Changes
