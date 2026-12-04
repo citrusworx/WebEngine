@@ -180,7 +180,7 @@ You can still `try/catch` in the handler to send a domain-specific 400 instead o
 
 ## `.adapter(config)` options on `ctx`
 
-`app.adapter(config)` stores the stash and returns the app. `app.handler()` is the request listener in [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). `handler(config)` is a deprecated alias of `adapter(config)`. It still stores the same object, warns once per process (`SELTZER_DEP_HANDLER_CONFIG`), and 0.11.0 and 0.12.0 kept it; removal is deferred to a later minor.
+`app.adapter(config)` stores the stash and returns the app. `app.handler()` is the request listener in [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). `handler(config)` is a deprecated alias of `adapter(config)`. It still stores the same object, warns once per process (`SELTZER_DEP_HANDLER_CONFIG`), and 0.11.0 through 0.12.1 kept it; removal is deferred to a later minor.
 
 ```ts
 app.adapter({

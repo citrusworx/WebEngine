@@ -205,7 +205,7 @@ server.close();
 
 ## Sharing option shape with `.adapter(config)`
 
-`.adapter({ adapter, options })` stores `baseUrl` and `headers` on inbound `ctx.options` and returns the app. It does **not** configure `client`, and it is not the `app.handler()` request listener. Copy the options yourself. `handler(config)` is a deprecated alias of `adapter(config)` and 0.11.0 and 0.12.0 kept it; removal is deferred to a later minor.
+`.adapter({ adapter, options })` stores `baseUrl` and `headers` on inbound `ctx.options` and returns the app. It does **not** configure `client`, and it is not the `app.handler()` request listener. Copy the options yourself. `handler(config)` is a deprecated alias of `adapter(config)` and 0.11.0 through 0.12.1 kept it; removal is deferred to a later minor.
 
 ```ts
 const options = {

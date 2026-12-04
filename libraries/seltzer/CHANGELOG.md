@@ -2,6 +2,8 @@
 
 ## 0.12.1
 
+Published 2026-12-04. Docs-only patch; no code change.
+
 ### Patch Changes
 
 - Correct the published README for the deprecated `handler(config)` alias. The README said the alias would be removed in the next minor after 0.10.0, but 0.11.0 and 0.12.0 kept it; removal is deferred to a later minor. No code change.
