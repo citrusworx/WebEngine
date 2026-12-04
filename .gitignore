@@ -15,6 +15,13 @@
 mockups/*
 .mockups/*
 
+# Local env files may hold real credentials. Keep templates only.
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.*.example
+
 node_modules
 # .yarn/
 # .vscode/
