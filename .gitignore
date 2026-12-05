@@ -34,9 +34,8 @@ sshkey
 citrusworx-cs-study-guide.md
 kiwipress-docker-compose.yml
 
-apps/*
-!apps/.gitkeep
-!apps/README.md
+# App workspaces are local only; do not track them.
+apps/
 
 ./kiwipresser/*
 kiwipresser/*
