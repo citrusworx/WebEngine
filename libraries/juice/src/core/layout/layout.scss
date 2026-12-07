@@ -9,8 +9,6 @@
 
 @use '../mixins.scss' as *;
 
-@include gap-generator();
-
 [center]{
     margin: 0 auto;
     text-align: center;
