@@ -21,6 +21,8 @@
         "verify:nectarine": "yarn workspace @citrusworx/nectarine verify",
         "status:check": "node scripts/check-status.mjs",
         "status:fix": "node scripts/check-status.mjs --fix",
+        "size:juice": "node scripts/juice-size.mjs",
+        "style:juice": "node scripts/juice-style-matrix.mjs",
         "stack:up": "docker compose -f apps/blackwatersound/docker/docker-compose.yml --env-file apps/blackwatersound/docker/.env up -d --build",
         "stack:down": "docker compose -f apps/blackwatersound/docker/docker-compose.yml --env-file apps/blackwatersound/docker/.env down",
         "stack:logs": "docker compose -f apps/blackwatersound/docker/docker-compose.yml --env-file apps/blackwatersound/docker/.env logs -f",

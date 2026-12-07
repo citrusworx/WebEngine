@@ -1,0 +1,262 @@
+{
+  "480": {
+    "gap-0.5": {
+      "gap": "4px"
+    },
+    "gap-2": {
+      "gap": "16px"
+    },
+    "gap-0.5rem": {
+      "gap": "4px"
+    },
+    "gap-cozy": {
+      "gap": "8px"
+    },
+    "padding-1": {
+      "padding-top": "16px",
+      "padding-right": "16px",
+      "padding-bottom": "16px",
+      "padding-left": "16px"
+    },
+    "padding-8px": {
+      "padding-top": "8px",
+      "padding-right": "8px",
+      "padding-bottom": "8px",
+      "padding-left": "8px"
+    },
+    "padding-x": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-y": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-pair": {
+      "padding-top": "16px",
+      "padding-right": "32px",
+      "padding-bottom": "16px",
+      "padding-left": "32px"
+    },
+    "margin-2": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "margin-y": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "width-10": {
+      "width": "480px"
+    },
+    "width-50pct": {
+      "width": "240px"
+    },
+    "height-20": {
+      "height": "0px"
+    }
+  },
+  "700": {
+    "gap-0.5": {
+      "gap": "6px"
+    },
+    "gap-2": {
+      "gap": "24px"
+    },
+    "gap-0.5rem": {
+      "gap": "6px"
+    },
+    "gap-cozy": {
+      "gap": "12px"
+    },
+    "padding-1": {
+      "padding-top": "16px",
+      "padding-right": "16px",
+      "padding-bottom": "16px",
+      "padding-left": "16px"
+    },
+    "padding-8px": {
+      "padding-top": "8px",
+      "padding-right": "8px",
+      "padding-bottom": "8px",
+      "padding-left": "8px"
+    },
+    "padding-x": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-y": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-pair": {
+      "padding-top": "16px",
+      "padding-right": "32px",
+      "padding-bottom": "16px",
+      "padding-left": "32px"
+    },
+    "margin-2": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "margin-y": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "width-10": {
+      "width": "700px"
+    },
+    "width-50pct": {
+      "width": "350px"
+    },
+    "height-20": {
+      "height": "0px"
+    }
+  },
+  "900": {
+    "gap-0.5": {
+      "gap": "6.4px"
+    },
+    "gap-2": {
+      "gap": "25.6px"
+    },
+    "gap-0.5rem": {
+      "gap": "6.4px"
+    },
+    "gap-cozy": {
+      "gap": "12.8px"
+    },
+    "padding-1": {
+      "padding-top": "16px",
+      "padding-right": "16px",
+      "padding-bottom": "16px",
+      "padding-left": "16px"
+    },
+    "padding-8px": {
+      "padding-top": "8px",
+      "padding-right": "8px",
+      "padding-bottom": "8px",
+      "padding-left": "8px"
+    },
+    "padding-x": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-y": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-pair": {
+      "padding-top": "16px",
+      "padding-right": "32px",
+      "padding-bottom": "16px",
+      "padding-left": "32px"
+    },
+    "margin-2": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "margin-y": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "width-10": {
+      "width": "900px"
+    },
+    "width-50pct": {
+      "width": "450px"
+    },
+    "height-20": {
+      "height": "0px"
+    }
+  },
+  "1280": {
+    "gap-0.5": {
+      "gap": "8px"
+    },
+    "gap-2": {
+      "gap": "32px"
+    },
+    "gap-0.5rem": {
+      "gap": "8px"
+    },
+    "gap-cozy": {
+      "gap": "16px"
+    },
+    "padding-1": {
+      "padding-top": "16px",
+      "padding-right": "16px",
+      "padding-bottom": "16px",
+      "padding-left": "16px"
+    },
+    "padding-8px": {
+      "padding-top": "8px",
+      "padding-right": "8px",
+      "padding-bottom": "8px",
+      "padding-left": "8px"
+    },
+    "padding-x": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-y": {
+      "padding-top": "0px",
+      "padding-right": "0px",
+      "padding-bottom": "0px",
+      "padding-left": "0px"
+    },
+    "padding-pair": {
+      "padding-top": "16px",
+      "padding-right": "32px",
+      "padding-bottom": "16px",
+      "padding-left": "32px"
+    },
+    "margin-2": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "margin-y": {
+      "margin-top": "0px",
+      "margin-right": "0px",
+      "margin-bottom": "0px",
+      "margin-left": "0px"
+    },
+    "width-10": {
+      "width": "1280px"
+    },
+    "width-50pct": {
+      "width": "640px"
+    },
+    "height-20": {
+      "height": "0px"
+    }
+  }
+}
