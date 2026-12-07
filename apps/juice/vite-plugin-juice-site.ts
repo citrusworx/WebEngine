@@ -3,14 +3,15 @@ import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect, Plugin, PreviewServer, ViteDevServer } from "vite";
 import { findPackage, loadStatus } from "../../scripts/status.mjs";
+import {
+  resolveOrigin,
+  robotsTxt,
+  seoHeadTags,
+  sitemapXml
+} from "../../scripts/site-seo/plugin.mjs";
 
 const juiceVersion = findPackage(loadStatus(), "@citrusworx/juiceui").version;
-
-const escapeAttr = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;");
+const juiceOrigin = resolveOrigin("@citrusworx/juiceui");
 
 const wantsDocument = (req: IncomingMessage) => {
   const method = req.method ?? "GET";
@@ -43,29 +44,23 @@ const isAssetPath = (pathname: string) =>
 
 const alreadyHandled = (res: ServerResponse) => res.headersSent || res.writableEnded;
 
-const headTagsFor = (html: string) => {
+const headTagsFor = (html: string, path: string) => {
   const noindex = /name="robots"[^>]*content="[^"]*noindex/i.test(html);
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim() ?? "Juice";
   const description = html.match(/name="description"\s+content="([^"]*)"/)?.[1]?.trim();
-  const tags = [`<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`];
-  if (!noindex && description) {
-    const safeTitle = escapeAttr(title);
-    const safeDescription = escapeAttr(description);
-    tags.push(
-      `<meta property="og:title" content="${safeTitle}" />`,
-      `<meta property="og:description" content="${safeDescription}" />`,
-      `<meta property="og:type" content="website" />`,
-      `<meta property="og:image" content="/og.png" />`,
-      `<meta name="twitter:card" content="summary_large_image" />`,
-      `<meta name="twitter:title" content="${safeTitle}" />`,
-      `<meta name="twitter:description" content="${safeDescription}" />`,
-      `<meta name="twitter:image" content="/og.png" />`
-    );
+  if (noindex || !description) {
+    return `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`;
   }
-  return tags.join("\n    ");
+  return seoHeadTags({
+    origin: juiceOrigin,
+    path,
+    siteName: "Juice",
+    title,
+    description
+  });
 };
 
-const injectHead = (html: string) => {
+const injectHead = (html: string, path: string) => {
   if (html.includes('rel="icon"') || html.includes("rel='icon'")) {
     return html;
   }
@@ -73,7 +68,7 @@ const injectHead = (html: string) => {
   if (!html.includes(viewport)) {
     return html;
   }
-  return html.replace(viewport, `${viewport}\n    ${headTagsFor(html)}`);
+  return html.replace(viewport, `${viewport}\n    ${headTagsFor(html, path)}`);
 };
 
 const sendHtml = (req: IncomingMessage, res: ServerResponse, html: string, status: number) => {
@@ -118,12 +113,15 @@ const previewNotFound =
     }
   };
 
-export const juiceSitePlugin = (): Plugin => ({
+export const juiceSitePlugin = (options: { routes?: string[] } = {}): Plugin => ({
   name: "juice-site",
   transformIndexHtml: {
     order: "pre",
-    handler(html) {
-      return injectHead(html.replaceAll("%JUICEUI_VERSION%", juiceVersion));
+    handler(html, ctx) {
+      return injectHead(
+        html.replaceAll("%JUICEUI_VERSION%", juiceVersion),
+        ctx.path ?? "/"
+      );
     }
   },
   configureServer(server) {
@@ -135,5 +133,17 @@ export const juiceSitePlugin = (): Plugin => ({
     return () => {
       server.middlewares.use(previewNotFound(server));
     };
+  },
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: "sitemap.xml",
+      source: sitemapXml(juiceOrigin, options.routes ?? ["/"])
+    });
+    this.emitFile({
+      type: "asset",
+      fileName: "robots.txt",
+      source: robotsTxt(juiceOrigin)
+    });
   }
 });

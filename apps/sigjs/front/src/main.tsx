@@ -4,6 +4,7 @@ import "./generated/sigjs-theme.css";
 
 import { effect, mount } from "@citrusworx/sigjs";
 import { catalog } from "virtual:docs";
+import { updateSeo } from "../../../../scripts/site-seo/client";
 import { App } from "./App";
 import { DocsPage } from "./pages/DocsPage";
 import { EffectsPage } from "./pages/EffectsPage";
@@ -46,6 +47,7 @@ if (!root) {
 
 effect(() => {
   document.title = titleFor(currentPath.get());
+  updateSeo(currentPath.get());
 });
 
 mount(<App />, root);

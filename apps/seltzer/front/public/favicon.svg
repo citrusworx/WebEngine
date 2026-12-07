@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Seltzer">
+  <rect width="32" height="32" rx="8" fill="#0f8f82" />
+  <path d="M10 22c0-5 2-8 6-10s6-5 6-8" fill="none" stroke="#f6fffd" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="12" cy="11" r="1.6" fill="#f6fffd" opacity="0.9"/>
+  <circle cx="18" cy="8.5" r="1.2" fill="#84cc16"/>
+  <circle cx="20.5" cy="14" r="1.4" fill="#f6fffd" opacity="0.85"/>
+  <circle cx="14.5" cy="16.5" r="1.1" fill="#84cc16"/>
+  <circle cx="10.5" cy="18.5" r="1" fill="#f6fffd" opacity="0.8"/>
+</svg>

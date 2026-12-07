@@ -4,17 +4,15 @@ const VIRTUAL_ID = "virtual:docs";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
 /**
- * Vite plugin that exposes a Markdown docs catalog as `virtual:docs`.
+ * Vite plugin that exposes a prebuilt Markdown docs catalog as `virtual:docs`.
  *
- * @param {{
- *   docsRoot: string,
- *   docsPrefix: string,
- *   defaultPageId?: string
- * }} options
+ * Build the catalog once in the Vite config so the SEO plugin can use the
+ * same page list for its sitemap.
+ *
+ * @param {ReturnType<typeof buildCatalog>} catalog
+ * @param {string} [docsRoot] watched in dev so Markdown edits trigger a reload
  */
-export function docsPlugin(options) {
-  const catalog = buildCatalog(options);
-
+export function docsPlugin(catalog, docsRoot) {
   return {
     name: "docs-catalog",
     resolveId(id) {
@@ -30,7 +28,9 @@ export function docsPlugin(options) {
       return `export const catalog = ${JSON.stringify(catalog)};`;
     },
     configureServer(server) {
-      server.watcher.add(options.docsRoot);
+      if (docsRoot) {
+        server.watcher.add(docsRoot);
+      }
     }
   };
 }

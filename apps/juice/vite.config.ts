@@ -1,15 +1,28 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
-import { juiceDocsPlugin } from "./vite-plugin-juice-docs";
+import { buildDocsCatalog, juiceDocsPlugin } from "./vite-plugin-juice-docs";
 import { juiceSitePlugin } from "./vite-plugin-juice-site";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
+const docsCatalog = buildDocsCatalog();
+const routes = [
+  "/",
+  "/getting-started.html",
+  "/demos.html",
+  "/themes.html",
+  "/reference.html",
+  "/examples.html",
+  "/playground.html",
+  "/docs",
+  ...Object.values(docsCatalog.pages).map((page) => page.href)
+];
+
 export default defineConfig({
   root,
   appType: "mpa",
-  plugins: [juiceDocsPlugin(), juiceSitePlugin()],
+  plugins: [juiceDocsPlugin(), juiceSitePlugin({ routes })],
   server: {
     host: "0.0.0.0",
     port: 5173,

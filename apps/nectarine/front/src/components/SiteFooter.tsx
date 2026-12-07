@@ -5,6 +5,11 @@ export function SiteFooter() {
         <div stack gap="0.5rem">
           <a nav-brand href="/" aria-label="Nectarine home"><img src="/nectarine-mark.svg" alt="" width="32" height="32" /><span fontSize="lg" fontWeight="700" fontColor="white-100">Nectarine</span></a>
           <p fontSize="sm" fontColor="white-100">YAML-driven query compiler and database adapters for WebEngine. No hard-coded SQL.</p>
+          <p fontSize="sm" fontColor="white-100">
+            Part of <a href="https://www.kiwiengine.org">KiwiEngine</a> · by{" "}
+            <a href="https://citrusworx.com">CitrusWorx</a> ·{" "}
+            <a href="https://docs.kiwiengine.org">docs</a>
+          </p>
         </div>
         <div role="navigation" aria-label="Footer" row gap="1.5rem">
           <a href="/" fontWeight="600" fontColor="white-100">Overview</a>

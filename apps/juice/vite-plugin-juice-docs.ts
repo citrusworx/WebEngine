@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked, type Tokens } from "marked";
 import type { Plugin } from "vite";
+import { resolveOrigin } from "../../scripts/site-seo/plugin.mjs";
 import type { DocHeading, DocNavGroup, DocPage, DocsCatalog } from "./src/docs/types";
 
 const VIRTUAL_ID = "virtual:juice-docs";
@@ -13,6 +14,7 @@ const pluginDir = dirname(fileURLToPath(import.meta.url));
 const requireFromApp = createRequire(import.meta.url);
 const repoRoot = resolve(pluginDir, "../..");
 const docsRoot = resolve(repoRoot, "docs/juice");
+const juiceOrigin = resolveOrigin("@citrusworx/juiceui");
 
 const DEFAULT_PAGE_ID = "README";
 const GITHUB_BLOB = "https://github.com/citrusworx/WebEngine/blob/master";
@@ -541,23 +543,36 @@ const rewriteDocsRequest = (url: string | undefined): string | null => {
   return null;
 };
 
+const retargetSeo = (html: string, href: string): string => {
+  const url = `${juiceOrigin}${href}`;
+  return html
+    .replace(
+      /<link rel="canonical" href="[^"]*" \/>/,
+      `<link rel="canonical" href="${url}" />`
+    )
+    .replace(
+      /<meta property="og:url" content="[^"]*" \/>/,
+      `<meta property="og:url" content="${url}" />`
+    );
+};
+
 const writePageCopies = (outDir: string, catalog: DocsCatalog, html: string) => {
   const written = new Set<string>();
-  const writeCopy = (relPath: string) => {
+  const writeCopy = (relPath: string, href: string) => {
     const dest = join(outDir, relPath);
     if (written.has(dest)) {
       return;
     }
     mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, html);
+    writeFileSync(dest, retargetSeo(html, href));
     written.add(dest);
   };
 
-  writeCopy("docs/index.html");
-  writeCopy("docs/course/index.html");
+  writeCopy("docs/index.html", "/docs/");
+  writeCopy("docs/course/index.html", "/docs/course/README.html");
 
   for (const page of Object.values(catalog.pages)) {
-    writeCopy(`docs/${page.id}.html`);
+    writeCopy(`docs/${page.id}.html`, page.href);
   }
 };
 

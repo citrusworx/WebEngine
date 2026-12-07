@@ -265,6 +265,13 @@ body {
   font-size: 0.8rem;
 }
 
+[docs-attribution] {
+  margin: 1.5rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  opacity: 0.72;
+}
+
 [docs-window] {
   background: var(--doc-surface) !important;
   border: 1px solid var(--doc-border);

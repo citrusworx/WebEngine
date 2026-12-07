@@ -1,17 +1,29 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
+import { buildCatalog } from "../../../scripts/docs-site/catalog.mjs";
 import { docsPlugin } from "../../../scripts/docs-site/plugin.mjs";
+import { seoPlugin } from "../../../scripts/site-seo/plugin.mjs";
 import { siteVersion } from "../../../scripts/site-version.mjs";
 
 const appRoot = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
+const docsRoot = fileURLToPath(new URL("../../../docs/nectarine", import.meta.url));
+
+const catalog = buildCatalog({ docsRoot, docsPrefix: "docs/nectarine" });
 
 export default defineConfig({
   plugins: [
     siteVersion("@citrusworx/nectarine"),
-    docsPlugin({
-      docsRoot: fileURLToPath(new URL("../../../docs/nectarine", import.meta.url)),
-      docsPrefix: "docs/nectarine"
+    docsPlugin(catalog, docsRoot),
+    seoPlugin({
+      package: "@citrusworx/nectarine",
+      name: "Nectarine",
+      routes: [
+        "/",
+        "/docs",
+        "/examples",
+        ...Object.values(catalog.pages).map((page) => page.href)
+      ]
     })
   ],
   server: { host: "0.0.0.0", port: 5180, fs: { allow: [appRoot, repoRoot] } },

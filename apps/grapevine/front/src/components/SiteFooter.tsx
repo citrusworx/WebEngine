@@ -13,6 +13,11 @@ export function SiteFooter() {
             A DigitalOcean client and apply engine for the WebEngine. Validate, plan, and apply a
             YAML config in a fixed order. DigitalOcean is the only provider.
           </p>
+          <p fontSize="sm" fontColor="white-100">
+            Part of <a href="https://www.kiwiengine.org">KiwiEngine</a> · by{" "}
+            <a href="https://citrusworx.com">CitrusWorx</a> ·{" "}
+            <a href="https://docs.kiwiengine.org">docs</a>
+          </p>
         </div>
 
         <div role="navigation" aria-label="Footer" row gap="1.5rem">

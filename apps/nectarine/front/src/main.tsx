@@ -5,6 +5,7 @@ import "./site.css";
 
 import { effect, mount } from "@citrusworx/sigjs";
 import { catalog } from "virtual:docs";
+import { updateSeo } from "../../../../scripts/site-seo/client";
 import { App } from "./App";
 import { DocsPage } from "./pages/DocsPage";
 import { ExamplesPage } from "./pages/ExamplesPage";
@@ -32,6 +33,7 @@ if (!root) throw new Error("Nectarine site root element was not found.");
 
 effect(() => {
   document.title = titleFor(currentPath.get());
+  updateSeo(currentPath.get());
 });
 mount(<App />, root);
 router

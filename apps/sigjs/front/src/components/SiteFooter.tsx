@@ -13,6 +13,11 @@ export function SiteFooter() {
             Signals, JSX, and a client router for the WebEngine. Juice owns the page. Sig owns the
             values that change.
           </p>
+          <p fontSize="sm" fontColor="white-100">
+            Part of <a href="https://www.kiwiengine.org">KiwiEngine</a> · by{" "}
+            <a href="https://citrusworx.com">CitrusWorx</a> ·{" "}
+            <a href="https://docs.kiwiengine.org">docs</a>
+          </p>
         </div>
 
         <div role="navigation" aria-label="Footer" row gap="1.5rem">
