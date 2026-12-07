@@ -1,0 +1,22 @@
+{
+  "name": "@citrusworx/grapevine-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5178",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5178",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "theme": "node ../../../libraries/juice/src/tools/theme-generator/cli.ts --config ../design/grapevine.theme.yaml --css-out src/generated/grapevine-theme.css --yaml-out src/generated/grapevine-theme.yaml"
+  },
+  "dependencies": {
+    "@citrusworx/juiceui": "workspace:*",
+    "@citrusworx/sigjs": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.4.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0"
+  }
+}

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Juice — Write structure in markup</title>
+    <link rel="stylesheet" href="/src/juice.css" />
+    <meta
+      name="description"
+      content="Juice is a CSS-first, attribute-driven styling and composition system. Write stack, gap, hero, and card instead of class soup. Juice owns structure. Themes own identity. Honest Beta."
+    />
+  </head>
+  <body theme="kiwipress">
+    <a href="#content" skip-link>Skip to content</a>
+    <div app-shell stack>
+      <nav sticky aria-label="Primary">
+        <div container>
+          <a href="/" aria-current="page" nav-brand logo>
+            <span logo="text">Juice</span>
+          </a>
+
+          <nav type="mobile"></nav>
+
+          <div nav-links>
+            <a href="/" aria-current="page" nav-link="active">Landing</a>
+            <a href="/getting-started.html">Getting started</a>
+            <a href="/examples.html">Examples</a>
+            <a href="/demos.html">Demos</a>
+            <a href="/playground.html">Playground</a>
+            <a href="/themes.html">Themes</a>
+            <a href="/docs/">Docs</a>
+            <a href="/reference.html">Reference</a>
+          </div>
+
+          <div nav-actions>
+            <select data-theme-select aria-label="Theme"></select>
+            <button type="button" scale="sm" data-href="/getting-started.html">Get started</button>
+          </div>
+        </div>
+
+        <nav type="sidebar" hidden aria-label="Primary">
+          <div stack gap="1" paddingX="1rem" paddingY="1rem">
+            <a href="/" aria-current="page" nav-brand logo>
+              <span logo="text">Juice</span>
+            </a>
+            <div stack gap="0.75rem">
+              <a href="/" aria-current="page">Landing</a>
+              <a href="/getting-started.html">Getting started</a>
+              <a href="/examples.html">Examples</a>
+              <a href="/demos.html">Demos</a>
+              <a href="/playground.html">Playground</a>
+              <a href="/themes.html">Themes</a>
+              <a href="/docs/">Docs</a>
+              <a href="/reference.html">Reference</a>
+            </div>
+            <select data-theme-select aria-label="Theme"></select>
+            <button type="button" data-href="/getting-started.html">Get started</button>
+          </div>
+        </nav>
+      </nav>
+
+      <main id="content" tabindex="-1" sell>
+        <section hero>
+          <div container>
+            <div sell-copy stack gap="1.25rem">
+              <span hero-eyebrow>
+                <span badge>Honest Beta · @citrusworx/juiceui</span>
+              </span>
+
+              <h1 hero-title>Write the layout<br />you mean.</h1>
+
+              <p hero-subtitle>
+                Juice is a CSS-first, attribute-driven styling and composition
+                system. Markup holds structure —
+                <code>stack</code>, <code>row</code>, <code>grid</code>,
+                <code>gap</code>, <code>hero</code>, <code>card</code>.
+                Themes hold brand. Import CSS, set <code>theme="…"</code>,
+                and compose.
+              </p>
+
+              <div hero-actions>
+                <button type="button" scale="lg" data-href="/getting-started.html">
+                  Get started
+                </button>
+                <button type="button" btn="outline" scale="lg" data-href="/docs/">
+                  Read the docs
+                </button>
+              </div>
+
+              <p sell-tertiary>
+                <a href="/demos.html">Emerging runtimes are optional — see demos</a>
+              </p>
+              <p package-links>
+                <a href="https://www.npmjs.com/package/@citrusworx/juiceui">npm · @citrusworx/juiceui</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/juice">GitHub · libraries/juice</a>
+                <a href="https://github.com/citrusworx/WebEngine/blob/master/libraries/juice/CHANGELOG.md">Changelog</a>
+              </p>
+            </div>
+
+            <div sell-stage>
+              <article sell-window surfaceTone="strong" borderStrength="soft">
+                <header sell-window-chrome>
+                  <span sell-dots aria-hidden="true"></span>
+                  <span sell-window-title>index.html · attributes</span>
+                </header>
+                <div sell-canvas padding="1.25rem">
+                  <section
+                    stack
+                    gap="1"
+                    padding="1.25rem"
+                    surfaceTone="muted"
+                    sell-mark-host
+                  >
+                    <span badge sell-mark="stack">stack</span>
+                    <h2>Harbor Press</h2>
+                    <p>
+                      Short-run books and a catalog that still fits on one
+                      shelf.
+                    </p>
+                    <div grid="2x1" gap="1" sell-mark-host>
+                      <span badge sell-mark="grid">grid</span>
+                      <article
+                        card
+                        padding="1rem"
+                        stack
+                        gap="0.5rem"
+                        width="100%"
+                        sell-mark-host
+                      >
+                        <span badge sell-mark="card">card</span>
+                        <h3>The Inlet</h3>
+                        <p>Essays on harbors and tide tables.</p>
+                      </article>
+                      <article card padding="1rem" stack gap="0.5rem" width="100%">
+                        <h3>Letterpress Hours</h3>
+                        <p>A shop diary from a one-room bindery.</p>
+                      </article>
+                    </div>
+                  </section>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section sell-proof>
+          <div container>
+            <div stats>
+              <div stat padding="x-1rem y-2rem" rounded="lg" gap="cozy">
+                <div stat-value>Attributes</div>
+                <div stat-label>HTML with intent, not class soup</div>
+              </div>
+              <div stat padding="x-1rem y-2rem" rounded="lg" gap="cozy">
+                <div stat-value>Themes</div>
+                <div stat-label>Identity stays out of the markup</div>
+              </div>
+              <div stat padding="x-1rem y-2rem" rounded="lg" gap="cozy">
+                <div stat-value>CSS-first</div>
+                <div stat-label>Structure paints before any JS runs</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section type="workflow" paddingY="expansive" id="attributes">
+          <div container>
+            <div section-header>
+              <h2>Write structure in markup.</h2>
+              <p>
+                Juice attributes name the job: a column, a row, a stage, a
+                surface. You read the page the way you read HTML — not as a
+                string of utilities, and not as a pile of one-off class names.
+              </p>
+            </div>
+
+            <div stack gap="expansive">
+              <div sell-compare>
+                <article sell-window="utilities" surfaceTone="muted" borderStrength="soft">
+                  <header sell-window-chrome>
+                    <span sell-dots aria-hidden="true"></span>
+                    <span sell-window-title>utilities.html</span>
+                    <span badge>Typical utilities</span>
+                  </header>
+                  <div sell-window-copy stack gap="0.75rem" padding="1.25rem">
+                    <h3>Class-heavy CSS</h3>
+                    <p>
+                      A competent utility layout. Readable if you know the
+                      dialect. The structure is still encoded as CSS class names.
+                    </p>
+                  </div>
+                  <pre sell-code><code>&lt;section class="flex flex-col gap-4 p-8"&gt;
+  &lt;h2 class="text-2xl font-semibold"&gt;Harbor Press&lt;/h2&gt;
+  &lt;p class="text-base text-slate-600"&gt;
+    Short-run books and a catalog that still fits on one shelf.
+  &lt;/p&gt;
+  &lt;div class="grid grid-cols-2 gap-4"&gt;
+    &lt;article class="flex flex-col gap-3 rounded-lg border p-5"&gt;
+      &lt;h3 class="text-lg font-medium"&gt;The Inlet&lt;/h3&gt;
+      &lt;p class="text-sm text-slate-500"&gt;Essays on harbors and tide tables.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article class="flex flex-col gap-3 rounded-lg border p-5"&gt;
+      &lt;h3 class="text-lg font-medium"&gt;Letterpress Hours&lt;/h3&gt;
+      &lt;p class="text-sm text-slate-500"&gt;A shop diary from a one-room bindery.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                </article>
+
+                <span sell-versus aria-hidden="true">vs</span>
+
+                <article sell-window="juice" surfaceTone="strong" borderStrength="bold">
+                  <header sell-window-chrome>
+                    <span sell-dots aria-hidden="true"></span>
+                    <span sell-window-title>juice.html</span>
+                    <span badge>Juice</span>
+                  </header>
+                  <div sell-window-copy stack gap="0.75rem" padding="1.25rem">
+                    <h3>Attributes with intent</h3>
+                    <p>
+                      Same layout job. The markup says <code>stack</code>,
+                      <code>gap</code>, <code>grid</code>, and <code>card</code>
+                      — the structure you mean.
+                    </p>
+                  </div>
+                  <pre sell-code><code>&lt;section stack gap="1" padding="2rem"&gt;
+  &lt;h2&gt;Harbor Press&lt;/h2&gt;
+  &lt;p&gt;
+    Short-run books and a catalog that still fits on one shelf.
+  &lt;/p&gt;
+  &lt;div grid="2x1" gap="1"&gt;
+    &lt;article card padding="1.25rem" stack gap="0.75rem"&gt;
+      &lt;h3&gt;The Inlet&lt;/h3&gt;
+      &lt;p&gt;Essays on harbors and tide tables.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article card padding="1.25rem" stack gap="0.75rem"&gt;
+      &lt;h3&gt;Letterpress Hours&lt;/h3&gt;
+      &lt;p&gt;A shop diary from a one-room bindery.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                </article>
+              </div>
+
+              <article sell-window="stage" surfaceTone="strong" borderStrength="soft" id="live-sample">
+                <header sell-window-chrome>
+                  <span sell-dots aria-hidden="true"></span>
+                  <span sell-window-title>Harbor Press — live sample</span>
+                  <select data-theme-select aria-label="Theme"></select>
+                </header>
+                <div sell-canvas padding="2rem" stack gap="1">
+                  <p sell-sample-note>
+                    The Juice version, live on this page — pure attributes,
+                    wearing the active theme. Faces restyle the sample; they
+                    are not the reason to adopt.
+                  </p>
+                  <section stack gap="1" padding="2rem" surfaceTone="muted">
+                    <h2>Harbor Press</h2>
+                    <p>
+                      Short-run books and a catalog that still fits on one
+                      shelf.
+                    </p>
+                    <div grid="2x1" gap="1">
+                      <article card padding="1.25rem" stack gap="0.75rem" width="100%">
+                        <h3>The Inlet</h3>
+                        <p>Essays on harbors and tide tables.</p>
+                      </article>
+                      <article card padding="1.25rem" stack gap="0.75rem" width="100%">
+                        <h3>Letterpress Hours</h3>
+                        <p>A shop diary from a one-room bindery.</p>
+                      </article>
+                    </div>
+                  </section>
+                </div>
+              </article>
+
+              <div sell-beats grid="3x1" gap="comfortable">
+                <div stack gap="0.75rem">
+                  <h3>Portable structure</h3>
+                  <p>
+                    <code>stack</code>, <code>row</code>, <code>grid</code>, and
+                    <code>gap</code> are a shared language. Take the same
+                    composition across products instead of reinventing layout
+                    in each codebase.
+                  </p>
+                </div>
+                <div stack gap="0.75rem">
+                  <h3>Themeable identity</h3>
+                  <p>
+                    Type, color, and surface tone live in the theme. Swap
+                    <code>theme="…"</code> and the page keeps its structure.
+                    Juice owns the skeleton; the face is not baked in.
+                  </p>
+                </div>
+                <div stack gap="0.75rem">
+                  <h3>Works with your stack</h3>
+                  <p>
+                    Vanilla HTML, Vite, Sig.js, or whatever you already ship.
+                    Juice is a stylesheet plus attributes — not a React runtime
+                    and not a component framework you have to buy into.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="expansive" id="themes">
+          <div container>
+            <div sell-identity grid="2x1" gap="comfortable">
+              <div section-header align="left">
+                <h2>Themes own identity.</h2>
+                <p>
+                  The sample above is the same markup under every face. Juice
+                  keeps layout, spacing, and composition. Fifteen faces decide
+                  how that language should feel. Attributes stay the reason to
+                  adopt.
+                </p>
+              </div>
+
+              <div stack gap="1">
+                <article surfaceTone="muted" padding="1.5rem" stack gap="0.75rem" width="100%">
+                  <h3>Structure stays in Juice</h3>
+                  <p>
+                    Layout primitives, spacing, page hooks, and the composition
+                    vocabulary do not change when you restyle. This landing is
+                    mostly attributes.
+                  </p>
+                </article>
+                <article surfaceTone="strong" padding="1.5rem" stack gap="0.75rem" width="100%">
+                  <h3>Identity stays in the theme</h3>
+                  <p>
+                    Typography voice, color relationships, and semantic
+                    defaults live in the theme CSS. Core has no theme rules.
+                    Activate a face with one attribute.
+                  </p>
+                  <a href="/themes.html">Browse the fifteen shipped themes</a>
+                </article>
+              </div>
+            </div>
+
+            <article sell-window="code" surfaceTone="strong" borderStrength="soft" marginY="comfortable">
+              <header sell-window-chrome>
+                <span sell-dots aria-hidden="true"></span>
+                <span sell-window-title>main.ts</span>
+              </header>
+              <pre sell-code><code>import "@citrusworx/juiceui/styles";
+import "@citrusworx/juiceui/styles/themes/kiwipress";</code></pre>
+            </article>
+          </div>
+        </section>
+
+        <section type="pricing" paddingY="expansive" id="beta">
+          <div container>
+            <div section-header>
+              <h2>Honest Beta. Strong enough to adopt.</h2>
+              <p>
+                Juice Beta is a CSS-first, attribute-driven styling and
+                composition system — layout, tokens, typography, icons, and
+                page structure, with a documented theme contract. Use it for
+                structure today. Do not wait on a finished component library.
+              </p>
+            </div>
+
+            <div grid="2x1" gap="comfortable">
+              <article surfaceTone="strong" padding="2rem" stack gap="1" width="100%">
+                <span badge>Stable</span>
+                <h3>The reason to start</h3>
+                <p>
+                  Attribute-driven styling, layout primitives
+                  (<code>stack</code>, <code>row</code>, <code>grid</code>,
+                  <code>gap</code>), spacing, color tokens, typography, and
+                  icons. This is the core identity of Juice, and it already
+                  works in real markup.
+                </p>
+              </article>
+              <article surfaceTone="muted" padding="2rem" stack gap="1" width="100%">
+                <span badge>Emerging</span>
+                <h3>Useful, still settling</h3>
+                <p>
+                  Cards, buttons, forms, nav, bundled themes, and the JS
+                  entry are present and documented — APIs can still move.
+                  Config-driven branding is Draft. Juice is not a mature
+                  component framework and does not pretend to be one.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy" id="runtimes">
+          <div container>
+            <article surfaceTone="muted" padding="2rem" stack gap="1" width="100%">
+              <h2>Runtimes are optional power.</h2>
+              <p>
+                Importing <code>@citrusworx/juiceui</code> auto-enhances valid
+                markup — navigation, disclosure, dialogs, and form and status
+                controls. That is a bonus on top of CSS-first composition, not
+                the reason to adopt Juice. Those runtimes are Emerging.
+              </p>
+              <div row wrap gap="1">
+                <a href="/demos.html">See live demos</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section cta>
+          <h2 cta-title>Install Juice. Compose a page.</h2>
+          <div install-pm>
+            <div tabs name="install-juice-landing">
+              <div tabs-list aria-label="Install method">
+                <button type="button" tab active>npm</button>
+                <button type="button" tab>pnpm</button>
+                <button type="button" tab>yarn</button>
+                <button type="button" tab>bun</button>
+                <button type="button" tab>CDN</button>
+              </div>
+              <div tab-panel>
+                <pre sell-command><code>npm install @citrusworx/juiceui</code></pre>
+              </div>
+              <div tab-panel hidden>
+                <pre sell-command><code>pnpm add @citrusworx/juiceui</code></pre>
+              </div>
+              <div tab-panel hidden>
+                <pre sell-command><code>yarn add @citrusworx/juiceui</code></pre>
+              </div>
+              <div tab-panel hidden>
+                <pre sell-command><code>bun add @citrusworx/juiceui</code></pre>
+              </div>
+              <div tab-panel hidden>
+                <pre sell-command><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@0.9.7/dist/index.css" /&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@0.9.7/dist/themes/kiwipress.css" /&gt;
+&lt;script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@0.9.7/dist/index.js"&gt;&lt;/script&gt;</code></pre>
+              </div>
+            </div>
+          </div>
+          <p cta-subtitle>
+            Then import core, import a theme, set <code>theme="…"</code>,
+            and write structure as attributes. No bundler? The CDN tab loads
+            published <code>dist/</code> files from jsDelivr — there is no
+            first-party Juice CDN.
+          </p>
+          <div cta-actions>
+            <button type="button" scale="lg" data-href="/getting-started.html">
+              Get started
+            </button>
+            <p cta-note>Published as @citrusworx/juiceui@0.9.7 · The shared overlay stack shipped in 0.9.7. npm latest is 0.9.7 (published 2026-11-03, gitHead 403cbdb9) · Honest Beta</p>
+          </div>
+        </section>
+      </main>
+
+      <footer paddingY="roomy">
+        <div container>
+          <div grid="4x1" gap="comfortable">
+            <div stack gap="cozy">
+              <h4>Juice</h4>
+              <p>
+                CSS-first, attribute-driven styling and composition from
+                CitrusWorx. Adopt the structure. Bring your own face.
+              </p>
+            </div>
+            <div stack gap="cozy">
+              <h4>Site</h4>
+              <ul stack gap="snug">
+                <li><a href="/getting-started.html">Getting started</a></li>
+                <li><a href="/examples.html">Examples</a></li>
+                <li><a href="/demos.html">Demos</a></li>
+                <li><a href="/playground.html">Playground</a></li>
+                <li><a href="/themes.html">Themes</a></li>
+                <li><a href="/docs/">Docs</a></li>
+                <li><a href="/reference.html">Reference</a></li>
+              </ul>
+            </div>
+            <div stack gap="cozy">
+              <h4>Docs</h4>
+              <ul stack gap="snug">
+                <li><a href="/docs/">docs/juice</a></li>
+                <li><a href="/docs/juice-getting-started.html">Getting started</a></li>
+                <li><a href="/docs/juice-maturity-matrix.html">Maturity matrix</a></li>
+                <li><a href="/docs/juice-beta.html">Beta notes</a></li>
+              </ul>
+            </div>
+            <div stack gap="cozy">
+              <h4>Package</h4>
+              <ul stack gap="snug">
+                <li><a href="https://www.npmjs.com/package/@citrusworx/juiceui">npm 0.9.7</a></li>
+                <li><a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/juice">libraries/juice</a></li>
+                <li><a href="https://github.com/citrusworx/WebEngine/blob/master/libraries/juice/CHANGELOG.md">Changelog</a></li>
+              </ul>
+            </div>
+          </div>
+          <div center marginY="comfortable">
+            <nav type="footer">
+              <ul row gap="2" centered>
+                <li><a href="/" aria-current="page">Landing</a></li>
+                <li><a href="/getting-started.html">Getting started</a></li>
+                <li><a href="/examples.html">Examples</a></li>
+                <li><a href="/demos.html">Demos</a></li>
+                <li><a href="/playground.html">Playground</a></li>
+                <li><a href="/themes.html">Themes</a></li>
+                <li><a href="/docs/">Docs</a></li>
+              </ul>
+            </nav>
+            <p>CitrusWorx · WebEngine · Honest Beta</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

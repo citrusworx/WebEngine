@@ -1,0 +1,17 @@
+/* App-level readability only. Layout, spacing, and identity stay in Juice
+   attributes and the generated grapevine theme. This keeps CLI panels
+   left-aligned inside centered sections and scrollable on narrow screens. */
+#root figure {
+  text-align: left;
+}
+
+#root pre {
+  text-align: left;
+  white-space: pre;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+#root pre > code {
+  display: block;
+}

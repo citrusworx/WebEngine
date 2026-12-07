@@ -1,0 +1,88 @@
+# App-owned Juice theme for the Seltzer developer site.
+# Generated with the library theme generator (not a shipped library theme):
+#   cd libraries/juice
+#   yarn generate:themes -- --config ../../apps/seltzer/design/juice.config.yaml \
+#     --css-out ../../apps/seltzer/front/src/generated/seltzer-theme.css \
+#     --yaml-out ../../apps/seltzer/front/src/generated/seltzer-theme.yaml
+id: seltzer
+name: Seltzer
+selector: theme="seltzer"
+version: 1
+summary: Crisp paper surfaces with soda-lime controls and mineral teal accents for HTTP/runtime reading.
+
+philosophy:
+  brand_voice: crisp and direct, like cold sparkling water
+  palette_strategy: light mineral surfaces with one teal accent and a lime secondary
+
+recommended_use_cases:
+  - API/runtime docs where request and response panels must stay readable.
+  - Reference pages with code, tables, and status output.
+
+authoring_rules:
+  - Keep structure in attributes; identity lives in the theme.
+  - Request/response and trace panels use named surfaces, never ad-hoc colors.
+
+typography:
+  body:
+    family: "IBM Plex Sans"
+    fallback: system-ui, sans-serif
+    tone: clear technical body
+  heading:
+    family: "Space Grotesk"
+    fallback: system-ui, sans-serif
+    tone: confident compact heading
+  variants:
+    code:
+      family: '"Source Code Pro"'
+      fallback: ui-monospace, SFMono-Regular, Consolas, monospace
+
+palette:
+  page:
+    background: "#f4fbfa"
+    tint: "#e9f6f3"
+    deep: "#d7ece8"
+  text:
+    default: "#183235"
+    muted: "#4f6a6d"
+    soft: "#355557"
+    heading: "#10292c"
+    inverse: "#f6fffd"
+  accents:
+    primary: "#0f8f82"
+    primaryStrong: "#0b6f66"
+    secondary: "#84cc16"
+    secondaryStrong: "#65a30d"
+    soft: "#d9f2ee"
+    tint: "#ecfaf7"
+    warm: "#e07a2f"
+    warmSoft: "#fde9d8"
+    warmTint: "#fff5ee"
+  surfaces:
+    default: "#fbfffe"
+    muted: "#eef8f6"
+    strong: "#e2f1ee"
+    deep: "#16383b"
+    border: "rgba(16, 41, 44, 0.14)"
+    borderStrong: "rgba(16, 41, 44, 0.3)"
+    hero: "#0f2f33"
+    cta: "#0f8f82"
+    panel: "#fbfffe"
+    shadow: "0 14px 36px rgba(16, 41, 44, 0.08)"
+    shadowStrong: "0 20px 52px rgba(16, 41, 44, 0.14)"
+
+named_surfaces:
+  - name: "seltzer-code"
+    purpose: Command and source code panels.
+    background: "#10292c"
+    color: "#eaf8f6"
+    border: "#2e5a5d"
+  - name: "seltzer-http"
+    purpose: Captured HTTP request/response output.
+    background: "#f2faf8"
+    color: "#183235"
+    border: "#b9d9d4"
+  - name: "seltzer-warn"
+    purpose: Mutating or cautionary callouts.
+    background: "#fff6ea"
+    color: "#7a3d10"
+    border: "#efc48a"

@@ -1,0 +1,76 @@
+id: nectarine
+name: Nectarine
+selector: theme="nectarine"
+version: 1
+summary: Warm neutral surfaces with nectarine-orange controls for schema-to-SQL reading.
+philosophy:
+  brand_voice: warm, clear, and practical
+  palette_strategy: neutral parchment surfaces with one nectarine accent and a green secondary
+recommended_use_cases:
+  - Developer docs pairing YAML source with generated output.
+  - Reference pages with code panels and tables.
+authoring_rules:
+  - Keep structure in attributes; identity lives in the theme.
+  - Code/output panels use named surfaces, never ad-hoc colors.
+typography:
+  body:
+    family: IBM Plex Sans
+    fallback: system-ui, sans-serif
+    tone: readable technical body
+  heading:
+    family: Fraunces
+    fallback: Georgia, serif
+    tone: warm editorial heading
+  variants:
+    code:
+      family: '"Source Code Pro"'
+      fallback: ui-monospace, SFMono-Regular, Consolas, monospace
+palette:
+  page:
+    background: '#fffaf6'
+    tint: '#fff1e8'
+    deep: '#f6e5d8'
+  text:
+    default: '#3a2a22'
+    muted: '#6f5a4e'
+    soft: '#5a463b'
+    heading: '#2a1c16'
+    inverse: '#fffaf6'
+  accents:
+    primary: '#e76f51'
+    primaryStrong: '#cf5a3f'
+    secondary: '#4f8a6a'
+    secondaryStrong: '#3f7558'
+    soft: '#fde6dc'
+    tint: '#fff3ee'
+    warm: '#f2a65a'
+    warmSoft: '#fdebd6'
+    warmTint: '#fff7ee'
+  surfaces:
+    default: '#fffdfb'
+    muted: '#fbf1ea'
+    strong: '#f4e6da'
+    deep: '#2e211b'
+    border: rgba(58, 42, 34, 0.14)
+    borderStrong: rgba(58, 42, 34, 0.3)
+    hero: '#2e211b'
+    cta: '#e76f51'
+    panel: '#fffdfb'
+    shadow: 0 14px 36px rgba(58, 42, 34, 0.08)
+    shadowStrong: 0 20px 52px rgba(58, 42, 34, 0.14)
+named_surfaces:
+  - name: nectarine-code
+    purpose: YAML and SQL/code panels.
+    background: '#2b1f1a'
+    color: '#f8efe9'
+    border: '#5a4338'
+  - name: nectarine-output
+    purpose: Generated output panels.
+    background: '#fff7f2'
+    color: '#3a2a22'
+    border: '#ebd2c3'
+  - name: nectarine-warn
+    purpose: Checkout-only/migration caution callouts.
+    background: '#fff6e8'
+    color: '#7a4a12'
+    border: '#efcf96'

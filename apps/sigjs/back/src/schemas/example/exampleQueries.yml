@@ -1,0 +1,35 @@
+example:
+  read:
+    listExamples:
+      type: SELECT
+      table: examples
+      fields: '*'
+      orderBy: sort_order ASC
+
+    bySlug:
+      type: SELECT
+      table: examples
+      fields: '*'
+      where: slug = $1
+
+    countExamples:
+      type: SELECT
+      table: examples
+      count: true
+
+  create:
+    seedExample:
+      type: INSERT
+      table: examples
+      fields: [id, slug, title, summary, language, code, sort_order]
+      values:
+        - $1
+        - $2
+        - $3
+        - $4
+        - $5
+        - $6
+        - $7
+      onConflict:
+        target: id
+        do: nothing

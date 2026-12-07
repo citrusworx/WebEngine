@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Themes — Juice</title>
+    <link rel="stylesheet" href="/src/juice.css" />
+    <meta
+      name="description"
+      content="Browse the fourteen shipped Juice library themes plus the site's generated theme. Juice owns structure. Themes own identity. Honest Beta."
+    />
+  </head>
+  <body theme="kiwipress">
+    <a href="#content" skip-link>Skip to content</a>
+    <div app-shell stack>
+      <nav sticky aria-label="Primary">
+        <div container>
+          <a href="/" nav-brand logo>
+            <span logo="text">Juice</span>
+          </a>
+          <nav type="mobile"></nav>
+          <div nav-links>
+            <a href="/">Landing</a>
+            <a href="/getting-started.html">Getting started</a>
+            <a href="/demos.html">Demos</a>
+            <a href="/playground.html">Playground</a>
+            <a href="/themes.html" aria-current="page" nav-link="active">Themes</a>
+            <a href="/docs/">Docs</a>
+            <a href="/reference.html">Reference</a>
+          </div>
+          <div nav-actions>
+            <select data-theme-select aria-label="Theme"></select>
+            <button type="button" scale="sm" data-href="/getting-started.html">Get started</button>
+          </div>
+        </div>
+        <nav type="sidebar" hidden aria-label="Primary">
+          <div stack gap="1" paddingX="1rem" paddingY="1rem">
+            <a href="/" nav-brand logo>
+              <span logo="text">Juice</span>
+            </a>
+            <div stack gap="0.75rem">
+              <a href="/">Landing</a>
+              <a href="/getting-started.html">Getting started</a>
+              <a href="/demos.html">Demos</a>
+              <a href="/playground.html">Playground</a>
+              <a href="/themes.html" aria-current="page">Themes</a>
+              <a href="/docs/">Docs</a>
+              <a href="/reference.html">Reference</a>
+            </div>
+            <select data-theme-select aria-label="Theme"></select>
+            <button type="button" data-href="/getting-started.html">Get started</button>
+          </div>
+        </nav>
+      </nav>
+
+      <main id="content" tabindex="-1">
+        <section hero>
+          <div container>
+            <span hero-eyebrow>
+              <span badge>Honest Beta · Emerging themes</span>
+            </span>
+            <h1 hero-title>Fifteen faces. Same structure.</h1>
+            <p hero-subtitle>
+              Juice owns layout, spacing, and the composition vocabulary.
+              Themes own identity — fonts, palette, surfaces, and semantic
+              defaults. Safe to use: four core faces and ten retro faces.
+              Each retro id is its own stylesheet. Blush and anything under
+              <code>_draft</code> stay unpublished.
+            </p>
+            <div hero-actions>
+              <button type="button" scale="lg" data-href="#gallery">See the gallery</button>
+              <button type="button" btn="outline" scale="lg" data-href="/getting-started.html">
+                Import a theme
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section type="features" paddingY="roomy">
+          <div container>
+            <div section-header>
+              <h2>Juice owns structure. Themes own identity.</h2>
+              <p>
+                A design system that ships one look is a theme pretending to be
+                a system. Juice keeps the shared language; each face decides
+                how that language should feel.
+              </p>
+            </div>
+            <div grid="2x1" gap="comfortable">
+              <article card="feature" width="100%">
+                <i icon="layer-group" lib="solid" iconSize="lg"></i>
+                <h3>Structure</h3>
+                <p>
+                  <code>stack</code>, <code>row</code>, <code>grid</code>,
+                  <code>gap</code>, and hooks like <code>hero</code>,
+                  <code>card</code>, <code>panel</code>, <code>badge</code>,
+                  and <code>cta</code> stay in Juice. Themes do not redefine
+                  layout primitives.
+                </p>
+              </article>
+              <aside panel padding="2rem" stack gap="0.75rem">
+                <i icon="swatchbook" lib="solid" iconSize="lg"></i>
+                <h3>Identity</h3>
+                <p>
+                  Type pair, page atmosphere, accent, surface recipes, and
+                  semantic defaults live in the theme. Swap
+                  <code>theme="…"</code> — the markup does not change.
+                </p>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section type="workflow" paddingY="roomy">
+          <div container>
+            <div section-header>
+              <h2>Restyle this page</h2>
+              <p>
+                The site switcher stores the choice locally. Nav chrome, the
+                live sample, and the identity lab all wear it. Core stays a
+                row of frames. Retro is a separate grid so fifteen previews
+                do not collapse into one dense four-up.
+              </p>
+            </div>
+            <div theme-switcher>
+              <div role="radiogroup" aria-label="Theme" data-theme-group>
+                <div theme-switcher-row>
+                  <span theme-switcher-label>Core</span>
+                  <div theme-switcher-scroll>
+                    <button type="button" role="radio" aria-checked="true" scale="sm" data-theme="kiwipress">KiwiPress</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="tide">Tide</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="citrusmint">Citrusmint</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="aquaflux">Aquaflux</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="awesome">Awesome</button>
+                  </div>
+                </div>
+                <div theme-switcher-row>
+                  <span theme-switcher-label>Retro</span>
+                  <div theme-switcher-scroll>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-afterburn">Afterburn</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-arcade-glow">Arcade Glow</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-boardwalk">Boardwalk</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-denim-dial">Denim Dial</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-forest-radio">Forest Radio</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-orchard-club">Orchard Club</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-poolside-pop">Poolside Pop</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-signal-garden">Signal Garden</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-sunset-motel">Sunset Motel</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" btn="outline" scale="sm" data-theme="retro-violet-parlor">Violet Parlor</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div row wrap gap="1" centered marginY="comfortable">
+              <button type="button" btn="outline" scale="sm" data-href="#gallery">Gallery</button>
+              <button type="button" btn="outline" scale="sm" data-href="#live-sample">Live sample</button>
+              <button type="button" btn="outline" scale="sm" data-href="#identity">Identity</button>
+              <button type="button" btn="outline" scale="sm" data-href="#import">Import</button>
+              <button type="button" btn="outline" scale="sm" data-href="#docs">Docs</button>
+            </div>
+          </div>
+        </section>
+
+        <section type="features" paddingY="roomy" id="gallery">
+          <div container>
+            <div section-header>
+              <h2>Same composition. Core library themes.</h2>
+              <p>
+                Hero, card, panel, badge, and buttons — identical markup in
+                each frame. KiwiPress is the richest product reference. Tide is
+                the dark product / SaaS face. Citrusmint is the course and
+                tutorial wash. Aquaflux is cool hospitality, not Tide.
+              </p>
+            </div>
+            <article card="feature" width="100%" stack gap="1" marginY="comfortable">
+              <span badge>awesome</span>
+              <h3>Awesome</h3>
+              <p>
+                The developer site's own generated theme: an accent-first dark
+                surface stack with Lato body text and Archivo Black headings.
+                Authored in <code>apps/juice/themes/awesome.config.yaml</code>.
+              </p>
+              <iframe
+                theme-frame
+                title="Awesome composition"
+                src="/theme-frame.html?theme=awesome"
+                loading="lazy"
+              ></iframe>
+              <button type="button" data-theme="awesome">Wear Awesome</button>
+            </article>
+            <div grid="2x2" gap="comfortable">
+              <article card="feature" width="100%" stack gap="1">
+                <span badge>kiwipress</span>
+                <h3>KiwiPress</h3>
+                <p>
+                  Confident publishing. Kiwi-green accents, marmalade
+                  highlights, cool slate surfaces.
+                </p>
+                <iframe
+                  theme-frame
+                  title="KiwiPress composition"
+                  src="/theme-frame.html?theme=kiwipress"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="kiwipress">Wear KiwiPress</button>
+              </article>
+              <article card="feature" width="100%" stack gap="1" warm>
+                <span badge>tide</span>
+                <h3>Tide</h3>
+                <p>
+                  Dark product / SaaS. Teal and lagoon tokens — not Aquaflux
+                  blue / purple.
+                </p>
+                <iframe
+                  theme-frame
+                  title="Tide composition"
+                  src="/theme-frame.html?theme=tide"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="tide">Wear Tide</button>
+              </article>
+              <article card="feature" width="100%" stack gap="1">
+                <span badge>citrusmint</span>
+                <h3>Citrusmint</h3>
+                <p>
+                  Mint / citrus marketing. Calm wellness wash. The course and
+                  tutorial face.
+                </p>
+                <iframe
+                  theme-frame
+                  title="Citrusmint composition"
+                  src="/theme-frame.html?theme=citrusmint"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="citrusmint">Wear Citrusmint</button>
+              </article>
+              <article card="feature" width="100%" stack gap="1" warm>
+                <span badge>aquaflux</span>
+                <h3>Aquaflux</h3>
+                <p>
+                  Light hospitality / wellness. Luminous water-toned surfaces
+                  and a blue / purple accent.
+                </p>
+                <iframe
+                  theme-frame
+                  title="Aquaflux composition"
+                  src="/theme-frame.html?theme=aquaflux"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="aquaflux">Wear Aquaflux</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section type="features" paddingY="roomy" id="retro">
+          <div container>
+            <div section-header>
+              <h2>Retro faces. Same markup.</h2>
+              <p>
+                Ten separate entrypoints — not a <code>themes/retro</code>
+                bundle. Import one id, then set <code>theme="retro-…"</code>.
+                Frames use the same composition as the core row.
+              </p>
+            </div>
+            <div theme-gallery="retro">
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-afterburn</span>
+                <h3>Afterburn</h3>
+                <p>Charcoal, steel blue, and safety orange.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Afterburn composition"
+                  src="/theme-frame.html?theme=retro-afterburn"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-afterburn">Wear Afterburn</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-arcade-glow</span>
+                <h3>Arcade Glow</h3>
+                <p>Violet, magenta, hot pink, and bright yellow.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Arcade Glow composition"
+                  src="/theme-frame.html?theme=retro-arcade-glow"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-arcade-glow">Wear Arcade Glow</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-boardwalk</span>
+                <h3>Boardwalk</h3>
+                <p>Coral, sunshine yellow, mint, and ocean blue.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Boardwalk composition"
+                  src="/theme-frame.html?theme=retro-boardwalk"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-boardwalk">Wear Boardwalk</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-denim-dial</span>
+                <h3>Denim Dial</h3>
+                <p>Denim blue with a warm-orange accent.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Denim Dial composition"
+                  src="/theme-frame.html?theme=retro-denim-dial"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-denim-dial">Wear Denim Dial</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-forest-radio</span>
+                <h3>Forest Radio</h3>
+                <p>Midnight navy, forest green, mustard, and fog.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Forest Radio composition"
+                  src="/theme-frame.html?theme=retro-forest-radio"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-forest-radio">Wear Forest Radio</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-orchard-club</span>
+                <h3>Orchard Club</h3>
+                <p>Olive, sage, chartreuse, and brick red.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Orchard Club composition"
+                  src="/theme-frame.html?theme=retro-orchard-club"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-orchard-club">Wear Orchard Club</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-poolside-pop</span>
+                <h3>Poolside Pop</h3>
+                <p>Tomato red, orange, cream, and bright cyan.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Poolside Pop composition"
+                  src="/theme-frame.html?theme=retro-poolside-pop"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-poolside-pop">Wear Poolside Pop</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-signal-garden</span>
+                <h3>Signal Garden</h3>
+                <p>Signal red, butter yellow, garden green, and black.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Signal Garden composition"
+                  src="/theme-frame.html?theme=retro-signal-garden"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-signal-garden">Wear Signal Garden</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-sunset-motel</span>
+                <h3>Sunset Motel</h3>
+                <p>Ivory, coral, denim blue, and dark cocoa.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Sunset Motel composition"
+                  src="/theme-frame.html?theme=retro-sunset-motel"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-sunset-motel">Wear Sunset Motel</button>
+              </article>
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <span badge>retro-violet-parlor</span>
+                <h3>Violet Parlor</h3>
+                <p>Deep indigo, violet, apricot, and cream.</p>
+                <iframe
+                  theme-frame="compact"
+                  title="Violet Parlor composition"
+                  src="/theme-frame.html?theme=retro-violet-parlor"
+                  loading="lazy"
+                ></iframe>
+                <button type="button" data-theme="retro-violet-parlor">Wear Violet Parlor</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section type="workflow" paddingY="roomy" id="live-sample">
+          <div container>
+            <div section-header>
+              <h2>Live sample under the active face</h2>
+              <p>
+                The same composition as the gallery frames, wearing whatever
+                you picked above. This is the page switcher doing its job —
+                not a second theme system.
+              </p>
+            </div>
+            <div theme-sample stack gap="1">
+              <section hero>
+                <span badge>Same structure</span>
+                <h2>Theme-owned identity</h2>
+                <p>
+                  Fonts, palette, and surfaces come from the theme. Layout stays Juice.
+                </p>
+                <div row wrap gap="1" centered>
+                  <button type="button">Primary</button>
+                  <button type="button" btn="outline">Outline</button>
+                </div>
+              </section>
+              <div grid="2x1" gap="1">
+                <article card padding="1.25rem" stack gap="0.75rem" width="100%">
+                  <h3>Card</h3>
+                  <p>A content surface. Juice names it; the theme paints it.</p>
+                </article>
+                <aside panel padding="1.25rem" stack gap="0.75rem">
+                  <h3>Panel</h3>
+                  <p>A quieter supporting well. Same attributes under every face.</p>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section type="features" paddingY="roomy" id="identity">
+          <div container>
+            <div section-header>
+              <h2>Surface, type, and color identity</h2>
+              <p>
+                These samples use Juice attributes only. No extra fonts, no
+                outside UI kit. Switch the page face and watch the recipes
+                retint.
+              </p>
+            </div>
+            <div stack gap="comfortable">
+              <h3>Surfaces</h3>
+              <div grid="3x1" gap="comfortable">
+                <article card="feature" width="100%" surfaceTone="soft">
+                  <span badge>soft</span>
+                  <h3>Hero-adjacent frost</h3>
+                  <p>
+                    <code>surfaceTone="soft"</code> reads the theme’s frost
+                    roles, not a hardcoded white glass.
+                  </p>
+                </article>
+                <article card="feature" width="100%" surfaceTone="strong">
+                  <span badge>strong</span>
+                  <h3>Elevated panel</h3>
+                  <p>
+                    <code>surfaceTone="strong"</code> is the more opaque, raised
+                    fill. Tide stays dark here.
+                  </p>
+                </article>
+                <aside panel padding="1.25rem" stack gap="0.75rem" surfaceTone="muted">
+                  <span badge>muted</span>
+                  <h3>Recessed well</h3>
+                  <p>
+                    <code>surfaceTone="muted"</code> is the quieter wash. Named
+                    surfaces are a separate, optional recipe.
+                  </p>
+                </aside>
+              </div>
+
+              <div grid="2x1" gap="comfortable">
+                <article card="feature" width="100%">
+                  <h3>Card</h3>
+                  <p>Default <code>card="feature"</code> wearing the active theme.</p>
+                  <div row wrap gap="0.75rem">
+                    <span badge>badge</span>
+                    <span badge warm>warm</span>
+                  </div>
+                </article>
+                <aside panel padding="1.25rem" stack gap="0.75rem">
+                  <h3>Panel</h3>
+                  <p>
+                    Supporting copy. Aquaflux ships <code>aqua-panel</code>;
+                    Tide ships <code>tide-panel</code>. This sample stays on
+                    the shared <code>panel</code> hook.
+                  </p>
+                </aside>
+              </div>
+
+              <h3>Typography</h3>
+              <aside panel padding="2rem" stack gap="1">
+                <h1>Heading one</h1>
+                <h2>Heading two</h2>
+                <h3>Heading three</h3>
+                <p>
+                  Body copy uses the theme pair. Omit local
+                  <code>font=</code> / <code>fontColor=</code> so identity can
+                  apply. Author type attributes still win when you need an
+                  exception.
+                </p>
+              </aside>
+
+              <h3>Color and controls</h3>
+              <div stack gap="1">
+                <div row wrap gap="1">
+                  <button type="button">Primary</button>
+                  <button type="button" btn="outline">Outline</button>
+                  <button type="button" btn="flat">Flat</button>
+                  <button type="button" btn="text">Text</button>
+                </div>
+                <div cta>
+                  <h2 cta-title>A CTA is a surface, not a new layout.</h2>
+                  <p cta-subtitle>
+                    The theme paints this band. Juice still owns the slots.
+                  </p>
+                  <div cta-actions>
+                    <button type="button" scale="lg">Primary action</button>
+                    <p cta-note>Buttons are Emerging. Themes are Emerging too.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section type="workflow" paddingY="roomy" id="import">
+          <div container>
+            <div section-header>
+              <h2>Import core, import a theme, set theme="id"</h2>
+              <p>
+                Core CSS has no theme rules. This showcase imports all fourteen
+                shipped faces plus this site's generated theme, one stylesheet
+                each, so the switcher can swap the root attribute. A product
+                usually imports one. There is no retro barrel. The full install
+                path stays on Getting started — not duplicated here.
+              </p>
+            </div>
+            <div stack gap="comfortable">
+              <pre><code>import "@citrusworx/juiceui/styles";
+import "@citrusworx/juiceui/styles/themes/kiwipress";</code></pre>
+              <pre><code>import "@citrusworx/juiceui/styles/themes/retro-afterburn";</code></pre>
+              <pre><code>&lt;body theme="kiwipress"&gt;…&lt;/body&gt;
+&lt;body theme="retro-afterburn"&gt;…&lt;/body&gt;</code></pre>
+              <div row wrap gap="1">
+                <button type="button" data-href="/getting-started.html">Getting started</button>
+                <button
+                  type="button"
+                  btn="outline"
+                  data-href="/docs/juice-getting-started.html"
+                >
+                  docs/juice getting started
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section type="pricing" paddingY="roomy" id="docs">
+          <div container>
+            <div section-header>
+              <h2>Depth stays in docs/juice</h2>
+              <p>
+                This page is a gallery, not a rewrite of the theme contract.
+                Named surfaces, chrome roles, and generator shape live in the
+                docs tree.
+              </p>
+            </div>
+            <div grid="2x1" gap="comfortable">
+              <article card="feature" width="100%" stack gap="0.75rem">
+                <h3>What a theme may add</h3>
+                <p>
+                  Aquaflux exposes <code>aqua-card</code>,
+                  <code>aqua-panel</code>, and <code>aqua-hero</code>. Tide
+                  exposes <code>tide-card</code> and <code>tide-panel</code>.
+                  KiwiPress paints Juice primitives instead. Citrusmint ships
+                  none. Use those names only when the theme documents them.
+                </p>
+              </article>
+              <aside panel padding="2rem" stack gap="1">
+                <h3>Read next</h3>
+                <div stack gap="0.5rem">
+                  <a href="/docs/juice-theme-contract.html">Theme Contract</a>
+                  <a href="/docs/juice-theme-authoring.html">Theme Authoring</a>
+                  <a href="/docs/juice-theme-manual.html">Theme Manual</a>
+                  <a href="/docs/juice-typography-contract.html">Typography Contract</a>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section type="features" paddingY="roomy">
+          <div container>
+            <div section-header>
+              <h2>Honest Beta</h2>
+              <p>
+                Library themes are Emerging — usable, still settling. Config-driven
+                branding and the generator pipeline are Draft. Do not wait on
+                YAML to start composing.
+              </p>
+            </div>
+            <div grid="2x1" gap="comfortable">
+              <article card="feature" width="100%">
+                <h3>Shipped today</h3>
+                <p>
+                  Fourteen library entrypoints, one stylesheet each, plus this
+                site's generated <code>awesome</code> theme:
+                  <code>aquaflux</code>, <code>kiwipress</code>,
+                  <code>citrusmint</code>, <code>tide</code>,
+                  <code>retro-afterburn</code>, <code>retro-arcade-glow</code>,
+                  <code>retro-boardwalk</code>, <code>retro-denim-dial</code>,
+                  <code>retro-forest-radio</code>, <code>retro-orchard-club</code>,
+                  <code>retro-poolside-pop</code>, <code>retro-signal-garden</code>,
+                  <code>retro-sunset-motel</code>, and
+                  <code>retro-violet-parlor</code>. Activate with
+                  <code>theme="…"</code> after importing core plus that theme.
+                  The public npm pin is
+                  <code>@citrusworx/juiceui@0.9.7</code>. The ten retro
+                  files shipped in 0.9.1 as separate entrypoints, not a
+                  second package and not a <code>themes/retro</code> bundle.
+                </p>
+              </article>
+              <article card="feature" width="100%" warm>
+                <h3>Not a face</h3>
+                <p>
+                  Blush lives under <code>src/themes/_draft/</code>. It is
+                  YAML-only, unpublished, and not a reference. Package exports
+                  still block <code>_draft</code>.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section cta>
+          <h2 cta-title>Pick a face, then keep composing in markup.</h2>
+          <p cta-subtitle>
+            Structure first. Identity second. Runtimes stay optional. The
+            lookup set lives on Reference.
+          </p>
+          <div cta-actions>
+            <button type="button" scale="lg" data-href="/reference.html">Open reference</button>
+            <p cta-note>docs/juice remains the lookup set</p>
+          </div>
+        </section>
+      </main>
+
+      <footer paddingY="roomy">
+        <div container>
+          <div grid="4x1" gap="comfortable">
+            <div stack gap="cozy">
+              <h4>Juice</h4>
+              <p>
+                CSS-first, attribute-driven styling and composition from
+                CitrusWorx. Showcase for <code>@citrusworx/juiceui</code>.
+              </p>
+            </div>
+            <div stack gap="cozy">
+              <h4>Site</h4>
+              <ul stack gap="snug">
+                <li><a href="/getting-started.html">Getting started</a></li>
+                <li><a href="/demos.html">Demos</a></li>
+                <li><a href="/playground.html">Playground</a></li>
+                <li><a href="/themes.html" aria-current="page">Themes</a></li>
+                <li><a href="/docs/">Docs</a></li>
+                <li><a href="/reference.html">Reference</a></li>
+              </ul>
+            </div>
+            <div stack gap="cozy">
+              <h4>Docs</h4>
+              <ul stack gap="snug">
+                <li><a href="/docs/">docs/juice</a></li>
+                <li><a href="/docs/juice-theme-contract.html">Theme contract</a></li>
+                <li><a href="/docs/juice-maturity-matrix.html">Maturity matrix</a></li>
+                <li><a href="/docs/juice-beta.html">Beta notes</a></li>
+              </ul>
+            </div>
+            <div stack gap="cozy">
+              <h4>Package</h4>
+              <ul stack gap="snug">
+                <li><a href="https://www.npmjs.com/package/@citrusworx/juiceui">npm 0.9.7</a></li>
+                <li><a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/juice">libraries/juice</a></li>
+                <li><a href="https://github.com/citrusworx/WebEngine/blob/master/libraries/juice/CHANGELOG.md">Changelog</a></li>
+              </ul>
+            </div>
+          </div>
+          <div center marginY="comfortable">
+            <nav type="footer">
+              <ul row gap="2" centered>
+                <li><a href="/">Landing</a></li>
+                <li><a href="/getting-started.html">Getting started</a></li>
+                <li><a href="/demos.html">Demos</a></li>
+                <li><a href="/playground.html">Playground</a></li>
+                <li><a href="/themes.html" aria-current="page">Themes</a></li>
+                <li><a href="/docs/">Docs</a></li>
+              </ul>
+            </nav>
+            <p>CitrusWorx · WebEngine · Honest Beta</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

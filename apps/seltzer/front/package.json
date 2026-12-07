@@ -1,0 +1,23 @@
+{
+  "name": "@citrusworx/seltzer-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5179",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5179",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "demo": "node ../demo/server.mjs",
+    "capture": "node ../demo/capture.mjs"
+  },
+  "dependencies": {
+    "@citrusworx/juiceui": "workspace:*",
+    "@citrusworx/sigjs": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.4.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0"
+  }
+}

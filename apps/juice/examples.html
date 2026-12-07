@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Juice Examples — Settings panel</title>
+    <link rel="stylesheet" href="/src/juice.css" />
+    <meta
+      name="description"
+      content="Juice examples. Live settings panel with documented layout, form, and status primitives."
+    />
+  </head>
+  <body theme="kiwipress">
+    <a href="#content" skip-link>Skip to content</a>
+    <div docs-shell stack>
+      <header docs-topbar>
+        <div docs-topbar-inner>
+          <a href="/" docs-brand>
+            <span logo="text">Juice</span>
+            <span docs-brand-suffix>Examples</span>
+          </a>
+
+          <label docs-search>
+            <span class="visually-hidden">Search examples</span>
+            <input
+              id="doc-search"
+              type="search"
+              placeholder="Search…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd id="doc-search-hint">⌘K</kbd>
+          </label>
+
+          <div docs-utilities>
+            <select data-theme-select aria-label="Theme"></select>
+            <a href="/playground.html">Playground</a>
+            <a href="/docs/">Docs</a>
+            <a href="/">Back to Juice</a>
+          </div>
+        </div>
+      </header>
+
+      <div docs-frame>
+        <aside docs-sidebar>
+          <button
+            type="button"
+            docs-nav-toggle
+            id="doc-nav-toggle"
+            aria-controls="doc-nav"
+            aria-expanded="true"
+          >
+            Examples menu
+          </button>
+          <nav id="doc-nav" docs-nav aria-label="Examples"></nav>
+        </aside>
+
+        <main id="content" tabindex="-1" docs-main>
+          <p docs-crumb id="doc-crumb">Examples</p>
+          <article docs-window>
+            <header docs-window-chrome>
+              <span docs-traffic aria-hidden="true">
+                <span class="doc-dot doc-dot--red"></span>
+                <span class="doc-dot doc-dot--yellow"></span>
+                <span class="doc-dot doc-dot--green"></span>
+              </span>
+              <span docs-window-filename id="doc-filename">settings-panel.html</span>
+              <span docs-window-meta id="doc-meta"></span>
+            </header>
+            <div docs-window-body id="doc-article">
+              <section stack gap="1" padding="0" surfaceTone="muted" id="examples-intro">
+                <span badge>examples</span>
+                <h1>Settings panel</h1>
+                <p>
+                  A settings panel built from Juice layout, form, and status
+                  primitives. The live component is the main visual; the code
+                  panel beside it is the snippet.
+                </p>
+              </section>
+
+              <div stack gap="1.5rem">
+                <div id="examples-live" stack gap="1.5rem" surfaceTone="muted"></div>
+              </div>
+
+              <div class="doc-md-window doc-md-window--code">
+                <div class="doc-md-window-chrome">
+                  <span class="doc-traffic" aria-hidden="true">
+                    <span class="doc-dot doc-dot--red"></span>
+                    <span class="doc-dot doc-dot--yellow"></span>
+                    <span class="doc-dot doc-dot--green"></span>
+                  </span>
+                  <span class="doc-md-window-title">settings-panel.html</span>
+                  <span class="doc-md-window-spacer"></span>
+                </div>
+                <div class="doc-md-window-body">
+                  <pre><code id="examples-code">&lt;section stack gap="1" padding="1.5rem" surfaceTone="muted"&gt;
+  &lt;span badge&gt;settings&lt;/span&gt;
+  &lt;h2&gt;Workspace notifications&lt;/h2&gt;
+  &lt;p&gt;Preferences panel using layout, form, and status primitives.&lt;/p&gt;
+  &lt;div row wrap gap="1" space="between"&gt;
+    &lt;div stack gap="0.5rem"&gt;
+      &lt;h3&gt;Channel defaults&lt;/h3&gt;
+      &lt;p&gt;Applied across every connected surface.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;span badge&gt;Operational&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;form stack gap="1" padding="1.5rem" surfaceTone="soft" borderStrength="soft" rounded="lg"&gt;
+    &lt;div field stack label&gt;
+      &lt;label for="examples-email"&gt;Notification email&lt;/label&gt;
+      &lt;input id="examples-email" type="email" scale="lg" rounded /&gt;
+    &lt;/div&gt;
+    &lt;div row wrap gap="1" space="between"&gt;
+      &lt;div stack gap="0.5rem"&gt;
+        &lt;span font="lato" fontWeight="700"&gt;Email notifications&lt;/span&gt;
+        &lt;span badge&gt;Enabled&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button type="button" btn="outline" scale="sm" pressable rounded="sm"&gt;Configure&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div stack gap="0.5rem"&gt;
+      &lt;span&gt;Sync status&lt;/span&gt;
+      &lt;div progress&gt;
+        &lt;div progress-fill bgColor="freshgreen-600"&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+&lt;/section&gt;</code></pre>
+                <button type="button" data-examples-copy>Copy markup</button>
+                <p data-examples-copy-status aria-live="polite">Copy buttons give clear feedback.</p>
+              </div>
+            </div>
+          </article>
+        </main>
+
+        <aside docs-toc>
+          <p docs-toc-label>On this page</p>
+          <nav id="doc-toc" aria-label="On this page"></nav>
+        </aside>
+      </div>
+    </div>
+    <script type="module" src="/src/examples.ts"></script>
+  </body>
+</html>

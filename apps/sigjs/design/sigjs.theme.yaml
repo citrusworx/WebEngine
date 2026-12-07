@@ -1,0 +1,60 @@
+id: sigjs
+name: Sig.js
+selector: theme="sigjs"
+version: 1
+summary: Cool paper surfaces, indigo controls, and dark code panels for the Sig.js site.
+
+typography:
+  body:
+    family: '"Inter"'
+    fallback: system-ui, sans-serif
+  heading:
+    family: '"Space Grotesk"'
+    fallback: system-ui, sans-serif
+  variants:
+    code:
+      family: '"IBM Plex Mono"'
+      fallback: ui-monospace, SFMono-Regular, Consolas, monospace
+
+palette:
+  page:
+    background: "#F7F8FC"
+    tint: "#EEF0FF"
+    deep: "#141836"
+  text:
+    default: "#28314D"
+    muted: "#4C5876"
+    soft: "#586480"
+    heading: "#141836"
+    inverse: "#FFFFFF"
+  accents:
+    primary: "#4937BE"
+    primaryStrong: "#382890"
+    secondary: "#176775"
+    secondaryStrong: "#10535F"
+    soft: "#EAE7FF"
+    tint: "#DAD4FF"
+  surfaces:
+    default: "#FFFFFF"
+    muted: "#F0F2F9"
+    strong: "#FFFFFF"
+    deep: "#141836"
+    border: "#CDD3E4"
+    borderStrong: "#7B86A2"
+    hero: "linear-gradient(135deg, #141836, #302276)"
+    cta: "linear-gradient(135deg, #4937BE, #382890)"
+    panel: "#F0F2F9"
+    shadow: "rgba(20, 24, 54, 0.10)"
+    shadowStrong: "rgba(20, 24, 54, 0.18)"
+
+named_surfaces:
+  - name: sig-code
+    purpose: Terminal snippets and source code examples.
+    background: "#141836"
+    color: "#EAEDFF"
+    border: "#515C82"
+  - name: sig-demo
+    purpose: Live examples and interactive playground panels.
+    background: "#EEF0FF"
+    color: "#28314D"
+    border: "#B9BCE3"

@@ -1,0 +1,40 @@
+# Sig.js site — Nectarine root config.
+# Code reads this file. Secrets stay in env; this file names the keys.
+
+version: "0.1"
+app: sigjs-site
+engine: WebEngine
+
+database:
+  default: postgres
+  postgres:
+    env:
+      user: PG_USER
+      password: PG_PASS
+      host: PG_HOST
+      port: PG_PORT
+      database: PG_DB
+
+transport:
+  server: seltzer
+  # Example reads are Seltzer routes from exampleAPI.yml. SQL stays in
+  # exampleQueries.yml. Do not use Express.
+
+fallback:
+  # Local only: when PG_* is fully unset, the API serves seed examples from
+  # an in-process store. Production and REQUIRE_DATABASE=1 fail boot instead.
+  # ALLOW_SEED_FALLBACK=1 opts back into seed even in production.
+  seed: true
+
+apps:
+  - id: www
+    subdomain: www
+    purpose: Sig.js documentation and live examples
+    resources:
+      - example
+
+resources:
+  - name: example
+    schema: ./src/schemas/example/exampleSchema.yml
+    queries: ./src/schemas/example/exampleQueries.yml
+    api: ./src/schemas/example/exampleAPI.yml

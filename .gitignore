@@ -34,8 +34,23 @@ sshkey
 citrusworx-cs-study-guide.md
 kiwipress-docker-compose.yml
 
-# App workspaces are local only; do not track them.
-apps/
+# App workspaces are local by default. The library sites are the exception:
+# they are the public face of published packages and are tracked. See apps/README.md.
+apps/*
+!apps/.gitkeep
+!apps/README.md
+!apps/juice
+!apps/sigjs
+!apps/seltzer
+!apps/nectarine
+!apps/grapevine
+
+# Tracked-site build output and local env never enter the repo.
+apps/**/dist/
+apps/**/.yarn/
+apps/**/.env
+apps/**/.env.*
+!apps/**/.env.example
 
 ./kiwipresser/*
 kiwipresser/*

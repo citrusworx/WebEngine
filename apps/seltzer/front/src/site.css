@@ -1,0 +1,15 @@
+/* App-level readability only. Layout/identity stay in Juice attrs + theme. */
+#root figure {
+  text-align: left;
+}
+
+#root pre {
+  text-align: left;
+  white-space: pre;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+#root pre > code {
+  display: block;
+}

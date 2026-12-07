@@ -1,0 +1,76 @@
+# App-owned Juice theme for the developer site.
+# Generated with the library theme generator (not a shipped library theme):
+#   cd libraries/juice
+#   yarn generate:themes -- --config ../../apps/juice/themes/awesome.config.yaml \
+#     --css-out ../../apps/juice/src/themes/awesome.css \
+#     --yaml-out ../../apps/juice/src/themes/awesome.yaml \
+#     --md-out ../../apps/juice/src/themes/awesome.md
+id: awesome
+name: Awesome
+version: 1
+summary: Accent-first, high-contrast theme for dense product surfaces.
+
+philosophy:
+  brand_voice: confident and loud, but useful
+  palette_strategy: accent-first dark surface stack
+
+recommended_use_cases:
+  - Feature-dense dashboards that need one loud accent.
+  - Night-mode product surfaces that still need readable inverse text.
+
+authoring_rules:
+  - Keep structure in attributes; identity lives in the theme.
+  - Body text stays calm and readable; headings carry the display face.
+
+typography:
+  body:
+    family: "Lato"
+    fallback: "sans-serif"
+    tone: calm readable body
+  heading:
+    family: "Archivo Black"
+    fallback: "sans-serif"
+    tone: display heading
+  variants: {}
+
+palette:
+  page:
+    background: "#0e1220"
+    tint: "#141a2c"
+    deep: "#0a0e1a"
+  text:
+    default: "#e8ecf4"
+    muted: "#9aa7bd"
+    soft: "#b6c0d2"
+    heading: "#f2f5fa"
+    inverse: "#f2f5fa"
+  accents:
+    primary: "#6c5ce7"
+    primaryStrong: "#5847d6"
+    secondary: "#00cec9"
+    secondaryStrong: "#00b3ae"
+    soft: "#241f44"
+    tint: "#171430"
+    warm: "#ff7a59"
+    warmSoft: "#3a2620"
+    warmTint: "#241613"
+  surfaces:
+    default: "#151b2c"
+    muted: "#1b2338"
+    strong: "#202944"
+    deep: "#0a0e1a"
+    border: "rgba(232, 236, 244, 0.14)"
+    borderStrong: "rgba(232, 236, 244, 0.3)"
+    hero: "#0a0e1a"
+    cta: "#6c5ce7"
+    panel: "#1b2338"
+    shadow: "0 18px 48px rgba(0, 0, 0, 0.45)"
+    shadowStrong: "0 24px 64px rgba(0, 0, 0, 0.55)"
+
+named_surfaces:
+  - name: "brand-panel"
+    purpose: Primary feature surface on the awesome dark page.
+    background: "var(--jx-surface)"
+    color: "var(--jx-heading)"
+    border: "var(--jx-border)"
+    shadow: "var(--jx-shadow)"
