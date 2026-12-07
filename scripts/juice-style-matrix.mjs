@@ -32,15 +32,27 @@ const MATRIX = [
   { id: "gap-2", attrs: { gap: "2" }, props: ["gap"] },
   { id: "gap-0.5rem", attrs: { gap: "0.5rem" }, props: ["gap"] },
   { id: "gap-cozy", attrs: { gap: "cozy" }, props: ["gap"] },
+  { id: "gap-8px", attrs: { gap: "8px" }, props: ["gap"] },
   { id: "padding-1", attrs: { padding: "1rem" }, props: SIDE },
   { id: "padding-8px", attrs: { padding: "8px" }, props: SIDE },
+  { id: "padding-10pct", attrs: { padding: "10%" }, props: SIDE },
+  { id: "padding-cozy", attrs: { padding: "cozy" }, props: SIDE },
   { id: "padding-x", attrs: { paddingX: "1" }, props: SIDE },
   { id: "padding-y", attrs: { paddingY: "2" }, props: SIDE },
+  { id: "paddingX-cozy", attrs: { paddingX: "cozy" }, props: SIDE },
   { id: "margin-2", attrs: { margin: "2" }, props: MARGIN },
+  { id: "margin-2rem", attrs: { margin: "2rem" }, props: MARGIN },
+  { id: "margin-8px", attrs: { margin: "8px" }, props: MARGIN },
   { id: "margin-y", attrs: { marginY: "1" }, props: MARGIN },
+  { id: "marginY-cozy", attrs: { marginY: "cozy" }, props: MARGIN },
   { id: "width-10", attrs: { width: "10" }, props: ["width"] },
+  { id: "width-10rem", attrs: { width: "10rem" }, props: ["width"] },
   { id: "width-50pct", attrs: { width: "50%" }, props: ["width"] },
-  { id: "height-20", attrs: { height: "20" }, props: ["height"] }
+  { id: "width-10vw", attrs: { width: "10vw" }, props: ["width"] },
+  { id: "height-20", attrs: { height: "20" }, props: ["height"] },
+  { id: "height-20rem", attrs: { height: "20rem" }, props: ["height"] },
+  { id: "height-50pct", attrs: { height: "50%" }, props: ["height"] },
+  { id: "height-10vh", attrs: { height: "10vh" }, props: ["height"] }
 ];
 
 const css = readFileSync(join(dist, "index.css"), "utf8");

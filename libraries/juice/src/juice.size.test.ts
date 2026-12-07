@@ -11,10 +11,10 @@ import postcss from "postcss";
  * Phase 1 tightens them after the minification and duplicate-include fixes.
  */
 const BUDGET = {
-    raw: 4_800_000,
-    gzip: 460_000,
-    brotli: 215_000,
-    rules: 70_000
+    raw: 2_400_000,
+    gzip: 250_000,
+    brotli: 110_000,
+    rules: 35_000
 } as const;
 
 const css = readFileSync(join(process.cwd(), "dist", "index.css"), "utf8");

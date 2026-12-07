@@ -362,13 +362,14 @@ describe("Juice build artifacts", () => {
         expect(css).not.toMatch(/\[theme=["']?kiwipress["']?\] :where\(div\)\s*\{[^}]*background-color:/);
     });
 
-    it("scales explicit rem padding across the responsive spacing bands", () => {
+    it("scales explicit rem padding through the shared spacing scale", () => {
         const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
-        expect(css).toMatch(/\[padding=["']?2rem["']?\]\s*\{\s*padding: 2rem;/);
-        expect(css).toMatch(/@media \(max-width: 1023px\) and \(min-width: 768px\)\s*\{\s*\[padding=["']?2rem["']?\]\s*\{\s*padding: 1\.6rem;/);
-        expect(css).toMatch(/@media \(max-width: 767px\) and \(min-width: 640px\)\s*\{\s*\[padding=["']?2rem["']?\]\s*\{\s*padding: 1\.5rem;/);
-        expect(css).toMatch(/@media \(max-width: 639px\)\s*\{\s*\[padding=["']?2rem["']?\]\s*\{\s*padding: 1rem;/);
+        expect(css).toMatch(/\[padding=["']?2rem["']?\]\s*\{\s*padding: calc\(2rem\s*\*\s*var\(--juice-spacing-scale, 1\)\);/);
+        expect(css).toMatch(/@media \(max-width: 1023px\) and \(min-width: 768px\)\s*\{\s*:root\s*\{\s*--juice-spacing-scale: 0\.8;/);
+        expect(css).toMatch(/@media \(max-width: 767px\) and \(min-width: 640px\)\s*\{\s*:root\s*\{\s*--juice-spacing-scale: 0\.75;/);
+        expect(css).toMatch(/@media \(max-width: 639px\)\s*\{\s*:root\s*\{\s*--juice-spacing-scale: 0\.5;/);
+        expect(css).not.toMatch(/@media[^{]*\{\s*\[padding=["']?2rem["']?\]/);
     });
 
     it("includes themeable surfaceTone soft, strong, and muted in core CSS", () => {

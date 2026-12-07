@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "files": {
     "index.css": {
-      "bytes": 4641700,
-      "sha256": "6bde3febf6afb2d78227df1811d71910d661315cbf5a8088b4c7cd26d8374054"
+      "bytes": 2330547,
+      "sha256": "6d2801095bbd1e0ec93c51112b06aad7bd16c0cb0f40dca615c9c613e4930be1"
     },
     "utilities/pairs.css": {
       "bytes": 1960020,

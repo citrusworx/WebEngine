@@ -1,0 +1,27 @@
+@use './breakpoints/breakpoints.scss' as *;
+@use 'sass:map';
+
+// One scale drives every responsive spacing/size utility. Values are written as
+// `calc(<base> * var(--juice-spacing-scale, 1))`, so a utility emits one rule
+// instead of a base rule plus three media overrides.
+:root {
+    --juice-spacing-scale: 1;
+}
+
+@media (max-width: calc(map.get($breakpoints, lg) - 1px)) and (min-width: map.get($breakpoints, md)) {
+    :root {
+        --juice-spacing-scale: 0.8;
+    }
+}
+
+@media (max-width: calc(map.get($breakpoints, md) - 1px)) and (min-width: map.get($breakpoints, sm)) {
+    :root {
+        --juice-spacing-scale: 0.75;
+    }
+}
+
+@media (max-width: calc(map.get($breakpoints, sm) - 1px)) {
+    :root {
+        --juice-spacing-scale: 0.5;
+    }
+}
