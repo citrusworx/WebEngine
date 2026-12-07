@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST_CSS = join(process.cwd(), "dist", "index.css");
+const DIST_FONTS = join(process.cwd(), "dist", "fonts.css");
 
 const BROWSER_UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -256,8 +257,7 @@ function fontRules(variables: Map<string, string>): Map<string, FontRule> {
 function importUrls(): { google: GoogleImport[]; typekit: string[] } {
     const source = [
         readSrc("tokens/fonts/google/faces.scss"),
-        readSrc("tokens/fonts/adobe/faces.scss"),
-        readSrc("core/typography.scss"),
+        readSrc("juice.fonts.scss"),
     ].join("\n");
     const google: GoogleImport[] = [];
     const typekit: string[] = [];
@@ -440,20 +440,24 @@ describe("Shipped font attributes", () => {
         );
     });
 
-    it("emits the same imports and families in dist/index.css", () => {
-        const css = readFileSync(DIST_CSS, "utf-8");
+    it("keeps font imports out of core CSS and emits them in dist/fonts.css", () => {
+        const core = readFileSync(DIST_CSS, "utf-8");
+        const fonts = readFileSync(DIST_FONTS, "utf-8");
 
         for (const parsed of google) {
-            expect(css, parsed.url).toContain(parsed.url);
+            expect(fonts, parsed.url).toContain(parsed.url);
         }
         for (const url of typekit) {
-            expect(css, url).toContain(url);
+            expect(fonts, url).toContain(url);
         }
-        expect(css).not.toContain(BROKEN_POPPINS_URL);
-        expect(css).not.toContain("Poppins-Light");
+        expect(fonts).not.toContain(BROKEN_POPPINS_URL);
+        expect(fonts).not.toContain("Poppins-Light");
+
+        expect(core).not.toContain("fonts.googleapis.com");
+        expect(core).not.toContain("use.typekit.net");
 
         for (const rule of rules.values()) {
-            const block = distRule(css, rule.value);
+            const block = distRule(core, rule.value);
             expect(block.length, rule.value).toBeGreaterThan(0);
             expect(block, rule.value).toContain(rule.family);
             if (rule.weight !== null) {

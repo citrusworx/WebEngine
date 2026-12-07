@@ -3788,6 +3788,7 @@ describe("Juice package contract", () => {
             "./dist/index.js",
             "./dist/index.css",
             "./dist/utilities/pairs.css",
+            "./dist/fonts.css",
             "./dist/themes/*.css",
             ...SHIPPED_LIBRARY_THEMES.map(({ id }) => `./dist/themes/${id}.css`)
         ]);

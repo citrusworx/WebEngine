@@ -1,0 +1,8 @@
+// Opt-in font loading. Not part of `dist/index.css`.
+//
+// Core CSS maps `[font="…"]` values to `font-family`; it never fetches a
+// third-party stylesheet. Consumers that rely on the shipped vocabulary load
+// this entry (`@citrusworx/juiceui/styles/fonts`) or link the specific families
+// they use from their HTML.
+@use './tokens/fonts/google/faces.scss' as *;
+@import url('https://use.typekit.net/iuv1iky.css');

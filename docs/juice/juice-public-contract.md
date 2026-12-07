@@ -291,7 +291,7 @@ Fourteen themes ship. Both spellings are Frozen:
 
 `package.json` `exports` for `./themes/*.css` and `./styles/themes/*` are Frozen too. Both wildcards map at the CSS condition to `./dist/themes/*.css`. The wildcard also matches a path that has no theme file. `@citrusworx/juiceui/themes/index.css` is one of those: the pattern resolves toward `dist/themes/index.css`, and that CSS file is not one of the fourteen themes. `dist/themes/index.d.ts` is a different file. It is `export {}`, and the comment in it says theme metadata for JS consumers is not part of the Beta public API. `./styles` points its `types` condition at that file and its default condition at `dist/index.css`.
 
-`.` and `./styles` are Frozen style entries. `./styles` is core CSS only, as [Juice Beta](./juice-beta.md) says.
+`.` and `./styles` are Frozen style entries. `./styles` is core CSS only, as [Juice Beta](./juice-beta.md) says. It no longer imports third-party font stylesheets: `./styles/fonts` is an additive entry that carries the Google and Typekit imports, and `./styles/utilities/pairs` is an additive entry for the undocumented `x-… y-…` shorthands. Neither is Frozen.
 
 Export keys that are `null` and block `_draft` are Frozen as a block: `./themes/_draft`, `./themes/_draft/*`, `./themes/_draft/*.css`, `./styles/themes/_draft`, `./styles/themes/_draft/*`. Blush (`src/themes/_draft/blush/`) is Post-v1. It is YAML-only, unpublished, and not a reference theme.
 

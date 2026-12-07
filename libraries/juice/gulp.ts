@@ -73,6 +73,15 @@ const stylesPairs = () => {
         .pipe(gulp.dest(resolve(DIST_ROOT, "utilities")));
 };
 
+const stylesFonts = () => {
+    return gulp
+        .src(resolve(ROOT_DIR, "src/juice.fonts.scss"))
+        .pipe(sassPipeline())
+        .pipe(postcssPipeline())
+        .pipe(rename("fonts.css"))
+        .pipe(gulp.dest(DIST_ROOT));
+};
+
 const generateThemes = async () => {
     await generateThemeArtifacts();
 };
@@ -124,6 +133,7 @@ const manifest = async () => {
     };
 
     await collect("index.css");
+    await collect("fonts.css");
     await collect("utilities/pairs.css");
 
     const themesRoot = resolve(DIST_ROOT, "themes");
@@ -142,7 +152,7 @@ const manifest = async () => {
 const watchAll = () => {
     gulp.watch(
         ["./src/**/*.scss", "./src/themes/**/*.yaml", "./src/themes/**/*.config.yaml"],
-        gulp.series(generateThemes, gulp.parallel(stylesCore, stylesPairs, stylesThemes, stylesDraftThemes))
+        gulp.series(generateThemes, gulp.parallel(stylesCore, stylesPairs, stylesFonts, stylesThemes, stylesDraftThemes))
     );
     gulp.watch("./src/icons/**/*.svg", icons);
 };
@@ -153,6 +163,7 @@ export const build = gulp.series(
     generateThemes,
     stylesCore,
     stylesPairs,
+    stylesFonts,
     stylesThemes,
     stylesDraftThemes,
     icons,
@@ -162,6 +173,7 @@ export const dev = gulp.series(
     generateThemes,
     stylesCore,
     stylesPairs,
+    stylesFonts,
     stylesThemes,
     stylesDraftThemes,
     icons,

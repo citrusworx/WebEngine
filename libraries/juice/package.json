@@ -24,6 +24,10 @@
             "types": "./dist/themes/index.d.ts",
             "default": "./dist/utilities/pairs.css"
         },
+        "./styles/fonts": {
+            "types": "./dist/themes/index.d.ts",
+            "default": "./dist/fonts.css"
+        },
         "./themes/_draft": null,
         "./themes/_draft/*": null,
         "./themes/_draft/*.css": null,
@@ -170,6 +174,7 @@
         "./dist/index.js",
         "./dist/index.css",
         "./dist/utilities/pairs.css",
+        "./dist/fonts.css",
         "./dist/themes/*.css",
         "./dist/themes/aquaflux.css",
         "./dist/themes/kiwipress.css",

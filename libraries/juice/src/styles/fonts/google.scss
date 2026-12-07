@@ -1,4 +1,4 @@
-@use '../../tokens/fonts/google.scss' as *;
+@use '../../tokens/fonts/google/variables.scss' as *;
 
 // [theme] [font] beats [theme="…"] :where(h1, p, …) semantic faces.
 [font="abril-fatface"],

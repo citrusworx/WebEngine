@@ -138,6 +138,7 @@ function frozenExportMap(): Record<string, NormalizedExport> {
         ".": { default: "./dist/index.js", types: "./dist/index.d.ts" },
         "./styles": { default: "./dist/index.css", types: THEME_TYPES },
         "./styles/utilities/pairs": { default: "./dist/utilities/pairs.css", types: THEME_TYPES },
+        "./styles/fonts": { default: "./dist/fonts.css", types: THEME_TYPES },
         "./styles/themes/*": { default: "./dist/themes/*.css", types: THEME_TYPES },
         "./themes/*.css": { default: "./dist/themes/*.css", types: THEME_TYPES },
     };

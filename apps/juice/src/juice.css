@@ -1,4 +1,7 @@
 @import "@citrusworx/juiceui/styles";
+/* The showcase depends on the published 1.0.x package, whose `styles` entry
+   still imports the full font vocabulary. When this app moves to the release
+   that splits fonts out, add: @import "@citrusworx/juiceui/styles/fonts"; */
 /* One import per shipped theme. Do not fold the retro faces into a
    themes/retro barrel — that entry is not a package export and breaks Vite. */
 @import "@citrusworx/juiceui/styles/themes/kiwipress";

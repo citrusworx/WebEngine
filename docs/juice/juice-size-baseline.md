@@ -18,7 +18,7 @@ node scripts/juice-style-matrix.mjs           # compare against it
 | Metric | Value | npm 1.0.2 | Before Phase 2 |
 |---|---|---|---|
 | Raw | 2.22 MB | 8.42 MB | 4.43 MB |
-| gzip | 228 KB | 654 KB | 439 KB |
+| gzip | 227 KB | 654 KB | 439 KB |
 | Brotli | 89 KB | 255 KB | 199 KB |
 | Rules | 32,740 | ~96k | 65,958 |
 | Rules in `@media` | 103 (0.01 MB) | 33,322 | 33,322 |
@@ -58,13 +58,17 @@ width/height `%`, `vw`, and `vh`.
 | width | 0.14 MB |
 | margin | 0.11 MB |
 
+## Opt-in fonts sheet
+
+`dist/fonts.css`, exported as `@citrusworx/juiceui/styles/fonts`: 3,250 bytes (0.6 KB gzip). It carries the 35 Google Fonts imports and the Typekit kit. `dist/index.css` carries none. See [`juice-fonts.md`](./juice-fonts.md).
+
 ## Opt-in pairs sheet
 
 `dist/utilities/pairs.css`: 1.87 MB raw, 134 KB gzip, 41 KB Brotli. Not scaled; not loaded by `./styles`.
 
 ## Manifest
 
-`dist/manifest.json` lists `index.css`, `utilities/pairs.css`, and 14 theme files with byte size and `sha256` (16 entries).
+`dist/manifest.json` lists `index.css`, `fonts.css`, `utilities/pairs.css`, and 14 theme files with byte size and `sha256` (17 entries).
 
 ## Notes
 
