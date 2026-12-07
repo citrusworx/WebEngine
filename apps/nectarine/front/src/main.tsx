@@ -4,6 +4,7 @@ import "./generated/nectarine-theme.css";
 import "./site.css";
 
 import { effect, mount } from "@citrusworx/sigjs";
+import { catalog } from "virtual:docs";
 import { App } from "./App";
 import { DocsPage } from "./pages/DocsPage";
 import { ExamplesPage } from "./pages/ExamplesPage";
@@ -11,20 +12,36 @@ import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { currentPath, router } from "./router";
 
+const docsTitle = "Docs \u2014 Nectarine";
+
 const titles: Record<string, string> = {
-  "/": "Nectarine — YAML-driven query compiler",
-  "/docs": "Docs — Nectarine",
-  "/examples": "Examples — Nectarine"
+  "/": "Nectarine \u2014 YAML-driven query compiler",
+  "/docs": docsTitle,
+  "/examples": "Examples \u2014 Nectarine"
+};
+
+const titleFor = (path: string): string => {
+  if (path === "/docs" || path.startsWith("/docs/")) {
+    return docsTitle;
+  }
+  return titles[path] ?? "Page not found \u2014 Nectarine";
 };
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Nectarine site root element was not found.");
 
-effect(() => { document.title = titles[currentPath.get()] ?? "Page not found — Nectarine"; });
+effect(() => {
+  document.title = titleFor(currentPath.get());
+});
 mount(<App />, root);
 router
   .set("/", () => <Home />)
   .set("/docs", () => <DocsPage />)
   .set("/examples", () => <ExamplesPage />)
   .set("*", () => <NotFound />);
+
+for (const id of Object.keys(catalog.pages)) {
+  router.set(`/docs/${id}`, () => <DocsPage />);
+}
+
 router.start();

@@ -11,6 +11,7 @@ function closeMobileNav() {
 
 const links = [
   { href: "/learn", label: "Learn" },
+  { href: "/docs", label: "Docs" },
   { href: "/examples", label: "Examples" },
   { href: "/reference", label: "Reference" }
 ] as const;

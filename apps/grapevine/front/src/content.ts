@@ -3,13 +3,6 @@
 // no DigitalOcean calls). The SSH private-key path is shown as the documented
 // default; a checkout prints the absolute path resolved under its cwd.
 
-export const installCode = `npm install @citrusworx/grapevine
-# or
-yarn add @citrusworx/grapevine
-
-# the package installs a grape binary (dist/bin/cli.js)
-npx grape --help`;
-
 export const heroPlanCommand = `grape plan -c ./grape.config.yaml`;
 
 export const fixtureYaml = `# One-shot stack: tag, generated SSH key, VPC, droplet, and firewall.
@@ -111,44 +104,6 @@ grape plan -c ./grape.config.yaml
 export DO_TOKEN=dop_v1_...
 grape apply -c ./grape.config.yaml`;
 
-export const programmaticCode = `import { loadGrapeConfig, planGrapeConfig } from "@citrusworx/grapevine";
-
-const config = await loadGrapeConfig("./grape.config.yaml");
-const plan = planGrapeConfig(config); // dry run: no API calls
-
-console.log(plan.counts);
-console.log(plan.resources); // [{ kind, name, detail }, ...]`;
-
-export const adapterCode = `import {
-  createVPC,
-  createDroplet,
-  createFireWall
-} from "@citrusworx/grapevine";
-
-const vpc = await createVPC({
-  name: "web",
-  region: "nyc1",
-  ip_range: "10.120.0.0/16"
-});
-
-const droplet = await createDroplet({
-  name: "web-01",
-  size: "s-1vcpu-1gb",
-  image: "ubuntu-24-04-x64",
-  vpc_uuid: vpc.id
-});
-
-await createFireWall({
-  name: "web-fw",
-  droplet_ids: [droplet.id],
-  inbound_rules: [
-    { protocol: "tcp", ports: "22", sources: { addresses: ["203.0.113.10/32"] } }
-  ],
-  outbound_rules: [
-    { protocol: "tcp", ports: "1-65535", destinations: { addresses: ["0.0.0.0/0"] } }
-  ]
-});`;
-
 export const destroyCode = `# Preview only: prints the delete order and targets
 grape destroy -c ./grape.config.yaml --dry-run
 
@@ -158,25 +113,6 @@ grape destroy -c ./grape.config.yaml --yes`;
 export const applyCode = `# Mutates DigitalOcean. Creates a droplet (s-1vcpu-1gb) and more.
 export DO_TOKEN=dop_v1_...
 grape apply -c ./grape.config.yaml`;
-
-export const applyOrder = [
-  { kind: "tags", label: "Tags", note: "Labels for later selection and destroy-by-tag." },
-  { kind: "projects", label: "Projects", note: "Resources are grouped into a DigitalOcean project." },
-  { kind: "ssh_keys", label: "SSH keys", note: "Upload a public key, or generate a pair and save the private key." },
-  { kind: "vpcs", label: "VPCs", note: "Private networks that droplets join by name." },
-  { kind: "volumes", label: "Volumes", note: "Block storage in a region, before any droplet attached to it." },
-  { kind: "kubernetes_clusters", label: "Kubernetes", note: "DOKS clusters; adopt by unique name, no node-pool reconcile." },
-  { kind: "databases", label: "Databases", note: "Managed database clusters, before the app droplets that use them." },
-  { kind: "droplets", label: "Droplets", note: "Compute, in a same-apply VPC; stack sections add user_data." },
-  { kind: "firewalls", label: "Firewalls", note: "Attach to droplets created in the same apply." },
-  { kind: "domains", label: "Domains", note: "DNS records for the droplets and load balancers." },
-  { kind: "load_balancers", label: "Load balancers", note: "Front the droplets with a managed LB." },
-  { kind: "alert_policies", label: "Alerts", note: "Monitoring alert policies." },
-  { kind: "apps", label: "Apps", note: "App Platform apps." },
-  { kind: "spaces", label: "Spaces", note: "Object storage buckets (needs Spaces keys)." },
-  { kind: "certificates", label: "Certificates", note: "TLS certificates for CDN or load balancers." },
-  { kind: "cdn", label: "CDN", note: "CDN endpoints, last, after their origin and certificate." }
-];
 
 export const destroyOrder = [
   "cdn",
@@ -275,135 +211,6 @@ export const planSteps = [
   }
 ];
 
-export interface CliCommand {
-  command: string;
-  description: string;
-  kind: "safe" | "read" | "mutate" | "local";
-}
-
-export const cliCommands: CliCommand[] = [
-  {
-    command: "grape validate",
-    description: "Schema-validate a config without calling DigitalOcean. No token needed.",
-    kind: "safe"
-  },
-  {
-    command: "grape plan",
-    description: "Print the resource graph apply would create. Dry-run; no mutations.",
-    kind: "safe"
-  },
-  {
-    command: "grape apply",
-    description: "Create the declared resources in dependency order. Mutates DigitalOcean.",
-    kind: "mutate"
-  },
-  {
-    command: "grape destroy | teardown",
-    description: "Delete matching resources by unique name or --tag. Requires --yes off a TTY.",
-    kind: "mutate"
-  },
-  {
-    command: "grape status",
-    description: "Show live droplets, VPCs, firewalls, and more; compare to a config (not drift).",
-    kind: "read"
-  },
-  {
-    command: "grape catalog",
-    description: "Print the DigitalOcean provider catalog. No API call unless --offerings.",
-    kind: "safe"
-  },
-  {
-    command: "grape offerings",
-    description: "List live regions, sizes, images, database engines, and Kubernetes versions.",
-    kind: "read"
-  },
-  {
-    command: "grape telemetry | metrics",
-    description: "Alert policies and uptime checks; --droplet adds bandwidth, CPU, and memory.",
-    kind: "read"
-  },
-  {
-    command: "grape init",
-    description: "Scaffold grape.config.yaml from a packaged blueprint (--list, --force).",
-    kind: "local"
-  }
-];
-
-export const apiExports = [
-  {
-    group: "Config",
-    items:
-      "grapeConfigSchema, validateGrapeConfig, safeValidateGrapeConfig, hoistBlueprintDocument, loadGrapeConfig, parseConfigText, readConfigSource, isRemoteConfigSource"
-  },
-  {
-    group: "Plan / apply",
-    items:
-      "planGrapeConfig, countNormalized, applyGrapeConfig, normalizeResources, unwrapDropletEntry"
-  },
-  {
-    group: "Destroy",
-    items: "destroyGrapeResources, planDestroy, DESTROY_ORDER"
-  },
-  {
-    group: "Stacks",
-    items:
-      "declaredStacks, resolveDeclaredStacks, resolveStack, generateStackUserData, mergeUserData, generateDefaultBootstrap, isStackShaped"
-  },
-  {
-    group: "Catalog",
-    items:
-      "digitalOceanCatalog, listProviderCatalogs, formatProviderCatalog, CATALOG_SCHEMA_VERSION, CATALOG_OPERATIONS"
-  },
-  {
-    group: "DigitalOcean adapter",
-    items:
-      "createVPC, createFireWall, createDroplet, deployByBlueprint, doRequest, getDoToken, listAllDroplets, deleteDroplet, …"
-  },
-  {
-    group: "YAML",
-    items: "parseYAML, parseYAMLString"
-  }
-];
-
-export const configKeys = [
-  { key: "version", value: "string", note: 'Defaults to "0.1".' },
-  { key: "provider", value: '"digitalocean"', note: "Literal. The only provider implemented." },
-  {
-    key: "credentials",
-    value: "object",
-    note: "source: env, env: DO_TOKEN (default), plus optional Spaces key env names."
-  },
-  { key: "region", value: "string", note: "Default region for resources that omit one." },
-  {
-    key: "resources",
-    value: "object",
-    note: "The applied resource lists, one key per resource kind (below)."
-  },
-  { key: "stack", value: "object", note: "Compose/bootstrap section: generates droplet user_data." },
-  { key: "blueprint", value: "object", note: "Legacy hoistable shape; folded into resources." },
-  { key: "networking", value: "object", note: "ssl/cdn here are deprecated and not applied." },
-  { key: "services", value: "object", note: "Legacy loose map; warn-only unless stack-shaped." }
-];
-
-export const resourceKeys = [
-  "tags",
-  "ssh_keys",
-  "vpcs",
-  "droplets",
-  "firewalls",
-  "domains",
-  "load_balancers",
-  "alert_policies",
-  "apps",
-  "databases",
-  "spaces",
-  "certificates",
-  "cdn",
-  "projects",
-  "volumes",
-  "kubernetes_clusters"
-];
-
 export interface Product {
   id: string;
   maturity: "implemented" | "partial" | "missing";
@@ -436,6 +243,3 @@ export const products: Product[] = [
   { id: "billing", maturity: "partial", yaml: false, operations: "list, get" },
   { id: "account", maturity: "implemented", yaml: false, operations: "get" }
 ];
-
-export const maturityNote =
-  "From catalog/digitalocean.json. The YAML column marks a resource kind that grape apply can create from config. Partial products exist but have a narrower tested surface.";

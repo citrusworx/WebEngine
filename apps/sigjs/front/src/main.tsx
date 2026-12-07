@@ -3,7 +3,9 @@ import "@citrusworx/juiceui";
 import "./generated/sigjs-theme.css";
 
 import { effect, mount } from "@citrusworx/sigjs";
+import { catalog } from "virtual:docs";
 import { App } from "./App";
+import { DocsPage } from "./pages/DocsPage";
 import { EffectsPage } from "./pages/EffectsPage";
 import { ExamplesPage } from "./pages/ExamplesPage";
 import { Home } from "./pages/Home";
@@ -15,15 +17,25 @@ import { SignalsPage } from "./pages/SignalsPage";
 import { TemplatingPage } from "./pages/TemplatingPage";
 import { currentPath, router } from "./router";
 
+const docsTitle = "Docs \u2014 Sig.js";
+
 const titles: Record<string, string> = {
-  "/": "Sig.js — Update the node, not the page",
-  "/learn": "Learn — Sig.js",
-  "/learn/signals": "Signals — Sig.js",
-  "/learn/templating": "Templating — Sig.js",
-  "/learn/effects": "Effects — Sig.js",
-  "/learn/router": "Router — Sig.js",
-  "/examples": "Examples — Sig.js",
-  "/reference": "Reference — Sig.js"
+  "/": "Sig.js \u2014 Update the node, not the page",
+  "/learn": "Learn \u2014 Sig.js",
+  "/learn/signals": "Signals \u2014 Sig.js",
+  "/learn/templating": "Templating \u2014 Sig.js",
+  "/learn/effects": "Effects \u2014 Sig.js",
+  "/learn/router": "Router \u2014 Sig.js",
+  "/docs": docsTitle,
+  "/examples": "Examples \u2014 Sig.js",
+  "/reference": "Reference \u2014 Sig.js"
+};
+
+const titleFor = (path: string): string => {
+  if (path === "/docs" || path.startsWith("/docs/")) {
+    return docsTitle;
+  }
+  return titles[path] ?? "Page not found \u2014 Sig.js";
 };
 
 const root = document.getElementById("root");
@@ -33,7 +45,7 @@ if (!root) {
 }
 
 effect(() => {
-  document.title = titles[currentPath.get()] ?? "Page not found — Sig.js";
+  document.title = titleFor(currentPath.get());
 });
 
 mount(<App />, root);
@@ -45,8 +57,13 @@ router
   .set("/learn/templating", () => <TemplatingPage />)
   .set("/learn/effects", () => <EffectsPage />)
   .set("/learn/router", () => <RouterPage />)
+  .set("/docs", () => <DocsPage />)
   .set("/examples", () => <ExamplesPage />)
   .set("/reference", () => <ReferencePage />)
   .set("*", () => <NotFound />);
+
+for (const id of Object.keys(catalog.pages)) {
+  router.set(`/docs/${id}`, () => <DocsPage />);
+}
 
 router.start();

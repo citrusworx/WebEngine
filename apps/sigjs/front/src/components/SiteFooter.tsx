@@ -19,6 +19,9 @@ export function SiteFooter() {
           <a href="/learn" fontWeight="600" fontColor="white-100">
             Learn
           </a>
+          <a href="/docs" fontWeight="600" fontColor="white-100">
+            Docs
+          </a>
           <a href="/examples" fontWeight="600" fontColor="white-100">
             Examples
           </a>

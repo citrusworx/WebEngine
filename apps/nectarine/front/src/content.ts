@@ -37,12 +37,6 @@ export const ddlMysql = `CREATE TABLE IF NOT EXISTS products (
 
 export const allProductsSql = `SELECT * FROM products`;
 
-export const installCode = `npm install @citrusworx/nectarine
-# then install ONE database driver for the adapter you use
-npm install pg        # PostgreSQL
-# npm install mysql2  # MySQL
-# npm install mongodb # MongoDB (driver 7 wants Node 20.19+)`;
-
 export const quickstartApi = `import { CCompiler } from "@citrusworx/nectarine/compiler";
 
 const compiler = new CCompiler();
@@ -58,18 +52,8 @@ const read = compiler.clean_parse(queries, "product", "read");
 const sql = compiler.buildQuery(read, "allProducts");
 console.log(sql); // SELECT * FROM products`;
 
-export const configLoadCode = `import { loadNectarineConfig } from "@citrusworx/nectarine";
-
-const config = loadNectarineConfig("./nectarine.config.yaml");
-const creds = config.resolveCredentials("postgres"); // reads YAML-declared env key names
-const product = config.getResource("product");       // schema + queries + api
-const ops = listApiOperations("product", product.api); // flatten *API.yml for Seltzer wiring`;
-
 export const captureCommand = `# From workspace root (uses built dist; no DB connection needed)
 node apps/nectarine/demo/capture.mjs`;
-
-export const showcaseCommand = `# Checkout-only workspace command (runs the packaged showcase example)
-yarn workspace @citrusworx/nectarine example`;
 
 export const migrationCode = `import { applyMigrations, loadMigrationDocuments } from "@citrusworx/nectarine/migrate";
 import { createPgAdapterFromConfig } from "@citrusworx/nectarine/adapters/pg";
@@ -82,9 +66,3 @@ await applyMigrations({
   migrations: loadMigrationDocuments("./db/migrations"),
   protectedColumns: [{ table: "products", column: "payload" }],
 });`;
-
-export const adapterRows = [
-  { name: "@citrusworx/nectarine/adapters/pg", peer: "pg", note: "Postgres. query(sql, params?) uses $1 binds. createPgAdapterFromConfig(config) returns null when vendor/env incomplete." },
-  { name: "@citrusworx/nectarine/adapters/ms", peer: "mysql2", note: "MySQL. Rewrites $1/$N::jsonb to ?/CAST(? AS JSON) at adapter boundary. Config-driven creds." },
-  { name: "@citrusworx/nectarine/adapters/mg", peer: "mongodb", note: "MongoDB. Connect once, run collection helpers, disconnect. Config-driven creds." }
-];
