@@ -854,41 +854,40 @@ $spacing-scale: (
 }
 
 @mixin padding-hybrid-maker(){
-    // Updated to match intended TSX format like padding="x-2 y-4" (assuming "x-2rem y-4rem")
-    // Simplified loops to ascending for efficiency; adjust ranges if needed
+    // Opt-in pair shorthand, not part of the documented vocabulary.
+    // x = horizontal (left/right), y = vertical (top/bottom).
     @for $i from 1 through 10 {
         @for $j from 1 through 10 {
             [padding="x-#{$i}rem y-#{$j}rem"]{
-                padding-top: #{$i}rem;
-                padding-bottom: #{$i}rem;
-                padding-left: #{$j}rem;
-                padding-right: #{$j}rem;
+                padding-left: #{$i}rem;
+                padding-right: #{$i}rem;
+                padding-top: #{$j}rem;
+                padding-bottom: #{$j}rem;
             }
         }
     }
 
-    // For px, kept but simplified
     @for $i from 1 through 100 {
         @for $j from 1 through 100 {
             [padding="x-#{$i}px y-#{$j}px"]{
-                padding-top: #{$i}px;
-                padding-bottom: #{$i}px;
-                padding-left: #{$j}px;
-                padding-right: #{$j}px;
+                padding-left: #{$i}px;
+                padding-right: #{$i}px;
+                padding-top: #{$j}px;
+                padding-bottom: #{$j}px;
             }
         }
     }
 }
 
 @mixin margin-hybrid-maker(){
-    // Similar update for margin hybrid
+    // x = horizontal (left/right), y = vertical (top/bottom).
     @for $i from 1 through 10 {
         @for $j from 1 through 10 {
             [margin="x-#{$i}rem y-#{$j}rem"]{
-                margin-top: #{$i}rem;
-                margin-bottom: #{$i}rem;
-                margin-left: #{$j}rem;
-                margin-right: #{$j}rem;
+                margin-left: #{$i}rem;
+                margin-right: #{$i}rem;
+                margin-top: #{$j}rem;
+                margin-bottom: #{$j}rem;
             }
         }
     }
@@ -896,10 +895,10 @@ $spacing-scale: (
     @for $i from 1 through 100 {
         @for $j from 1 through 100 {
             [margin="x-#{$i}px y-#{$j}px"]{
-                margin-top: #{$i}px;
-                margin-bottom: #{$i}px;
-                margin-left: #{$j}px;
-                margin-right: #{$j}px;
+                margin-left: #{$i}px;
+                margin-right: #{$i}px;
+                margin-top: #{$j}px;
+                margin-bottom: #{$j}px;
             }
         }
     }

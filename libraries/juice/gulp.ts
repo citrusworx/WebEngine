@@ -64,6 +64,15 @@ const stylesCore = () => {
         .pipe(gulp.dest(DIST_ROOT));
 };
 
+const stylesPairs = () => {
+    return gulp
+        .src(resolve(ROOT_DIR, "src/juice.pairs.scss"))
+        .pipe(sassPipeline())
+        .pipe(postcssPipeline())
+        .pipe(rename("pairs.css"))
+        .pipe(gulp.dest(resolve(DIST_ROOT, "utilities")));
+};
+
 const generateThemes = async () => {
     await generateThemeArtifacts();
 };
@@ -100,12 +109,12 @@ const icons = () => {
 const watchAll = () => {
     gulp.watch(
         ["./src/**/*.scss", "./src/themes/**/*.yaml", "./src/themes/**/*.config.yaml"],
-        gulp.series(generateThemes, gulp.parallel(stylesCore, stylesThemes, stylesDraftThemes))
+        gulp.series(generateThemes, gulp.parallel(stylesCore, stylesPairs, stylesThemes, stylesDraftThemes))
     );
     gulp.watch("./src/icons/**/*.svg", icons);
 };
 
 export { clean };
-export const build = gulp.series(clean, generateThemes, stylesCore, stylesThemes, stylesDraftThemes, icons);
-export const dev = gulp.series(generateThemes, stylesCore, stylesThemes, stylesDraftThemes, icons, watchAll);
+export const build = gulp.series(clean, generateThemes, stylesCore, stylesPairs, stylesThemes, stylesDraftThemes, icons);
+export const dev = gulp.series(generateThemes, stylesCore, stylesPairs, stylesThemes, stylesDraftThemes, icons, watchAll);
 export default build;

@@ -36,12 +36,6 @@
       "padding-bottom": "0px",
       "padding-left": "0px"
     },
-    "padding-pair": {
-      "padding-top": "16px",
-      "padding-right": "32px",
-      "padding-bottom": "16px",
-      "padding-left": "32px"
-    },
     "margin-2": {
       "margin-top": "0px",
       "margin-right": "0px",
@@ -100,12 +94,6 @@
       "padding-right": "0px",
       "padding-bottom": "0px",
       "padding-left": "0px"
-    },
-    "padding-pair": {
-      "padding-top": "16px",
-      "padding-right": "32px",
-      "padding-bottom": "16px",
-      "padding-left": "32px"
     },
     "margin-2": {
       "margin-top": "0px",
@@ -166,12 +154,6 @@
       "padding-bottom": "0px",
       "padding-left": "0px"
     },
-    "padding-pair": {
-      "padding-top": "16px",
-      "padding-right": "32px",
-      "padding-bottom": "16px",
-      "padding-left": "32px"
-    },
     "margin-2": {
       "margin-top": "0px",
       "margin-right": "0px",
@@ -230,12 +212,6 @@
       "padding-right": "0px",
       "padding-bottom": "0px",
       "padding-left": "0px"
-    },
-    "padding-pair": {
-      "padding-top": "16px",
-      "padding-right": "32px",
-      "padding-bottom": "16px",
-      "padding-left": "32px"
     },
     "margin-2": {
       "margin-top": "0px",

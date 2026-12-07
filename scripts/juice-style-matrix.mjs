@@ -36,7 +36,6 @@ const MATRIX = [
   { id: "padding-8px", attrs: { padding: "8px" }, props: SIDE },
   { id: "padding-x", attrs: { paddingX: "1" }, props: SIDE },
   { id: "padding-y", attrs: { paddingY: "2" }, props: SIDE },
-  { id: "padding-pair", attrs: { padding: "x-1rem y-2rem" }, props: SIDE },
   { id: "margin-2", attrs: { margin: "2" }, props: MARGIN },
   { id: "margin-y", attrs: { marginY: "1" }, props: MARGIN },
   { id: "width-10", attrs: { width: "10" }, props: ["width"] },

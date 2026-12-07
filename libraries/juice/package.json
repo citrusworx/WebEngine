@@ -20,6 +20,10 @@
             "types": "./dist/themes/index.d.ts",
             "default": "./dist/index.css"
         },
+        "./styles/utilities/pairs": {
+            "types": "./dist/themes/index.d.ts",
+            "default": "./dist/utilities/pairs.css"
+        },
         "./themes/_draft": null,
         "./themes/_draft/*": null,
         "./themes/_draft/*.css": null,
@@ -165,6 +169,7 @@
     "sideEffects": [
         "./dist/index.js",
         "./dist/index.css",
+        "./dist/utilities/pairs.css",
         "./dist/themes/*.css",
         "./dist/themes/aquaflux.css",
         "./dist/themes/kiwipress.css",

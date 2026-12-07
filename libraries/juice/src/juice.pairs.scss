@@ -1,0 +1,11 @@
+// Opt-in x-/y- pair shorthands. Not part of the documented attribute vocabulary;
+// these are a Tailwind-style convenience and are excluded from `dist/index.css`.
+//
+//   [padding="x-2 y-4"] -> horizontal 2, vertical 4
+//
+// Load with `@citrusworx/juiceui/styles/utilities/pairs` (or the built
+// `dist/utilities/pairs.css`).
+@use './core/mixins' as *;
+
+@include padding-hybrid-maker();
+@include margin-hybrid-maker();
