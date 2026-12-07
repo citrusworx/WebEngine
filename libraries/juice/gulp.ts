@@ -43,7 +43,7 @@ const inlineSvgTextures = () => {
 (inlineSvgTextures as unknown as { postcss?: boolean }).postcss = true;
 
 const sassPipeline = () =>
-    sass().on("error", (err: { message: string }) => {
+    sass({ style: "compressed" }).on("error", (err: { message: string }) => {
         console.error("SASS ERROR:", err.message);
     });
 
@@ -83,6 +83,7 @@ const compileThemeStyles = async (themeId: string, srcRelative: string) => {
     await fs.promises.mkdir(dirname(outputPath), { recursive: true });
     const sassResult = await dartSass.compileAsync(sourcePath, {
         loadPaths: [resolve(ROOT_DIR, "src")],
+        style: "compressed",
     });
     const postcssResult = await postcssRuntime([inlineSvgTextures(), autoprefixer()]).process(sassResult.css, {
         from: sourcePath,
@@ -106,6 +107,38 @@ const icons = () => {
     return gulp.src("./src/icons/**/*.svg").pipe(gulp.dest("./dist/icons"));
 };
 
+const manifest = async () => {
+    const { createHash } = await import("node:crypto");
+    const pkg = JSON.parse(await fs.promises.readFile(resolve(ROOT_DIR, "package.json"), "utf-8")) as {
+        version: string;
+    };
+    const files: Record<string, { bytes: number; sha256: string }> = {};
+
+    const collect = async (relativePath: string) => {
+        const absolute = resolve(DIST_ROOT, relativePath);
+        const buffer = await fs.promises.readFile(absolute);
+        files[relativePath.replaceAll("\\", "/")] = {
+            bytes: buffer.length,
+            sha256: createHash("sha256").update(buffer).digest("hex")
+        };
+    };
+
+    await collect("index.css");
+    await collect("utilities/pairs.css");
+
+    const themesRoot = resolve(DIST_ROOT, "themes");
+    for (const entry of await fs.promises.readdir(themesRoot, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith(".css")) {
+            await collect(`themes/${entry.name}`);
+        }
+    }
+
+    await fs.promises.writeFile(
+        resolve(DIST_ROOT, "manifest.json"),
+        JSON.stringify({ name: "@citrusworx/juiceui", version: pkg.version, files }, null, 2) + "\n"
+    );
+};
+
 const watchAll = () => {
     gulp.watch(
         ["./src/**/*.scss", "./src/themes/**/*.yaml", "./src/themes/**/*.config.yaml"],
@@ -115,6 +148,24 @@ const watchAll = () => {
 };
 
 export { clean };
-export const build = gulp.series(clean, generateThemes, stylesCore, stylesPairs, stylesThemes, stylesDraftThemes, icons);
-export const dev = gulp.series(generateThemes, stylesCore, stylesPairs, stylesThemes, stylesDraftThemes, icons, watchAll);
+export const build = gulp.series(
+    clean,
+    generateThemes,
+    stylesCore,
+    stylesPairs,
+    stylesThemes,
+    stylesDraftThemes,
+    icons,
+    manifest
+);
+export const dev = gulp.series(
+    generateThemes,
+    stylesCore,
+    stylesPairs,
+    stylesThemes,
+    stylesDraftThemes,
+    icons,
+    manifest,
+    watchAll
+);
 export default build;

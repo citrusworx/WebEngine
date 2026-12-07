@@ -11,9 +11,9 @@ import postcss from "postcss";
  * Phase 1 tightens them after the minification and duplicate-include fixes.
  */
 const BUDGET = {
-    raw: 6_000_000,
-    gzip: 500_000,
-    brotli: 240_000,
+    raw: 4_800_000,
+    gzip: 460_000,
+    brotli: 215_000,
     rules: 70_000
 } as const;
 

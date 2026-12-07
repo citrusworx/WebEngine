@@ -1,0 +1,70 @@
+{
+  "name": "@citrusworx/juiceui",
+  "version": "1.0.0",
+  "files": {
+    "index.css": {
+      "bytes": 4641700,
+      "sha256": "6bde3febf6afb2d78227df1811d71910d661315cbf5a8088b4c7cd26d8374054"
+    },
+    "utilities/pairs.css": {
+      "bytes": 1960020,
+      "sha256": "426d7e0cbc3d6a32955c4085b46ad24b89f827ce7fc14abc09a7ed110802a620"
+    },
+    "themes/aquaflux.css": {
+      "bytes": 53061,
+      "sha256": "5bf576ebaae0026b93614f22b1408364f5ed71893fbdf8b61c0ea3fb2f6e8770"
+    },
+    "themes/citrusmint.css": {
+      "bytes": 42892,
+      "sha256": "a0fd20e44138d975969544008b21eec8ce4a08b892a5a735704d51c1846e90c2"
+    },
+    "themes/kiwipress.css": {
+      "bytes": 67582,
+      "sha256": "4aee100ead57dc8828fb4f2bfe151329ad0934e1e4736c24e341ce0289230cd6"
+    },
+    "themes/retro-afterburn.css": {
+      "bytes": 61890,
+      "sha256": "caa87b9ff995628ab4134e735a3c9c4d6f523059bdb5d91601899f2c65de3fc0"
+    },
+    "themes/retro-arcade-glow.css": {
+      "bytes": 62603,
+      "sha256": "68c05cc9f74627d9cb515f04c54c7e3513528f163df1a453953fb4d7ec7c3501"
+    },
+    "themes/retro-boardwalk.css": {
+      "bytes": 63871,
+      "sha256": "55f22ade12ca86a557cda0a5d065fa1dc6c82770efd4976cabbd8288dd2bbac0"
+    },
+    "themes/retro-denim-dial.css": {
+      "bytes": 57269,
+      "sha256": "6813dae3d2140a137783a82396926001fb027553f2842a412d2cfe35248af7b0"
+    },
+    "themes/retro-forest-radio.css": {
+      "bytes": 57868,
+      "sha256": "f54873f14c39d49bf1f1ec0ab1c92cb8f133319d0c6d63e503d44e79a078f8e4"
+    },
+    "themes/retro-orchard-club.css": {
+      "bytes": 57879,
+      "sha256": "1a40bfe4026142e709a84d77397bc1a794d5b2f6c56f86e6981c3d495a082511"
+    },
+    "themes/retro-poolside-pop.css": {
+      "bytes": 57871,
+      "sha256": "02e938b0d77254c86ad765653e7a79ec5530b2df191b56adfd3814d3d269dafd"
+    },
+    "themes/retro-signal-garden.css": {
+      "bytes": 58183,
+      "sha256": "47fb04300d10f7f35980d12b885f5e1a8dae735fbe22ebdcf3ba6330b433dd5b"
+    },
+    "themes/retro-sunset-motel.css": {
+      "bytes": 57886,
+      "sha256": "447d7c14018f8019e9d295550a3e45a51b97763e00771886ff4e3acac2700d36"
+    },
+    "themes/retro-violet-parlor.css": {
+      "bytes": 58178,
+      "sha256": "9f8471f297b9a49ceb5bfeb73de6363b47a49a6da161ade868ef02227fcbc90f"
+    },
+    "themes/tide.css": {
+      "bytes": 50223,
+      "sha256": "7b54e0284d5a8dc404195482b25d95b1d71135a772022ef56d91b2c693a9f26f"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expandCss } from "../test/css-text";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -317,7 +318,7 @@ const MOTION_DURATION_ALLOWLIST = new Set([
 describe("Juice build artifacts", () => {
     it("produces core CSS output without bundled themes", () => {
         const cssPath = join(DIST_DIR, "index.css");
-        const css = readFileSync(cssPath, "utf-8");
+        const css = expandCss(readFileSync(cssPath, "utf-8"));
         const bundledThemeIds = readBundledThemeIds();
 
         expect(css).toContain("[bgColor=");
@@ -338,13 +339,13 @@ describe("Juice build artifacts", () => {
         for (const id of bundledThemeIds) {
             const themePath = join(DIST_DIR, "themes", `${id}.css`);
             expect(existsSync(themePath)).toBe(true);
-            const themeCss = readFileSync(themePath, "utf-8");
+            const themeCss = expandCss(readFileSync(themePath, "utf-8"));
             expect(themeCss).toMatch(new RegExp(`\\[theme=["']?${id}["']?\\]`));
         }
     });
 
     it("keeps the adjacent Cornflower text swatches on their named shades", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         for (const [shade, lightness] of [[400, 55], [500, 50], [600, 45]]) {
             const selector = `\\[fontColor=["']?cornflower-${shade}["']?\\]`;
@@ -355,14 +356,14 @@ describe("Juice build artifacts", () => {
     });
 
     it("limits KiwiPress transparent div defaults to elements without an explicit swatch", () => {
-        const css = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
 
-        expect(css).toMatch(/\[theme=["']?kiwipress["']?\] :where\(div:not\(\[bgColor\]\)\)\s*\{\s*background-color: transparent;/);
+        expect(css).toMatch(/\[theme=["']?kiwipress["']?\] :where\(div:not\(\[bgColor\]\)\)\s*\{\s*background-color: (?:transparent|rgba\(0, 0, 0, 0\));/);
         expect(css).not.toMatch(/\[theme=["']?kiwipress["']?\] :where\(div\)\s*\{[^}]*background-color:/);
     });
 
     it("scales explicit rem padding across the responsive spacing bands", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toMatch(/\[padding=["']?2rem["']?\]\s*\{\s*padding: 2rem;/);
         expect(css).toMatch(/@media \(max-width: 1023px\) and \(min-width: 768px\)\s*\{\s*\[padding=["']?2rem["']?\]\s*\{\s*padding: 1\.6rem;/);
@@ -371,7 +372,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes themeable surfaceTone soft, strong, and muted in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toMatch(/\[surfaceTone=["']?soft["']?\]/);
         expect(css).toMatch(/\[surfaceTone=["']?strong["']?\]/);
@@ -436,7 +437,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes accordion structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[accordion]");
         expect(css).toContain("[accordion-item]");
@@ -459,7 +460,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes modal structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[modal-overlay]");
         expect(css).toContain("[modal]");
@@ -484,7 +485,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes drawer structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[drawer-overlay]");
         expect(css).toContain("[drawer]");
@@ -513,7 +514,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes toast structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[toast-region]");
         expect(css).toContain("[toast]");
@@ -557,7 +558,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes banner structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[banner]");
         expect(css).toContain("[banner-body]");
@@ -597,7 +598,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes popover structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[popover-root]");
         expect(css).toContain("[popover-panel]");
@@ -630,7 +631,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes tooltip structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[tooltip-root]");
         expect(css).toContain("[tooltip-panel]");
@@ -658,7 +659,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes combobox structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[combobox]");
         expect(css).toContain("[combobox-input]");
@@ -700,7 +701,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes menu structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[menu-root]");
         expect(css).toContain("[menu-button]");
@@ -744,7 +745,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes switch structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[switch]");
         expect(css).toMatch(/\[theme\]\s+\[switch\]/);
@@ -771,7 +772,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes slider structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[slider]");
         expect(css).toContain("[slider-thumb]");
@@ -799,7 +800,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes checkbox structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[checkbox]");
         expect(css).toMatch(/\[theme\]\s+\[checkbox\]/);
@@ -825,7 +826,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes radio structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[radio]");
         expect(css).toContain("[radiogroup]");
@@ -853,7 +854,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes breadcrumb structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[breadcrumb]");
         expect(css).toContain("[breadcrumb-item]");
@@ -877,7 +878,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes progress structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[progress]");
         expect(css).toContain("[progress-fill]");
@@ -907,7 +908,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes pagination structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[pagination]");
         expect(css).toContain("[pagination-item]");
@@ -939,7 +940,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes disclosure structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[disclosure]");
         expect(css).toContain("[disclosure-trigger]");
@@ -967,7 +968,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes icon-button structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
         const blocks = [...css.matchAll(/\[icon-button\][^{]*\{[^}]*\}/g)].map((match) => match[0]);
 
@@ -1013,7 +1014,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes spinner structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[spinner]");
         expect(css).toContain("[spinner-label]");
@@ -1037,7 +1038,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes skeleton structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
 
         expect(css).toContain("[skeleton]");
@@ -1083,7 +1084,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes avatar structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
 
         expect(css).toContain("[avatar]");
@@ -1135,11 +1136,11 @@ describe("Juice build artifacts", () => {
         expect(css).not.toMatch(/\[role=["']?status["']?\]/);
 
         for (const id of ["kiwipress", "aquaflux"]) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-avatar-");
         }
 
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
         expect(tideCss).toContain("--juice-avatar-status-away:");
         expect(tideCss).not.toContain("--juice-avatar-size");
         expect(tideCss).not.toContain("--juice-avatar-bg");
@@ -1147,7 +1148,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes list structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
 
         expect(css).toContain(":where(ul, ol, div)[list]");
@@ -1201,13 +1202,13 @@ describe("Juice build artifacts", () => {
         expect(css).not.toMatch(/:where\(ul, ol, div\)\[list\][^{]*\{[^}]*--juice-pagination/);
 
         for (const id of readBundledThemeIds()) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-list-");
         }
     });
 
     it("includes table structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
 
         expect(css).toContain(":where(table)[table]");
@@ -1281,13 +1282,13 @@ describe("Juice build artifacts", () => {
         expect(css).not.toMatch(/div\[table\]/);
 
         for (const id of readBundledThemeIds()) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-table-");
         }
     });
 
     it("includes badge structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[badge]");
         expect(css).toContain("[badge=square]");
@@ -1329,13 +1330,13 @@ describe("Juice build artifacts", () => {
         expect(css).not.toContain("--juice-badge-focus-ring");
 
         for (const id of readBundledThemeIds()) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-badge-");
         }
     });
 
     it("includes safe-area structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[safe-area]");
         expect(css).toMatch(/\[safe-area=["']?top["']?\]/);
@@ -1391,7 +1392,7 @@ describe("Juice build artifacts", () => {
         expect(css).not.toMatch(/\[safe-area\][^{]*\{[^}]*margin(?:-|\s*:)/);
 
         for (const id of readBundledThemeIds()) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-safe-area-");
             expect(themeCss).not.toContain("[safe-area]");
         }
@@ -1399,7 +1400,7 @@ describe("Juice build artifacts", () => {
 
     describe("keyboard-avoider structural chrome", () => {
         it("includes keyboard-avoider layout chrome in core CSS", () => {
-            const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+            const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
             const start = css.indexOf("@property --juice-keyboard-inset");
             const sheetVars = css.indexOf("--juice-sheet-offset", start);
             expect(sheetVars).toBeGreaterThan(start);
@@ -1505,13 +1506,13 @@ describe("Juice build artifacts", () => {
             expect(reduced).toMatch(/\[keyboard-avoider~=["']?translate["']?\]/);
 
             for (const id of readBundledThemeIds()) {
-                const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+                const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
                 expect(themeCss).not.toContain("--juice-keyboard-");
             }
         });
 
         it("resets bottom on a fixed nav in footer mode and still sticks a normal footer", () => {
-            const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+            const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
             const start = css.indexOf("@property --juice-keyboard-inset");
             const sheetVars = css.indexOf("--juice-sheet-offset", start);
             expect(sheetVars).toBeGreaterThan(start);
@@ -1586,7 +1587,7 @@ describe("Juice build artifacts", () => {
 
     describe("sheet structural chrome", () => {
         it("includes sheet layout chrome in core CSS", () => {
-            const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+            const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
             const marker = css.indexOf("--juice-sheet-offset");
             expect(marker).toBeGreaterThan(-1);
             const start = css.lastIndexOf(":root", marker);
@@ -1748,7 +1749,7 @@ describe("Juice build artifacts", () => {
             expect(slice).not.toContain("REQUIRED_SHEET_ROLES");
 
             for (const id of readBundledThemeIds()) {
-                const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+                const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
                 expect(themeCss).not.toContain("--juice-sheet-");
                 expect(themeCss).not.toContain("[sheet-overlay]");
                 expect(themeCss).not.toContain("[sheet-handle]");
@@ -1757,7 +1758,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes pressable structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
         const hoverBlocks: string[] = [];
         const hoverNeedle = "@media (hover: hover)";
@@ -1914,14 +1915,14 @@ describe("Juice build artifacts", () => {
         expect(css).not.toMatch(/\[pressable\]\[scale/);
 
         for (const id of readBundledThemeIds()) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-pressable-");
             expect(themeCss).not.toContain("[pressable]");
         }
     });
 
     it("keeps a disabled icon-button pressed ring and paints no pressable ring on a disabled pressable", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const pressableRules = [...css.matchAll(/[^{}]*\[pressable\][^{]*\{[^}]*\}/g)].map((match) => match[0]);
         const shadowResets = pressableRules.filter((block) => /box-shadow:\s*none/.test(block));
         expect(shadowResets).toEqual([]);
@@ -1961,7 +1962,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes touchable-row structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8").replaceAll("\r\n", "\n");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8")).replaceAll("\r\n", "\n");
         const reduced = reducedMotionBlocks(css);
 
         const ruleAt = (selector: string) => {
@@ -2126,14 +2127,14 @@ describe("Juice build artifacts", () => {
         expect(css).not.toContain("[touchable-row-chevron]");
 
         for (const id of readBundledThemeIds()) {
-            const themeCss = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
             expect(themeCss).not.toContain("--juice-touchable-row-");
             expect(themeCss).not.toContain("[touchable-row]");
         }
     });
 
     it("lets a direct touchable-row title ellipsize and clamp", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const rules = cssDeclarations(css);
         const directTitle = ":where(a, button, li, div)[touchable-row] > [touchable-row-title]";
         const themedDirectTitle = `[theme] ${directTitle}`;
@@ -2221,7 +2222,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes select structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("select[select]");
         expect(css).toContain("[select-label]");
@@ -2243,7 +2244,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes input structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("input[input]");
         expect(css).toContain("[input-label]");
@@ -2305,7 +2306,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes textarea structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("textarea[textarea]");
         expect(css).toContain("[textarea-label]");
@@ -2363,7 +2364,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes field structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[field-label]");
         expect(css).toContain("[field-help]");
@@ -2443,7 +2444,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes wizard structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[wizard-shell]");
         expect(css).toContain("[wizard-header]");
@@ -2483,7 +2484,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("includes tabs structural chrome in core CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
 
         expect(css).toContain("[tabs]");
         expect(css).toContain("[tabs-list]");
@@ -2505,7 +2506,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("keeps KiwiPress tab selectors in parity with [active] and aria-selected", () => {
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
 
         expect(kiwiCss).toContain("[tabs-list]");
         expect(kiwiCss).toContain("[tab-panel]");
@@ -2517,10 +2518,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds surface tone roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--juice-surface-soft-bg: var(--aqua-surface)");
         expect(aquaCss).toContain("--juice-surface-strong-bg: var(--aqua-surface-strong)");
@@ -2541,10 +2542,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds borderStrength roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--juice-border-strength-soft-color: var(--aqua-border)");
         expect(aquaCss).toContain("--juice-border-strength-bold-color: var(--aqua-border-strong)");
@@ -2558,10 +2559,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds shadowTone roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--juice-shadow-tone-cool-color: var(--aqua-shadow)");
         expect(aquaCss).toContain("--juice-shadow-tone-warm-color: color-mix(in srgb, var(--aqua-accent-strong) 16%, transparent)");
@@ -2576,10 +2577,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds overlay roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--juice-overlay-frost-wash: color-mix(in srgb, var(--aqua-page) 42%, transparent)");
         expect(aquaCss).toContain("--juice-overlay-tint-wash: color-mix(in srgb, var(--aqua-page-tint) 38%, transparent)");
@@ -2593,7 +2594,7 @@ describe("Juice build artifacts", () => {
     });
 
     it("paints Aquaflux accordion triggers as surfaces, not CTA buttons", () => {
-        const themeCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
+        const themeCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
         const accordionItemBlocks = [...themeCss.matchAll(/button\[accordion-item\][^{]*\{[^}]+\}/g)].map(
             (match) => match[0]
         );
@@ -2612,9 +2613,9 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds accordion chrome roles in KiwiPress, Citrusmint, and Tide", () => {
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(kiwiCss).toContain("--kw-trigger: var(--kw-surface-strong)");
         expect(kiwiCss).toContain("--juice-accordion-trigger: var(--kw-trigger)");
@@ -2631,10 +2632,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds tabs chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-tabs-text: var(--aqua-text-muted)");
         expect(aquaCss).toContain("--juice-tabs-trigger: var(--aqua-tabs-trigger)");
@@ -2655,10 +2656,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds modal chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-modal-overlay: color-mix(in srgb, var(--aqua-page-deep) 62%, transparent)");
         expect(aquaCss).toContain("--juice-modal-panel: var(--aqua-modal-panel)");
@@ -2682,10 +2683,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds drawer chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-drawer-overlay: color-mix(in srgb, var(--aqua-page-deep) 62%, transparent)");
         expect(aquaCss).toContain("--juice-drawer-panel: var(--aqua-drawer-panel)");
@@ -2709,10 +2710,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds toast chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-toast-panel: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-toast-success: var(--aqua-accent)");
@@ -2738,10 +2739,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds banner chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-banner-panel: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-banner-success: var(--aqua-accent)");
@@ -2774,10 +2775,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds popover chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-popover-panel: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--juice-popover-ink: var(--aqua-popover-ink)");
@@ -2801,10 +2802,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds tooltip chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-tooltip-panel: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--juice-tooltip-ink: var(--aqua-tooltip-ink)");
@@ -2825,10 +2826,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds combobox chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-combobox-input: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-combobox-list: var(--aqua-surface-strong)");
@@ -2859,10 +2860,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds menu chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-menu-panel: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--juice-menu-ink: var(--aqua-menu-ink)");
@@ -2890,10 +2891,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds switch chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-switch-track: var(--aqua-surface-muted)");
         expect(aquaCss).toContain("--aqua-switch-track-checked: var(--aqua-accent)");
@@ -2921,10 +2922,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds slider chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-slider-track: var(--aqua-surface-muted)");
         expect(aquaCss).toContain("--aqua-slider-fill: var(--aqua-accent)");
@@ -2952,10 +2953,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds checkbox chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-checkbox-control: var(--aqua-page)");
         expect(aquaCss).toContain("--aqua-checkbox-control-checked: var(--aqua-accent)");
@@ -2984,10 +2985,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds radio chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-radio-control: var(--aqua-page)");
         expect(aquaCss).toContain("--aqua-radio-mark: var(--aqua-accent)");
@@ -3015,10 +3016,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds breadcrumb chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-breadcrumb-ink: var(--aqua-text-muted)");
         expect(aquaCss).toContain("--aqua-breadcrumb-ink-current: var(--aqua-heading)");
@@ -3055,10 +3056,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds progress chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-progress-track: var(--aqua-surface-muted)");
         expect(aquaCss).toContain("--aqua-progress-fill: var(--aqua-accent)");
@@ -3092,10 +3093,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds pagination chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-pagination-surface: var(--aqua-surface)");
         expect(aquaCss).toContain("--aqua-pagination-surface-current: var(--aqua-accent)");
@@ -3140,10 +3141,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds disclosure chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-disclosure-surface: var(--aqua-surface)");
         expect(aquaCss).toContain("--aqua-disclosure-trigger: var(--aqua-surface-strong)");
@@ -3190,10 +3191,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds spinner chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-spinner-track: var(--aqua-border)");
         expect(aquaCss).toContain("--aqua-spinner-indicator: var(--aqua-accent)");
@@ -3232,10 +3233,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds select chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-select-surface: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-select-border: var(--aqua-border-strong)");
@@ -3279,10 +3280,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds input chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-input-surface: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-input-border: var(--aqua-border-strong)");
@@ -3335,7 +3336,7 @@ describe("Juice build artifacts", () => {
 
     it("binds input chrome on every shipped theme without copying KiwiPress or Korolev into retro fields", () => {
         for (const { id, prefix } of SHIPPED_LIBRARY_THEMES) {
-            const css = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const css = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
 
             for (const role of ["surface", "border", "ink", "placeholder", "focus-ring"]) {
                 expect(css, id).toContain(`--juice-input-${role}: var(--${prefix}-input-${role})`);
@@ -3363,10 +3364,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds textarea chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-textarea-surface: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-textarea-border: var(--aqua-border-strong)");
@@ -3418,7 +3419,7 @@ describe("Juice build artifacts", () => {
 
     it("binds textarea chrome on every shipped theme without copying KiwiPress or Korolev into retro fields", () => {
         for (const { id, prefix } of SHIPPED_LIBRARY_THEMES) {
-            const css = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const css = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
 
             for (const role of ["surface", "border", "ink", "placeholder", "focus-ring"]) {
                 expect(css, id).toContain(`--juice-textarea-${role}: var(--${prefix}-textarea-${role})`);
@@ -3444,10 +3445,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds field chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-field-surface: var(--aqua-surface-strong)");
         expect(aquaCss).toContain("--aqua-field-gap: 0.5rem");
@@ -3515,7 +3516,7 @@ describe("Juice build artifacts", () => {
 
     it("binds field chrome on every shipped theme without copying KiwiPress or Korolev into retro fields", () => {
         for (const { id, prefix } of SHIPPED_LIBRARY_THEMES) {
-            const css = readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8");
+            const css = expandCss(readFileSync(join(DIST_DIR, "themes", `${id}.css`), "utf-8"));
 
             for (const role of ["surface", "gap", "label-ink", "help-ink", "error-ink", "invalid-border"]) {
                 expect(css, id).toContain(`--juice-field-${role}: var(--${prefix}-field-${role})`);
@@ -3547,10 +3548,10 @@ describe("Juice build artifacts", () => {
     });
 
     it("binds wizard chrome roles in Aquaflux, KiwiPress, Citrusmint, and Tide", () => {
-        const aquaCss = readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8");
-        const kiwiCss = readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8");
-        const mintCss = readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8");
-        const tideCss = readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8");
+        const aquaCss = expandCss(readFileSync(join(DIST_DIR, "themes", "aquaflux.css"), "utf-8"));
+        const kiwiCss = expandCss(readFileSync(join(DIST_DIR, "themes", "kiwipress.css"), "utf-8"));
+        const mintCss = expandCss(readFileSync(join(DIST_DIR, "themes", "citrusmint.css"), "utf-8"));
+        const tideCss = expandCss(readFileSync(join(DIST_DIR, "themes", "tide.css"), "utf-8"));
 
         expect(aquaCss).toContain("--aqua-wizard-shell: var(--aqua-page)");
         expect(aquaCss).toContain("--juice-wizard-header: var(--aqua-wizard-header)");
@@ -3584,7 +3585,7 @@ describe("Juice build artifacts", () => {
         expect(existsSync(themePath)).toBe(true);
         expect(existsSync(draftPath)).toBe(false);
 
-        const themeCss = readFileSync(themePath, "utf-8");
+        const themeCss = expandCss(readFileSync(themePath, "utf-8"));
         expect(themeCss).toMatch(/\[theme=["']?tide["']?\]/);
         expect(themeCss).toContain("--tide-measure:");
         expect(themeCss).toContain("45rem");
@@ -3652,7 +3653,7 @@ describe("Juice build artifacts", () => {
             expect(existsSync(join(PACKAGE_ROOT, "src", "themes", "_draft", id))).toBe(false);
             expect(statSync(themePath).size).toBeLessThan(500_000);
             expect(readFileSync(sourcePath, "utf-8")).toContain(`@use '../../tokens/color/${id}/${id}.scss'`);
-            expect(readFileSync(themePath, "utf-8")).toMatch(new RegExp(`\\[theme=["']?${id}["']?\\]`));
+            expect(expandCss(readFileSync(themePath, "utf-8"))).toMatch(new RegExp(`\\[theme=["']?${id}["']?\\]`));
         }
     });
 
@@ -3953,7 +3954,7 @@ describe("Juice package contract", () => {
 
     it("does not reference missing local assets from the compiled stylesheet", () => {
         const cssPath = join(DIST_DIR, "index.css");
-        const css = readFileSync(cssPath, "utf-8");
+        const css = expandCss(readFileSync(cssPath, "utf-8"));
         const matches = css.matchAll(/url\((['"]?)(\.[^'")]+)\1\)/g);
         const missingAssets: string[] = [];
 
@@ -3973,7 +3974,7 @@ describe("Juice package contract", () => {
     });
 
     it("publishes motion tokens and keeps transition and animation durations on those tokens", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const reduced = reducedMotionBlocks(css);
 
         expect(css).toContain("--juice-motion-duration-instant: 0.15s");
@@ -4003,7 +4004,7 @@ describe("Juice package contract", () => {
     });
 
     it("gates the P0 motion catalog in compiled CSS", () => {
-        const css = readFileSync(join(DIST_DIR, "index.css"), "utf-8");
+        const css = expandCss(readFileSync(join(DIST_DIR, "index.css"), "utf-8"));
         const catalog: Array<{
             value: string;
             property: "animation" | "transition";

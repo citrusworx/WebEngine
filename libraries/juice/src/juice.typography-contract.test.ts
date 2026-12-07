@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expandCss } from "../test/css-text";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,7 @@ function compareSpecificity(left: [number, number, number], right: [number, numb
 }
 
 function readThemeCss(id: string) {
-    return readFileSync(join(DIST_THEMES, `${id}.css`), "utf-8");
+    return expandCss(readFileSync(join(DIST_THEMES, `${id}.css`), "utf-8"));
 }
 
 function headingRule(css: string, id: string) {
@@ -156,7 +157,7 @@ describe("Typography authoring contract cascade", () => {
 
 describe("Typography authoring contract artifacts", () => {
     it("emits [theme] companions for author type attrs in compiled core CSS", () => {
-        const css = readFileSync(DIST_CSS, "utf-8");
+        const css = expandCss(readFileSync(DIST_CSS, "utf-8"));
 
         for (const face of AUTHOR_FACES) {
             expect(css).toMatch(new RegExp(`\\[font=["']?${face}["']?\\]`));

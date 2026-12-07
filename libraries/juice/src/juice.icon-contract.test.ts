@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expandCss } from "../test/css-text";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,7 +63,7 @@ describe("Icon authoring contract", () => {
 
 describe("Icon authoring contract artifacts", () => {
     it("keeps iconSize steps and the 1rem default in compiled CSS", () => {
-        const css = readFileSync(DIST_CSS, "utf-8");
+        const css = expandCss(readFileSync(DIST_CSS, "utf-8"));
 
         expect(css).toMatch(/\[icon\]\s*\{[^}]*width:\s*1rem/);
         expect(css).toMatch(/\[icon\]\s*\{[^}]*height:\s*1rem/);
@@ -74,7 +75,7 @@ describe("Icon authoring contract artifacts", () => {
     });
 
     it("does not unconditionally clobber icon size in mobile media queries", () => {
-        const css = readFileSync(DIST_CSS, "utf-8");
+        const css = expandCss(readFileSync(DIST_CSS, "utf-8"));
 
         expect(css).not.toMatch(/@media[^{]*max-width:\s*600px[^{]*\{[^@]*\[icon\][^{]*\{[^}]*(?:width|height)\s*:/);
         expect(css).not.toMatch(/@media[^{]*max-width:\s*768px[^{]*\{[^@]*\[icon\][^{]*\{[^}]*(?:width|height)\s*:/);
