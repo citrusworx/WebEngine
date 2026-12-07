@@ -2,6 +2,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { DocPage } from "../components/DocPage";
 import { PageIntro } from "../components/PageIntro";
 import { bindCode } from "../content";
+import { version } from "virtual:site-version";
 
 const entryPoints = [
   {
@@ -150,7 +151,7 @@ export function ReferencePage() {
       <PageIntro
         eyebrow="Reference"
         title="Every public export."
-        lead="Sig.js 1.1.2 exports 42 stable symbols, 3 experimental symbols, and no internal entry points. This page is the freeze inventory in readable form."
+        lead={`Sig.js ${version} exports 42 stable symbols, 3 experimental symbols, and no internal entry points. This page is the freeze inventory in readable form.`}
       />
 
       <section panel stack gap="1rem">

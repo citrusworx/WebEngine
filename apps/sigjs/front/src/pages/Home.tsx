@@ -2,6 +2,7 @@ import { ActionButton, ActionLink } from "../components/ActionButton";
 import { CodeBlock } from "../components/CodeBlock";
 import { Section } from "../components/Section";
 import { heroCode } from "../content";
+import { version } from "virtual:site-version";
 import { CounterDemo } from "../demos/CounterDemo";
 
 const features = [
@@ -41,7 +42,7 @@ export function Home() {
       <section hero>
         <div container narrow stack gap="1.5rem" centered>
           <p hero-eyebrow>
-            <span badge>Stable 1.0 · workspace 1.1.2</span>
+            <span badge>Stable 1.0 · v{version}</span>
           </p>
           <h1 hero-title>
             Update the node.

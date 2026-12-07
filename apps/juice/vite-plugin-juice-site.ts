@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect, Plugin, PreviewServer, ViteDevServer } from "vite";
+import { findPackage, loadStatus } from "../../scripts/status.mjs";
+
+const juiceVersion = findPackage(loadStatus(), "@citrusworx/juiceui").version;
 
 const escapeAttr = (value: string) =>
   value
@@ -120,7 +123,7 @@ export const juiceSitePlugin = (): Plugin => ({
   transformIndexHtml: {
     order: "pre",
     handler(html) {
-      return injectHead(html);
+      return injectHead(html.replaceAll("%JUICEUI_VERSION%", juiceVersion));
     }
   },
   configureServer(server) {

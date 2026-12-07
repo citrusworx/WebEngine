@@ -3,6 +3,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { HttpInspector } from "../components/HttpInspector";
 import { Section } from "../components/Section";
 import { routeDefinition, orderRows, smallestServer } from "../content";
+import { version } from "virtual:site-version";
 
 const capabilities = [
   { kicker: "Routes", title: "Object routes, not a chain", body: "Register method + path + handler. The handler returns ResponseData and the runtime writes the HTTP response.", href: "/docs", link: "Route config" },
@@ -16,7 +17,7 @@ export function Home() {
     <>
       <section hero>
         <div container narrow stack gap="1.5rem" centered>
-          <p hero-eyebrow><span badge>Node HTTP runtime · 0.11.0</span></p>
+          <p hero-eyebrow><span badge>Node HTTP runtime · v{version}</span></p>
           <h1 hero-title>Return data.<br />Seltzer writes the response.</h1>
           <p hero-subtitle>
             Seltzer is a small Node HTTP runtime: object routes, <code>ResponseData</code> handlers,

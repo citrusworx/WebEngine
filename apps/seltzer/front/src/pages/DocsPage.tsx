@@ -2,6 +2,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { DocPage } from "../components/DocPage";
 import { PageIntro } from "../components/PageIntro";
 import { adapterRows, clientHelpers, contractRows, installCode, orderRows, reproduceCode, routeRows, smallestServer, shortCircuitNote } from "../content";
+import { version } from "virtual:site-version";
 
 export function DocsPage() {
   return (
@@ -9,7 +10,7 @@ export function DocsPage() {
       <PageIntro
         eyebrow="Docs"
         title="Seltzer, verified against the source."
-        lead="Checked against @citrusworx/seltzer v0.11.0 source in this workspace (libraries/seltzer/src). Node 18+, no runtime dependencies. The outbound client uses global fetch."
+        lead={`Checked against the @citrusworx/seltzer source in this workspace (libraries/seltzer/src); published as v${version}. Node 18+, no runtime dependencies. The outbound client uses global fetch.`}
       />
 
       <section panel stack gap="1rem">
@@ -24,7 +25,7 @@ export function DocsPage() {
           <table table striped>
             <thead><tr><th>Aspect</th><th>Published package</th><th>Workspace checkout</th></tr></thead>
             <tbody>
-              <tr><td>Package</td><td><code>@citrusworx/seltzer</code> (npm). Source README currently states 0.10.0 in its install snippet.</td><td>Package manifest is <code>0.11.0</code>; source exports include idempotency APIs. Use the workspace build (<code>yarn workspace @citrusworx/seltzer build</code>).</td></tr>
+              <tr><td>Package</td><td><code>@citrusworx/seltzer</code> on npm — use the published tarball.</td><td>Build from this checkout: source exports include idempotency APIs (<code>yarn workspace @citrusworx/seltzer build</code>).</td></tr>
               <tr><td>Runtime</td><td>Prebuilt <code>dist</code>.</td><td>Run from <code>dist</code> (present in this checkout) or rebuild with TypeScript.</td></tr>
               <tr><td>Demo</td><td>Not published as a site.</td><td>Runnable demo: <code>node apps/seltzer/demo/server.mjs</code> (imports <code>libraries/seltzer/dist/index.js</code>).</td></tr>
             </tbody>

@@ -6,18 +6,23 @@ This docs folder tracks the current workspace reality first: what is published, 
 
 ## Status Matrix
 
-| Workspace | Package | Current status | What exists today | Primary docs |
-|---|---|---|---|---|
-| `libraries/types` | `@citrusworx/types` | Stable core types | Shared deployment, blueprint, project, environment, server, service, and domain types | [Types](./types/README.md) |
-| `libraries/sig` | `@citrusworx/sigjs` | Stable (workspace and npm **1.1.2**, published 2026-11-03 16:11 UTC, `gitHead` `e4c4a0fc`) | Signals, effects, JSX runtime, JSX dev runtime, router, optional Juice `bind` for all 32 runtimes including sheet. **1.1.1** binds 31 and does not name sheet. Sheet binds on juiceui 0.9.6+ and throws on 0.9.5. `juice:change` comes from `[sheet-overlay]` | [Sig.js](./sigjs/README.md) |
-| `libraries/juice` | `@citrusworx/juiceui` | Published **1.0.0** | Published `@citrusworx/juiceui@1.0.0` (2026-11-17, `gitHead` `bd5b25f8`). Workspace `libraries/juice/package.json` is still **0.9.7**. Thirty-two Emerging runtimes through sheet are in that npm cut, plus CSS-only skeleton, list, safe area, and badge. Sheet shipped in 0.9.6. The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0**. Icon button, avatar, table, skeleton, list, safe area, and `--juice-badge-*` shipped in 0.9.3. Pressable and touchable row shipped in 0.9.4. Keyboard avoider shipped in 0.9.5. Badge layout shipped in 0.9.2. All thirty-two stay Emerging. | [Juice](./juice/README.md) · [CSS/DS course](./juice/course/README.md) |
-| `libraries/seltzer` | `@citrusworx/seltzer` | Implemented HTTP core (0.9.0) | Object routes, structured responses, named pipeline, generated routes, and HTTP client | [Seltzer](./seltzer/README.md) · [HTTP course](./seltzer/http-course/README.md) · [Study guide](./seltzer/courses.md) |
-| `libraries/nectarine` | `@citrusworx/nectarine` | Active alpha | Compiler plus PostgreSQL, MySQL, and MongoDB adapters with YAML-driven model assets | [Nectarine](./nectarine/README.md) |
-| `libraries/grapevine` | `@citrusworx/grapevine` | Active development | DigitalOcean provider surface for droplets, firewalls, VPC, SSH, monitoring, and related utilities | [Grapevine](./grapevine/README.md) |
-| `libraries/dns` | `@citrusworx/dns` | Early implementation | Core DNS/registrar abstractions and a ResellerClub adapter | [DNS](./dns/README.md) |
-| `libraries/stenzil` | `@citrusworx/stenzil` | Early implementation | Lexer, parser, AST types, and examples for the Stenzil language | [Stenzil](./stenzil/README.md) |
-| `engines/webengine` | `@citrusworx/webengine` | Early scaffold | `WebEngine` lifecycle class with parse/init/build/deploy/teardown method stubs and shared type integration | [WebEngine](./webengine/README.md) |
-| `packages/kiwipress` | `@citrusworx/kiwipress` **0.4.3** | Standalone WordPress + native CMS | WP REST client, WPAuth, WPSync transfer, file/Postgres persistence, optional Seltzer gateway + `apps/kiwipress` dashboard | [KiwiPress](./kiwipress/README.md) · [Getting started](./kiwipress/kiwipress-getting-started.md) · [Tutorial](./kiwipress/kiwipress-tutorial.md) · [Status](./kiwipress/kiwipress-status.md) |
+Versions and maturity labels come from [`status.json`](./status.json). Package
+detail lives in each package's own docs folder; this table is generated, not edited.
+
+<!-- status-matrix:start -->
+| Workspace | Package | npm | Maturity | Site | Docs |
+|---|---|---|---|---|---|
+| `engines/webengine` | `@citrusworx/webengine` | 0.3.2 | Early scaffold | — | [docs](./webengine/README.md) |
+| `libraries/juice` | `@citrusworx/juiceui` | 1.0.2 | Stable core; forms and navigation Emerging | [site](https://juice.kiwiengine.org) | [docs](./juice/README.md) |
+| `libraries/sig` | `@citrusworx/sigjs` | 1.1.2 | Stable | [site](https://sigjs.kiwiengine.org) | [docs](./sigjs/README.md) |
+| `libraries/seltzer` | `@citrusworx/seltzer` | 0.12.1 | Stable core; client Emerging | [site](https://seltzer.kiwiengine.org) | [docs](./seltzer/README.md) |
+| `libraries/nectarine` | `@citrusworx/nectarine` | 0.8.0 | Hostable alpha | [site](https://nectarine.kiwiengine.org) | [docs](./nectarine/README.md) |
+| `libraries/grapevine` | `@citrusworx/grapevine` | 0.4.0 | Active development | [site](https://grapevine.kiwiengine.org) | [docs](./grapevine/README.md) |
+| `libraries/types` | `@citrusworx/types` | 0.2.0 | Stable core types | — | [docs](./types/README.md) |
+| `libraries/dns` | `@citrusworx/dns` | 0.1.0 | Early implementation | — | [docs](./dns/README.md) |
+| `libraries/stenzil` | `@citrusworx/stenzil` | 0.1.0 | Early implementation | — | [docs](./stenzil/README.md) |
+| `packages/kiwipress` | `@citrusworx/kiwipress` | 1.0.2 | Active development | [site](https://kiwipress.citrusworx.com) | [docs](./kiwipress/README.md) |
+<!-- status-matrix:end -->
 
 ## Notes
 

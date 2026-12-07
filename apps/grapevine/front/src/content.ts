@@ -1,4 +1,4 @@
-// Every string below is checked against `libraries/grapevine` at 0.4.0.
+// Every string below is checked against the `libraries/grapevine` source; the published version comes from docs/status.json.
 // The plan and validate panels are the real `grape` CLI output (dry-run,
 // no DigitalOcean calls). The SSH private-key path is shown as the documented
 // default; a checkout prints the absolute path resolved under its cwd.

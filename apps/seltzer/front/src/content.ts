@@ -1,4 +1,4 @@
-// Verified against @citrusworx/seltzer source (package 0.11.0) in this workspace.
+// Verified against @citrusworx/seltzer source in this workspace; the published version comes from docs/status.json.
 // Captured outputs come from running apps/seltzer/demo/capture.mjs against the
 // real Seltzer runtime (node apps/seltzer/demo/capture.mjs).
 
@@ -191,5 +191,5 @@ export const adapterRows = [
   { name: "app.replace(name, stage)", note: "Replace a builtin stage (not send). before() still inserts ahead of the replacement." },
   { name: "app.listen(port, options?)", note: "Binds Node http.Server (default 127.0.0.1). Returns http.Server. Per-server overrides: locals/cors/bodyLimit/logger/debug/idempotency/host/timeouts/onListening." },
   { name: "app.handler()", note: "No-arg: returns a Node request listener (req,res) for bring-your-own-server. Uses init options; does not set timeouts." },
-  { name: "app.adapter(config) / app.handler(config)", note: "Stores { adapter, options } on the app and copies options onto ctx.options (adapter unused inbound). handler(config) is a deprecated alias (one process warning, SELTZER_DEP_HANDLER_CONFIG); removed next minor after 0.10.0." }
+  { name: "app.adapter(config) / app.handler(config)", note: "Stores { adapter, options } on the app and copies options onto ctx.options (adapter unused inbound). handler(config) is a deprecated alias (one process warning, SELTZER_DEP_HANDLER_CONFIG); see the changelog for removal." }
 ];

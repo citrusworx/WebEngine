@@ -1,0 +1,87 @@
+{
+  "$comment": "Single source of truth for published versions and maturity labels. Sites read this at build time; CI compares it to the npm registry. Do not hand-edit versions without running scripts/check-status.mjs.",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-06",
+  "packages": [
+    {
+      "workspace": "engines/webengine",
+      "name": "@citrusworx/webengine",
+      "version": "0.3.2",
+      "maturity": "Early scaffold",
+      "site": null,
+      "docs": "docs/webengine"
+    },
+    {
+      "workspace": "libraries/juice",
+      "name": "@citrusworx/juiceui",
+      "version": "1.0.2",
+      "maturity": "Stable core; forms and navigation Emerging",
+      "site": "https://juice.kiwiengine.org",
+      "docs": "docs/juice"
+    },
+    {
+      "workspace": "libraries/sig",
+      "name": "@citrusworx/sigjs",
+      "version": "1.1.2",
+      "maturity": "Stable",
+      "site": "https://sigjs.kiwiengine.org",
+      "docs": "docs/sigjs"
+    },
+    {
+      "workspace": "libraries/seltzer",
+      "name": "@citrusworx/seltzer",
+      "version": "0.12.1",
+      "maturity": "Stable core; client Emerging",
+      "site": "https://seltzer.kiwiengine.org",
+      "docs": "docs/seltzer"
+    },
+    {
+      "workspace": "libraries/nectarine",
+      "name": "@citrusworx/nectarine",
+      "version": "0.8.0",
+      "maturity": "Hostable alpha",
+      "site": "https://nectarine.kiwiengine.org",
+      "docs": "docs/nectarine"
+    },
+    {
+      "workspace": "libraries/grapevine",
+      "name": "@citrusworx/grapevine",
+      "version": "0.4.0",
+      "maturity": "Active development",
+      "site": "https://grapevine.kiwiengine.org",
+      "docs": "docs/grapevine"
+    },
+    {
+      "workspace": "libraries/types",
+      "name": "@citrusworx/types",
+      "version": "0.2.0",
+      "maturity": "Stable core types",
+      "site": null,
+      "docs": "docs/types"
+    },
+    {
+      "workspace": "libraries/dns",
+      "name": "@citrusworx/dns",
+      "version": "0.1.0",
+      "maturity": "Early implementation",
+      "site": null,
+      "docs": "docs/dns"
+    },
+    {
+      "workspace": "libraries/stenzil",
+      "name": "@citrusworx/stenzil",
+      "version": "0.1.0",
+      "maturity": "Early implementation",
+      "site": null,
+      "docs": "docs/stenzil"
+    },
+    {
+      "workspace": "packages/kiwipress",
+      "name": "@citrusworx/kiwipress",
+      "version": "1.0.2",
+      "maturity": "Active development",
+      "site": "https://kiwipress.citrusworx.com",
+      "docs": "docs/kiwipress"
+    }
+  ]
+}

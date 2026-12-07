@@ -1,0 +1,33 @@
+name: Status
+
+on:
+  pull_request:
+    paths:
+      - "docs/status.json"
+      - "docs/README.md"
+      - "scripts/**"
+      - ".github/workflows/status.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - "docs/status.json"
+      - "docs/README.md"
+      - "scripts/**"
+      - ".github/workflows/status.yml"
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Verify published versions and docs matrix
+        run: node scripts/check-status.mjs

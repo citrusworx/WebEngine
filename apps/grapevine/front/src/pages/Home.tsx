@@ -13,6 +13,7 @@ import {
   planResources,
   validateOutput
 } from "../content";
+import { version } from "virtual:site-version";
 
 const capabilities = [
   {
@@ -51,7 +52,7 @@ export function Home() {
       <section hero>
         <div container narrow stack gap="1.5rem" centered>
           <p hero-eyebrow>
-            <span badge>DigitalOcean apply engine · 0.4.0</span>
+            <span badge>DigitalOcean apply engine · v{version}</span>
           </p>
           <h1 hero-title>
             Draw the graph.

@@ -2,6 +2,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { DocPage } from "../components/DocPage";
 import { PageIntro } from "../components/PageIntro";
 import { adapterRows, allProductsSql, captureCommand, configLoadCode, ddlMysql, ddlPostgres, installCode, migrationCode, productApiYaml, quickstartApi, showcaseCommand } from "../content";
+import { version } from "virtual:site-version";
 
 export function DocsPage() {
   return (
@@ -9,7 +10,7 @@ export function DocsPage() {
       <PageIntro
         eyebrow="Docs"
         title="Nectarine, from YAML to adapter-ready SQL."
-        lead="Verified against @citrusworx/nectarine workspace source (package manifest 0.6.0). Library-first: no HTTP server, no hard-coded SQL. Adapters are imported from subpaths (peer drivers)."
+        lead={`Verified against the @citrusworx/nectarine workspace source; published as v${version}. Library-first: no HTTP server, no hard-coded SQL. Adapters are imported from subpaths (peer drivers).`}
       />
 
       <section panel stack gap="1rem">

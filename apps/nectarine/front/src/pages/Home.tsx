@@ -2,13 +2,14 @@ import { ActionButton, ActionLink } from "../components/ActionButton";
 import { CodeBlock } from "../components/CodeBlock";
 import { Section } from "../components/Section";
 import { allProductsSql, ddlMysql, ddlPostgres, productQueriesYaml, productSchemaYaml } from "../content";
+import { version } from "virtual:site-version";
 
 export function Home() {
   return (
     <>
       <section hero>
         <div container narrow stack gap="1.5rem" centered>
-          <p hero-eyebrow><span badge>YAML-driven query compiler · 0.6.0 workspace</span></p>
+          <p hero-eyebrow><span badge>YAML-driven query compiler · v{version}</span></p>
           <h1 hero-title>Write YAML.<br />Ship SQL you can read.</h1>
           <p hero-subtitle>
             Nectarine compiles YAML schemas and named queries into SQL/DDL and adapter-ready operations.

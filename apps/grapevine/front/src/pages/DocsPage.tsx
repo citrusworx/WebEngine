@@ -14,6 +14,7 @@ import {
   reproduceCode,
   resourceKeys
 } from "../content";
+import { version } from "virtual:site-version";
 
 const kindLabel: Record<string, string> = {
   safe: "no API",
@@ -28,14 +29,14 @@ export function DocsPage() {
       <PageIntro
         eyebrow="Docs"
         title="Everything the package actually does."
-        lead="Grapevine 0.4.0, checked against libraries/grapevine/src. DigitalOcean is the only provider. There is no state file, no drift reconciler, and no multi-cloud layer."
+        lead={`Grapevine, published as v${version} and checked against libraries/grapevine/src. DigitalOcean is the only provider. There is no state file, no drift reconciler, and no multi-cloud layer.`}
       />
 
       <section panel stack gap="1rem">
         <h2>Install</h2>
         <CodeBlock code={installCode} label="install" language="bash" />
         <p>
-          The published package is <code>@citrusworx/grapevine@0.4.0</code> on npm. It ships{" "}
+          The published package is <code>{`@citrusworx/grapevine@${version}`}</code> on npm. It ships{" "}
           <code>dist</code>, <code>catalog/digitalocean.json</code>, and{" "}
           <code>examples/blueprints</code>, and installs the <code>grape</code> binary at{" "}
           <code>dist/bin/cli.js</code>. Node 20+ is required. <code>validate</code> and{" "}

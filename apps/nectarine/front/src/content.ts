@@ -1,4 +1,4 @@
-// Verified against @citrusworx/nectarine workspace (package 0.6.0, README text still notes 0.5.0 publish).
+// Verified against @citrusworx/nectarine workspace source; the published version comes from docs/status.json.
 // Fixture source: libraries/nectarine/src/config/__fixtures__/schemas/product/
 // Outputs verified by running: node apps/nectarine/demo/capture.mjs
 
