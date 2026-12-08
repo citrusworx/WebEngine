@@ -1,5 +1,18 @@
 # @citrusworx/sigjs
 
+## 2.0.0
+
+### Major Changes
+
+- cc184e9: Track Juice 2.0 and drop the redundant `data-`/`aria-` prefix checks from the
+  JSX property filter.
+
+  The optional `@citrusworx/juiceui` peer range widens from `>=0.9.1 <2` to
+  `>=0.9.1 <3`. The major version tracks the Juice 2 line; the runtime change
+  itself is behavior-preserving. Hyphenated keys such as `data-testid` or
+  `aria-label` are never members of an `HTMLElement`, so `key in el` already
+  routes them through `setAttribute`.
+
 ## Unreleased
 
 Workspace `package.json` stays **1.1.2**. Drew sets Sig versions by hand. This entry is not a publish. No Sig changeset was added. `yarn version-packages` was not used.

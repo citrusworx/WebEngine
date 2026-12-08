@@ -1,6 +1,6 @@
 {
     "name": "@citrusworx/juiceui",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Attribute-first styling library for CitrusWorx apps. Structure lives in markup, and themes own identity.",
     "license": "MIT",
     "repository": {
@@ -195,7 +195,7 @@
         "access": "public"
     },
     "dependencies": {
-        "@citrusworx/sigjs": "^1.1.2"
+        "@citrusworx/sigjs": "^2.0.0"
     },
     "devDependencies": {
         "@testing-library/jest-dom": "^6.9.1",

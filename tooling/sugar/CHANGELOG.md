@@ -1,5 +1,23 @@
 # @citrusworx/sugar
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [577f0fa]
+- Updated dependencies [24a3ae5]
+- Updated dependencies [14baa8c]
+- Updated dependencies [1398ef1]
+- Updated dependencies [b04483b]
+- Updated dependencies [99a2733]
+- Updated dependencies [e15fada]
+- Updated dependencies [6d5cbb1]
+- Updated dependencies [4369732]
+- Updated dependencies [1098075]
+- Updated dependencies [cc184e9]
+  - @citrusworx/juiceui@2.0.0
+  - @citrusworx/sigjs@2.0.0
+
 ## 0.3.0
 
 ### Minor Changes

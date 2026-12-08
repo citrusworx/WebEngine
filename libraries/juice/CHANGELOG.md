@@ -1,5 +1,89 @@
 # @citrusworx/juiceui
 
+## 2.0.0
+
+### Major Changes
+
+- 24a3ae5: Remove every `data-*` attribute from Juice.
+
+  Runtime state now uses named attributes: `motion-state`, `nav-toggle-icon`,
+  `option-value`, `step-value`, and `sort-value`. The wizard tracker keeps
+  `step="pending|active|completed"`; `step-value` is the pairing token.
+  `option-value` replaces `data-value` and avoids the native `<li value>` ordinal.
+  `data-table` was never a Juice attribute and is gone from the prose.
+
+  This breaks markup, CSS selectors, and `MutationObserver` attribute filters
+  that referenced the old names. See
+  [`docs/juice/juice-2.0-attribute-renames.md`](../../docs/juice/juice-2.0-attribute-renames.md)
+  for the mapping.
+
+  `libraries/juice/src/juice.no-data-attributes.test.ts` fails if a `data-*`
+  attribute returns to source or to the built CSS/JS.
+
+### Minor Changes
+
+- 1398ef1: Load `[font="…"]` values automatically.
+
+  Importing `@citrusworx/juiceui` starts a font autolinker. It reads every `[font]`
+  value, injects one stylesheet per family (Google, or the Typekit kit for Adobe
+  values), dedupes against stylesheets already in the page, and observes added
+  markup and `font` changes. No `<link>` is required.
+
+  `startFontAutolink()` and `stopFontAutolink()` are Emerging value exports. The
+  catalog is generated from the SCSS by `scripts/juice-fonts.mjs` alongside the
+  docs table, so docs and runtime cannot drift.
+
+  `scripts/vite-plugin-font-links.mjs` gives the site apps build-time links for
+  first paint; the runtime then finds them already present. `styles/fonts` remains
+  the no-JS eager entry, and manual font links still work and are respected.
+
+- 99a2733: Take third-party font loading out of the default stylesheet.
+
+  `@citrusworx/juiceui/styles` no longer emits 36 `@import` rules for Google Fonts and Typekit. The imports move to the additive `@citrusworx/juiceui/styles/fonts` entry (`dist/fonts.css`, 3.2 KB), which is also listed in `dist/manifest.json`.
+
+  The `[font="…"]` mapping rules stay in core: a page that writes `[font="lato"]` still gets `font-family: Lato`, but the host now links Lato from HTML (or loads the fonts entry). This removes a serialized stylesheet chain from the critical path and drops the library's implicit third-party dependency.
+
+  `docs/juice/juice-fonts.md` lists every shipped value with its Google CSS URL, generated from the SCSS by `scripts/juice-fonts.mjs`.
+
+- 6d5cbb1: Move the `x-… y-…` pair shorthands out of the default stylesheet into an opt-in entry.
+
+  The syntax was undocumented. `@citrusworx/juiceui/styles` no longer emits `[padding="x-… y-…"]` or `[margin="x-… y-…"]`; the rules live in the new `@citrusworx/juiceui/styles/utilities/pairs` export (`dist/utilities/pairs.css`). The default sheet drops from 7.71 MB to 5.44 MB raw, 604 KB to 466 KB gzip, and 86,158 to 65,958 rules; the opt-in pairs sheet is 2.27 MB raw / 40 KB Brotli.
+
+  Pair semantics now follow the attribute naming convention: `x` sets left/right and `y` sets top/bottom. The prior generator had them inverted. The showcase stat blocks move to `paddingY`/`paddingX`, which preserves their rendered layout.
+
+- 1098075: Drive responsive spacing and size utilities from one scale variable instead of per-value media overrides.
+
+  Each utility now emits a single `calc(<value> * var(--juice-spacing-scale, 1))` declaration. Four `:root` rules — base plus the three breakpoints — set `--juice-spacing-scale` to `1`, `0.8`, `0.75`, and `0.5`.
+
+  `dist/index.css` drops from 4.43 MB to 2.22 MB raw, 439 KB to 228 KB gzip, and 199 KB to 89 KB Brotli. Rules fall from 65,958 to 32,740; rules inside `@media` fall from 33,322 to 103.
+
+  Computed values are unchanged: the fixture matrix covers 25 attributes across 1280 / 900 / 700 / 480 px, including the units that never scaled (padding and margin `px`/`%`, width and height `%`/`vw`/`vh`). Those keep plain declarations.
+
+### Patch Changes
+
+- 577f0fa: Remove the duplicate gap utility emission and refresh the tracked `dist`.
+
+  `gap-generator()` ran twice: once through `@forward './grid/grid.scss'` and again directly in `src/core/layout/layout.scss`. `dist/index.css` drops from 8.42 MB to 7.71 MB raw and from 654 KB to 604 KB gzip; rules fall from ~96k to 86,158. Selectors and declarations are otherwise unchanged.
+
+  The rebuild also brings the tracked stylesheet back in line with the source: it now includes the responsive padding scaling that `src/core/mixins.scss` generates and that npm 1.0.2 already ships. Computed styles are guarded by `libraries/juice/test/computed-style.baseline.json`; size budgets live in `libraries/juice/src/juice.size.test.ts`.
+
+- 14baa8c: Stop shipping declaration files that no package export or types entry can reach: `dist/js/juice.d.ts`, `dist/components/index.d.ts`, and `dist/components/form/cc/cc.d.ts`. The types build no longer includes `src/js/juice.ts`, `src/components/index.ts`, or `src/components/form/cc/cc.tsx`, and `package.json` `files` omits those three outputs. `dist/components/accordion/accordion.d.ts` stays, because `dist/index.d.ts` re-exports `Accordion` from it. Declare `license` (`MIT`, the license `@citrusworx/nectarine` publishes), `repository` (`directory`: `libraries/juice`), and `description`, and ship `LICENSE`.
+- b04483b: Load `font="poppins"`, `font="poppins-light"`, and `font="luckiest-guy"`. Poppins is requested with the static weights Google Fonts serves, including 300 for Poppins Light. Luckiest Guy is imported from Google Fonts.
+
+  `font="alientz"`, `font="darka"`, `font="grange"`, `font="p22-sting"`, and `font="private-sans"` still depend on Adobe Fonts kit `iuv1iky`, which only publishes Korolev.
+
+- e15fada: Ship the stylesheets compressed and publish a CSS manifest.
+
+  `dist/index.css` drops from 5.44 MB to 4.43 MB raw, 466 KB to 439 KB gzip, and 214 KB to 199 KB Brotli. Themes and the opt-in `dist/utilities/pairs.css` compile with the same output style. Selectors and declarations are unchanged apart from the compressor's formatting.
+
+  `dist/manifest.json` lists every shipped CSS file with its byte size and `sha256`, so a CDN build can pin exact artifacts.
+
+  Contract tests read CSS through `libraries/juice/test/css-text.ts`, which expands compressed output for assertions (declaration spacing, selector lists, media preludes, equivalent color forms). Assertions still describe structure; computed styles are guarded unchanged by `libraries/juice/test/computed-style.baseline.json`.
+
+- 4369732: Give the Sheet resize handle an accessible name and a visible focus indicator. Activate the handle with Enter, Space, click, or tap to cycle through allowed heights without dragging.
+- Updated dependencies [cc184e9]
+  - @citrusworx/sigjs@2.0.0
+
 ## 1.0.0
 
 Published to npm **2026-11-17** at 4:13 PM CT (`gitHead` `bd5b25f8ed8c3210dcf41ea5448e025e38354668`).
