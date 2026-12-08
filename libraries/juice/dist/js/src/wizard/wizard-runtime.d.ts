@@ -7,12 +7,12 @@
  *
  * Pairing (first match wins, then document order):
  *   aria-controls → page id
- *   data-step / name / [step-page="…"] / id
+ *   step-value / name / [step-page="…"] / id
  *
  * KiwiPress templates in this repo do not ship live wizard HTML. The pairing
  * tokens follow wizard.scss: named pages (`[step-page="welcome"]`) and
- * `[wizard-content][data-step="…"]`. Tracker items typically use the same
- * `data-step` / `name` token, or rely on index order.
+ * `[wizard-content][step-value="…"]`. Tracker items typically use the same
+ * `step-value` / `name` token, or rely on index order.
  *
  * Navigation (honest default — documented here, not a second API):
  *   bare [wizard-shell]     jump to completed + current; no skip ahead

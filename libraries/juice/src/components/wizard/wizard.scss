@@ -164,8 +164,8 @@ $_juice-wizard-panel-border: -juice-wizard-role(panel-border, #{rgba($gray-300, 
     }
 }
 
-[wizard-content][data-step="provisioning"],
-[wizard-content][data-step="live"] {
+[wizard-content][step-value="provisioning"],
+[wizard-content][step-value="live"] {
     padding: 0;
     max-width: none;
 }

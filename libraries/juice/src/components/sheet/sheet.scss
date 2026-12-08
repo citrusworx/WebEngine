@@ -29,7 +29,7 @@
 // Closed vs open matches drawer. Native `hidden` on the overlay is
 // display: none. Markup without [hidden] stays visible so static demos
 // keep working. Runtime (slice B) removes [hidden] before the enter
-// motion and sets it only after the exit motion. data-motion-state is
+// motion and sets it only after the exit motion. motion-state is
 // entering | entered | exiting | exited. Optional surfaceTone on
 // [sheet] is allowed; do not force it.
 //
@@ -368,27 +368,27 @@ html[keyboard-open] [theme] [sheet-footer] {
     to { transform: translateY(100%); }
 }
 
-[sheet-overlay][data-motion-state="entering"] {
+[sheet-overlay][motion-state="entering"] {
     animation: juice-sheet-overlay-in var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[sheet-overlay][data-motion-state="entering"] [sheet] {
+[sheet-overlay][motion-state="entering"] [sheet] {
     animation: juice-sheet-panel-in var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[sheet-overlay][data-motion-state="exiting"] {
+[sheet-overlay][motion-state="exiting"] {
     animation: juice-sheet-overlay-out var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[sheet-overlay][data-motion-state="exiting"] [sheet] {
+[sheet-overlay][motion-state="exiting"] [sheet] {
     animation: juice-sheet-panel-out var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[sheet-overlay][data-motion-state="exited"] {
+[sheet-overlay][motion-state="exited"] {
     opacity: 0;
 }
 
-[sheet-overlay][data-motion-state="exited"] [sheet] {
+[sheet-overlay][motion-state="exited"] [sheet] {
     transform: translateY(100%);
 }
 

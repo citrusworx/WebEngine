@@ -45,7 +45,7 @@
  * Drag. Pointer events on `[sheet-handle]` and `[sheet-header]` track
  * the finger after an 8px slop. `[sheet-body]` hands off only when
  * `scrollTop` is 0 and the gesture moves down. `[dragging]` is set on
- * the sheet and `data-motion-state` is `entered` for the gesture so the
+ * the sheet and `motion-state` is `entered` for the gesture so the
  * enter/exit animation does not fight the inline height. The finger is
  * followed with inline height, plus `translateY` rubber-band (0.35 of
  * the overflow) past the highest detent and below the lowest. Reduced
@@ -191,7 +191,7 @@ const isDisabled = (element: HTMLElement) => {
 const isOverlayOpen = (overlay: HTMLElement) => !overlay.hasAttribute('hidden');
 
 const isClosing = (overlay: HTMLElement) =>
-  overlay.getAttribute('data-motion-state') === 'exiting';
+  overlay.getAttribute('motion-state') === 'exiting';
 
 const isModalOverlay = (overlay: HTMLElement) =>
   overlay.getAttribute('sheet-overlay') !== 'none';
@@ -1096,7 +1096,7 @@ export const createSheet = (options: SheetOptions = {}): SheetController => {
     if (!session.sheet.hasAttribute('dragging')) {
       session.sheet.setAttribute('dragging', '');
     }
-    session.overlay.setAttribute('data-motion-state', 'entered');
+    session.overlay.setAttribute('motion-state', 'entered');
     publish(session.overlay);
   };
 

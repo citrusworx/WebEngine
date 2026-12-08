@@ -683,7 +683,7 @@ describe('sheet drag', () => {
     clock.advance(40);
     point(document, 'pointermove', 100);
     expect(sheet.hasAttribute('dragging')).toBe(true);
-    expect(overlay.getAttribute('data-motion-state')).toBe('entered');
+    expect(overlay.getAttribute('motion-state')).toBe('entered');
     expect(sheet.style.height).toBe('400px');
     expect(sheet.style.transform).toBe('translateY(-35px)');
 
@@ -924,13 +924,13 @@ describe('sheet motion', () => {
     opener?.focus();
     controller.open(opener);
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('entering');
+    expect(overlay?.getAttribute('motion-state')).toBe('entering');
     expect(panel?.getAttribute('detent')).toBe('half');
     expect(overlay?.contains(document.activeElement)).toBe(true);
 
     controller.close(overlay);
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('exiting');
+    expect(overlay?.getAttribute('motion-state')).toBe('exiting');
     expect(opener?.getAttribute('aria-expanded')).toBe('true');
 
     panel?.dispatchEvent(new Event('animationend', { bubbles: true }));
@@ -960,13 +960,13 @@ describe('sheet motion', () => {
     opener?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('entering');
+    expect(overlay?.getAttribute('motion-state')).toBe('entering');
 
     overlay?.dispatchEvent(new Event('animationend', { bubbles: true }));
     await flushMotion();
 
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('entered');
+    expect(overlay?.getAttribute('motion-state')).toBe('entered');
 
     controller.destroy();
   });
@@ -986,7 +986,7 @@ describe('sheet motion', () => {
     controller.close(overlay);
 
     expect(overlay?.hasAttribute('hidden')).toBe(true);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('exited');
+    expect(overlay?.getAttribute('motion-state')).toBe('exited');
     expect(document.activeElement).toBe(opener);
 
     controller.destroy();

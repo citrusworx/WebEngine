@@ -35,7 +35,7 @@
 //
 // Juice chrome. Native table. Distinct from:
 //   - [list] (stacked rows, not a grid)
-//   - dashboard [data-table] (app markup, not this attribute)
+//   - dashboard table markup (app-owned, not this attribute)
 //
 // Nothing in base, typography, or themes styled table / thead / tbody /
 // tfoot / tr / th / td / caption before this file. There is no [table]
@@ -92,7 +92,7 @@
 //   [striped] and [numeric] were free. Both are scoped so they do not
 //   paint outside [table]. [sortable] was free too (no other attribute
 //   uses it). It is scoped to th inside this table, so it does not paint
-//   a bare [sortable]. [end] is an app data-table hook, not a core
+//   a bare [sortable]. [end] is an app-level table hook, not a core
 //   utility; it is not reused.
 //
 // Header and footer cells paint the header wash over the strong surface.

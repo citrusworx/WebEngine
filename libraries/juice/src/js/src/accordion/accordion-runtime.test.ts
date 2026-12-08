@@ -382,7 +382,7 @@ describe('accordion [motion=accordion]', () => {
     await flushMotion();
     expect(panel.style.height).toBe('');
     expect(panel.hasAttribute('hidden')).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(panel.getAttribute('motion-state')).toBe('entered');
 
     trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(panel.hasAttribute('hidden')).toBe(false);
@@ -399,7 +399,7 @@ describe('accordion [motion=accordion]', () => {
     await flushMotion();
     expect(panel.hasAttribute('hidden')).toBe(true);
     expect(panel.style.height).toBe('');
-    expect(panel.getAttribute('data-motion-state')).toBe('exited');
+    expect(panel.getAttribute('motion-state')).toBe('exited');
 
     controller.destroy();
   });
@@ -413,19 +413,19 @@ describe('accordion [motion=accordion]', () => {
     await flushMotion();
 
     trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
     expect(panel.hasAttribute('hidden')).toBe(false);
 
     trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(panel.hasAttribute('hidden')).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entering');
+    expect(panel.getAttribute('motion-state')).toBe('entering');
     expect(trigger?.getAttribute('aria-expanded')).toBe('true');
     expect(panel.style.height).toBe('160px');
 
     panel.dispatchEvent(new Event('transitionend', { bubbles: true }));
     await flushMotion();
     expect(panel.hasAttribute('hidden')).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(panel.getAttribute('motion-state')).toBe('entered');
 
     controller.destroy();
   });
@@ -438,7 +438,7 @@ describe('accordion [motion=accordion]', () => {
     reduced.trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(reduced.panel.hasAttribute('hidden')).toBe(false);
     expect(reduced.panel.style.height).toBe('');
-    expect(reduced.panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(reduced.panel.getAttribute('motion-state')).toBe('entered');
 
     reduced.trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(reduced.panel.hasAttribute('hidden')).toBe(true);
@@ -461,7 +461,7 @@ describe('accordion [motion=accordion]', () => {
 
     trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(panel?.hasAttribute('hidden')).toBe(false);
-    expect(panel?.getAttribute('data-motion-state')).toBeNull();
+    expect(panel?.getAttribute('motion-state')).toBeNull();
 
     trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(panel?.hasAttribute('hidden')).toBe(true);

@@ -7,12 +7,12 @@
  *
  * Pairing (first match wins, then document order):
  *   aria-controls → page id
- *   data-step / name / [step-page="…"] / id
+ *   step-value / name / [step-page="…"] / id
  *
  * KiwiPress templates in this repo do not ship live wizard HTML. The pairing
  * tokens follow wizard.scss: named pages (`[step-page="welcome"]`) and
- * `[wizard-content][data-step="…"]`. Tracker items typically use the same
- * `data-step` / `name` token, or rely on index order.
+ * `[wizard-content][step-value="…"]`. Tracker items typically use the same
+ * `step-value` / `name` token, or rely on index order.
  *
  * Navigation (honest default — documented here, not a second API):
  *   bare [wizard-shell]     jump to completed + current; no skip ahead
@@ -117,7 +117,7 @@ const navMode = (shell: HTMLElement): WizardNavMode => {
 };
 
 const pairingKey = (element: HTMLElement) => {
-  const dataStep = element.getAttribute('data-step');
+  const dataStep = element.getAttribute('step-value');
   if (dataStep) return dataStep;
   const name = element.getAttribute('name');
   if (name) return name;
@@ -129,7 +129,7 @@ const pairingKey = (element: HTMLElement) => {
 
 const keysOf = (element: HTMLElement) => {
   const keys = new Set<string>();
-  const dataStep = element.getAttribute('data-step');
+  const dataStep = element.getAttribute('step-value');
   if (dataStep) keys.add(dataStep);
   const name = element.getAttribute('name');
   if (name) keys.add(name);
@@ -369,7 +369,7 @@ export const createWizard = (options: WizardOptions = {}): WizardController => {
 
     const content = shell.querySelector<HTMLElement>('[wizard-content]');
     const token =
-      shell.getAttribute('data-step') || content?.getAttribute('data-step');
+      shell.getAttribute('step-value') || content?.getAttribute('step-value');
     if (token) {
       const mapped = findIndexByToken(shell, token);
       if (mapped >= 0) return mapped;
@@ -533,8 +533,8 @@ export const createWizard = (options: WizardOptions = {}): WizardController => {
     const token =
       (currentPage && pairingKey(currentPage)) ||
       (currentStep && pairingKey(currentStep));
-    if (content && token && content.getAttribute('data-step') !== token) {
-      content.setAttribute('data-step', token);
+    if (content && token && content.getAttribute('step-value') !== token) {
+      content.setAttribute('step-value', token);
     }
 
     const atFirst = current <= 0;
@@ -751,7 +751,7 @@ export const createWizard = (options: WizardOptions = {}): WizardController => {
       attributeFilter: [
         'hidden',
         'step',
-        'data-step',
+        'step-value',
         'aria-controls',
         'wizard-shell',
         'step-page',

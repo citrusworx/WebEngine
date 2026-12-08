@@ -742,12 +742,12 @@ describe('popover motion', () => {
     opener?.focus();
     controller.open(opener);
     expect(popover?.hasAttribute('hidden')).toBe(false);
-    expect(popover?.getAttribute('data-motion-state')).toBe('entering');
+    expect(popover?.getAttribute('motion-state')).toBe('entering');
     expect(popover?.contains(document.activeElement)).toBe(true);
 
     controller.close(popover);
     expect(popover?.hasAttribute('hidden')).toBe(false);
-    expect(popover?.getAttribute('data-motion-state')).toBe('exiting');
+    expect(popover?.getAttribute('motion-state')).toBe('exiting');
     expect(opener?.getAttribute('aria-expanded')).toBe('true');
     expect(popover?.style.position).toBe('fixed');
 
@@ -779,13 +779,13 @@ describe('popover motion', () => {
     opener?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(popover?.hasAttribute('hidden')).toBe(false);
-    expect(popover?.getAttribute('data-motion-state')).toBe('entering');
+    expect(popover?.getAttribute('motion-state')).toBe('entering');
 
     popover?.dispatchEvent(new Event('animationend', { bubbles: true }));
     await flushMotion();
 
     expect(popover?.hasAttribute('hidden')).toBe(false);
-    expect(popover?.getAttribute('data-motion-state')).toBe('entered');
+    expect(popover?.getAttribute('motion-state')).toBe('entered');
 
     controller.destroy();
   });
@@ -805,7 +805,7 @@ describe('popover motion', () => {
     controller.close(popover);
 
     expect(popover?.hasAttribute('hidden')).toBe(true);
-    expect(popover?.getAttribute('data-motion-state')).toBe('exited');
+    expect(popover?.getAttribute('motion-state')).toBe('exited');
     expect(document.activeElement).toBe(opener);
 
     controller.destroy();

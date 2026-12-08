@@ -13,9 +13,9 @@ Importing `@citrusworx/juiceui` enhances valid markup. [Automatic behavior](./ju
   <aside wizard-rail="left">
     <nav step-tracker>
       <ol steps>
-        <li step="active" data-step="welcome">Welcome</li>
-        <li step="pending" data-step="domain">Domain</li>
-        <li step="pending" data-step="plan">Plan</li>
+        <li step="active" step-value="welcome">Welcome</li>
+        <li step="pending" step-value="domain">Domain</li>
+        <li step="pending" step-value="plan">Plan</li>
       </ol>
     </nav>
   </aside>
@@ -43,13 +43,13 @@ Orphan `[step]`, `[step-page]`, and `[step-nav]` nodes outside a shell are ignor
 | `[step-nav]` | Holds prev and next. Unmarked buttons: first is prev when two or more are present, last is next. |
 | `[wizard-prev]` / `[wizard-next]` | Explicit prev and next. Prev is disabled on the first step, next on the last. |
 | `[wizard-complete]` | Optional. Enabled only on the last step. The click is claimed and does not advance. |
-| `[wizard-content]` | Sync writes `data-step` from the current pairing token. |
+| `[wizard-content]` | Sync writes `step-value` from the current pairing token. |
 | `[steps]` / `[step-tracker]` / `[wizard-rail]` | Tracker chrome. |
 | `--juice-wizard-*` | Theme paint for the shell. |
 
 KiwiPress checkout attributes in `wizard.scss` (`[order-summary]`, `[line-item]`, `[wizard-body]`, `[step-indicator]`, and the rest of that set) are Emerging. The runtime does not read them. The list is the [public contract](./juice-public-contract.md#wizard-checkout-chrome).
 
-Pairing, first match wins, then document order: `aria-controls` on a tracker `[step]` to a page `id`, then a shared `data-step`, `name`, `[step-page]`, or `id`, then index order.
+Pairing, first match wins, then document order: `aria-controls` on a tracker `[step]` to a page `id`, then a shared `step-value`, `name`, `[step-page]`, or `id`, then index order.
 
 When the shell has a `name`, generated ids use that slug (`onboard-step-1`, `onboard-page-1`).
 
@@ -87,8 +87,8 @@ A custom-root controller can run beside the document runtime. The click or key i
 | `sync()` | Pairs steps, paints state, and shows the active page. |
 | `next(target?)` | Advances one step. Ignores nav mode. |
 | `prev(target?)` | Goes back one step. Ignores nav mode. |
-| `goTo(step, target?)` | Zero-based index or a pairing token (`id`, `data-step`, `name`, or `[step-page]`). Ignores nav mode. |
-| `current(target?)` | Inferred index from `step="active"`, a visible page, or `data-step` on the shell or `[wizard-content]`. |
+| `goTo(step, target?)` | Zero-based index or a pairing token (`id`, `step-value`, `name`, or `[step-page]`). Ignores nav mode. |
+| `current(target?)` | Inferred index from `step="active"`, a visible page, or `step-value` on the shell or `[wizard-content]`. |
 | `getState(target?)` | Returns `{ current: number }`, or `null`. |
 
 ### Events
@@ -112,7 +112,7 @@ A real step change dispatches a bubbling [juice:change](./juice-runtime-behavior
 2. Pair each tracker `[step]` to a `[step-page]`.
 3. Paint `pending`, `active`, and `completed`, and write `aria-current="step"` on the active item.
 4. Show only the active `[step-page]` with native `hidden`.
-5. Write `data-step` on `[wizard-content]` from the current pairing token.
+5. Write `step-value` on `[wizard-content]` from the current pairing token.
 6. Wire prev and next, and enable `[wizard-complete]` only on the last step.
 7. Apply the nav mode to tracker clicks.
 8. Fill missing ids and region labels. This is not APG Tabs.

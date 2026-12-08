@@ -1,13 +1,13 @@
 export const bindInstallCopy = (root: ParentNode = document) => {
   for (const widget of root.querySelectorAll<HTMLElement>("[install-pm]")) {
-    if (widget.querySelector("[data-copy-install]")) {
+    if (widget.querySelector("[copy-install]")) {
       continue;
     }
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("btn", "outline");
     button.setAttribute("scale", "sm");
-    button.setAttribute("data-copy-install", "");
+    button.setAttribute("copy-install", "");
     button.textContent = "Copy";
     button.setAttribute("aria-label", "Copy install command");
     widget.append(button);

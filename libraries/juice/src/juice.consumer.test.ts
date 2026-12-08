@@ -303,8 +303,8 @@ describe("Juice consumer smoke", () => {
         document.body.innerHTML = `
             <div wizard-shell name="demo">
                 <ol steps>
-                    <li step="active" data-step="welcome">Welcome</li>
-                    <li step="pending" data-step="plan">Plan</li>
+                    <li step="active" step-value="welcome">Welcome</li>
+                    <li step="pending" step-value="plan">Plan</li>
                 </ol>
                 <section step-page="welcome">Welcome page</section>
                 <section step-page="plan" hidden>Plan page</section>
@@ -1658,7 +1658,7 @@ describe("Juice consumer smoke", () => {
                     </thead>
                     <tbody>
                         <tr id="grace"><td>Grace</td><td>85</td></tr>
-                        <tr id="ada"><td data-sort-value="1">Ada</td><td>36</td></tr>
+                        <tr id="ada"><td sort-value="1">Ada</td><td>36</td></tr>
                     </tbody>
                 </table>
             `;

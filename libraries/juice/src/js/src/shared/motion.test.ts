@@ -59,16 +59,16 @@ describe('runMotion', () => {
     const result = runMotion(panel, 'enter');
 
     expect(result.immediate).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entering');
+    expect(panel.getAttribute('motion-state')).toBe('entering');
 
     child.dispatchEvent(new Event('transitionend', { bubbles: true }));
     child.dispatchEvent(new Event('animationend', { bubbles: true }));
-    expect(panel.getAttribute('data-motion-state')).toBe('entering');
+    expect(panel.getAttribute('motion-state')).toBe('entering');
 
     panel.dispatchEvent(new Event('transitionend', { bubbles: true }));
     await result.finished;
 
-    expect(panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(panel.getAttribute('motion-state')).toBe('entered');
   });
 
   it('also completes on animationend', async () => {
@@ -77,12 +77,12 @@ describe('runMotion', () => {
     stubMotionDuration('300ms');
 
     const result = runMotion(panel, 'exit');
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
 
     panel.dispatchEvent(new Event('animationend', { bubbles: true }));
     await result.finished;
 
-    expect(panel.getAttribute('data-motion-state')).toBe('exited');
+    expect(panel.getAttribute('motion-state')).toBe('exited');
   });
 
   it('falls back to the computed duration plus delay when no event arrives', async () => {
@@ -93,13 +93,13 @@ describe('runMotion', () => {
 
     const result = runMotion(panel, 'exit');
     expect(result.immediate).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
 
     await vi.advanceTimersByTimeAsync(29);
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
 
     await vi.advanceTimersByTimeAsync(1);
-    expect(panel.getAttribute('data-motion-state')).toBe('exited');
+    expect(panel.getAttribute('motion-state')).toBe('exited');
   });
 
   it('is synchronous when the computed duration is 0', () => {
@@ -110,7 +110,7 @@ describe('runMotion', () => {
     const result = runMotion(panel, 'exit');
 
     expect(result.immediate).toBe(true);
-    expect(panel.getAttribute('data-motion-state')).toBe('exited');
+    expect(panel.getAttribute('motion-state')).toBe('exited');
   });
 
   it('is synchronous under reduced motion even when a duration is computed', () => {
@@ -122,7 +122,7 @@ describe('runMotion', () => {
     const result = runMotion(panel, 'enter');
 
     expect(result.immediate).toBe(true);
-    expect(panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(panel.getAttribute('motion-state')).toBe('entered');
   });
 
   it('snaps an in-flight motion when reduced motion turns on', async () => {
@@ -133,12 +133,12 @@ describe('runMotion', () => {
     document.body.appendChild(panel);
 
     const result = runMotion(panel, 'exit');
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
 
     reduced.setMatches(true);
     await result.finished;
 
-    expect(panel.getAttribute('data-motion-state')).toBe('exited');
+    expect(panel.getAttribute('motion-state')).toBe('exited');
   });
 
   it('cancels an exit so a reopen cannot be hidden by the stale completion', async () => {
@@ -149,10 +149,10 @@ describe('runMotion', () => {
 
     const token = createMotionCancelToken();
     const exiting = runMotion(panel, 'exit', token);
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
     token.cancel();
     await exiting.finished;
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
 
     const motion = createElementMotion();
     let hidden = false;
@@ -161,11 +161,11 @@ describe('runMotion', () => {
     });
     motion.enter(panel);
     expect(hidden).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entering');
+    expect(panel.getAttribute('motion-state')).toBe('entering');
 
     await vi.advanceTimersByTimeAsync(200);
     expect(hidden).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(panel.getAttribute('motion-state')).toBe('entered');
     motion.destroy();
   });
 
@@ -178,17 +178,17 @@ describe('runMotion', () => {
     let hidden = false;
 
     motion.enter(panel);
-    expect(panel.getAttribute('data-motion-state')).toBe('entering');
+    expect(panel.getAttribute('motion-state')).toBe('entering');
 
     motion.exit(panel, () => {
       hidden = true;
     });
     expect(hidden).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('exiting');
+    expect(panel.getAttribute('motion-state')).toBe('exiting');
 
     await vi.advanceTimersByTimeAsync(150);
     expect(hidden).toBe(true);
-    expect(panel.getAttribute('data-motion-state')).toBe('exited');
+    expect(panel.getAttribute('motion-state')).toBe('exited');
     motion.destroy();
   });
 });

@@ -64,7 +64,7 @@ const usesAccordionMotion = (panel: HTMLElement) =>
 
 const isExpanded = (trigger: HTMLElement, panel: HTMLElement | null) => {
   if (panel && usesAccordionMotion(panel)) {
-    const state = panel.getAttribute('data-motion-state');
+    const state = panel.getAttribute('motion-state');
     if (state === 'exiting') return false;
     if (state === 'entering' || state === 'entered') return true;
   }
@@ -121,17 +121,17 @@ export const createAccordion = (
       panel.hidden = !expanded;
     }
     panel.style.removeProperty('height');
-    if (usesAccordionMotion(panel) || panel.hasAttribute('data-motion-state')) {
-      panel.setAttribute('data-motion-state', expanded ? 'entered' : 'exited');
+    if (usesAccordionMotion(panel) || panel.hasAttribute('motion-state')) {
+      panel.setAttribute('motion-state', expanded ? 'entered' : 'exited');
     }
   };
 
   const playExpand = (panel: HTMLElement) => {
-    const state = panel.getAttribute('data-motion-state');
+    const state = panel.getAttribute('motion-state');
     if (state === 'entering') return;
     if (!panel.hidden && state !== 'exiting' && state !== 'exited') {
       if (state !== 'entered') {
-        panel.setAttribute('data-motion-state', 'entered');
+        panel.setAttribute('motion-state', 'entered');
       }
       return;
     }
@@ -153,7 +153,7 @@ export const createAccordion = (
   };
 
   const playCollapse = (panel: HTMLElement) => {
-    if (panel.hidden || panel.getAttribute('data-motion-state') === 'exiting') {
+    if (panel.hidden || panel.getAttribute('motion-state') === 'exiting') {
       return;
     }
 

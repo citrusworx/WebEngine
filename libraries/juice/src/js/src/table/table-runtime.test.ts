@@ -245,16 +245,16 @@ describe('createTable', () => {
     expect(rowIds('body')).toEqual(['two', 'ten', 'bad']);
   });
 
-  it('prefers data-sort-value over visible text', () => {
+  it('prefers sort-value over visible text', () => {
     mount(`
       <table table>
         <thead>
           <tr><th sortable id="name">Name</th></tr>
         </thead>
         <tbody id="body">
-          <tr id="zebra"><td data-sort-value="a">Zebra</td></tr>
-          <tr id="apple"><td data-sort-value="c">Apple</td></tr>
-          <tr id="mango"><td data-sort-value="b">Mango</td></tr>
+          <tr id="zebra"><td sort-value="a">Zebra</td></tr>
+          <tr id="apple"><td sort-value="c">Apple</td></tr>
+          <tr id="mango"><td sort-value="b">Mango</td></tr>
         </tbody>
       </table>
     `);
@@ -263,15 +263,15 @@ describe('createTable', () => {
     expect(rowIds('body')).toEqual(['zebra', 'mango', 'apple']);
   });
 
-  it('parses data-sort-value when the column is numeric', () => {
+  it('parses sort-value when the column is numeric', () => {
     mount(`
       <table table>
         <thead>
           <tr><th sortable numeric id="n">N</th></tr>
         </thead>
         <tbody id="body">
-          <tr id="ten"><td data-sort-value="10">ten</td></tr>
-          <tr id="two"><td data-sort-value="2">two</td></tr>
+          <tr id="ten"><td sort-value="10">ten</td></tr>
+          <tr id="two"><td sort-value="2">two</td></tr>
         </tbody>
       </table>
     `);

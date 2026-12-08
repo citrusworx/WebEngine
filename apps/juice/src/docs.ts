@@ -99,7 +99,7 @@ const renderToc = (page: DocPage) => {
   tocRoot.innerHTML = headings
     .map(
       (heading) =>
-        `<a href="#${heading.id}" data-level="${heading.level}">${heading.text}</a>`
+        `<a href="#${heading.id}" level="${heading.level}">${heading.text}</a>`
     )
     .join("");
 };
@@ -216,18 +216,18 @@ const boot = () => {
     if (!sidebar) {
       return;
     }
-    const collapsed = sidebar.hasAttribute("data-collapsed");
+    const collapsed = sidebar.hasAttribute("collapsed");
     if (collapsed) {
-      sidebar.removeAttribute("data-collapsed");
+      sidebar.removeAttribute("collapsed");
       navToggle.setAttribute("aria-expanded", "true");
     } else {
-      sidebar.setAttribute("data-collapsed", "");
+      sidebar.setAttribute("collapsed", "");
       navToggle.setAttribute("aria-expanded", "false");
     }
   });
 
   if (window.matchMedia("(max-width: 800px)").matches) {
-    sidebar?.setAttribute("data-collapsed", "");
+    sidebar?.setAttribute("collapsed", "");
     navToggle?.setAttribute("aria-expanded", "false");
   }
 

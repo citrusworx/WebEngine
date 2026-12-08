@@ -97,7 +97,7 @@ const isNativeInteractive = (element: HTMLElement) => {
 const isOverlayOpen = (overlay: HTMLElement) => !overlay.hasAttribute('hidden');
 
 const isClosing = (overlay: HTMLElement) =>
-  overlay.getAttribute('data-motion-state') === 'exiting';
+  overlay.getAttribute('motion-state') === 'exiting';
 
 export const createDrawer = (options: DrawerOptions = {}): DrawerController => {
   if (typeof window === 'undefined' || typeof document === 'undefined') {

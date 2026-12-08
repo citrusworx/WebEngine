@@ -114,9 +114,9 @@ An unchanged `open` write does not dispatch, and this surface stays Emerging.
 
 ### Motion
 
-Enter removes `hidden` on `[modal-overlay]`, moves focus in, then sets `data-motion-state="entering"`. The scrim fades in and the panel rises from `translateY(0.75rem)` on `--juice-motion-duration-base` and `--juice-motion-ease-enter`. The state becomes `entered` when that finishes.
+Enter removes `hidden` on `[modal-overlay]`, moves focus in, then sets `motion-state="entering"`. The scrim fades in and the panel rises from `translateY(0.75rem)` on `--juice-motion-duration-base` and `--juice-motion-ease-enter`. The state becomes `entered` when that finishes.
 
-Exit sets `data-motion-state="exiting"` before `hidden`. The scrim fades out and the panel drops to `translateY(0.75rem)` on `--juice-motion-duration-fast` and `--juice-motion-ease-exit`. `hidden` is set only after the exit finishes (`exited`), and focus restores to the opener then. A `'cascade'` close skips that restore.
+Exit sets `motion-state="exiting"` before `hidden`. The scrim fades out and the panel drops to `translateY(0.75rem)` on `--juice-motion-duration-fast` and `--juice-motion-ease-exit`. `hidden` is set only after the exit finishes (`exited`), and focus restores to the opener then. A `'cascade'` close skips that restore.
 
 <details>
 <summary>Edge cases</summary>

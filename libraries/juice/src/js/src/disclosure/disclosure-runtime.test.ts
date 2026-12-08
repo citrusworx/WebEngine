@@ -576,13 +576,13 @@ describe('disclosure [motion=accordion]', () => {
     trigger?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(panel.hasAttribute('hidden')).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entering');
+    expect(panel.getAttribute('motion-state')).toBe('entering');
     expect(trigger?.getAttribute('aria-expanded')).toBe('true');
 
     panel.dispatchEvent(new Event('transitionend', { bubbles: true }));
     await flushMotion();
     expect(panel.hasAttribute('hidden')).toBe(false);
-    expect(panel.getAttribute('data-motion-state')).toBe('entered');
+    expect(panel.getAttribute('motion-state')).toBe('entered');
 
     controller.destroy();
   });

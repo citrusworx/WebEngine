@@ -13,7 +13,7 @@
  *                         column compares as numbers. One numeric cell
  *                         makes the whole column numeric, including
  *                         every tbody. Slice A still owns tabular nums.
- *   [data-sort-value]     on a body cell. Compared instead of the
+ *   [sort-value]     on a body cell. Compared instead of the
  *                         visible text. Parsed as a number when the
  *                         column is numeric.
  *
@@ -39,7 +39,7 @@
  * equal keys keep original order.
  *
  * Comparison, in order:
- *   1. data-sort-value when that attribute is present (trimmed).
+ *   1. sort-value when that attribute is present (trimmed).
  *   2. Otherwise the cell's text, whitespace collapsed and trimmed.
  *   3. Numeric columns use a finite decimal parse (commas removed).
  *      Values that do not parse sort after every number, in both

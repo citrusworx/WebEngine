@@ -1626,9 +1626,9 @@ describe("Juice build artifacts", () => {
             expect(slice).toMatch(/\[sheet-detents~=["']?half["']?\]/);
             expect(slice).toMatch(/\[sheet-detents~=["']?full["']?\]/);
             expect(slice).toMatch(/\[sheet-close\]:focus-visible/);
-            expect(slice).toMatch(/\[data-motion-state=["']?entering["']?\]/);
-            expect(slice).toMatch(/\[data-motion-state=["']?exiting["']?\]/);
-            expect(slice).toMatch(/\[data-motion-state=["']?exited["']?\]/);
+            expect(slice).toMatch(/\[motion-state=["']?entering["']?\]/);
+            expect(slice).toMatch(/\[motion-state=["']?exiting["']?\]/);
+            expect(slice).toMatch(/\[motion-state=["']?exited["']?\]/);
             expect(slice).toContain("@keyframes juice-sheet-overlay-in");
             expect(slice).toContain("@keyframes juice-sheet-overlay-out");
             expect(slice).toContain("@keyframes juice-sheet-panel-in");
@@ -3995,7 +3995,7 @@ describe("Juice package contract", () => {
         }
 
         expect(reduced.some((block) => /\[card=["']?interactive["']?\]/.test(block))).toBe(true);
-        expect(reduced.some((block) => /nav\[type=["']?mobile["']?\]\[data-nav-toggle-icon=["']?default["']?\]::before/.test(block))).toBe(true);
+        expect(reduced.some((block) => /nav\[type=["']?mobile["']?\]\[nav-toggle-icon=["']?default["']?\]::before/.test(block))).toBe(true);
         expect(reduced.some((block) => /\[tooltip-panel\]/.test(block))).toBe(true);
         expect(reduced.some((block) => /\[animation=["']?flow["']?\]/.test(block) && /\[animation=["']?fall["']?\]/.test(block))).toBe(true);
 

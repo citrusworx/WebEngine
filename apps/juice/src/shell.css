@@ -524,7 +524,7 @@ nav[type="sidebar"] select[data-theme-select] {
 }
 
 [install-pm] [tabs-list] > button:focus-visible,
-[install-pm] [data-copy-install]:focus-visible,
+[install-pm] [copy-install]:focus-visible,
 [data-theme-group] [data-theme]:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
@@ -535,12 +535,12 @@ nav[type="sidebar"] select[data-theme-select] {
   outline-color: #10261c;
 }
 
-[install-pm] [data-copy-install] {
+[install-pm] [copy-install] {
   margin-top: 0.65rem;
 }
 
-[sell] [cta] [install-pm] [data-copy-install],
-[theme] [sell] [cta] [install-pm] [data-copy-install] {
+[sell] [cta] [install-pm] [copy-install],
+[theme] [sell] [cta] [install-pm] [copy-install] {
   background-color: #f8faf8;
   background-image: none;
   color: #10261c;
@@ -550,8 +550,8 @@ nav[type="sidebar"] select[data-theme-select] {
   opacity: 1;
 }
 
-[sell] [cta] [install-pm] [data-copy-install]:hover,
-[theme] [sell] [cta] [install-pm] [data-copy-install]:hover {
+[sell] [cta] [install-pm] [copy-install]:hover,
+[theme] [sell] [cta] [install-pm] [copy-install]:hover {
   background-color: #fff;
   color: #10261c;
   opacity: 1;

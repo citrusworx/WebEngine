@@ -580,11 +580,11 @@ describe('toast motion', () => {
 
     controller.show(toast);
     expect(toast?.hasAttribute('hidden')).toBe(false);
-    expect(toast?.getAttribute('data-motion-state')).toBe('entering');
+    expect(toast?.getAttribute('motion-state')).toBe('entering');
 
     controller.dismiss(toast);
     expect(toast?.hasAttribute('hidden')).toBe(false);
-    expect(toast?.getAttribute('data-motion-state')).toBe('exiting');
+    expect(toast?.getAttribute('motion-state')).toBe('exiting');
 
     body?.dispatchEvent(new Event('animationend', { bubbles: true }));
     expect(toast?.hasAttribute('hidden')).toBe(false);
@@ -593,7 +593,7 @@ describe('toast motion', () => {
     await flushMotion();
 
     expect(toast?.hasAttribute('hidden')).toBe(true);
-    expect(toast?.getAttribute('data-motion-state')).toBe('exited');
+    expect(toast?.getAttribute('motion-state')).toBe('exited');
 
     controller.destroy();
   });
@@ -611,13 +611,13 @@ describe('toast motion', () => {
     controller.show(toast);
 
     expect(toast?.hasAttribute('hidden')).toBe(false);
-    expect(toast?.getAttribute('data-motion-state')).toBe('entering');
+    expect(toast?.getAttribute('motion-state')).toBe('entering');
 
     toast?.dispatchEvent(new Event('animationend', { bubbles: true }));
     await flushMotion();
 
     expect(toast?.hasAttribute('hidden')).toBe(false);
-    expect(toast?.getAttribute('data-motion-state')).toBe('entered');
+    expect(toast?.getAttribute('motion-state')).toBe('entered');
 
     controller.destroy();
   });
@@ -633,11 +633,11 @@ describe('toast motion', () => {
 
     controller.show(toast);
     expect(toast?.hasAttribute('hidden')).toBe(false);
-    expect(toast?.getAttribute('data-motion-state')).toBe('entered');
+    expect(toast?.getAttribute('motion-state')).toBe('entered');
 
     controller.dismiss(toast);
     expect(toast?.hasAttribute('hidden')).toBe(true);
-    expect(toast?.getAttribute('data-motion-state')).toBe('exited');
+    expect(toast?.getAttribute('motion-state')).toBe('exited');
 
     controller.destroy();
   });

@@ -492,7 +492,7 @@ See [Tooltip Runtime](./juice-tooltip-runtime.md). Theme paint uses `--juice-too
 - `combobox-option` — option row (`role="option"`). Value `"active"` is keyboard / visual focus. Committed choice is `aria-selected="true"`
 - `name` — optional root slug for generated ids. Not an accessible name
 
-Filter is a case-insensitive substring against option text and, when present, `data-value`. Non-matches get `hidden`. Select writes option text, or `data-value` when that attribute is present. Single-select only.
+Filter is a case-insensitive substring against option text and, when present, `option-value`. Non-matches get `hidden`. Select writes option text, or `option-value` when that attribute is present. Single-select only.
 
 Combobox is an input + listbox popup. It is not a native `<select>`, not a popover, not a tooltip, not a dialog overlay, and not the surface `overlay="frost|tint"` utility. Placement is CSS-only (absolute under the field).
 
@@ -840,7 +840,7 @@ Native grid. The host is `<table table>` (`:where(table)[table]`). `<div table>`
 - `selected` — visual wash on a `tr`, the same wash as `aria-selected="true"`. Hover does not replace it. The runtime does not set it
 - `sortable` — on a `th` inside `[table]`. The runtime wraps the label in a button and sets `aria-sort`
 
-`[leading]` is letter-spacing. This table has no leading slot. `[align]` belongs to `p` and `[section-header]`. `nav[sticky]` is a different selector. `[end]` is an app `[data-table]` hook and is not reused. `[dense]` and `[selected]` are scoped to this table, the same way list scopes them.
+`[leading]` is letter-spacing. This table has no leading slot. `[align]` belongs to `p` and `[section-header]`. `nav[sticky]` is a different selector. `[end]` is an app-level table hook and is not reused. `[dense]` and `[selected]` are scoped to this table, the same way list scopes them.
 
 ```html
 <div table-scroll tabindex="0" role="region" aria-label="People">
@@ -959,7 +959,7 @@ See [Field Runtime](./juice-field-runtime.md). Theme paint uses the six `--juice
 - `wizard-shell` — widget root / multi-step onboarding shell; required for the step runtime. Bare shell jumps to completed + current only. Values `"linear"` (prev/next only) and `"free"` (any step)
 - `wizard-header` — sticky header region (theme chrome)
 - `wizard-rail` — left / right rail; values `"left"` / `"right"`
-- `wizard-content` — main column. The runtime writes `data-step` on `[wizard-content]` from the current pairing token. `[wizard-body]` is Emerging checkout chrome in `wizard.scss`, not a runtime hook. The checkout attributes are on the [public contract](./juice-public-contract.md#wizard-checkout-chrome)
+- `wizard-content` — main column. The runtime writes `step-value` on `[wizard-content]` from the current pairing token. `[wizard-body]` is Emerging checkout chrome in `wizard.scss`, not a runtime hook. The checkout attributes are on the [public contract](./juice-public-contract.md#wizard-checkout-chrome)
 - `step-tracker` / `steps` — optional tracker scopes for `[step]` items
 - `step` — tracker item. Values `"pending"` / `"active"` / `"completed"` (bare `[step]` paints as pending). The runtime writes these
 - `step-page` — one step panel. Hide inactive pages with the native `hidden` attribute
@@ -968,7 +968,7 @@ See [Field Runtime](./juice-field-runtime.md). Theme paint uses the six `--juice
 - `wizard-complete` — optional last-step control. Enabled only on the last step. The runtime does not submit or provision
 - `name` — optional shell label used as the slug for generated ids
 
-Pairing is `aria-controls` → page `id`, else shared `data-step` / `name` / `[step-page="…"]` / `id`, else index order.
+Pairing is `aria-controls` → page `id`, else shared `step-value` / `name` / `[step-page="…"]` / `id`, else index order.
 
 Wizard is a multi-step shell. It is not a dialog overlay, not a toast stack, not APG Tabs, and not the surface `overlay="frost|tint"` utility.
 

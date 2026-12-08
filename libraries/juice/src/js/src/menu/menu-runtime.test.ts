@@ -607,7 +607,7 @@ describe('createMenu', () => {
     document.body.innerHTML = `
       <div menu-root>
         <button type="button" menu-button id="custom-open">File</button>
-        <div data-panel hidden>
+        <div menu-panel hidden>
           <button type="button" menuitem>New</button>
         </div>
       </div>
@@ -617,10 +617,10 @@ describe('createMenu', () => {
 
     const controller = createMenu({
       root: document.body,
-      menuSelector: '[data-panel]',
+      menuSelector: '[menu-panel]',
     });
     const opener = document.getElementById('custom-open');
-    const panel = document.querySelector<HTMLElement>('[data-panel]');
+    const panel = document.querySelector<HTMLElement>('[menu-panel]');
 
     opener?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(panel?.hasAttribute('hidden')).toBe(false);

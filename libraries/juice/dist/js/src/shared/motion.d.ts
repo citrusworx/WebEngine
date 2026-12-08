@@ -7,8 +7,8 @@
  * function. The unsubscribe is a no-op in those same environments.
  *
  * `runMotion` drives one element:
- *   enter → data-motion-state="entering", then "entered"
- *   exit  → data-motion-state="exiting", then "exited"
+ *   enter → motion-state="entering", then "entered"
+ *   exit  → motion-state="exiting", then "exited"
  * It resolves on `transitionend` or `animationend` whose target is that
  * element. Events that bubble from children are ignored. If the event never
  * arrives, a timeout fires after the computed transition and animation

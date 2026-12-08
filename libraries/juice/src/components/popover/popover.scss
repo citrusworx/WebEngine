@@ -33,7 +33,7 @@
 // Closed vs open uses the native `hidden` attribute on [popover-root]
 // (display: none). Markup without [hidden] stays visible so static demos
 // keep working. The runtime removes [hidden] before the enter motion and
-// sets it only after the exit motion. data-motion-state is
+// sets it only after the exit motion. motion-state is
 // entering | entered | exiting | exited.
 // Optional surfaceTone on [popover-panel] is allowed; do not force it.
 //
@@ -232,65 +232,65 @@ $_juice-popover-close-hover: -juice-popover-role(close-hover, #{$gray-100});
     to { transform: translateX(-0.5rem); }
 }
 
-[popover-root][data-motion-state="entering"] {
+[popover-root][motion-state="entering"] {
     animation: juice-popover-overlay-in var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[popover-root][data-motion-state="entering"] [popover-panel],
-[popover-root="bottom"][data-motion-state="entering"] [popover-panel] {
+[popover-root][motion-state="entering"] [popover-panel],
+[popover-root="bottom"][motion-state="entering"] [popover-panel] {
     animation: juice-popover-in-bottom var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[popover-root="top"][data-motion-state="entering"] [popover-panel] {
+[popover-root="top"][motion-state="entering"] [popover-panel] {
     animation: juice-popover-in-top var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[popover-root="left"][data-motion-state="entering"] [popover-panel] {
+[popover-root="left"][motion-state="entering"] [popover-panel] {
     animation: juice-popover-in-left var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[popover-root="right"][data-motion-state="entering"] [popover-panel] {
+[popover-root="right"][motion-state="entering"] [popover-panel] {
     animation: juice-popover-in-right var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[popover-root][data-motion-state="exiting"] {
+[popover-root][motion-state="exiting"] {
     animation: juice-popover-overlay-out var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[popover-root][data-motion-state="exiting"] [popover-panel],
-[popover-root="bottom"][data-motion-state="exiting"] [popover-panel] {
+[popover-root][motion-state="exiting"] [popover-panel],
+[popover-root="bottom"][motion-state="exiting"] [popover-panel] {
     animation: juice-popover-out-bottom var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[popover-root="top"][data-motion-state="exiting"] [popover-panel] {
+[popover-root="top"][motion-state="exiting"] [popover-panel] {
     animation: juice-popover-out-top var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[popover-root="left"][data-motion-state="exiting"] [popover-panel] {
+[popover-root="left"][motion-state="exiting"] [popover-panel] {
     animation: juice-popover-out-left var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[popover-root="right"][data-motion-state="exiting"] [popover-panel] {
+[popover-root="right"][motion-state="exiting"] [popover-panel] {
     animation: juice-popover-out-right var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[popover-root][data-motion-state="exited"] {
+[popover-root][motion-state="exited"] {
     opacity: 0;
 }
 
-[popover-root][data-motion-state="exited"] [popover-panel],
-[popover-root="bottom"][data-motion-state="exited"] [popover-panel] {
+[popover-root][motion-state="exited"] [popover-panel],
+[popover-root="bottom"][motion-state="exited"] [popover-panel] {
     transform: translateY(-0.5rem);
 }
 
-[popover-root="top"][data-motion-state="exited"] [popover-panel] {
+[popover-root="top"][motion-state="exited"] [popover-panel] {
     transform: translateY(0.5rem);
 }
 
-[popover-root="left"][data-motion-state="exited"] [popover-panel] {
+[popover-root="left"][motion-state="exited"] [popover-panel] {
     transform: translateX(0.5rem);
 }
 
-[popover-root="right"][data-motion-state="exited"] [popover-panel] {
+[popover-root="right"][motion-state="exited"] [popover-panel] {
     transform: translateX(-0.5rem);
 }

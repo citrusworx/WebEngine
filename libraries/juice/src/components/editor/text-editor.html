@@ -9,14 +9,14 @@
 <body class="grad--grape[to-bot]">
     <section class="pb:rel:10 mt:10 w:80% m:auto">
         <h3 class="text:xxlg tc-white-100">WYSIWYG Editor</h3>
-        <div data-jc-toolbar="file" class="bgc-white-300 py:rel:2 h:3">
+        <div jc-toolbar="file" class="bgc-white-300 py:rel:2 h:3">
             <div id="file-bar" class="flex gap-1 mx:2">
-                <div data-jc-file-button="file"><p>File</p></div>
-                <div data-jc-file-button="edit"><p>Edit</p></div>
-                <div data-jc-file-button="add"><p>Add</p></div>
+                <div jc-file-button="file"><p>File</p></div>
+                <div jc-file-button="edit"><p>Edit</p></div>
+                <div jc-file-button="add"><p>Add</p></div>
             </div>
         </div>
-            <div class="flex items-center justify-around bgc-white-500 py:rel:3" data-jc-toolbar="toolbar" id="toolbar">
+            <div class="flex items-center justify-around bgc-white-500 py:rel:3" jc-toolbar="toolbar" id="toolbar">
                 <div class="flex items-center justify-center gap[10px]">
                     <i class="fas-solid addressbook icon:md icon:black-100 :hover-black-300"></i><span>Create Contact</span>
                 </div>
@@ -86,7 +86,7 @@
                     <i class="fas-solid table icon:sm icon:black-100 :hover-black-300"></i><span>Table</span>
                 </div>
             </div>
-            <div class="w:full% h:half bgc-white-100 lato ::focus ds:sm" contenteditable="" id="text-editor" data-jc-editor="default" spellcheck="true"></div>
+            <div class="w:full% h:half bgc-white-100 lato ::focus ds:sm" contenteditable="" id="text-editor" jc-editor="default" spellcheck="true"></div>
     </section>
     <script src="./juiceditor.js"></script>
 </body>

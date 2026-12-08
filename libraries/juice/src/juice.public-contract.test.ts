@@ -1020,7 +1020,7 @@ describe("Juice 1.0 public contract", () => {
         expect(animate, contractBreak('deprecated [animate] aliases are blink-only')).toEqual(aliases);
     });
 
-    it("frozen data-motion-state attribute and values match the 1.0 public contract", () => {
+    it("frozen motion-state attribute and values match the 1.0 public contract", () => {
         const motion = readText(join(SRC_DIR, "js/src/shared/motion.ts"));
         const type = motion.match(/export type MotionState = ([^;]+);/);
         const states = sorted(
@@ -1030,8 +1030,8 @@ describe("Juice 1.0 public contract", () => {
                 .filter(Boolean)
         );
 
-        expect(motion, contractBreak("data-motion-state attribute name")).toContain("setAttribute('data-motion-state'");
-        expect(states, contractBreak("data-motion-state values")).toEqual([...FROZEN_MOTION_STATES]);
+        expect(motion, contractBreak("motion-state attribute name")).toContain("setAttribute('motion-state'");
+        expect(states, contractBreak("motion-state values")).toEqual([...FROZEN_MOTION_STATES]);
 
         for (const file of [
             "js/src/accordion/accordion-runtime.ts",
@@ -1039,8 +1039,8 @@ describe("Juice 1.0 public contract", () => {
         ]) {
             expect(
                 readText(join(SRC_DIR, file)),
-                contractBreak(`${file} sets data-motion-state`)
-            ).toContain("setAttribute('data-motion-state'");
+                contractBreak(`${file} sets motion-state`)
+            ).toContain("setAttribute('motion-state'");
         }
     });
 

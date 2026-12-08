@@ -23,9 +23,9 @@ const wizardMarkup = `
     <aside wizard-rail="left">
       <nav step-tracker>
         <ol steps>
-          <li step="active" data-step="welcome">Welcome</li>
-          <li step="pending" data-step="domain">Domain</li>
-          <li step="pending" data-step="plan">Plan</li>
+          <li step="active" step-value="welcome">Welcome</li>
+          <li step="pending" step-value="domain">Domain</li>
+          <li step="pending" step-value="plan">Plan</li>
         </ol>
       </nav>
     </aside>
@@ -75,14 +75,14 @@ describe('createWizard', () => {
     expect(pages[0]?.hasAttribute('hidden')).toBe(true);
     expect(pages[1]?.hasAttribute('hidden')).toBe(false);
     expect(pages[1]?.getAttribute('content')).toBeNull();
-    expect(document.querySelector('[wizard-content]')?.getAttribute('data-step')).toBe(
+    expect(document.querySelector('[wizard-content]')?.getAttribute('step-value')).toBe(
       'domain'
     );
 
     controller.destroy();
   });
 
-  it('pairs pages by data-step / named step-page and fills missing ids', () => {
+  it('pairs pages by step-value / named step-page and fills missing ids', () => {
     document.body.innerHTML = wizardMarkup;
     stopWizardRuntime();
 
@@ -279,7 +279,7 @@ describe('createWizard', () => {
   it('does not enhance orphan wizard markup', () => {
     document.body.innerHTML = `
       <ol steps>
-        <li step="active" data-step="welcome">Welcome</li>
+        <li step="active" step-value="welcome">Welcome</li>
       </ol>
       <section step-page="welcome">Should stay untouched.</section>
       <div step-nav>
@@ -399,8 +399,8 @@ describe('createWizard', () => {
     document.body.innerHTML = `
       <div wizard-shell name="late">
         <ol steps>
-          <li step="active" data-step="one">One</li>
-          <li step="pending" data-step="two">Two</li>
+          <li step="active" step-value="one">One</li>
+          <li step="pending" step-value="two">Two</li>
         </ol>
         <section step-page="one">Arrived after boot</section>
         <section step-page="two" hidden>Second</section>

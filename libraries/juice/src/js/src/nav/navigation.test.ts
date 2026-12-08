@@ -36,7 +36,7 @@ describe('createNavigation', () => {
     expect(sidebar).not.toBeNull();
     expect(sidebar?.id).toMatch(/^juice-sidebar-\d+$/);
     expect(toggle?.getAttribute('aria-controls')).toBe(sidebar?.id);
-    expect(toggle?.getAttribute('data-nav-toggle-icon')).toBe('default');
+    expect(toggle?.getAttribute('nav-toggle-icon')).toBe('default');
     expect(toggle?.getAttribute('role')).toBe('button');
     expect(toggle?.getAttribute('tabindex')).toBe('0');
     expect(toggle?.getAttribute('aria-label')).toBe('Toggle navigation menu');

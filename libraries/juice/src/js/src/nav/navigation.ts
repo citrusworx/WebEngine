@@ -119,9 +119,9 @@ export const createNavigation = (
     }
 
     if (hasVisibleContent) {
-      toggle.removeAttribute('data-nav-toggle-icon');
+      toggle.removeAttribute('nav-toggle-icon');
     } else {
-      toggle.setAttribute('data-nav-toggle-icon', 'default');
+      toggle.setAttribute('nav-toggle-icon', 'default');
     }
 
     if (!toggle.hasAttribute('aria-label') && !toggle.hasAttribute('aria-labelledby')) {

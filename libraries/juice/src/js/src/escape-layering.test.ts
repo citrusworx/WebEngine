@@ -1175,7 +1175,7 @@ describe('cascade dialog focus', () => {
 
         expect(mounted.lowerOverlay.hasAttribute('hidden')).toBe(false);
         expect(mounted.upperOverlay.hasAttribute('hidden')).toBe(false);
-        expect(mounted.lowerOverlay.getAttribute('data-motion-state')).toBe(
+        expect(mounted.lowerOverlay.getAttribute('motion-state')).toBe(
           'exiting'
         );
 
@@ -1183,7 +1183,7 @@ describe('cascade dialog focus', () => {
 
         expect(mounted.lowerOverlay.hasAttribute('hidden')).toBe(true);
         expect(mounted.upperOverlay.hasAttribute('hidden')).toBe(false);
-        expect(mounted.upperOverlay.getAttribute('data-motion-state')).toBe(
+        expect(mounted.upperOverlay.getAttribute('motion-state')).toBe(
           'exiting'
         );
         assertLowerOpener(focused, mounted.lowerOpener, mounted.upperOpener);

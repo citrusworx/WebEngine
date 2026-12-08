@@ -18,7 +18,7 @@ Importing `@citrusworx/juiceui` enhances valid markup ([Automatic behavior](./ju
   <ul combobox-list hidden>
     <li combobox-option>Apple</li>
     <li combobox-option>Banana</li>
-    <li combobox-option data-value="apricot">Apricot</li>
+    <li combobox-option option-value="apricot">Apricot</li>
   </ul>
 </div>
 ```
@@ -34,7 +34,7 @@ Closed and open is the native `hidden` attribute on `[combobox-list]`. Authors n
 | `[combobox-trigger]` | Optional toggle. Sync sets `aria-expanded`, `aria-controls`, and `aria-haspopup="listbox"`. |
 | `[combobox-list]` | Popup. `hidden` closes it. Sync sets `role="listbox"` and an id. |
 | `[combobox-option]` | Option row. Sync sets `role="option"` and an id. `"active"` is the highlighted row. |
-| `data-value` | When present, filter can match it and select writes it into the input. Otherwise select writes the option text. |
+| `option-value` | When present, filter can match it and select writes it into the input. Otherwise select writes the option text. |
 
 ## JavaScript
 
@@ -92,9 +92,9 @@ A real open or value change dispatches a bubbling `juice:change` from `[combobox
 1. Find `[combobox]` roots and the input, optional trigger, list, and options inside each root. Orphan nodes outside a `[combobox]` are ignored.
 2. Fill missing `combobox`, `listbox`, and `option` roles, list and option ids, `aria-autocomplete="list"`, `aria-controls`, and trigger `aria-haspopup="listbox"`.
 3. Open on input focus, typing, or trigger click. Close on Escape when this list is the top layer, on an outside pointer when it is the top layer, on blur unless focus stays inside the combobox, on Tab while it is the top layer, or after select. The click that follows an outside pointer does not close the layer underneath. A `'cascade'` close does not move focus.
-4. Filter visible options with a case-insensitive substring of option text and, when present, `data-value`. Non-matches get `hidden`. An empty match set stays open.
+4. Filter visible options with a case-insensitive substring of option text and, when present, `option-value`. Non-matches get `hidden`. An empty match set stays open.
 5. Write `aria-expanded` on the input and, when present, the trigger. Keyboard focus on a row is `aria-activedescendant` plus `combobox-option="active"`.
-6. Selection is single-select. The input becomes the option text, or `data-value` when that attribute is present. The chosen option gets `aria-selected="true"`. Siblings are cleared.
+6. Selection is single-select. The input becomes the option text, or `option-value` when that attribute is present. The chosen option gets `aria-selected="true"`. Siblings are cleared.
 7. Opening one combobox closes the other open ones.
 8. Closing, including after select, Tab, or Escape, clears `combobox-option="active"` and `aria-activedescendant`, so a later Enter cannot commit a stale option.
 
@@ -102,7 +102,7 @@ Focus stays on the input. Disabled inputs are ignored. Option `mousedown` is can
 
 ### Filter
 
-The query is the current input value, trimmed and lowercased. An option matches when its text includes that query, or when `data-value` includes it. An empty query shows every option. Non-matches get native `hidden`. An empty match set leaves the list open with no visible rows. Closing clears those `hidden` flags so the next open starts from the full list, then filters again.
+The query is the current input value, trimmed and lowercased. An option matches when its text includes that query, or when `option-value` includes it. An empty query shows every option. Non-matches get native `hidden`. An empty match set leaves the list open with no visible rows. Closing clears those `hidden` flags so the next open starts from the full list, then filters again.
 
 ### Placement
 

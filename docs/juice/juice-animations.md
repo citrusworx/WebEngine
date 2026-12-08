@@ -1,6 +1,6 @@
 # Juice Motion
 
-Motion core shipped in `@citrusworx/juiceui@0.9.2`. The `[motion]` attribute catalog and `data-motion-state` are **Frozen** for 1.0. The JS helpers, their five types, and the `--juice-motion-*` tokens stay **Emerging**. The 0.9.1 tarball still has the earlier attribute catalog. Token timing, the shared helper, and overlay enter/exit shipped in 0.9.2. The 1.0 split is the [public contract](./juice-public-contract.md#motion).
+Motion core shipped in `@citrusworx/juiceui@0.9.2`. The `[motion]` attribute catalog and `motion-state` are **Frozen** for 1.0. The JS helpers, their five types, and the `--juice-motion-*` tokens stay **Emerging**. The 0.9.1 tarball still has the earlier attribute catalog. Token timing, the shared helper, and overlay enter/exit shipped in 0.9.2. The 1.0 split is the [public contract](./juice-public-contract.md#motion).
 
 ## Canonical attribute: `motion`
 
@@ -108,7 +108,7 @@ Every `[motion]` element gets:
 - `runMotion` finishes in the same turn when reduced motion is on, or when the computed duration is `0`. `immediate: true` means the caller can set `hidden` or restore focus before it returns. A resolved promise alone would wait a microtask and miss that contract.
 - If reduced motion turns on mid-flight, the current enter or exit finishes immediately.
 
-## `data-motion-state` and the helper API
+## `motion-state` and the helper API
 
 The helper is a public export of `@citrusworx/juiceui` and stays Emerging. It is not a component factory. The five types below are public Emerging exports from the same module.
 
@@ -159,7 +159,7 @@ export type MotionPlayer = {
 
 `MotionPlayer.enter` and `.exit` take the element, an optional completion callback, and an optional callback invoked after `runMotion` returns. `cancel(element)` abandons that element's in-flight play and does not apply the terminal state. `destroy()` cancels every play the player still holds.
 
-`runMotion` writes `data-motion-state`:
+`runMotion` writes `motion-state`:
 
 | Direction | While playing | When finished |
 |-----------|---------------|---------------|
@@ -174,13 +174,13 @@ Cancelling does not apply the terminal state. `createElementMotion().cancel(elem
 
 ## Overlay enter and exit
 
-Modal, drawer, sheet, popover, and toast use this lifecycle. Enter removes `hidden`, then plays. Exit plays first. `hidden` is set only after exit finishes (`data-motion-state="exited"`, or the same turn when motion is instant). Reduced motion, or a computed duration of `0`, does both in the same turn.
+Modal, drawer, sheet, popover, and toast use this lifecycle. Enter removes `hidden`, then plays. Exit plays first. `hidden` is set only after exit finishes (`motion-state="exited"`, or the same turn when motion is instant). Reduced motion, or a computed duration of `0`, does both in the same turn.
 
 An in-flight exit stays the open surface until that commit. A new open cancels the exit.
 
 ### Modal
 
-`[modal-overlay][data-motion-state]`:
+`[modal-overlay][motion-state]`:
 
 | State | Overlay | Panel |
 |-------|---------|-------|
@@ -190,7 +190,7 @@ An in-flight exit stays the open surface until that commit. A new open cancels t
 
 ### Drawer
 
-`[drawer-overlay][data-motion-state]`. The scrim fades on the same enter/exit tokens as modal. The panel slides on the edge:
+`[drawer-overlay][motion-state]`. The scrim fades on the same enter/exit tokens as modal. The panel slides on the edge:
 
 | Edge | Enter from | Exit to |
 |------|------------|---------|
@@ -199,11 +199,11 @@ An in-flight exit stays the open surface until that commit. A new open cancels t
 
 ### Sheet
 
-`[sheet-overlay][data-motion-state]`. The scrim fades on the same enter/exit tokens as modal. The panel slides on the bottom edge: enter from `translateY(100%)` to none, exit back to `translateY(100%)`. `[dragging]` sets `transition: none` so a drag can write height. `prefers-reduced-motion: reduce` sets `transition: none` on `[sheet]` and `[sheet-close]`. See [Sheet](./juice-sheet-runtime.md).
+`[sheet-overlay][motion-state]`. The scrim fades on the same enter/exit tokens as modal. The panel slides on the bottom edge: enter from `translateY(100%)` to none, exit back to `translateY(100%)`. `[dragging]` sets `transition: none` so a drag can write height. `prefers-reduced-motion: reduce` sets `transition: none` on `[sheet]` and `[sheet-close]`. See [Sheet](./juice-sheet-runtime.md).
 
 ### Popover
 
-`[popover-root][data-motion-state]` fades the root. The panel shifts `0.5rem` from the trigger side, on the same enter (`base` / `enter`) and exit (`fast` / `exit`) tokens:
+`[popover-root][motion-state]` fades the root. The panel shifts `0.5rem` from the trigger side, on the same enter (`base` / `enter`) and exit (`fast` / `exit`) tokens:
 
 | Placement | Enter from | Exit to |
 |-----------|------------|---------|
@@ -214,7 +214,7 @@ An in-flight exit stays the open surface until that commit. A new open cancels t
 
 ### Toast
 
-`[toast][data-motion-state]` fades and travels `0.75rem`. Top regions (default, `top-right`, `top-left`) use `translateY(-0.75rem)`. `bottom-right` and `bottom-left` use `translateY(0.75rem)`. Enter uses `base` / `enter`. Exit uses `fast` / `exit`. Toast is not a dialog: there is no focus trap, and show does not move focus in.
+`[toast][motion-state]` fades and travels `0.75rem`. Top regions (default, `top-right`, `top-left`) use `translateY(-0.75rem)`. `bottom-right` and `bottom-left` use `translateY(0.75rem)`. Enter uses `base` / `enter`. Exit uses `fast` / `exit`. Toast is not a dialog: there is no focus trap, and show does not move focus in.
 
 ### Events and focus during exit
 

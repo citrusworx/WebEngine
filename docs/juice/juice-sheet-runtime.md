@@ -48,7 +48,7 @@ Closed vs open is the native `hidden` attribute on `[sheet-overlay]`.
 | `[sheet-close]` | Dismiss control inside the overlay. An empty name is filled as `aria-label="Close"`. |
 | `hidden` | Native closed state on `[sheet-overlay]`. |
 | `aria-controls` | Pairs an opener whose token list includes the overlay `id`. |
-| `data-motion-state` | `entering`, `entered`, `exiting`, or `exited` on the overlay. |
+| `motion-state` | `entering`, `entered`, `exiting`, or `exited` on the overlay. |
 | `name`, `id` | Overlay `name` or `id` is the slug for generated ids. |
 
 ## JavaScript
@@ -140,7 +140,7 @@ Later DOM changes schedule `sync()` on the next animation frame. Call `sync()` w
 
 ### Drag
 
-Pointer events on `[sheet-handle]` and `[sheet-header]` track the finger after an `8px` slop. `[dragging]` is set on the sheet and `data-motion-state` is `entered` so the enter/exit animation does not fight the inline height.
+Pointer events on `[sheet-handle]` and `[sheet-header]` track the finger after an `8px` slop. `[dragging]` is set on the sheet and `motion-state` is `entered` so the enter/exit animation does not fight the inline height.
 
 The finger is followed with inline height. Past the highest detent and below the lowest, `translateY` rubber-bands by `0.35` of the overflow. Reduced motion clamps that visual and does not rubber-band. The logical height still tracks so a close can commit.
 
@@ -154,9 +154,9 @@ A `MutationObserver` on `document.documentElement` watches `[keyboard-open]`. Wh
 
 ### Motion
 
-Enter removes `hidden`, moves focus in on a modal sheet, then sets `data-motion-state="entering"`. The scrim fades in and the panel slides up from `translateY(100%)` on `--juice-motion-duration-base` and `--juice-motion-ease-enter`.
+Enter removes `hidden`, moves focus in on a modal sheet, then sets `motion-state="entering"`. The scrim fades in and the panel slides up from `translateY(100%)` on `--juice-motion-duration-base` and `--juice-motion-ease-enter`.
 
-Exit sets `data-motion-state="exiting"` before `hidden`. The scrim fades out and the panel slides down on `--juice-motion-duration-fast` and `--juice-motion-ease-exit`. `hidden` is set only after the exit finishes.
+Exit sets `motion-state="exiting"` before `hidden`. The scrim fades out and the panel slides down on `--juice-motion-duration-fast` and `--juice-motion-ease-exit`. `hidden` is set only after the exit finishes.
 
 <details>
 <summary>Edge cases</summary>

@@ -29,7 +29,7 @@
  * same hide path and does not move focus.
  *
  * Filter: case-insensitive substring against option text and, when
- * present, `data-value`. Non-matches get `hidden` on the option.
+ * present, `option-value`. Non-matches get `hidden` on the option.
  * An empty match set stays open with no visible options.
  *
  * Keyboard (list autocomplete, manual selection):
@@ -42,7 +42,7 @@
  *   Tab                  close without committing the active option
  *                        (APG manual selection). Focus moves on.
  *
- * Select: input value becomes option text, or `data-value` when that
+ * Select: input value becomes option text, or `option-value` when that
  * attribute is present. Chosen option gets `aria-selected="true"`;
  * others are cleared. Closing (including after select, Tab, or
  * Escape) clears `combobox-option="active"` and aria-activedescendant

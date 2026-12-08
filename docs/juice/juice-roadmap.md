@@ -215,9 +215,9 @@ This is the stack that shipped in 0.7.0.
 This is the stack that shipped in 0.8.0.
 
 * **Wizard A→B→C.** Shared `--juice-wizard-*` roles for `[wizard-shell]` / `[wizard-header]` / `[wizard-rail]` / `[step]` (#144).
-* DOM-first step runtime (#145): `createWizard` / `initWizard` / `startWizardRuntime` / `stopWizardRuntime`, auto-boot, `next` / `prev` / `goTo(index|id)` / `current`, pairing (`aria-controls` → id, else shared `data-step` / `name` / `step-page`, else index), nav modes (bare = completed + current; `linear` = prev/next only; `free` = any step), `[wizard-prev]` / `[wizard-next]` or unmarked `[step-nav]` buttons
+* DOM-first step runtime (#145): `createWizard` / `initWizard` / `startWizardRuntime` / `stopWizardRuntime`, auto-boot, `next` / `prev` / `goTo(index|id)` / `current`, pairing (`aria-controls` → id, else shared `step-value` / `name` / `step-page`, else index), nav modes (bare = completed + current; `linear` = prev/next only; `free` = any step), `[wizard-prev]` / `[wizard-next]` or unmarked `[step-nav]` buttons
 * optional `[wizard-complete]` on the last step. Pages use native `hidden`.
-* A11y is `aria-current="step"` plus pages as `role="region"` — not APG Tabs. `sync` writes `data-step` on `[wizard-content]`.
+* A11y is `aria-current="step"` plus pages as `role="region"` — not APG Tabs. `sync` writes `step-value` on `[wizard-content]`.
 * Runtime docs and maturity notes in #146. Distinct from surface `overlay="frost|tint"` and from modal/drawer/toast/popover.
 * No Sig Wizard factory.
 * **Tooltip A→B→C.** Shared `--juice-tooltip-*` roles for `[tooltip-root]` / `[tooltip-panel]` (#148).
@@ -227,8 +227,8 @@ This is the stack that shipped in 0.8.0.
 * Runtime docs and maturity notes in #151. Distinct from surface `overlay="frost|tint"` and from modal/drawer/toast/popover/wizard.
 * No Sig Tooltip factory.
 * **Combobox A→B→C.** Shared `--juice-combobox-*` roles for `[combobox]` / `[combobox-input]` / `[combobox-list]` / `[combobox-option]` (#152).
-* DOM-first listbox runtime (#153): `createCombobox` / `initCombobox` / `startComboboxRuntime` / `stopComboboxRuntime`, auto-boot, `open` / `close` / `toggle` / `select`, case-insensitive substring filter on option text / `data-value` (non-matches get `hidden`), keyboard (ArrowUp/Down, Home/End, Enter selects, Escape closes, Tab closes without commit)
-* `aria-activedescendant` plus `aria-expanded` on the input (and trigger), exclusive among comboboxes. Select writes option text or `data-value`; committed choice is `aria-selected` plus `combobox-option="active"` for keyboard focus.
+* DOM-first listbox runtime (#153): `createCombobox` / `initCombobox` / `startComboboxRuntime` / `stopComboboxRuntime`, auto-boot, `open` / `close` / `toggle` / `select`, case-insensitive substring filter on option text / `option-value` (non-matches get `hidden`), keyboard (ArrowUp/Down, Home/End, Enter selects, Escape closes, Tab closes without commit)
+* `aria-activedescendant` plus `aria-expanded` on the input (and trigger), exclusive among comboboxes. Select writes option text or `option-value`; committed choice is `aria-selected` plus `combobox-option="active"` for keyboard focus.
 * Placement is CSS-only (absolute under the field); no Floating UI. Distinct from native `<select>`.
 * Runtime docs and maturity notes in this pass. Distinct from surface `overlay="frost|tint"` and from modal/drawer/toast/popover/wizard/tooltip.
 * No Sig Combobox factory. No multi-select / async fetch.
@@ -359,7 +359,7 @@ Safe area chrome shipped in 0.9.3. Safe area is CSS-only and is not a runtime.
 * The `[field]` wrapper is not this runtime. Runtime docs and maturity notes in this pass.
 * Textarea is the twenty-fourth Emerging auto-enhance runtime. Shipped in 0.9.2.
 * **Motion core.** Duration and ease tokens (`--juice-motion-duration-instant|fast|base|slow`, `--juice-motion-ease-standard|enter|exit|linear`), derived in-out and steps, and spinner / progress duration hooks. Durations collapse to `0.01ms` under reduced motion.
-* Shared helper (`prefersReducedMotion`, `subscribeReducedMotion`, `createMotionCancelToken`, `runMotion`, `createElementMotion`) drives `data-motion-state` (`entering` / `entered` / `exiting` / `exited`). Modal, drawer, popover, and toast play enter and exit; `hidden` is set after exit, and the trap and Escape still apply until then.
+* Shared helper (`prefersReducedMotion`, `subscribeReducedMotion`, `createMotionCancelToken`, `runMotion`, `createElementMotion`) drives `motion-state` (`entering` / `entered` / `exiting` / `exited`). Modal, drawer, popover, and toast play enter and exit; `hidden` is set after exit, and the trap and Escape still apply until then.
 * Focus restores after `hidden` is set. Accordion and disclosure height animation runs when `[motion="accordion"]` is on the panel.
 * Toast auto-dismiss and the tooltip hide delay stay reading time. Docs and the P0 catalog CSS gate are in.
 * Stays Emerging. Shipped in 0.9.2.
@@ -431,7 +431,7 @@ Safe area chrome shipped in 0.9.3. Safe area is CSS-only and is not a runtime.
 * Shipped themes are not required to bind the roles. DOM-first sortable runtime (#289): `createTable` / `initTable` / `startTableRuntime` / `stopTableRuntime`, auto-boot.
 * `createTable` and `initTable` are the same function. The controller is `destroy`, `sync`, and `getState`.
 * State is `{ column, direction }`. `column` is null when direction is none.
-* `th[sortable]` cycles ascending, then descending, then none, sets `aria-sort`, and reorders each `tbody`. Comparison uses `data-sort-value` when present, otherwise collapsed text, with `Intl.Collator` (`numeric: true`, `sensitivity: "base"`) or a numeric parse.
+* `th[sortable]` cycles ascending, then descending, then none, sets `aria-sort`, and reorders each `tbody`. Comparison uses `sort-value` when present, otherwise collapsed text, with `Intl.Collator` (`numeric: true`, `sensitivity: "base"`) or a numeric parse.
 * Non-numbers sort last both ways. Ties keep original order.
 * A cancelable `juice:sort` (`{ column, direction }`) fires before reorder. `preventDefault()` updates `aria-sort` and state and leaves the rows.
 * A real change dispatches bubbling `juice:change` with `runtime: "table"`. `cellIndex` is not a visual column.

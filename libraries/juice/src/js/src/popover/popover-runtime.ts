@@ -129,7 +129,7 @@ const isNativeInteractive = (element: HTMLElement) => {
 const isPopoverOpen = (popover: HTMLElement) => !popover.hasAttribute('hidden');
 
 const isClosing = (popover: HTMLElement) =>
-  popover.getAttribute('data-motion-state') === 'exiting';
+  popover.getAttribute('motion-state') === 'exiting';
 
 const readPlacement = (popover: HTMLElement): PopoverPlacement => {
   const raw = popover.getAttribute('popover-root');

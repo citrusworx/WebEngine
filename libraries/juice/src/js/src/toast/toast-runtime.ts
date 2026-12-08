@@ -103,7 +103,7 @@ const isNativeInteractive = (element: HTMLElement) => {
 const isToastVisible = (toast: HTMLElement) => !toast.hasAttribute('hidden');
 
 const isClosing = (toast: HTMLElement) =>
-  toast.getAttribute('data-motion-state') === 'exiting';
+  toast.getAttribute('motion-state') === 'exiting';
 
 const isStickyDuration = (duration: number) =>
   !Number.isFinite(duration) || duration <= 0;

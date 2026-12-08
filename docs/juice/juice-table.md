@@ -64,7 +64,7 @@ There is no HTML global `table` attribute. The host selector is `:where(table)[t
 | `[numeric]` | On a `th` or `td`. `font-variant-numeric: tabular-nums`. Also marks the column numeric for sort. Does not set alignment. |
 | `[selected]` | On a `tr`. Same wash as `aria-selected="true"`. Hover does not replace it. |
 | `[sortable]` | On a `th` inside `[table]`. The runtime wraps the label in a button and sets `aria-sort`. |
-| `data-sort-value` | On a body cell. The runtime compares this instead of the visible text. |
+| `sort-value` | On a body cell. The runtime compares this instead of the visible text. |
 
 `[leading]` is letter-spacing. This table has no leading slot.
 
@@ -76,7 +76,7 @@ Here sticky is `:where(table)[table][sticky]`. `[dense]` and `[selected]` are sc
 
 `[striped]`, `[numeric]`, and `[sortable]` were free. Each is scoped so it does not paint outside `[table]`.
 
-`[end]` is an app `[data-table]` hook and is not reused.
+`[end]` is an app-level table hook and is not reused.
 
 The host is `width: 100%`, `border-collapse: separate`, `border-spacing: 0`, no outer border, inherited color and font, `text-align: start`, radius `--juice-table-radius` (`0.375rem`). The plate is `--juice-surface-strong-bg`, with a white fallback (`#fff`) when that role is absent. Washes sit on that plate, not on the page.
 
@@ -304,7 +304,7 @@ Activating a different column starts that column at `ascending`. The previous co
 
 The sort key for a body cell, in order:
 
-1. `data-sort-value` when that attribute is present, trimmed. An empty attribute is still present and sorts as an empty string
+1. `sort-value` when that attribute is present, trimmed. An empty attribute is still present and sorts as an empty string
 2. Otherwise the cell's text, with whitespace collapsed and trimmed
 3. A missing cell at that index is an empty string
 
@@ -355,7 +355,7 @@ A canceled sort still dispatches `juice:change`, because the state changed.
 
 Later DOM changes schedule `sync()` on the next animation frame. [Sync](./juice-runtime-behavior.md#sync).
 
-The observer watches child-list changes and `table`, `sortable`, `numeric`, and `data-sort-value`. `[striped]`, `[dense]`, `[sticky]`, and `[table-align]` stay CSS. Removing `[sortable]` unwraps that header. `destroy()` stops that observation.
+The observer watches child-list changes and `table`, `sortable`, `numeric`, and `sort-value`. `[striped]`, `[dense]`, `[sticky]`, and `[table-align]` stay CSS. Removing `[sortable]` unwraps that header. `destroy()` stops that observation.
 
 A click publishes on the event. It is not deferred to that frame.
 
@@ -412,7 +412,7 @@ The hairline is decorative and sits under `3:1`. It is not a control boundary.
 | This | Not this |
 | --- | --- |
 | Sortable `<table table>` | `[list]`, a stack of rows |
-| This grid | The dashboard `[data-table]` hook |
+| This grid | The dashboard's table markup |
 | Attribute host | `[role="table"]` or `[role="grid"]` (CSS does not style those roles) |
 
 ## Related

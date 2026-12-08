@@ -65,7 +65,7 @@ A real open or close dispatches a bubbling [juice:change](./juice-runtime-behavi
 ## Accessibility
 
 - Visibility uses `hidden`. A sidebar also gets `aria-hidden`. The toggle gets `aria-expanded`, `aria-controls`, and a generated sidebar id when the sidebar has none.
-- An empty toggle with no `aria-label` or `aria-labelledby` is named `Toggle navigation menu`. It receives `data-nav-toggle-icon="default"` when it has no visible content.
+- An empty toggle with no `aria-label` or `aria-labelledby` is named `Toggle navigation menu`. It receives `nav-toggle-icon="default"` when it has no visible content.
 - A toggle that is not a `button` or an `a` gets `role="button"` and `tabindex="0"`. Enter and Space toggle it. A `button` or `a` uses click.
 - On a mobile viewport, Escape closes every sidebar that lacks `hidden` and returns focus to its toggle. See [Escape and layering](./juice-runtime-behavior.md#escape--layering).
 - Sidebar chrome uses `z-index: 30`. That is a structural band. See [Z-index bands](./juice-runtime-behavior.md#z-index-bands).
@@ -110,7 +110,7 @@ Shown elements lose `hidden`. Hidden elements get `hidden="true"`. Open state is
 - Resize calls `sync()` immediately. DOM mutations schedule it.
 - The observer watches child list changes and the attributes `hidden` and `type`.
 - `closeSidebar()` sets `hidden` only while the viewport is mobile. On mobile it then focuses the toggle.
-- An empty toggle receives `data-nav-toggle-icon="default"`. A toggle with visible content loses that attribute.
+- An empty toggle receives `nav-toggle-icon="default"`. A toggle with visible content loses that attribute.
 
 </details>
 

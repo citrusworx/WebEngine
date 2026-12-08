@@ -177,13 +177,13 @@ describe('createCombobox', () => {
     controller.destroy();
   });
 
-  it('matches data-value when filtering', () => {
+  it('matches option-value when filtering', () => {
     document.body.innerHTML = `
       <div combobox>
         <input combobox-input type="text" />
         <ul combobox-list hidden>
-          <li combobox-option data-value="us">United States</li>
-          <li combobox-option data-value="ca">Canada</li>
+          <li combobox-option option-value="us">United States</li>
+          <li combobox-option option-value="ca">Canada</li>
         </ul>
       </div>
     `;
@@ -277,12 +277,12 @@ describe('createCombobox', () => {
     controller.destroy();
   });
 
-  it('uses data-value as the input value when selecting', () => {
+  it('uses option-value as the input value when selecting', () => {
     document.body.innerHTML = `
       <div combobox>
         <input combobox-input type="text" />
         <ul combobox-list hidden>
-          <li combobox-option data-value="us">United States</li>
+          <li combobox-option option-value="us">United States</li>
         </ul>
       </div>
     `;

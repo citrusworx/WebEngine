@@ -445,7 +445,7 @@ body {
   margin: 0.65rem 0 0;
 }
 
-[docs-window-body] [install-pm] [data-copy-install] {
+[docs-window-body] [install-pm] [copy-install] {
   margin-top: 0.75rem;
 }
 
@@ -469,7 +469,7 @@ body {
   font-size: 0.86rem;
 }
 
-[docs-toc] a[data-level="3"] {
+[docs-toc] a[level="3"] {
   padding-left: 0.8rem;
 }
 
@@ -524,7 +524,7 @@ body {
     justify-content: center;
   }
 
-  [docs-sidebar][data-collapsed] [docs-nav] {
+  [docs-sidebar][collapsed] [docs-nav] {
     display: none;
   }
 

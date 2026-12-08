@@ -521,8 +521,8 @@ describe('juice:change', () => {
     document.body.innerHTML = `
       <div wizard-shell id="wiz">
         <ol steps>
-          <li step="active" data-step="welcome">Welcome</li>
-          <li step="pending" data-step="domain">Domain</li>
+          <li step="active" step-value="welcome">Welcome</li>
+          <li step="pending" step-value="domain">Domain</li>
         </ol>
         <section step-page="welcome">Welcome</section>
         <section step-page="domain" hidden>Domain</section>

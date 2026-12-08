@@ -123,11 +123,11 @@ Placement reads `[popover-root="top|bottom|left|right"]` (default `bottom`) and 
 
 ### Motion
 
-Enter removes `hidden` on `[popover-root]`, places the panel, moves focus in, then sets `data-motion-state="entering"`. The root fades in. Enter uses `--juice-motion-duration-base` and `--juice-motion-ease-enter`.
+Enter removes `hidden` on `[popover-root]`, places the panel, moves focus in, then sets `motion-state="entering"`. The root fades in. Enter uses `--juice-motion-duration-base` and `--juice-motion-ease-enter`.
 
 The panel shifts `0.5rem` from the trigger side. `bottom` and the default use `translateY(-0.5rem)`, and `top` uses `translateY(0.5rem)`. `left` uses `translateX(0.5rem)`, and `right` uses `translateX(-0.5rem)`.
 
-Exit sets `data-motion-state="exiting"` before `hidden`. The root fades out and the panel shifts back toward the trigger on `--juice-motion-duration-fast` and `--juice-motion-ease-exit`. `hidden`, placement cleanup, and focus restore run only after the exit finishes (`exited`).
+Exit sets `motion-state="exiting"` before `hidden`. The root fades out and the panel shifts back toward the trigger on `--juice-motion-duration-fast` and `--juice-motion-ease-exit`. `hidden`, placement cleanup, and focus restore run only after the exit finishes (`exited`).
 
 <details>
 <summary>Edge cases</summary>

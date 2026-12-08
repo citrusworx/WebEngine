@@ -107,7 +107,7 @@ An unchanged `shown` write does not dispatch, and this surface stays Emerging.
 
 ### Motion
 
-Enter removes `hidden` on `[toast]`, then sets `data-motion-state="entering"`. The toast fades and travels `0.75rem`: up for top regions (the default, `top-right`, and `top-left`), down for `bottom-right` and `bottom-left`. Enter uses `--juice-motion-duration-base` and `--juice-motion-ease-enter`.
+Enter removes `hidden` on `[toast]`, then sets `motion-state="entering"`. The toast fades and travels `0.75rem`: up for top regions (the default, `top-right`, and `top-left`), down for `bottom-right` and `bottom-left`. Enter uses `--juice-motion-duration-base` and `--juice-motion-ease-enter`.
 
 Exit uses `--juice-motion-duration-fast` and `--juice-motion-ease-exit`, then sets `hidden`.
 

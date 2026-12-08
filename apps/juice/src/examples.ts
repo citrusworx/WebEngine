@@ -39,8 +39,8 @@ if (live) {
   live.innerHTML = SETTINGS_PANEL;
 }
 
-const copyButton = document.querySelector<HTMLButtonElement>("[data-examples-copy]");
-const copyStatus = document.querySelector<HTMLElement>("[data-examples-copy-status]");
+const copyButton = document.querySelector<HTMLButtonElement>("[examples-copy]");
+const copyStatus = document.querySelector<HTMLElement>("[examples-copy-status]");
 
 copyButton?.addEventListener("click", async () => {
   if (!copyButton || !copyStatus) {

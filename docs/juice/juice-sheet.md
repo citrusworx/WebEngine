@@ -2,7 +2,7 @@
 
 This document explains the current sheet chrome in `libraries/juice/src/components/sheet/sheet.scss` and points at the sheet runtime in `libraries/juice/src/js/src/sheet/sheet-runtime.ts` (monorepo paths; outside this vault). `components.scss` forwards the stylesheet after `keyboard-avoider.scss` and before `search-panel.scss`.
 
-Sheet is Mobile-Critical. It is a bottom-anchored dialog: a grab handle, stacked detents, and an overlay. The stylesheet paints the states. It does not pick a detent in JavaScript. The runtime writes `[detent]`, `[dragging]`, and `data-motion-state`.
+Sheet is Mobile-Critical. It is a bottom-anchored dialog: a grab handle, stacked detents, and an overlay. The stylesheet paints the states. It does not pick a detent in JavaScript. The runtime writes `[detent]`, `[dragging]`, and `motion-state`.
 
 The key idea is the same as navigation, accordion, tabs, modal, drawer, toast, popover, wizard, tooltip, combobox, banner, menu, switch, slider, checkbox, radio, breadcrumb, progress, pagination, disclosure, spinner, select, input, textarea, field, icon button, avatar, table, pressable, touchable row, and keyboard avoider:
 
@@ -103,7 +103,7 @@ Rank is peek < half < full. This stylesheet only styles the states. It does not 
 
 `[dragging]` on the sheet, or on the overlay, sets `transition: none` so a drag can write inline height without fighting the detent transition. The enter and exit motion is animation, not that transition.
 
-`data-motion-state` on `[sheet-overlay]` is `entering`, `entered`, `exiting`, or `exited`.
+`motion-state` on `[sheet-overlay]` is `entering`, `entered`, `exiting`, or `exited`.
 
 | State | Overlay | Panel |
 |---|---|---|
@@ -263,7 +263,7 @@ Aim the shadow up without editing a theme:
 
 ## Why this matches drawer
 
-Sheet copies the drawer closed/open contract: native `hidden` on the overlay, `data-motion-state` for enter and exit, and `aria-controls` openers. The panel is bottom-anchored instead of edge-docked, and the height is a detent instead of `drawer-size`. Shared internals under `libraries/juice/src/js/src/shared/` are not a public multi-feature runtime API. Sheet does not import Sig.
+Sheet copies the drawer closed/open contract: native `hidden` on the overlay, `motion-state` for enter and exit, and `aria-controls` openers. The panel is bottom-anchored instead of edge-docked, and the height is a detent instead of `drawer-size`. Shared internals under `libraries/juice/src/js/src/shared/` are not a public multi-feature runtime API. Sheet does not import Sig.
 
 ## Design rule going forward
 

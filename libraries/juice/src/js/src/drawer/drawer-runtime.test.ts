@@ -453,12 +453,12 @@ describe('drawer motion', () => {
     opener?.focus();
     controller.open(opener);
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('entering');
+    expect(overlay?.getAttribute('motion-state')).toBe('entering');
     expect(overlay?.contains(document.activeElement)).toBe(true);
 
     controller.close(overlay);
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('exiting');
+    expect(overlay?.getAttribute('motion-state')).toBe('exiting');
     expect(opener?.getAttribute('aria-expanded')).toBe('true');
 
     panel?.dispatchEvent(new Event('animationend', { bubbles: true }));
@@ -488,13 +488,13 @@ describe('drawer motion', () => {
     opener?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('entering');
+    expect(overlay?.getAttribute('motion-state')).toBe('entering');
 
     overlay?.dispatchEvent(new Event('animationend', { bubbles: true }));
     await flushMotion();
 
     expect(overlay?.hasAttribute('hidden')).toBe(false);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('entered');
+    expect(overlay?.getAttribute('motion-state')).toBe('entered');
 
     controller.destroy();
   });
@@ -514,7 +514,7 @@ describe('drawer motion', () => {
     controller.close(overlay);
 
     expect(overlay?.hasAttribute('hidden')).toBe(true);
-    expect(overlay?.getAttribute('data-motion-state')).toBe('exited');
+    expect(overlay?.getAttribute('motion-state')).toBe('exited');
     expect(document.activeElement).toBe(opener);
 
     controller.destroy();

@@ -31,7 +31,7 @@ Another easy mistake is inventing a second attribute contract in JavaScript.
 For example:
 
 - custom IDs
-- custom `data-*` state attributes
+- custom state attributes
 - one-off toggle markers not part of Juice
 
 That weakens the system because now there are two navigation APIs:

@@ -19,7 +19,7 @@
 // Closed vs open uses the native `hidden` attribute (display: none).
 // Markup without [hidden] stays visible so static demos keep working.
 // Runtime removes [hidden] before the enter motion and sets it only after
-// the exit motion. data-motion-state is entering | entered | exiting | exited.
+// the exit motion. motion-state is entering | entered | exiting | exited.
 // Optional surfaceTone on [drawer] is allowed; do not force it.
 // This is not the surface `overlay="frost|tint"` utility.
 //
@@ -186,38 +186,38 @@ $_juice-drawer-close-hover: -juice-drawer-role(close-hover, #{$gray-100});
     to { transform: translateX(-100%); }
 }
 
-[drawer-overlay][data-motion-state="entering"] {
+[drawer-overlay][motion-state="entering"] {
     animation: juice-drawer-overlay-in var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[drawer-overlay][data-motion-state="entering"] [drawer] {
+[drawer-overlay][motion-state="entering"] [drawer] {
     animation: juice-drawer-panel-in-right var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[drawer-overlay][data-motion-state="entering"] [drawer="left"] {
+[drawer-overlay][motion-state="entering"] [drawer="left"] {
     animation: juice-drawer-panel-in-left var(--juice-motion-duration-base) var(--juice-motion-ease-enter) both;
 }
 
-[drawer-overlay][data-motion-state="exiting"] {
+[drawer-overlay][motion-state="exiting"] {
     animation: juice-drawer-overlay-out var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[drawer-overlay][data-motion-state="exiting"] [drawer] {
+[drawer-overlay][motion-state="exiting"] [drawer] {
     animation: juice-drawer-panel-out-right var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[drawer-overlay][data-motion-state="exiting"] [drawer="left"] {
+[drawer-overlay][motion-state="exiting"] [drawer="left"] {
     animation: juice-drawer-panel-out-left var(--juice-motion-duration-fast) var(--juice-motion-ease-exit) both;
 }
 
-[drawer-overlay][data-motion-state="exited"] {
+[drawer-overlay][motion-state="exited"] {
     opacity: 0;
 }
 
-[drawer-overlay][data-motion-state="exited"] [drawer] {
+[drawer-overlay][motion-state="exited"] [drawer] {
     transform: translateX(100%);
 }
 
-[drawer-overlay][data-motion-state="exited"] [drawer="left"] {
+[drawer-overlay][motion-state="exited"] [drawer="left"] {
     transform: translateX(-100%);
 }

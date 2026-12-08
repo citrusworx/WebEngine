@@ -90,13 +90,13 @@ Skeleton, list, badge, and safe area are not JS exports.
 
 ## Motion
 
-### Frozen: `[motion]` catalog and `data-motion-state`
+### Frozen: `[motion]` catalog and `motion-state`
 
 The `[motion]` attribute catalog is Frozen: naming (`family`, `family.variant`, `family::speed`, `family:modifier`), the deprecated blink-only `animation` / `animate` aliases, and the P0 and P1 values. The catalog text is [Animations](./juice-animations.md#canonical-attribute-motion). Planned names in [the animations roadmap](./juice-animations-roadmap.md) are not part of that catalog.
 
 `bounce:in` and `bounce:out` also match in `libraries/juice/src/styles/animations/bounce.scss`, on the same rules as `bounce.in` / `bounce-in` and `bounce.out` / `bounce-out`. They are not in the Frozen P0/P1 list. `MOTION_VALUES_IN_SOURCE_NOT_IN_CONTRACT` in `juice.public-contract.test.ts` pins them as in source and not in the contract. They are [not contract](#not-contract).
 
-`data-motion-state` is Frozen. `runMotion` writes `entering`, `entered`, `exiting`, and `exited`, as [the helper section](./juice-animations.md#data-motion-state-and-the-helper-api) describes. Accordion and disclosure set the same attribute. Overlay enter and exit for modal, drawer, sheet, popover, and toast stay on that page.
+`motion-state` is Frozen. `runMotion` writes `entering`, `entered`, `exiting`, and `exited`, as [the helper section](./juice-animations.md#motion-state-and-the-helper-api) describes. Accordion and disclosure set the same attribute. Overlay enter and exit for modal, drawer, sheet, popover, and toast stay on that page.
 
 ### Emerging: helpers, types, and `--juice-motion-*`
 
@@ -223,7 +223,7 @@ Icon files shipped for `[icon]` / `iconSize` are Frozen. The contract test is `j
 | Touchable row | `[avatar]`, `[badge]`, `[icon]`, `[touchable-row-content]`, `[touchable-row-leading]`, `[touchable-row-subtitle]`, `[touchable-row-title]`, `[touchable-row-trailing]` |
 | Wizard | `[badge]`, `[brand]`, `[container]`, `[feature]`, `[features]`, `[wizard-header]`, `[wizard-rail]` |
 
-`[data-nav-toggle-icon]` is Frozen. It is the toggle icon the navigation runtime writes.
+`[nav-toggle-icon]` is Frozen. It is the toggle icon the navigation runtime writes.
 
 ### CSS-only four
 
@@ -390,7 +390,7 @@ Every item from the 2026-11-12 contract decisions, and the class this page gives
 | `runMotion`, `createElementMotion`, `createMotionCancelToken`, `prefersReducedMotion`, `subscribeReducedMotion` | Emerging |
 | `MotionCancelToken`, `MotionResult`, `MotionState`, `MotionPlayer`, `MotionDirection` | Emerging |
 | `tokens` JS export | Emerging |
-| `[motion]` catalog and `data-motion-state` | Frozen |
+| `[motion]` catalog and `motion-state` | Frozen |
 | `bounce:in`, `bounce:out` | Not contract. In `bounce.scss`, not in the Frozen P0/P1 list |
 | `--juice-color-page`, `--juice-color-surface`, `--juice-color-text`, `--juice-color-text-muted`, `--juice-color-heading`, `--juice-color-accent`, `--juice-color-on-accent`, `--juice-color-border`, `--juice-color-highlight` | Emerging |
 | `--juice-motion-duration-instant`, `--juice-motion-duration-fast`, `--juice-motion-duration-base`, `--juice-motion-duration-slow`, `--juice-motion-ease-standard`, `--juice-motion-ease-enter`, `--juice-motion-ease-exit`, `--juice-motion-ease-linear`, `--juice-motion-ease-in-out`, `--juice-motion-ease-steps` | Emerging |
