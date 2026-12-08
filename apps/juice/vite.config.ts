@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 import { buildDocsCatalog, juiceDocsPlugin } from "./vite-plugin-juice-docs";
 import { juiceSitePlugin } from "./vite-plugin-juice-site";
+import { fontLinks } from "../../scripts/vite-plugin-font-links.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -22,7 +23,7 @@ const routes = [
 export default defineConfig({
   root,
   appType: "mpa",
-  plugins: [juiceDocsPlugin(), juiceSitePlugin({ routes })],
+  plugins: [juiceDocsPlugin(), juiceSitePlugin({ routes }), fontLinks({ appRoot: root })],
   server: {
     host: "0.0.0.0",
     port: 5173,

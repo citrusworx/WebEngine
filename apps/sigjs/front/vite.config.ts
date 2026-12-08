@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { buildCatalog } from "../../../scripts/docs-site/catalog.mjs";
 import { docsPlugin } from "../../../scripts/docs-site/plugin.mjs";
 import { seoPlugin } from "../../../scripts/site-seo/plugin.mjs";
+import { fontLinks } from "../../../scripts/vite-plugin-font-links.mjs";
 import { siteVersion } from "../../../scripts/site-version.mjs";
 
 const DEFAULT_API = "http://localhost:3011";
@@ -19,6 +20,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       siteVersion("@citrusworx/sigjs"),
+      fontLinks({ appRoot }),
       docsPlugin(catalog, docsRoot),
       seoPlugin({
         package: "@citrusworx/sigjs",

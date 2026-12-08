@@ -1,20 +1,26 @@
 # Juice fonts
 
-`[font="…"]` is a Juice attribute vocabulary, not a font loader. Core CSS maps
-each value to a `font-family`; it never fetches a third-party stylesheet.
+`[font="…"]` loads its face automatically. Importing `@citrusworx/juiceui` starts
+an autolinker that reads every `[font]` value in the page, injects one
+stylesheet per family, dedupes against stylesheets you already have, and keeps
+watching for added markup and `font` changes. No `<link>` is required.
 
-Loading is the host's job:
+The build-time half is `scripts/vite-plugin-font-links.mjs`: the site apps use it
+to put the same links in `<head>` during the build, so the first paint does not
+wait for JavaScript. The runtime then finds them already present.
 
-- Link the families you use from your HTML, e.g.
-  `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">`.
-  The browser discovers these links with the preload scanner, in parallel with Juice.
-- Or load the whole shipped vocabulary with the opt-in entry:
+Still supported, all optional:
+
+- Linking a family yourself from HTML. The autolinker sees it and skips that
+  family, even when your link asks for different weights.
+- Loading the whole vocabulary eagerly with
   `@import "@citrusworx/juiceui/styles/fonts";` (`dist/fonts.css`). It carries 35
-  Google Fonts imports and the Typekit kit, so it is a chain of its own — use it
-  for showcases, not production pages.
-- `@citrusworx/juiceui/styles` no longer includes those imports. A page that
-  writes `[font="lato"]` without linking Lato falls back to the stack in the
-  attribute rule.
+  Google Fonts imports and the Typekit kit — a chain of its own, best reserved
+  for showcases.
+- `startFontAutolink()` / `stopFontAutolink()` when you need manual control.
+
+This covers `[font]` values only. Theme body and heading faces are separate;
+they come from the theme CSS and the font links the theme expects.
 
 Self-host the two or three faces a product actually uses when privacy or
 offline behaviour matters; the display faces are not worth shipping.

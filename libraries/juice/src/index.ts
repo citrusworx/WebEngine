@@ -1,3 +1,9 @@
+import { startFontAutolink } from "./fonts/autolink.js";
+
+if (typeof document !== "undefined") {
+    startFontAutolink();
+}
+
 export { Accordion } from "./components/accordion/accordion.js";
 export {
     createNavigation,
@@ -372,3 +378,4 @@ export type {
 export { JUICE_CHANGE_EVENT } from "./js/src/shared/change.js";
 export type { JuiceChangeDetail } from "./js/src/shared/change.js";
 export { tokens } from "./tokens/index.js";
+export { startFontAutolink, stopFontAutolink } from "./fonts/autolink.js";

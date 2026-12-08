@@ -154,6 +154,12 @@ The `tokens` value export is Emerging. It is `export { tokens } from "./tokens/i
 
 `tokens.themes` is currently `{}`. CSS custom properties are a separate contract. See [CSS tokens](#css-tokens) and [Token system](./juice-token-system.md).
 
+## Font autolink exports
+
+`startFontAutolink()` and `stopFontAutolink()` are Emerging value exports from `libraries/juice/src/fonts/autolink.ts`. Importing `@citrusworx/juiceui` starts the autolinker: it reads `[font="…"]` values, injects one stylesheet per family (Google, or the Typekit kit for Adobe values), dedupes against stylesheets already in the page, and observes added markup and `font` changes. The generated catalog is `libraries/juice/src/fonts/catalog.ts`, produced by `scripts/juice-fonts.mjs`.
+
+It covers `[font]` values only. Theme body/heading faces are not autolinked; they remain part of the theme's CSS and the host's font links.
+
 ## CSS tokens
 
 ### Frozen names: required `--juice-*` binds

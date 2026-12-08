@@ -207,6 +207,8 @@ const EMERGING_VALUE_EXPORTS = [
     "createMotionCancelToken",
     "prefersReducedMotion",
     "runMotion",
+    "startFontAutolink",
+    "stopFontAutolink",
     "subscribeReducedMotion",
     "tokens",
 ] as const;

@@ -68,3 +68,4 @@ export type { MotionCancelToken, MotionDirection, MotionPlayer, MotionResult, Mo
 export { JUICE_CHANGE_EVENT } from "./js/src/shared/change.js";
 export type { JuiceChangeDetail } from "./js/src/shared/change.js";
 export { tokens } from "./tokens/index.js";
+export { startFontAutolink, stopFontAutolink } from "./fonts/autolink.js";
