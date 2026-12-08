@@ -40,9 +40,7 @@ function isDomPropertyKey(el: HTMLElement, key: string): boolean {
         key in el &&
         key !== "animate" &&
         key !== "animation" &&
-        key !== "motion" &&
-        !key.startsWith("data-") &&
-        !key.startsWith("aria-")
+        key !== "motion"
     );
 }
 

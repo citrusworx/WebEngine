@@ -28,9 +28,7 @@ function isDomPropertyKey(el, key) {
     return (key in el &&
         key !== "animate" &&
         key !== "animation" &&
-        key !== "motion" &&
-        !key.startsWith("data-") &&
-        !key.startsWith("aria-"));
+        key !== "motion");
 }
 function applyPropValue(el, key, value) {
     if (key === "class") {
