@@ -383,3 +383,12 @@ my own scripts were diagnosed as harness bugs and corrected before recording res
 
 **Next action.** Human review; then decisions on brand, D4, D7, journal and the checkpoint. Phase 7, J15,
 Track C and Track D remain unauthorized.
+
+## 2026-12-15 — Checkpoint committed
+
+Commit `db86cf3b` — `feat(citrusworx): site, theme, validation and engineering records`.
+115 files, 19,147 insertions: `.gitignore`, `apps/citrusworx/{design,docs,front}`, the app package files
+and `docs/engineering/HANDOFF.md`. Unrelated working-tree changes were not staged.
+
+Git normalized LF to CRLF for the staged text files (Windows `core.autocrlf`); the committed content is
+normalized, and a later checkout may present CRLF line endings.
