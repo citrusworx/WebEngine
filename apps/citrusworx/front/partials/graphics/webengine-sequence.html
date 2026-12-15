@@ -1,0 +1,70 @@
+<svg
+  viewBox="0 0 340 460"
+  role="img"
+  aria-labelledby="sequence-title sequence-desc"
+  preserveAspectRatio="xMidYMid meet"
+>
+  <title id="sequence-title">WebEngine sequence: design, develop, deploy, operate</title>
+  <desc id="sequence-desc">
+    A vertical sequence of four stages on a citrus spine: design produces a blueprint, develop
+    produces an environment, deploy produces a manifest, and operate feeds back into design. This is
+    the intended sequence; WebEngine is a scaffold at 0.3.0.
+  </desc>
+
+  <g fill="none" stroke="currentColor" stroke-linecap="square">
+    <!-- Spine and return path -->
+    <path d="M64 44V432" stroke="var(--cw-citrus, #C8F54A)" stroke-width="2" />
+    <path
+      d="M64 420H26V56H64"
+      stroke="var(--cw-citrus, #C8F54A)"
+      stroke-width="1.25"
+      stroke-opacity="0.45"
+      stroke-dasharray="3 5"
+    />
+    <path d="M58 56 L64 48 L70 56" stroke="var(--cw-citrus, #C8F54A)" stroke-width="1.25" stroke-opacity="0.45" />
+
+    <!-- Stations -->
+    <g>
+      <circle cx="64" cy="80" r="12" fill="var(--cw-citrus, #C8F54A)" fill-opacity="0.16" stroke="none" />
+      <circle cx="64" cy="80" r="6.5" fill="var(--cw-citrus, #C8F54A)" stroke="none" />
+      <circle cx="64" cy="190" r="12" fill="var(--cw-citrus, #C8F54A)" fill-opacity="0.16" stroke="none" />
+      <circle cx="64" cy="190" r="6.5" fill="var(--cw-citrus, #C8F54A)" stroke="none" />
+      <circle cx="64" cy="300" r="12" fill="var(--cw-citrus, #C8F54A)" fill-opacity="0.16" stroke="none" />
+      <circle cx="64" cy="300" r="6.5" fill="var(--cw-citrus, #C8F54A)" stroke="none" />
+      <circle cx="64" cy="410" r="12" fill="var(--cw-citrus, #C8F54A)" fill-opacity="0.16" stroke="none" />
+      <circle cx="64" cy="410" r="6.5" fill="var(--cw-citrus, #C8F54A)" stroke="none" />
+    </g>
+
+    <!-- Artifact ticks -->
+    <g stroke-width="1" stroke-opacity="0.35">
+      <path d="M54 135H74M54 245H74M54 355H74" />
+    </g>
+  </g>
+
+  <g fill="currentColor" font-family="var(--cw-mono, monospace)">
+    <g font-size="13" letter-spacing="1.5">
+      <text x="88" y="76">DESIGN</text>
+      <text x="88" y="186">DEVELOP</text>
+      <text x="88" y="296">DEPLOY</text>
+      <text x="88" y="406">OPERATE</text>
+    </g>
+
+    <g font-size="10.5" fill-opacity="0.64" letter-spacing="0.3">
+      <text x="88" y="94">requirements · architecture</text>
+      <text x="88" y="204">presentation · behavior</text>
+      <text x="88" y="314">infrastructure · release</text>
+      <text x="88" y="424">monitoring · iteration</text>
+    </g>
+
+    <g font-size="10" fill="var(--cw-citrus, #C8F54A)" letter-spacing="0.8">
+      <text x="88" y="139">BLUEPRINT →</text>
+      <text x="88" y="249">ENVIRONMENT →</text>
+      <text x="88" y="359">MANIFEST →</text>
+    </g>
+
+    <g font-size="9" fill-opacity="0.45" letter-spacing="0.5">
+      <text x="26" y="452">intended sequence · scaffold at 0.3.0</text>
+      <text x="26" y="24" fill-opacity="0.5">OPERATE FEEDS BACK</text>
+    </g>
+  </g>
+</svg>

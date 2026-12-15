@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="cw-mark-title">
+  <title id="cw-mark-title">CitrusWorx mark: a citrus wedge inside an engineering frame</title>
+  <!-- Frame inherits ink so the mark works on light and dark surfaces. -->
+  <rect x="1.25" y="1.25" width="21.5" height="21.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+  <!-- The wedge is the brand accent. It is a fill, never text. -->
+  <path d="M21.75 11.25Q21.75 21.75 11.25 21.75L21.75 21.75Z" fill="var(--cw-citrus, #C8F54A)" />
+</svg>

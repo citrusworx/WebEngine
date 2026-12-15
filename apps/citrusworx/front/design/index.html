@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design system — CitrusWorx</title>
+    <meta
+      name="description"
+      content="The CitrusWorx design system: palette with measured contrast, typography, spacing, components and both theme modes."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Design system / Reference</span>
+              <h1>The CitrusWorx design system.</h1>
+              <p lede>
+                One theme, two modes, a small set of primitives. This page is the living reference:
+                every specimen below is rendered by the same stylesheet the site ships.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <!-- Foundations -------------------------------------------------- -->
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Foundations / Colour</span>
+              <h2>Citrus is an accent, not a background.</h2>
+              <p lede>
+                The palette is warm paper, engineering graphite and one saturated citrus. Orange is
+                secondary and used sparingly.
+              </p>
+            </header>
+
+            <div id="design" grid="3x1" gap="comfortable">
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="citrus"></span>
+                <span eyebrow>Citrus · #C8F54A</span>
+                <small>Marks, rules, connection points. Never text on light.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="orange"></span>
+                <span eyebrow>Orange · #F6A623</span>
+                <small>Secondary accent, one moment per view.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="graphite"></span>
+                <span eyebrow>Graphite · #20241F</span>
+                <small>Primary action in light mode; hero and footer ground.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="chalk"></span>
+                <span eyebrow>Chalk · #F5F6F0</span>
+                <small>The page field in light mode.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="mineral"></span>
+                <span eyebrow>Mineral · #788176</span>
+                <small>Brand reference. Borders use ink at low alpha, not this value.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="carbon"></span>
+                <span eyebrow>Carbon · #121510</span>
+                <small>The page field in dark mode.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="slate"></span>
+                <span eyebrow>Slate · #30362E</span>
+                <small>Elevated dark surfaces.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="ash"></span>
+                <span eyebrow>Ash · #B9C2B4</span>
+                <small>Secondary text on dark.</small>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span data-swatch="olive"></span>
+                <span eyebrow>Olive · #526044</span>
+                <small>Secondary text on light.</small>
+              </div>
+            </div>
+
+            <div table-scroll>
+              <table table>
+                <thead>
+                  <tr>
+                    <th scope="col">Pair</th>
+                    <th scope="col">Ratio</th>
+                    <th scope="col">Use</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Chalk / Ink</th><td>16.0 : 1</td><td>Body text, light mode</td></tr>
+                  <tr><th scope="row">Chalk / Olive</th><td>6.2 : 1</td><td>Secondary text, light mode</td></tr>
+                  <tr><th scope="row">Graphite / Chalk</th><td>14.5 : 1</td><td>Body text on the hero and footer</td></tr>
+                  <tr><th scope="row">Graphite / Ash</th><td>8.6 : 1</td><td>Secondary text on graphite (hero, footer)</td></tr>
+                  <tr><th scope="row">Graphite / Citrus</th><td>12.5 : 1</td><td>Accent text and links, dark mode</td></tr>
+                  <tr><th scope="row">Citrus / Carbon ink</th><td>14.6 : 1</td><td>Primary action, dark mode</td></tr>
+                  <tr><th scope="row">Citrus ink / Chalk</th><td>6.5 : 1</td><td>The only citrus text allowed on light</td></tr>
+                  <tr><th scope="row">Citrus / Chalk</th><td>1.2 : 1</td><td>Forbidden as text. Fill only.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Typography ---------------------------------------------------- -->
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Foundations / Type</span>
+              <h2>Korolev for structure, Inter for reading.</h2>
+              <p lede>
+                Display and headings use Korolev Rounded. Body, metadata and interface text use
+                Inter. Code uses the platform monospace stack.
+              </p>
+            </header>
+
+            <div stack gap="comfortable">
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Hero display · 40–72 px</span>
+                <p hero-title>Engineering without unnecessary complexity.</p>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Section heading · 24–36 px</span>
+                <h2>Software should be understandable.</h2>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Subsection · 18 px</span>
+                <h3>The smallest structure that carries the job.</h3>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Lead paragraph</span>
+                <p lede>Complexity is placed deliberately or it accumulates by default.</p>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Body · 16 px, 1.65 line height</span>
+                <p>
+                  Body copy is set at a comfortable reading measure. Long-form pages hold closer to
+                  seventy characters per line.
+                </p>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Metadata · mono, tracked, uppercase</span>
+                <span eyebrow>CitrusWorx / Engineering</span>
+              </div>
+              <div stack gap="snug" data-specimen>
+                <span eyebrow>Code</span>
+                <code>theme="citrusworx"</code>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Spacing and surfaces ------------------------------------------ -->
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Foundations / Space and surface</span>
+              <h2>Spacing is contextual, not uniform.</h2>
+              <p lede>
+                Five named presets scale with the viewport. Major section boundaries use one of them;
+                internal relationships use a smaller one.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <div row space="between" data-specimen><span eyebrow>snug</span><small>0.5 rem</small></div>
+                <div row space="between" data-specimen><span eyebrow>cozy</span><small>1 rem</small></div>
+                <div row space="between" data-specimen><span eyebrow>comfortable</span><small>2 rem</small></div>
+                <div row space="between" data-specimen><span eyebrow>roomy</span><small>4 rem</small></div>
+                <div row space="between" data-specimen><span eyebrow>expansive</span><small>6 rem</small></div>
+              </div>
+
+              <div stack gap="cozy">
+                <span eyebrow>Surfaces</span>
+                <div panel="compact" stack gap="snug">
+                  <span eyebrow>panel</span>
+                  <p>A surfaced region with its own padding. One surface, one padding decision.</p>
+                </div>
+                <div stack gap="snug" data-specimen>
+                  <span eyebrow>Index rule</span>
+                  <p>Collections use a hairline per item rather than a card per item.</p>
+                </div>
+                <div stack gap="snug" data-specimen>
+                  <span eyebrow>Radius</span>
+                  <p>0.25 rem on controls, 0.375 rem on surfaces. Nothing is pill-shaped except badges.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Elements ------------------------------------------------------ -->
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Elements</span>
+              <h2>The controls, in both roles.</h2>
+            </header>
+
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy" data-specimen>
+                <span eyebrow>Buttons</span>
+                <div row wrap gap="cozy">
+                  <button type="button">Primary action</button>
+                  <button type="button" btn="outline">Outline action</button>
+                  <button type="button" btn="text">Text action</button>
+                </div>
+                <p><small>A button performs an action; a link navigates. The shape follows the role.</small></p>
+              </div>
+
+              <div stack gap="cozy" data-specimen>
+                <span eyebrow>Links, badges, code</span>
+                <p><a href="/ecosystem/">A link in prose is underlined</a> and uses the muted ink.</p>
+                <div row wrap gap="cozy">
+                  <span badge>Stable core</span>
+                  <span badge>In development</span>
+                  <span badge>Research</span>
+                </div>
+                <code>@citrusworx/juiceui</code>
+              </div>
+            </div>
+
+            <div stack gap="cozy" data-specimen>
+              <span eyebrow>Code block</span>
+              <pre code-block><code>&lt;section stack gap="cozy" padding="comfortable"&gt;
+  &lt;h2&gt;Structure in the markup&lt;/h2&gt;
+&lt;/section&gt;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Forms --------------------------------------------------------- -->
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Forms</span>
+              <h2>Native controls, declared once.</h2>
+              <p lede>
+                Inputs, selects and text areas are the native elements with an attribute. Checkboxes
+                and radios use their own primitives for a consistent focus state.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="expansive">
+              <div stack gap="comfortable">
+                <div field stack gap="snug">
+                  <label field-label for="ds-name">Project name</label>
+                  <input input id="ds-name" type="text" placeholder="Fieldnote" />
+                  <small field-help>A short name you will recognize later.</small>
+                </div>
+
+                <div field stack gap="snug">
+                  <label field-label for="ds-status">Status</label>
+                  <select select id="ds-status">
+                    <option>Proposed</option>
+                    <option>In progress</option>
+                    <option>Complete</option>
+                  </select>
+                </div>
+
+                <div field stack gap="snug">
+                  <label field-label for="ds-note">Note</label>
+                  <textarea textarea id="ds-note" rows="3" placeholder="What changed?"></textarea>
+                </div>
+              </div>
+
+              <div stack gap="comfortable">
+                <div stack gap="snug">
+                  <span eyebrow>Checkbox</span>
+                  <div row gap="cozy">
+                    <button type="button" checkbox aria-checked="false" aria-label="Include in export"></button>
+                    <span>Include in export</span>
+                  </div>
+                </div>
+
+                <div stack gap="snug">
+                  <span eyebrow>Radio group</span>
+                  <div radiogroup stack gap="snug" aria-label="Publication status">
+                    <div row gap="cozy">
+                      <button type="button" radio aria-checked="true" aria-label="Draft"></button>
+                      <span>Draft</span>
+                    </div>
+                    <div row gap="cozy">
+                      <button type="button" radio aria-checked="false" aria-label="Published"></button>
+                      <span>Published</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div field stack gap="snug" invalid>
+                  <label field-label for="ds-email">Email</label>
+                  <input input id="ds-email" type="email" value="not-an-address" />
+                  <small field-error>Enter a complete email address.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Modes --------------------------------------------------------- -->
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Modes</span>
+              <h2>Two themes, designed separately.</h2>
+              <p lede>
+                Light and dark are independent identities rather than an inverted palette. The
+                control in the navigation switches between them; the choice is remembered.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>Light</span>
+                <p>Chalk page, graphite action, citrus as mark and rule.</p>
+                <p><small>Body ink 16.0:1, secondary 6.2:1, primary action 14.5:1.</small></p>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Dark</span>
+                <p>Carbon page, graphite surfaces, citrus as the action colour.</p>
+                <p><small>Body ink 14.7:1, secondary 10.0:1, primary action 14.6:1.</small></p>
+              </div>
+            </div>
+
+            <div row wrap gap="cozy">
+              
+              <small>Use the control in the header; it works on every page.</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guidance ------------------------------------------------------ -->
+        <section paddingY="roomy">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>Usage</span>
+                <h2>Six rules that keep it coherent.</h2>
+                <ol stack gap="snug">
+                  <li>Choose the primitive by what the content is, not by how it looks.</li>
+                  <li>Structure goes in Juice attributes; identity goes in the theme.</li>
+                  <li>Spacing presets before pixel values.</li>
+                  <li>One surface, one padding decision.</li>
+                  <li>Citrus is a mark, a rule or a fill — never body text on light.</li>
+                  <li>If a value is not in the reference, verify it against the stylesheet.</li>
+                </ol>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Portability</span>
+                <h2>Built to be reused.</h2>
+                <p>
+                  The theme is generated from two YAML sources and shipped as CSS. Any CitrusWorx
+                  application can import the same files, set <code>theme="citrusworx"</code> or
+                  <code>theme="citrusworx-dark"</code>, and inherit the palette, type scale and
+                  component treatments.
+                </p>
+                <div stack gap="snug">
+                  <a href="/products/#juice">Juice</a>
+                  <a href="/developers/">Developer resources</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

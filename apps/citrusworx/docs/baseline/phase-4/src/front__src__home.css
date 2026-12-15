@@ -1,0 +1,163 @@
+/*
+  Homepage composition.
+
+  Page-level layout only. Juice owns every primitive this page uses; this file
+  exists because the homepage hero is a deliberate asymmetric composition and
+  Juice's [hero] primitive is centred. The override is scoped to #hero by id —
+  a native HTML hook — so no invented Juice attribute is implied.
+
+  Theme identity, display type, and compatibility repairs stay in
+  theme-ext.css. Nothing here paints brand colour.
+*/
+
+/* Hero: messaging left, schematic right, one field behind both. */
+#hero {
+    align-items: stretch;
+    text-align: left;
+    padding-block: 5.5rem 4.5rem;
+}
+
+#hero > [container] {
+    align-items: stretch;
+    text-align: left;
+    gap: 3rem;
+}
+
+#hero [hero-title] {
+    max-width: 22ch;
+}
+
+#hero [hero-subtitle] {
+    max-width: 46ch;
+}
+
+#hero [hero-eyebrow],
+#hero [hero-actions] {
+    justify-content: flex-start;
+}
+
+/* The schematic fills its grid cell and never forces the column wider. */
+#hero-schematic {
+    min-width: 0;
+    width: 100%;
+}
+
+#hero-schematic svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 767px) {
+    #hero {
+        padding-block: 3.5rem 3rem;
+    }
+
+    #hero [hero-title] {
+        max-width: none;
+    }
+}
+
+/* Ecosystem catalog: headers never break mid-word; cells wrap normally. */
+#ecosystem-table th {
+    white-space: nowrap;
+}
+
+/* On phones the catalog becomes a stacked record list rather than a
+   horizontally scrolling four-column table. The table stays a table in the
+   accessibility tree; only the visual layout changes. */
+@media (max-width: 767px) {
+    #ecosystem-table {
+        display: block;
+    }
+
+    #ecosystem-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    #ecosystem-table tbody,
+    #ecosystem-table tr,
+    #ecosystem-table th,
+    #ecosystem-table td {
+        display: block;
+        width: 100%;
+    }
+
+    #ecosystem-table tr {
+        padding: 0.9rem 0;
+        border-bottom: 1px solid var(--jx-border);
+    }
+
+    #ecosystem-table th {
+        white-space: normal;
+        padding-bottom: 0.35rem;
+    }
+
+    #ecosystem-table td {
+        border: none;
+        padding: 0.1rem 0;
+    }
+}
+
+/* The source column holds a <pre>: without min-width:0 the grid column takes
+   the pre's min-content width and pushes the whole page sideways on phones. */
+#juice [grid] > * {
+    min-width: 0;
+}
+
+/* Journal index: a featured slot that is honest about being empty. */
+#journal-featured {
+    border-top: 1px solid var(--jx-border);
+    border-bottom: 1px solid var(--jx-border);
+}
+
+/* Lifecycle: a ruled sequence, not three floating cards. */
+#content [workflow] {
+    align-items: stretch;
+    gap: 1.5rem;
+}
+
+#content [workflow-step] {
+    align-items: flex-start;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--jx-border-strong);
+    border-radius: 0;
+    padding: 1.5rem 0 0;
+}
+
+#content [workflow-step] h3 {
+    font-size: 1.25rem;
+}
+
+#content [workflow-step-marker] {
+    background: transparent;
+    color: var(--jx-accent);
+    border: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+#content [workflow-connector] {
+    align-self: start;
+    margin-top: 0;
+    width: 1.25rem;
+    background: var(--jx-border-strong);
+}
+
+#content [workflow-connector]::after {
+    color: var(--jx-text-muted);
+    right: -0.9rem;
+    top: -0.7rem;
+    font-size: 1rem;
+}

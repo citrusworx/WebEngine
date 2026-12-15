@@ -1,0 +1,11 @@
+@import "@citrusworx/juiceui/styles";
+@import "./generated/citrusworx-theme.css";
+@import "./generated/citrusworx-dark-theme.css";
+@import "./theme-ext.css";
+@import "./home.css";
+
+/*
+  Load order is the contract: Juice base, then both identities, then the
+  theme extension. Several extension repairs rely on equal-specificity source
+  order, so do not reorder these imports.
+*/

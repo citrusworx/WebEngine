@@ -1,0 +1,385 @@
+# HANDOFF
+
+Record objective, completed work, files, decisions, validation, blockers and next action.
+
+## 2026-12-14 — CitrusWorx website: Phase 0 + Phase 1/2 proposals
+
+**Objective.** Build the official CitrusWorx website (`citrusworx.com`) as a production WebEngine
+reference implementation, with a reusable CitrusWorx Juice theme, while collecting operational
+evidence on the revised `juice-developer` skill.
+
+**Completed.**
+
+- Phase 0 discovery: skills (both scopes), versions, repository state, verified Juice/Sig
+  capabilities, measured CSS budget, product register.
+- Phase 1: requirements, audiences, IA, architecture decision (static MPA), technology
+  include/exclude table, repository structure, proposal manifest, validation plan.
+- Phase 2 preliminary: brand asset plan, measured colour contrast, typography mechanics and the
+  display-size gap, theme architecture (two themes), homepage composition map, showcase plan.
+
+**Files.**
+
+- `apps/citrusworx/docs/phase-0-initialization.md`
+- `apps/citrusworx/docs/phase-1-architecture-proposal.md`
+- `apps/citrusworx/docs/phase-2-creative-implementation-plan.md`
+- this file
+
+**Decisions.**
+
+- No application code written; `apps/citrusworx/{front,back}` remain empty by design.
+- No shared library, skill, or global configuration was modified. No Juice source was touched.
+- Architecture recommendation: static multi-page HTML + Juice + opt-in Sig islands (not a Sig SPA),
+  because Sig 2.0.0 has no server rendering and per-page SEO/no-JS content is a hard requirement.
+- Dark mode must be a second theme (`citrusworx-dark`): Juice 2.0.0 has no `prefers-color-scheme`
+  mechanism and the generator has no variant support.
+
+**Validation performed.** File/byte inventory of both skill installations; contrast ratios for the
+supplied palette; measured raw/gzip/brotli sizes of `libraries/juice/dist/index.css` and shipped
+themes; attribute/value checks against `juice-developer/references/08-attribute-reference-2.0.0.md`
+and the installed stylesheet selectors. No build, test, or browser run was attempted.
+
+**Blockers / open decisions.** D1 rendering architecture, D2 what currently serves citrusworx.com,
+D3 unverified product names, D4 contact mechanism, D5 theme packaging, D6 `/design/` visibility,
+D7 Korolev delivery, D8 deployment target. See Phase 1 §9.
+
+**Next action.** Human approval of D6–D8, then Phase 3 app scaffold.
+
+## 2026-12-14 — CitrusWorx theme implemented (Phase 2 progress)
+
+**Completed.** Both themes generated from YAML, drift-checked, contrast-verified, and rendered in a
+validation specimen. Original mark and favicon. Twelve screenshots across six viewports in both modes.
+A capability findings register with 13 entries.
+
+**Decisions taken.** D1 static MPA, D2 greenfield, D3 research-directions list only, D4 mailto,
+D5 app-owned theme were approved as recommended. Code uses the platform monospace stack (JetBrains
+Mono rejected). Dark mode is a second theme, not a media query.
+
+**Files.** `apps/citrusworx/design/*` (two YAML sources, build/check/verify/screenshot/inspect scripts,
+brand mark, README), `apps/citrusworx/front/src/generated/*`, `front/src/theme-ext.css`,
+`front/specimen.html`, `front/public/favicon.svg`, `front/package.json`,
+`apps/citrusworx/docs/capability-findings.md`, and the Phase 2 status section.
+
+**Validation.** `check-theme` passes (no drift), `verify-theme` passes (14 pairs + ladder per theme),
+screenshots captured at 360/390/768/1024/1440/1920 light and dark. No build, unit test, accessibility
+audit, or performance measurement yet — there is no application to build.
+
+**Findings worth attention.** Generated app themes fill outline buttons (F-01, high), hardcode pill
+geometry (F-02), have no dark mode (F-03), do not load theme fonts (F-04), and `status.json` is stale
+(F-10). Details and workarounds in the register.
+
+**Not done.** Showcase route, mode and mobile-nav islands, font links in real pages, OG image, all
+site pages. No human visual sign-off on the specimen yet.
+
+**Next action.** Approve the specimen screenshots (or mark specific changes), confirm D6 `/design/`
+visibility, D7 Korolev licensing, D8 hosting, then Phase 3 scaffolding.
+
+## 2026-12-14 — Phase 3 scaffold built (static MPA)
+
+**Completed.** Vite MPA at `apps/citrusworx/front`: partial expansion plugin with per-page SEO tags,
+sitemap/robots from the route table, nav/footer/head partials, mode resolver (pre-paint inline script +
+island), theme CSS pipeline, `tsc` clean, production build clean. D9 approved: `!apps/citrusworx`
+added to `.gitignore`, with `design/review/` kept out as regenerable evidence.
+
+**Files.** `front/index.html`, `front/partials/{head-common,nav,footer}.html`, `front/src/{main.ts,
+site.config.mjs,site.css,islands/mode.ts}`, `front/vite.config.ts`,
+`front/vite-plugin-citrusworx-site.mjs`, `front/tsconfig.json`, `front/package.json`,
+`front/public/favicon.svg`, `.gitignore`, `docs/phase-3-application-foundation.md`,
+`design/shoot-site.mjs`, plus five new findings (F-14…F-18).
+
+**Validation.** `npx tsc --noEmit` clean; `npx vite build` clean; built HTML verified for canonical,
+OG, expanded partials, hashed CSS; sitemap contains `/` only; six site screenshots.
+
+**Measured output.** CSS 2,408.9 kB raw / 261.4 kB gzip; JS 205.6 kB / 46.1 kB. A naive build was
+6,880 kB CSS because Vite inlined ~2,000 icon SVGs; `assetsInlineLimit: 0` is now set and documented.
+
+**Findings worth attention.** `[skip-link]` is unstyled by Juice (F-16); `[btn="text"]` loses the
+cascade like outline/secondary (F-15); `[btn]` paints without the button box, so link-buttons need
+application CSS (F-17); no layout-only stylesheet entrypoint (F-18).
+
+**Not deployable yet.** Nav points at Phase 5 routes. No OG image, no 404, and the homepage is missing
+the Phase 4 sections.
+
+**Next action.** Phase 4 homepage: asymmetric hero with the architecture illustration, philosophy,
+ecosystem index, WebEngine lifecycle, Juice demonstration, research band, journal teaser.
+
+## 2026-12-14 — Phase 4 homepage implemented
+
+**Completed.** The full homepage, an original layered schematic, a verified product register with a
+build-time content check, a Juice demonstration that shares one source between the code listing and
+the render, a ruled lifecycle, a research band, an honest journal empty state, and a closing
+composition. 34 screenshots (12 full pages, 22 section closeups) in both themes.
+
+**Files.** `front/index.html`, `front/partials/juice-demo.html`, `front/src/home.css`,
+`front/src/content/products.mjs`, `front/src/islands/demo.ts`, `front/src/main.ts`,
+`front/src/theme-ext.css`, `front/partials/footer.html`, `front/vite-plugin-citrusworx-site.mjs`,
+`front/scripts/check-content.mjs`, `front/package.json`, `design/shoot-home.mjs`, `design/audit.mjs`,
+`design/measure.mjs`, `docs/phase-4-homepage.md`, `docs/capability-findings.md` (F-19…F-21).
+
+**Validation.** `tsc` clean; `vite build` clean; `check-content` passed (10 products, 8 research
+directions, 11 unverified names absent); structural accessibility audit 18/18; theme drift and
+contrast checks pass; no horizontal overflow at 360/390/768/1024/1440/1920; no-JS content verified.
+
+**Measured.** CSS 2,356.4 kB raw / 262.9 kB gzip / 114.9 kB brotli; JS 201.2 kB / 44.7 kB; HTML 33.9 kB
+/ 7.4 kB; first load 8 requests, 395.8 kB; lab LCP 568 ms and CLS 0.0134 on localhost, unthrottled.
+
+**Remediated during review.** Eight visual defects, including a paper block behind every aligned
+section header (F-19), page-wide horizontal overflow from a `<pre>` in a grid (F-20), a scroll-only
+table on phones (F-21), a four-line hero headline, a 500 px research void, and three generic
+lifecycle cards.
+
+**Not done.** Phase 5 routes, `/og.png`, `404.html`, the `/design/` showcase, contact address (D4).
+The build is not deployable while nav destinations are missing.
+
+**Next action.** Human visual review of `design/review/`. Phase 5 waits for approval.
+
+## 2026-12-14 — Phase 4 visual remediation
+
+**Trigger.** Human review: technically accepted, not creatively accepted. "Engineering whitepaper"
+rather than flagship site.
+
+**Preserved first.** `docs/baseline/phase-4/src/` (10 sources, SHA-256 prefixes recorded in this
+history) and `design/review/baseline-phase-4/` (34 screenshots). Nothing historical was overwritten.
+
+**Completed.** New isometric hero scene; 16-symbol graphic system with a documented grammar; proposed
+mark A/B/C (A shipped, pending approval); icon theme control; six-principle editorial index; ecosystem
+recast as flagship spread + six symbol entries + supporting directory (table removed from the
+homepage); four-stage lifecycle; project-workspace Juice demo; four illustrated research features;
+slim journal band; brand footer; public copy rewritten to remove verification language.
+
+**Publication model.** The name blacklist is replaced by classification: `PRODUCTS`, `SUPPORTING`,
+`RESEARCH`, `VISION`, with `data-publication` regions and a placement check. 12 direction names are
+permitted only inside research/planned regions.
+
+**Validation.** tsc clean; build clean; content check passed (7 products, 4 supporting, 8 research,
+12 direction names confined); structural a11y 18/18; no overflow 360–1920; theme drift and contrast
+pass; 34 screenshots re-captured in both themes.
+
+**Measured.** CSS 263.1 kB gzip / 115.9 kB brotli; JS 44.7 kB gzip; HTML 8.8 kB gzip; first load
+8 requests, 397.4 kB; lab LCP 532 ms, CLS 0.0253.
+
+**New findings.** F-22 (`[row][centered]` overrides `space="between"`), F-23 (theme paints every
+`article`). Design-competency record at `docs/design-competency-findings.md`.
+
+**Remaining.** Mark approval; D4/D6/D7/D8; Phase 5 routes, `/og.png`, `404.html`, full catalog.
+
+**Next action.** Human visual review of the remediated homepage. Stop at the gate.
+
+## 2026-12-15 — Phase 4 final creative refinement
+
+**Trigger.** Human review accepted the revised direction and requested one bounded pass on seven
+findings (V-01…V-07) plus a workflow research finding.
+
+**Completed.**
+
+- **V-01 resolved.** Surface-aware brand tokens (`--cw-brand-ink/plate/wedge/marker`) remapped on
+  footer, hero, CTA and deep named surfaces in both themes; `[logo="text"]` given a real treatment.
+  Root cause of the invisible mark was a custom-property alias frozen at the theme root.
+- **V-02 resolved.** Hero scene rebuilt with slab planes, heavier hierarchy, 11px labels, leader
+  dashes, a 2.25 citrus spine with haloed nodes; annotations hidden below 768 where they would render
+  at 5–6px.
+- **V-03 resolved.** Rhythm re-derived: header gaps 5rem → 3.5rem, closing band 11rem → 3.5rem,
+  footer 4rem → 3rem, explicit margins for the research and supporting blocks.
+- **V-04 resolved.** Product entries are two-child stacks with `space="between"`; metadata aligns per row.
+- **V-05 resolved.** `<ul>` preserved, native markers replaced by a citrus tick (the reset had removed
+  list padding).
+- **V-06 resolved.** Static `role="progressbar"` + value attributes; `[card]` → `[panel]` for the
+  single component (`[card]` is 30vw); source listing rewritten by the island so listing and render
+  cannot disagree.
+- **V-07 partially resolved.** Section markers and the spine motif added; identity depth remains a
+  human judgement.
+
+**Files.** `front/index.html`, `partials/{nav,footer,juice-demo}.html`,
+`partials/graphics/hero-architecture.html`, `src/{home.css,theme-ext.css}`,
+`src/islands/demo.ts`, `docs/{phase-4-closure,webengine-workflow-research}.md`,
+`docs/capability-findings.md` (F-24…F-27).
+
+**Validation.** tsc, build, content check, theme drift, contrast, structural a11y 18/18, no overflow at
+six widths, no-JS document all pass. CSS 263.3 kB gzip, JS 44.8 kB gzip, first load 397.9 kB, lab LCP
+532 ms, CLS 0.0115.
+
+**Dev server** left running at http://127.0.0.1:5173/ for review.
+
+**Next action.** Human review of V-01…V-07 evidence and the closure recommendation. Phase 5 stays
+closed until explicit authorization.
+
+## 2026-12-15 — Phase 4 closed
+
+**Decision.** Human review accepted the closure recommendation. Phase 4 is complete.
+
+Accepted: the homepage, surface-aware brand identity, hero illustration and its mobile treatment,
+vertical rhythm, technology row alignment, research list, Juice demonstration semantics, the brand
+expression refinement as a foundation, mark proposal A as the working mark, and the lifecycle status
+disclosure.
+
+**State.** Dev server running at http://127.0.0.1:5173/. Working tree uncommitted (67 files under
+`apps/citrusworx`, plus `docs/engineering` and the `.gitignore` exception). No commit has been made;
+commit authorization is separate.
+
+**Not authorized.** Phase 5. The site is not deployable: nine linked routes, `/og.png`, `404.html`,
+`/design/`, and the D4 contact address are outstanding.
+
+**Next action.** Hold at the closed state. Begin Phase 5 only on explicit authorization; the Phase 5
+scope is already recorded in `docs/README.md` and `phase-1-architecture-proposal.md`.
+
+## 2026-12-15 — Phase 5: supporting pages built
+
+**Completed.** Nine supporting routes, a 404 page, an OG image, and the tooling to keep them honest.
+
+- `/ecosystem/` (diagram-led, three layers, declared-dependency table)
+- `/products/` (catalog table plus eleven detail blocks, anchored)
+- `/webengine/` (what it does, four-stage lifecycle, dependencies, what it is not)
+- `/research/` (eight classified areas, label definitions)
+- `/journal/` (masthead, categories, the record that already exists)
+- `/about/` (manifesto, six principles, how we work)
+- `/developers/` (verified Juice and Sig.js quick starts, docs, repositories, releases)
+- `/contact/` (GitHub is the working channel; no fabricated address)
+- `/design/` (palette with measured contrast, type, space, elements, forms, modes, rules)
+- `/404.html`, `public/og.png` (generated from the shipped stylesheet)
+
+**Architecture.** `site.config.mjs` is the single route table (path, title, description, built);
+Vite inputs, sitemap and SEO read from it. `check-content.mjs` now verifies metadata, one h1, catalog
+coverage, research coverage, publication classification, placeholders and every internal link across
+all pages. `audit.mjs` runs structural checks on all ten pages; `shoot-pages.mjs` captures 30 images;
+`og.mjs` renders the social card with the site's own CSS.
+
+**Validation.** tsc, build, content check, theme drift, contrast, structural audit (10 pages), overflow
+at six widths: all pass. CSS 263.7 kB gzip / 116.9 kB brotli; JS 44.8 kB gzip; 11 HTML files; first
+load 398.4 kB; lab LCP 544 ms, CLS 0.0115.
+
+**Defects fixed.** Page-wide horizontal overflow on `/developers/` (F-20 recurrence); doubled intro
+gaps (F-28); oversized ecosystem scene; inconsistent layer lists; mixed research index; paper blocks
+behind index items (F-23); journal categories; contact copy that discussed its own implementation.
+
+**Deviations.** No CMS (journal is static by Phase 1 decision); contact has no email until D4; vision
+names omitted rather than listed without a source; `/design/` public as approved in principle.
+
+**Next action.** Human review of Phase 5. Phase 6 (production validation) not authorized.
+
+## 2026-12-15 — Phase 5 review and fixes
+
+**Independent review** (separate agent, `webengine-compliance` criteria, no edits) returned:
+attribute validity PASS; silent-failure combinations, links/semantics and design consistency
+CONDITIONAL PASS; content claims vs register FAIL; `pages.css` scope FAIL.
+
+**Fixed in response.** WebEngine badge and both descriptions said "In development" where the status is
+`Scaffold`; the footer's `/research/#directions` had no target; the ecosystem h1 promised five layers
+while the page showed three groups (now five rows matching the figure); the dependency table omitted
+Sugar and the Sig.js peer; Mineral was described as a border token it is not; the catalogue's mobile
+layout dropped column labels; nine inline palette hexes moved into page-scoped CSS; the specimen `h3`
+override (16 px vs 18 px) removed; the `:has()` spacing override replaced by authored `padding-top`;
+the design page's duplicate theme toggle removed; the radiogroup named; the contrast row relabelled; the
+contact licensing claim softened; nav/footer exports are now verified against the rendered partials
+instead of being dead code; the sprite is included only where symbols are used; `app-shell` and anchor
+offsets are defined rather than inert.
+
+**Hardened checks.** `check-content` now verifies per-entry catalogue blocks, fragments (27 links),
+duplicate ids, description drift and the nav/footer contract. Two corrupted files were found and restored
+during this work (`partials/nav.html`, `site-config` text) — a PowerShell replacement bug, not a library
+issue.
+
+**Recorded, not fixed.** `data-specimen`/`data-swatch` as content markers (no Juice primitive exists);
+nav active state (static partial); hand-authored nav/footer duplication (recommend a `render` directive).
+
+**Validation after fixes.** tsc, build, content check (10 pages, 11 entries, 27 links, nav/footer
+contract), 10-page structural audit, overflow 360–1024: all pass. CSS 263.9 kB gzip / 116.6 brotli;
+JS 44.8 kB gzip; 11 HTML files; first load 398.6 kB; LCP 544 ms, CLS 0.0115.
+
+**Next action.** Human review. Phase 6 not authorized.
+
+## 2026-12-15 — Phase 5.1 creative remediation
+
+**Trigger.** Human review of the supporting pages via continuous screen recording: strong theme
+portability and consistency, but the ecosystem, WebEngine, research and About compositions needed
+creative work.
+
+**Completed.**
+
+- **Ecosystem**: the reused homepage SVG is gone. New engineering atlas — a dark reading-order strip,
+  five layer bands with a citrus spine, index numbers, purpose and version/status per layer.
+- **WebEngine**: dark opening with an original portrait sequence diagram (four stations, three
+  artifacts, a dashed return path labelled "operate feeds back"), plus an artifacts section explaining
+  blueprint, environment and manifest. The four-stage grid was removed as duplication.
+- **Research**: laboratory index — R-01…R-08 numbering, two features with 52 px symbols, six compact
+  field notes with 24 px symbols, and a new `cw-research-native` symbol.
+- **Journal**: empty state preserved; content model documented (`content/journal-articles.md`) and
+  guarded by build checks (`JOURNAL.requiredFields`, rendered-title check).
+- **About**: root cause established by measurement — the theme paints `article` as a surface and the
+  author had set no padding (the skill's "a surface is not padding"). Cards now `padding="comfortable"`
+  (32 px, matching the 32 px grid gap).
+- **Developers**: in-page `<nav id="page-index">` linking install, documentation, repositories, releases.
+
+**New finding.** F-30: generated themes paint every `nav` as a bar, so an in-page index needs an
+override or becomes a second navbar.
+
+**Validation.** tsc, build, content check (27 links/fragments, journal model), 10-page structural audit,
+overflow 360–1920: all pass. CSS unchanged at 263.9 kB gzip; first load 398.8 kB; LCP 564 ms;
+CLS 0.0115. Screenshots re-captured for all ten pages (light/dark 1440, light 390).
+
+**Next action.** Human review of Phase 5.1. Phase 6 not authorized.
+
+## 2026-12-15 — Phase 6: production validation and release readiness
+
+**Performed under the WebEngine-Reviewer role** with `webengine-compliance`; the specialised
+Architect/Developer agents were not delegated (recorded in `agent-competency-findings.md`).
+
+**Phase 5 closed** as engineering-complete (`phase-5-closure.md`). Decisions recorded in
+`decisions.md`: D6 public, brand/D4/D7/D8 deferred.
+
+**Baseline** (`phase-6-baseline.md`): master @ ff632c3e, 71 changed entries, source hashes, versions,
+lockfile hash, commands, routes. No commit or install performed.
+
+**Validation.**
+
+- Architecture: boundaries, library usage (Juice + two Sig islands only), build, content model,
+  progressive enhancement. Missing application manifest found and created
+  (`design/webengine.yaml`).
+- Declarative: 136 attributes, 88 Juice, 1 theme-provided, **0 classes, 0 inline styles**, 8 documented
+  hooks.
+- Accessibility: axe 4.10.2 — **0 violations across 10 pages × light/dark** after three fixes;
+  structural audit 10/10; no-JS on all routes.
+- Cross-browser: Chromium 147, Firefox 148, WebKit 26.4 — **24/24** checks, including the theme toggle at
+  390 px (which exposed a real defect: no theme control on mobile).
+- Responsive: no overflow 360–1920 on any route.
+- Performance: CSS 264.1 kB gzip / 117.4 Brotli; 8 requests; 398.9 kB; cold LCP 520 ms; CLS 0.0097–0.0115;
+  **slow-4G LCP 2,824 ms** — misses the 2.5 s objective; INP not measured. Stylesheet investigation
+  measured 94.8 % unused selectors, 86.7 % generated matrices (F-32).
+- Content: workspace vs npm versions differed for five packages — both now shown, check added. SEO:
+  titles/descriptions/canonical/OG/sitemap/robots/og.png/404 all present; no structured data by decision.
+- Security: static surface, no secrets, no sourcemaps, no third-party scripts, font requests only;
+  monorepo advisories not reachable from the bundle.
+- Reproducibility: two builds, **2,037 files byte-identical**.
+
+**Remediated (10):** code-block focus, on-surface link ink, dark error ink (F-31), mobile theme control,
+npm version display, application manifest, VISION false positive, duplicate landmark label, duplicate
+design toggle, About card padding.
+
+**Readiness:** engineering PASS with conditions (INP, manual accessibility, host headers/404, slow-4G LCP);
+publication BLOCKED (brand, D4, D7, journal); deployment BLOCKED (D8). Proposed git checkpoint documented,
+not executed.
+
+**Next action.** Human review of Phase 6. Phase 7 not authorized.
+
+## 2026-12-15 — Phase 6.1 final closure
+
+**Completed.** Remaining browser-performable accessibility checks (keyboard traversal, focus visibility,
+200 % zoom, 400 % reflow, forced colours, reduced motion, demo and mobile-nav keyboard operation) all pass;
+interaction latency measured at 6–89 ms per control with no handler above 16 ms. J15 handoff, Track C and
+Track D charters, the methodology retrospective and the visual review package are written.
+
+**Performance disposition.** Slow-4G LCP 2,824 ms against the 2,500 ms objective: **unmet** under those
+conditions, caused by F-32. Conditional engineering readiness stands; no library change or purge attempted.
+
+**Publication classification.** Mandatory blockers: brand mark, D4, D7, visual approval of Phases 5–6.1.
+Optional: journal content (pending separate owner decision), structured data. Deployment blocked on D8.
+
+**Checkpoint prepared, not executed.** `git add --dry-run` verified 114 files (0.8 MB) across
+`.gitignore`, `apps/citrusworx/{design,docs,front}`, the app's package files and
+`docs/engineering/HANDOFF.md`; no dist, review images, env files or libraries included. Exact commands and
+message in `phase-6.1-closure.md` §10.
+
+**Disclosure.** Screen-reader, OS forced-colours, physical devices, field INP and Lighthouse remain
+unavailable/unperformed. Review and remediation were performed by the same agent. Three false failures in
+my own scripts were diagnosed as harness bugs and corrected before recording results.
+
+**Next action.** Human review; then decisions on brand, D4, D7, journal and the checkpoint. Phase 7, J15,
+Track C and Track D remain unauthorized.

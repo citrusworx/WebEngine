@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ecosystem — CitrusWorx</title>
+    <meta
+      name="description"
+      content="One engine and six libraries, layered from interface to infrastructure. How the CitrusWorx technologies relate and what each one does."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy" padding-bottom="cozy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Ecosystem / Atlas</span>
+              <h1>One engine, six libraries, five layers.</h1>
+              <p lede>
+                CitrusWorx is not a single framework. It is a set of pieces that each answer one
+                question, arranged so you can take the piece you need and leave the rest.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <section surface="cw-stage" paddingY="comfortable">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="snug">
+                <span eyebrow>Atlas / Reading order</span>
+                <p>
+                  Bottom-up, because that is how a request travels: infrastructure, data, services,
+                  application, interface. The spine is WebEngine, which owns the order between them.
+                </p>
+              </div>
+              <div stack gap="snug">
+                <p><small>
+                  Layer labels are conceptual. Package versions and statuses are the verified part;
+                  the dependency list further down is read from the manifests.
+                </small></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Ecosystem / Layers</span>
+              <h2>What each layer is for.</h2>
+              <p lede>
+                A layer is a responsibility, not a tier you must deploy; most applications use two
+                or three. Types crosses all five, and WebEngine owns the order between them.
+              </p>
+            </header>
+
+            <div id="atlas" stack gap="comfortable">
+              <article>
+                <div grid="4x1" gap="comfortable">
+                  <div stack gap="snug">
+                    <span eyebrow>01</span>
+                    <h3>Interface</h3>
+                  </div>
+                  <div stack gap="snug" span="2">
+                    <p>Renders structure. Markup carries the layout intent; a theme carries the identity.</p>
+                    <p><a href="/products/#juice">Juice</a></p>
+                  </div>
+                  <div stack gap="snug">
+                    <small>2.0.0 · Stable core</small>
+                  </div>
+                </div>
+              </article>
+
+              <article>
+                <div grid="4x1" gap="comfortable">
+                  <div stack gap="snug">
+                    <span eyebrow>02</span>
+                    <h3>Application</h3>
+                  </div>
+                  <div stack gap="snug" span="2">
+                    <p>
+                      Updates the nodes that change — signals, a JSX-to-DOM runtime and a client
+                      router, with no server rendering to reason about.
+                    </p>
+                    <p><a href="/products/#sigjs">Sig.js</a></p>
+                  </div>
+                  <div stack gap="snug">
+                    <small>2.0.0 · Stable</small>
+                  </div>
+                </div>
+              </article>
+
+              <article>
+                <div grid="4x1" gap="comfortable">
+                  <div stack gap="snug">
+                    <span eyebrow>03</span>
+                    <h3>Services</h3>
+                  </div>
+                  <div stack gap="snug" span="2">
+                    <p>
+                      Hosts the HTTP surface: object routes, response data and a named request
+                      pipeline, with a small client for calling other services.
+                    </p>
+                    <p><a href="/products/#seltzer">Seltzer</a></p>
+                  </div>
+                  <div stack gap="snug">
+                    <small>0.11.0 · Stable core</small>
+                  </div>
+                </div>
+              </article>
+
+              <article>
+                <div grid="4x1" gap="comfortable">
+                  <div stack gap="snug">
+                    <span eyebrow>04</span>
+                    <h3>Data</h3>
+                  </div>
+                  <div stack gap="snug" span="2">
+                    <p>
+                      Schemas in YAML compiled to SQL, and content moved into that shape. The schema
+                      is the artifact; the database is an implementation detail.
+                    </p>
+                    <p>
+                      <a href="/products/#nectarine">Nectarine</a> ·
+                      <a href="/products/#kiwipress">KiwiPress</a>
+                    </p>
+                  </div>
+                  <div stack gap="snug">
+                    <small>0.6.0 · Alpha<br />0.5.0 · In development</small>
+                  </div>
+                </div>
+              </article>
+
+              <article>
+                <div grid="4x1" gap="comfortable">
+                  <div stack gap="snug">
+                    <span eyebrow>05</span>
+                    <h3>Infrastructure</h3>
+                  </div>
+                  <div stack gap="snug" span="2">
+                    <p>
+                      Provisions machines from declarations and talks to a registrar through one
+                      interface, with vendor quirks kept in adapters.
+                    </p>
+                    <p>
+                      <a href="/products/#grapevine">GrapeVine</a> ·
+                      <a href="/products/#dns">DNS</a>
+                    </p>
+                  </div>
+                  <div stack gap="snug">
+                    <small>0.4.0 · In development<br />0.1.0 · Early</small>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <p><small>
+              <a href="/products/#types">Types</a> is the shared vocabulary every layer uses:
+              project, blueprint, environment, deployment.
+            </small></p>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container>
+            <header section-header align="left">
+              <span eyebrow>Ecosystem / Connections</span>
+              <h2>How the pieces actually depend on each other.</h2>
+              <p lede>
+                Only declared dependencies are listed. Each line is readable from the package
+                manifest in the repository, and nothing here is inferred.
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table>
+                <thead>
+                  <tr>
+                    <th scope="col">Package</th>
+                    <th scope="col">Depends on</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/webengine</code></th>
+                    <td><code>nectarine</code>, <code>seltzer</code>, <code>types</code></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/juiceui</code></th>
+                    <td><code>sigjs</code></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/kiwipress</code></th>
+                    <td><code>nectarine</code>, <code>seltzer</code></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/grapevine</code></th>
+                    <td><code>types</code></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/sugar</code></th>
+                    <td><code>juiceui</code>, <code>sigjs</code></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/sigjs</code></th>
+                    <td>nothing (optional peer on <code>juiceui</code>)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/nectarine</code></th>
+                    <td>nothing</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/seltzer</code></th>
+                    <td>nothing</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p><small>
+              Dependencies only; optional peers are noted in place. A library with no CitrusWorx
+              dependencies is still usable on its own — that is the point of the arrangement.
+            </small></p>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>Choosing</span>
+                <h2>Start from the problem, not the stack.</h2>
+                <p>
+                  If the problem is a page, start with Juice. If it is state, add Sig.js. If it is a
+                  service, Seltzer. Data and infrastructure come later, and only if the application
+                  needs them.
+                </p>
+                <a href="/developers/">Start building</a>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Not yet</span>
+                <h2>Where the ecosystem is still forming.</h2>
+                <p>
+                  WebEngine is a scaffold, Nectarine is alpha, and several packages are early. The
+                  <a href="/products/">technology index</a> states each one plainly, and
+                  <a href="/research/">research</a> covers what is not a product at all.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>See what you can use today.</h2>
+            <p cta-note>Every package, with its version and status in plain language.</p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/products/" btn scale="lg">Technology index</a>
+              <a href="/developers/" btn="outline" scale="lg">Developer resources</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

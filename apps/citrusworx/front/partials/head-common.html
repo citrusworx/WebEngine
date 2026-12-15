@@ -1,0 +1,33 @@
+<script>
+  // Resolve the mode before the first paint. Stored choice wins, then the system
+  // preference. Keep the key and the theme ids in sync with src/islands/mode.ts.
+  (function () {
+    var stored = null;
+    try {
+      stored = localStorage.getItem("citrusworx-theme");
+    } catch (error) {
+      stored = null;
+    }
+    var dark =
+      stored === null
+        ? matchMedia("(prefers-color-scheme: dark)").matches
+        : stored === "dark";
+    document.documentElement.setAttribute(
+      "theme",
+      dark ? "citrusworx-dark" : "citrusworx"
+    );
+  })();
+</script>
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#F5F6F0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121510" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://use.typekit.net" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+/>
+<link rel="stylesheet" href="https://use.typekit.net/iuv1iky.css" />
+<link rel="stylesheet" href="/src/site.css" />

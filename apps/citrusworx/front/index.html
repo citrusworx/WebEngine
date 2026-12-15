@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CitrusWorx — Engineering without unnecessary complexity.</title>
+    <meta
+      name="description"
+      content="CitrusWorx builds software engines, developer tools and computing technologies designed around clarity, creativity and independence."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <!-- Hero ---------------------------------------------------------- -->
+        <section hero id="hero">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="comfortable">
+                <span hero-eyebrow><span eyebrow>CitrusWorx / Engineering</span></span>
+
+                <h1 hero-title>Engineering without unnecessary complexity.</h1>
+
+                <p hero-subtitle>
+                  CitrusWorx builds software engines, developer tools, and computing technologies
+                  designed around clarity, creativity, and independence.
+                </p>
+
+                <p hero-subtitle>
+                  We believe developers should understand their tools, own their data, and have the
+                  freedom to build software on their own terms.
+                </p>
+
+                <div hero-actions>
+                  <a href="/ecosystem/" btn scale="lg">Explore the ecosystem</a>
+                  <a href="/developers/" btn="outline" scale="lg">Start building</a>
+                </div>
+              </div>
+
+              <figure id="hero-schematic">
+                <!-- include: graphics/hero-architecture.html -->
+                <figcaption>
+                  Five layers, drawn as an exploded stack: infrastructure, data, services,
+                  application and interface. WebEngine is the citrus spine that owns their sequence.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- Philosophy ---------------------------------------------------- -->
+        <section id="philosophy" paddingY="roomy">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>CitrusWorx / Principles</span>
+              <h2>Software should be understandable.</h2>
+              <p lede>
+                Most complexity is not inherent. It accumulates from tooling that hides its own
+                behavior, from dependencies nobody can remove, and from architectures that answer a
+                framework rather than a problem. We would rather ship fewer capabilities that a
+                person can reason about than a platform that has to be trusted.
+              </p>
+            </header>
+
+            <div grid="3x1" gap="comfortable">
+              <article stack gap="cozy">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-declarative"></use></svg>
+                <span eyebrow>01 / Declarative</span>
+                <h3>Intent in the markup, decisions in code.</h3>
+                <p>Juice names layout intent with attributes. Business logic stays in readable TypeScript. Neither hides the other.</p>
+              </article>
+              <article stack gap="cozy">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-independence"></use></svg>
+                <span eyebrow>02 / Independence</span>
+                <h3>Libraries that stand alone.</h3>
+                <p>Styling, reactivity, data, HTTP and infrastructure are separately usable. Composition is a documented choice.</p>
+              </article>
+              <article stack gap="cozy">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-ownership"></use></svg>
+                <span eyebrow>03 / Ownership</span>
+                <h3>Your records, in a form you can move.</h3>
+                <p>Schemas are explicit and local. A hosted service may help, but it must never be the only place your data can live.</p>
+              </article>
+              <article stack gap="cozy">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-interop"></use></svg>
+                <span eyebrow>04 / Interoperability</span>
+                <h3>Contracts, not shared internals.</h3>
+                <p>Libraries agree on shapes — blueprint, environment, deployment — instead of reaching into each other's code.</p>
+              </article>
+              <article stack gap="cozy">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-creativity"></use></svg>
+                <span eyebrow>05 / Creativity</span>
+                <h3>Room left for judgement.</h3>
+                <p>Tools should answer the work, not prescribe it. This site is built that way: markup you can read, a theme that holds the identity.</p>
+              </article>
+              <article stack gap="cozy">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-architecture"></use></svg>
+                <span eyebrow>06 / Practicality</span>
+                <h3>The smallest structure that carries the job.</h3>
+                <p>No abstraction before it earns its place. No framework between you and the software you set out to build.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ecosystem ----------------------------------------------------- -->
+        <section id="ecosystem" data-publication="products" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>Ecosystem / Technology</span>
+              <h2>An ecosystem, not another framework.</h2>
+              <p lede>
+                One engine and six libraries, each useful on its own and stronger together. Adopt a
+                single package, or take the whole stack.
+              </p>
+            </header>
+
+            <article id="flagship" grid="2x1" gap="expansive">
+              <div stack gap="comfortable">
+                <div stack gap="snug">
+                  <span eyebrow>Flagship / Orchestration</span>
+                  <h3>WebEngine</h3>
+                </div>
+                <p>
+                  Every application has a sequence: describe it, compose it, deploy it, operate it.
+                  WebEngine is being built to own that order, so the libraries can stay focused on
+                  capability.
+                </p>
+                <p>
+                  It holds your architecture as data — a blueprint, an environment, a deployment
+                  manifest — and turns the sequence into something a person can read and repeat.
+                </p>
+                <div row wrap gap="cozy">
+                  <a href="/webengine/" btn>Explore WebEngine</a>
+                  <a href="/research/#directions" btn="text">The thinking behind it</a>
+                </div>
+              </div>
+
+              <div panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <svg width="34" height="34" aria-hidden="true" focusable="false"><use href="#cw-architecture"></use></svg>
+                  <span badge>In development</span>
+                </div>
+                <div stack gap="snug" margin-top="1rem">
+                  <div row space="between"><span eyebrow>Version</span><code>0.3.0</code></div>
+                  <div row space="between"><span eyebrow>Stage</span><span>Scaffold</span></div>
+                  <div row space="between"><span eyebrow>Owns</span><span>Sequence</span></div>
+                  <div row space="between"><span eyebrow>Leaves</span><span>Capability</span></div>
+                </div>
+              </div>
+            </article>
+
+            <div grid="3x1" gap="comfortable">
+              <article stack gap="comfortable" space="between">
+  <div stack gap="cozy">
+    <div row space="between" gap="cozy">
+                  <svg width="30" height="30" aria-hidden="true" focusable="false"><use href="#cw-juice"></use></svg>
+                  <span eyebrow>Presentation</span>
+                </div>
+    <h3>Juice</h3>
+    <p>Attribute-first styling. Structure lives in the markup, identity lives in a theme.</p>
+  </div>
+  <div row space="between" gap="cozy">
+                  <small>2.0.0 · Stable core</small>
+                  <a href="/products/#juice">Details</a>
+                </div>
+</article>
+
+              <article stack gap="comfortable" space="between">
+  <div stack gap="cozy">
+    <div row space="between" gap="cozy">
+                  <svg width="30" height="30" aria-hidden="true" focusable="false"><use href="#cw-sigjs"></use></svg>
+                  <span eyebrow>Reactivity</span>
+                </div>
+    <h3>Sig.js</h3>
+    <p>Signals, a JSX-to-DOM runtime and a client router. It updates the nodes that read a value, nothing more.</p>
+  </div>
+  <div row space="between" gap="cozy">
+                  <small>2.0.0 · Stable</small>
+                  <a href="/products/#sigjs">Details</a>
+                </div>
+</article>
+
+              <article stack gap="comfortable" space="between">
+  <div stack gap="cozy">
+    <div row space="between" gap="cozy">
+                  <svg width="30" height="30" aria-hidden="true" focusable="false"><use href="#cw-seltzer"></use></svg>
+                  <span eyebrow>Services</span>
+                </div>
+    <h3>Seltzer</h3>
+    <p>A structured Node HTTP runtime: object routes, response data and a named request pipeline.</p>
+  </div>
+  <div row space="between" gap="cozy">
+                  <small>0.11.0 · Stable core</small>
+                  <a href="/products/#seltzer">Details</a>
+                </div>
+</article>
+
+              <article stack gap="comfortable" space="between">
+  <div stack gap="cozy">
+    <div row space="between" gap="cozy">
+                  <svg width="30" height="30" aria-hidden="true" focusable="false"><use href="#cw-nectarine"></use></svg>
+                  <span eyebrow>Data</span>
+                </div>
+    <h3>Nectarine</h3>
+    <p>Models, schemas and queries written in YAML, compiled to SQL with database adapters.</p>
+  </div>
+  <div row space="between" gap="cozy">
+                  <small>0.6.0 · Alpha</small>
+                  <a href="/products/#nectarine">Details</a>
+                </div>
+</article>
+
+              <article stack gap="comfortable" space="between">
+  <div stack gap="cozy">
+    <div row space="between" gap="cozy">
+                  <svg width="30" height="30" aria-hidden="true" focusable="false"><use href="#cw-grapevine"></use></svg>
+                  <span eyebrow>Infrastructure</span>
+                </div>
+    <h3>GrapeVine</h3>
+    <p>Provisioning described in YAML or TypeScript and applied in dependency order.</p>
+  </div>
+  <div row space="between" gap="cozy">
+                  <small>0.4.0 · In development</small>
+                  <a href="/products/#grapevine">Details</a>
+                </div>
+</article>
+
+              <article stack gap="comfortable" space="between">
+  <div stack gap="cozy">
+    <div row space="between" gap="cozy">
+                  <svg width="30" height="30" aria-hidden="true" focusable="false"><use href="#cw-kiwipress"></use></svg>
+                  <span eyebrow>Content</span>
+                </div>
+    <h3>KiwiPress</h3>
+    <p>WordPress query quirks behind domain objects, then a transfer into a Nectarine-shaped store.</p>
+  </div>
+  <div row space="between" gap="cozy">
+                  <small>0.5.0 · In development</small>
+                  <a href="/products/#kiwipress">Details</a>
+                </div>
+</article>
+            </div>
+
+            <div row wrap space="between" gap="comfortable" margin-top="2rem">
+              <div stack gap="cozy">
+                <span eyebrow>Supporting libraries</span>
+                <div row wrap gap="cozy">
+                  <a href="/products/#types">Types</a>
+                  <a href="/products/#dns">DNS</a>
+                  <a href="/products/#stenzil">Stenzil</a>
+                  <a href="/products/#sugar">Sugar</a>
+                  <a href="/products/">All technologies</a>
+                </div>
+              </div>
+              <p><small>
+                Research directions and long-term ambitions are documented separately, and are not
+                available technologies. <a href="/research/">Read the research notes</a>.
+              </small></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- WebEngine lifecycle ------------------------------------------- -->
+        <section id="webengine" paddingY="roomy">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>WebEngine / Lifecycle</span>
+              <h2>From design to deployment.</h2>
+              <p lede>
+                Four stages, one sequence. The libraries answer each stage; the engine remembers the
+                order.
+              </p>
+            </header>
+
+            <div grid="4x1" gap="comfortable" id="lifecycle">
+              <div stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <svg width="32" height="32" aria-hidden="true" focusable="false"><use href="#cw-design"></use></svg>
+                  <span eyebrow>01</span>
+                </div>
+                <h3>Design</h3>
+                <ul stack gap="snug">
+                  <li>Requirements and acceptance criteria</li>
+                  <li>Application architecture</li>
+                  <li>Presentation and contracts</li>
+                </ul>
+              </div>
+
+              <div stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <svg width="32" height="32" aria-hidden="true" focusable="false"><use href="#cw-develop"></use></svg>
+                  <span eyebrow>02</span>
+                </div>
+                <h3>Develop</h3>
+                <ul stack gap="snug">
+                  <li>Declarative presentation</li>
+                  <li>Reactive behavior</li>
+                  <li>Services and data</li>
+                </ul>
+              </div>
+
+              <div stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <svg width="32" height="32" aria-hidden="true" focusable="false"><use href="#cw-deploy"></use></svg>
+                  <span eyebrow>03</span>
+                </div>
+                <h3>Deploy</h3>
+                <ul stack gap="snug">
+                  <li>Infrastructure and environments</li>
+                  <li>Release and configuration</li>
+                  <li>Verification</li>
+                </ul>
+              </div>
+
+              <div stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <svg width="32" height="32" aria-hidden="true" focusable="false"><use href="#cw-operate"></use></svg>
+                  <span eyebrow>04</span>
+                </div>
+                <h3>Operate</h3>
+                <ul stack gap="snug">
+                  <li>Monitoring</li>
+                  <li>Updates and recovery</li>
+                  <li>Iteration</li>
+                </ul>
+              </div>
+            </div>
+
+            <div row wrap space="between" gap="comfortable">
+              <p><small>
+                Status: <strong>Scaffold</strong> · 0.3.0. The lifecycle is the intended sequence;
+                orchestration is under construction.
+              </small></p>
+              <a href="/webengine/">What WebEngine does today</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Juice demonstration ------------------------------------------- -->
+        <section id="juice" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>Juice / Demonstration</span>
+              <h2>Your markup should tell you what it does.</h2>
+              <p lede>
+                Declarative UI, no class soup, readable markup, attribute-driven styling. The markup
+                on the left is the component on the right.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <div stack gap="cozy">
+                <span eyebrow>Source</span>
+                <pre code-block tabindex="0" aria-label="Juice markup for the rendered component"><code id="juice-demo-source"><!-- include-code: juice-demo.html --></code></pre>
+              </div>
+
+              <div stack gap="cozy">
+                <span eyebrow>Rendered</span>
+                <div id="juice-demo" padding="comfortable">
+                  <!-- include: juice-demo.html -->
+                </div>
+                <div row wrap space="between" gap="cozy">
+                  <code data-demo-state>surfaceTone="strong"</code>
+                  <button type="button" btn="outline" scale="sm" data-demo-tone hidden>
+                    Toggle surface
+                  </button>
+                </div>
+                <p><small>
+                  Illustrative project data. The actions lead to the technology and design pages; one attribute changes the surface and nothing else moves.
+                </small></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Research ------------------------------------------------------ -->
+        <section id="research" data-publication="research" surface="cw-research" paddingY="roomy">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>CitrusWorx / Research</span>
+              <h2>Always building. Always investigating.</h2>
+              <p lede>
+                Research is where the ecosystem is decided before it is implemented. What follows is
+                investigation and direction — not technology you can adopt today.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <article stack gap="cozy">
+                <svg width="40" height="40" aria-hidden="true" focusable="false"><use href="#cw-research-engines"></use></svg>
+                <span eyebrow>Investigation</span>
+                <h3>Application engines</h3>
+                <p>Owning sequence rather than capability — the boundary WebEngine is being designed around.</p>
+              </article>
+
+              <article stack gap="cozy">
+                <svg width="40" height="40" aria-hidden="true" focusable="false"><use href="#cw-research-local"></use></svg>
+                <span eyebrow>Proposed direction</span>
+                <h3>Local-first computing</h3>
+                <p>Data that stays on the machine that produced it, with synchronisation as an explicit choice.</p>
+              </article>
+
+              <article stack gap="cozy">
+                <svg width="40" height="40" aria-hidden="true" focusable="false"><use href="#cw-research-ai"></use></svg>
+                <span eyebrow>Proposed direction</span>
+                <h3>Artificial intelligence</h3>
+                <p>Models as an optional engineering interface, never a runtime dependency of the product.</p>
+              </article>
+
+              <article stack gap="cozy">
+                <svg width="40" height="40" aria-hidden="true" focusable="false"><use href="#cw-research-embedded"></use></svg>
+                <span eyebrow>Proposed direction</span>
+                <h3>Embedded computing</h3>
+                <p>When the same declarative contracts can describe a device as well as a page.</p>
+              </article>
+            </div>
+
+            <div id="directions" row wrap space="between" gap="comfortable" margin-top="2.5rem">
+              <div stack gap="cozy">
+                <span eyebrow>Also under investigation</span>
+                <ul grid="2x1" gap="snug">
+                  <li>Declarative software engineering</li>
+                  <li>Developer tooling</li>
+                  <li>Personal infrastructure</li>
+                  <li>Native application development</li>
+                </ul>
+              </div>
+              <a href="/research/">Read the research directory</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Journal ------------------------------------------------------- -->
+        <section id="journal" paddingY="roomy">
+          <div container stack gap="snug">
+            <div grid="2x1" gap="expansive">
+              <header section-header align="left">
+                <span eyebrow>Journal / Engineering</span>
+                <h2>Notes from the work.</h2>
+                <p lede>
+                  Architecture decisions, releases and investigations, written down as the work
+                  produces them — the reasoning behind the software, not just the changelog.
+                </p>
+              </header>
+
+              <div stack gap="cozy">
+                <div row wrap gap="cozy">
+                  <span badge>Architecture notes</span>
+                  <span badge>Release notes</span>
+                  <span badge>Investigations</span>
+                  <span badge>Field reports</span>
+                </div>
+                <div stack gap="snug">
+                  <a href="/developers/#releases">Release history in the changelogs</a>
+                  <a href="/research/">Current research directions</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Closing ------------------------------------------------------- -->
+        <section id="closing" cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Build something that matters.</h2>
+            <p cta-note>
+              Explore how the pieces fit together, or start with the library you need today.
+            </p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/ecosystem/" btn scale="lg">Explore the ecosystem</a>
+              <a href="/developers/" btn="outline" scale="lg">Start building</a>
+            </div>
+            <p><small>Enquiries: <a href="/contact/">Contact CitrusWorx</a></small></p>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+id: citrusworx
+name: CitrusWorx
+selector: theme="citrusworx"
+version: 1
+summary: Editorial engineering identity. Chalk page, paper surfaces, graphite action, citrus reserved for marks and rules.
+
+philosophy:
+  role: Identity layer for CitrusWorx company, product and documentation sites.
+  owns:
+    - typography tone
+    - colour relationships and the light-mode ink ladder
+    - the graphite primary action family
+    - named surfaces for hero, stage, code, diagram, research and closing bands
+  does_not_own:
+    - layout, spacing, gap, row and stack behaviour
+    - responsive breakpoints
+    - component structure or runtime behaviour
+
+typography:
+  body:
+    family: '"Inter"'
+    fallback: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+    tone: neutral, highly readable body copy
+  heading:
+    family: '"korolev-rounded"'
+    fallback: '"Inter", system-ui, sans-serif'
+    tone: architectural display face, tight leading
+
+palette:
+  page:
+    background: "#F5F6F0"
+    tint: "#E4E8DF"
+    deep: "#20241F"
+  text:
+    default: "#171B16"
+    muted: "#526044"
+    soft: "#5C6659"
+    heading: "#0B0E09"
+    inverse: "#F5F6F0"
+  accents:
+    primary: "#20241F"
+    primaryStrong: "#121510"
+    secondary: "#F6A623"
+    secondaryStrong: "#D98A0A"
+    soft: "#E9EDDF"
+    tint: "#F1F4E7"
+    warm: "#4C5F14"
+    warmSoft: "#EDF3D6"
+    warmTint: "#F6FAE9"
+  surfaces:
+    default: "#F5F6F0"
+    muted: "#E4E8DF"
+    strong: "#FFFFFF"
+    deep: "#20241F"
+    border: "rgba(23, 27, 22, 0.14)"
+    borderStrong: "rgba(23, 27, 22, 0.30)"
+    hero: "#20241F"
+    cta: "#20241F"
+    panel: "#FFFFFF"
+    shadow: "0 1px 2px rgba(23, 27, 22, 0.06)"
+    shadowStrong: "0 24px 64px rgba(23, 27, 22, 0.12)"
+
+named_surfaces:
+  - name: cw-citrus
+    purpose: Citrus rule, mark or single accent chip on a light page. Never body text.
+    background: "#C8F54A"
+    color: "#171B16"
+    border: "transparent"
+    shadow: "none"
+  - name: cw-citrus-soft
+    purpose: Quiet citrus wash behind a small label or diagram callout.
+    background: "#EDF3D6"
+    color: "#4C5F14"
+    border: "transparent"
+    shadow: "none"
+  - name: cw-stage
+    purpose: Engineering stage for the hero illustration and code specimens.
+    background: "#20241F"
+    color: "#F5F6F0"
+    border: "rgba(245, 246, 240, 0.16)"
+    shadow: "0 24px 64px rgba(23, 27, 22, 0.18)"
+  - name: cw-diagram
+    purpose: Technical diagram field on a light page.
+    background: "#FFFFFF"
+    color: "#171B16"
+    border: "rgba(23, 27, 22, 0.14)"
+    shadow: "none"
+  - name: cw-research
+    purpose: Dark research and investigation band.
+    background: "#121510"
+    color: "#E3E7DC"
+    border: "rgba(185, 194, 180, 0.18)"
+    shadow: "none"
+  - name: cw-rule
+    purpose: Hairline architectural divider between editorial sections.
+    background: "#C8F54A"
+    color: "#171B16"
+    border: "transparent"
+    shadow: "none"
+
+authoring_rules:
+  - Set theme="citrusworx" on html. The dark identity is a separate theme, not a media query.
+  - Keep structure in Juice attributes; this theme owns identity only.
+  - Citrus (#C8F54A) is a fill, mark or rule on light surfaces. It is 1.16:1 against Chalk and must never be text, an icon glyph carrying meaning, or a focus ring on a light field.
+  - Primary buttons are graphite fill with chalk ink. Secondary buttons use btn="outline" with a graphite border.
+  - Links use the muted ink (olive). Hover may use the graphite accent. Do not recolour links to citrus on light.
+  - The citrus-hued text token is the warm accent (#4C5F14), 6.54:1 on Chalk; use it for the small citrus label, not for body copy.
+  - Bind all chrome role families from the accent, surface and border tokens. Closes and triggers stay surface/text controls, never the primary button fill.
+  - Sections and cards share the page field; the separation is the hairline border, not a fill. Use surfaceTone="strong" for a true paper panel and surfaceTone="muted" for a band.
+  - Every theme font needs an explicit link: Inter and the Adobe Korolev kit. The generator does not emit font links.
+
+recommended_use_cases:
+  - CitrusWorx company site and engineering journal
+  - product documentation under the CitrusWorx domain
+  - internal design system showcase
+
+example:
+  root: '<html theme="citrusworx">'
+  primary: '<button type="button">Explore the ecosystem</button>'
+  secondary: '<button type="button" btn="outline">Developer resources</button>'

@@ -1,0 +1,570 @@
+/*
+  CitrusWorx theme extension.
+
+  The generated themes own tokens, semantic element defaults and every chrome
+  role family. This file adds only what the generator cannot express and the
+  brand requires:
+
+    1. extension tokens (measure, mono, tier washes, citrus, on-deep ink)
+    2. button geometry, and the outline/secondary repair that generated themes
+       omit (Juice [btn=outline] is 0,1,0 and loses to the theme's button fill)
+    3. editorial display sizes (Juice fontSize tops out at 3rem)
+    4. section-label metadata ([eyebrow] is only styled inside [quickstart-body])
+    5. paint for tier / arch-layer / workflow / philosophy / step primitives,
+       which only the KiwiPress library theme paints
+    6. on-deep surfaces the generator cannot know about: architecture shell,
+       CTA band, footer, and code blocks
+    7. buttons and labels that sit on a graphite or carbon hero
+    8. dark-theme hero ink (the generator paints [hero] descendants inverse)
+    9. the skip link (Juice ships no styling for it)
+   10. prose links, inline code, and a predictable focus ring
+
+  Not here: layout primitives, spacing, responsive contracts, structural
+  overrides, class names, !important. Load this file AFTER both generated
+  themes; several repairs rely on source order at equal specificity.
+*/
+
+[theme="citrusworx"],
+[theme="citrusworx-dark"] {
+    --cw-measure: 42rem;
+    --cw-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --cw-rule: var(--jx-accent);
+}
+
+[theme="citrusworx"] {
+    --cw-citrus: #C8F54A;
+    --cw-orange-soft: #FDF0D8;
+    --cw-deep-surface: #20241F;
+    --cw-inverse-ink: #F5F6F0;
+    --cw-inverse-muted: #B9C2B4;
+    --cw-tier-application-soft: #E9EDDF;
+    --cw-tier-engines-soft: #EDF3D6;
+    --cw-tier-infrastructure-soft: #E4E8DF;
+    --cw-tier-application-ink: #171B16;
+    --cw-tier-engines-ink: #4C5F14;
+    --cw-tier-infrastructure-ink: #526044;
+}
+
+[theme="citrusworx-dark"] {
+    --cw-citrus: #C8F54A;
+    --cw-orange-soft: #2A1E08;
+    --cw-deep-surface: #0A0C09;
+    --cw-inverse-ink: #F7F8F2;
+    --cw-inverse-muted: #B9C2B4;
+    --cw-tier-application-soft: #23300B;
+    --cw-tier-engines-soft: #2B360F;
+    --cw-tier-infrastructure-soft: #30362E;
+    --cw-tier-application-ink: #C8F54A;
+    --cw-tier-engines-ink: #E3E7DC;
+    --cw-tier-infrastructure-ink: #B9C2B4;
+}
+
+/* 2. Button geometry and the outline / secondary repair ------------------ */
+
+[theme="citrusworx"] :where(button),
+[theme="citrusworx-dark"] :where(button) {
+    border-radius: 0.25rem;
+    backdrop-filter: none;
+}
+
+/* Restrained geometry across the surfaces the base library rounds most. */
+[theme="citrusworx"] :where([card], [panel], [arch-stack], [workflow-step], [stat]),
+[theme="citrusworx-dark"] :where([card], [panel], [arch-stack], [workflow-step], [stat]) {
+    border-radius: 0.375rem;
+}
+
+/* Stats read as figures, not as cards. */
+[theme="citrusworx"] :where([stats]),
+[theme="citrusworx-dark"] :where([stats]) {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 2rem;
+    justify-content: flex-start;
+}
+
+[theme="citrusworx"] :where([stat]),
+[theme="citrusworx-dark"] :where([stat]) {
+    background: transparent;
+    border-color: transparent;
+    align-items: flex-start;
+    text-align: left;
+}
+
+[theme="citrusworx"] :where(button[btn="outline"], button[btn="secondary"]),
+[theme="citrusworx-dark"] :where(button[btn="outline"], button[btn="secondary"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--jx-accent);
+    border: 1px solid var(--jx-border-strong);
+    box-shadow: none;
+}
+
+[theme="citrusworx"] :where(button[btn="text"]),
+[theme="citrusworx-dark"] :where(button[btn="text"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--jx-text-muted);
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+
+[theme="citrusworx"] :where(button[btn="text"]:hover, button[btn="text"]:focus-visible),
+[theme="citrusworx-dark"] :where(button[btn="text"]:hover, button[btn="text"]:focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-accent);
+}
+
+[theme="citrusworx"] :where(button[btn="outline"]:hover, button[btn="outline"]:focus-visible, button[btn="secondary"]:hover, button[btn="secondary"]:focus-visible),
+[theme="citrusworx-dark"] :where(button[btn="outline"]:hover, button[btn="outline"]:focus-visible, button[btn="secondary"]:hover, button[btn="secondary"]:focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-accent-strong);
+}
+
+[theme="citrusworx-dark"] :where(button[btn="outline"], button[btn="secondary"]):hover {
+    color: var(--jx-accent);
+}
+
+/* Links that act as buttons. Juice paints the [btn] variants but the button
+   box lives on the button element, so an anchor needs the box explicitly.
+   Static navigation must not depend on JavaScript, so action links stay <a>. */
+[theme="citrusworx"] :where(a[btn]),
+[theme="citrusworx-dark"] :where(a[btn]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+}
+
+[theme="citrusworx"] :where(a[btn][scale="sm"]),
+[theme="citrusworx-dark"] :where(a[btn][scale="sm"]) {
+    padding: 0.4rem 0.875rem;
+    font-size: 0.875rem;
+}
+
+[theme="citrusworx"] :where(a[btn][scale="lg"]),
+[theme="citrusworx-dark"] :where(a[btn][scale="lg"]) {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+}
+
+[theme="citrusworx"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])),
+[theme="citrusworx-dark"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])) {
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="citrusworx"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])):hover,
+[theme="citrusworx-dark"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])):hover {
+    background: var(--jx-accent-strong);
+}
+
+[theme="citrusworx"] :where(a[btn="outline"], a[btn="secondary"]),
+[theme="citrusworx-dark"] :where(a[btn="outline"], a[btn="secondary"]) {
+    background: transparent;
+    color: var(--jx-accent);
+    border-color: var(--jx-border-strong);
+}
+
+[theme="citrusworx"] :where(a[btn="outline"]:hover, a[btn="secondary"]:hover),
+[theme="citrusworx-dark"] :where(a[btn="outline"]:hover, a[btn="secondary"]:hover) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-accent-strong);
+}
+
+[theme="citrusworx-dark"] :where(a[btn="outline"]:hover, a[btn="secondary"]:hover) {
+    color: var(--jx-accent);
+}
+
+/* 3. Editorial display sizes -------------------------------------------- */
+
+[theme="citrusworx"] :where([hero-title]),
+[theme="citrusworx-dark"] :where([hero-title]) {
+    font-size: clamp(2.5rem, 4.8vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+[theme="citrusworx"] :where([page-header] > h1),
+[theme="citrusworx-dark"] :where([page-header] > h1) {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1.06;
+    text-wrap: balance;
+}
+
+[theme="citrusworx"] :where([section-header] > h2),
+[theme="citrusworx-dark"] :where([section-header] > h2) {
+    font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+/* 4. Editorial metadata label ------------------------------------------- */
+
+[theme="citrusworx"] :where([eyebrow]),
+[theme="citrusworx-dark"] :where([eyebrow]) {
+    display: inline-block;
+    font-family: var(--cw-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--jx-text-muted);
+}
+
+/* The citrus signature in light mode lives in the label ink, which is the
+   only citrus-hued text the palette allows (6.54:1 on Chalk). */
+[theme="citrusworx"] :where([eyebrow]) {
+    color: var(--jx-warm);
+}
+
+/* 5. Architecture and research primitives -------------------------------- */
+
+[theme="citrusworx"] :where([tier-label], [arch-layer-label]),
+[theme="citrusworx-dark"] :where([tier-label], [arch-layer-label]) {
+    font-family: var(--cw-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--jx-text-muted);
+}
+
+[theme="citrusworx"] :where([tier-arrow]),
+[theme="citrusworx-dark"] :where([tier-arrow]) {
+    color: var(--jx-text-muted);
+}
+
+[theme="citrusworx"] :where([tier="application"], [arch-layer="application"]) {
+    background: var(--cw-tier-application-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--cw-tier-application-ink);
+}
+
+[theme="citrusworx"] :where([tier="engines"], [arch-layer="engines"]) {
+    background: var(--cw-tier-engines-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--cw-tier-engines-ink);
+}
+
+[theme="citrusworx"] :where([tier="infrastructure"], [arch-layer="infrastructure"]) {
+    background: var(--cw-tier-infrastructure-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--cw-tier-infrastructure-ink);
+}
+
+[theme="citrusworx-dark"] :where([tier="application"], [arch-layer="application"]) {
+    background: var(--cw-tier-application-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--cw-tier-application-ink);
+}
+
+[theme="citrusworx-dark"] :where([tier="engines"], [arch-layer="engines"]) {
+    background: var(--cw-tier-engines-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--cw-tier-engines-ink);
+}
+
+[theme="citrusworx-dark"] :where([tier="infrastructure"], [arch-layer="infrastructure"]) {
+    background: var(--cw-tier-infrastructure-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--cw-tier-infrastructure-ink);
+}
+
+[theme="citrusworx"] :where([tier] > strong, [arch-layer] > h3),
+[theme="citrusworx-dark"] :where([tier] > strong, [arch-layer] > h3) {
+    color: inherit;
+}
+
+[theme="citrusworx"] :where([arch-feature], [arch-summary], [philosophy-card], [step-row]),
+[theme="citrusworx-dark"] :where([arch-feature], [arch-summary], [philosophy-card], [step-row]) {
+    background: var(--jx-surface-strong);
+    border: 1px solid var(--jx-border);
+}
+
+[theme="citrusworx"] :where([arch-divider] > span, [arch-summary-item] > p, [philosophy-card] > p, [step-body] > p),
+[theme="citrusworx-dark"] :where([arch-divider] > span, [arch-summary-item] > p, [philosophy-card] > p, [step-body] > p) {
+    color: var(--jx-text-soft);
+}
+
+[theme="citrusworx"] :where([step-marker], [workflow-step-marker]),
+[theme="citrusworx-dark"] :where([step-marker], [workflow-step-marker]) {
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+    font-family: var(--cw-mono);
+}
+
+[theme="citrusworx"] :where([step-arrow]),
+[theme="citrusworx-dark"] :where([step-arrow]) {
+    color: var(--jx-text-muted);
+}
+
+[theme="citrusworx"] :where([workflow-step]),
+[theme="citrusworx-dark"] :where([workflow-step]) {
+    background: var(--jx-surface-strong);
+    border: 1px solid var(--jx-border);
+}
+
+[theme="citrusworx"] :where([workflow-connector]),
+[theme="citrusworx-dark"] :where([workflow-connector]) {
+    background: var(--jx-border-strong);
+}
+
+[theme="citrusworx"] :where([workflow-connector]::after),
+[theme="citrusworx-dark"] :where([workflow-connector]::after) {
+    color: var(--jx-text-muted);
+}
+
+/* 6. On-deep surfaces: architecture shell, CTA band, footer, code ------- */
+
+/* The generator paints every `header` element as a surface. Heading groups
+   are not surfaces, so the paper block behind an aligned section header is
+   removed here. */
+[theme="citrusworx"] :where([section-header], [page-header], [arch-hero-header]),
+[theme="citrusworx-dark"] :where([section-header], [page-header], [arch-hero-header]) {
+    background: transparent;
+}
+
+[theme="citrusworx"] :where([arch-stack]),
+[theme="citrusworx-dark"] :where([arch-stack]) {
+    border-color: var(--jx-border);
+}
+
+[theme="citrusworx"] :where([cta] button:not([btn])),
+[theme="citrusworx-dark"] :where([cta] button:not([btn])) {
+    background: var(--jx-text-inverse);
+    color: var(--jx-cta-background);
+    border-color: transparent;
+}
+
+[theme="citrusworx"] :where([cta] button:not([btn]):hover, [cta] button:not([btn]):focus-visible),
+[theme="citrusworx-dark"] :where([cta] button:not([btn]):hover, [cta] button:not([btn]):focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-cta-background);
+}
+
+[theme="citrusworx"] :where([cta] button[btn="outline"], [cta] button[btn="secondary"]),
+[theme="citrusworx-dark"] :where([cta] button[btn="outline"], [cta] button[btn="secondary"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--jx-text-inverse);
+    border: 1px solid color-mix(in srgb, var(--jx-text-inverse) 55%, transparent);
+    box-shadow: none;
+}
+
+[theme="citrusworx"] :where([cta] button[btn="outline"]:hover, [cta] button[btn="secondary"]:hover),
+[theme="citrusworx-dark"] :where([cta] button[btn="outline"]:hover, [cta] button[btn="secondary"]:hover) {
+    background: color-mix(in srgb, var(--jx-text-inverse) 12%, transparent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="citrusworx"] :where([code-block]),
+[theme="citrusworx-dark"] :where([code-block]) {
+    background: var(--cw-deep-surface);
+    color: var(--cw-inverse-ink);
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+}
+
+[theme="citrusworx"] :where(footer),
+[theme="citrusworx-dark"] :where(footer) {
+    background: var(--cw-deep-surface);
+    color: var(--cw-inverse-ink);
+}
+
+[theme="citrusworx"] :where(footer) :where(h1, h2, h3, h4, h5, h6),
+[theme="citrusworx-dark"] :where(footer) :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--cw-inverse-ink);
+}
+
+/* Footer group titles are landmark headings at h2; they stay small. */
+[theme="citrusworx"] :where(footer) :where(h2),
+[theme="citrusworx-dark"] :where(footer) :where(h2) {
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+}
+
+[theme="citrusworx"] :where(footer) :where(p, li, small, figcaption),
+[theme="citrusworx-dark"] :where(footer) :where(p, li, small, figcaption) {
+    color: var(--cw-inverse-muted);
+}
+
+[theme="citrusworx"] :where(footer) :where(a),
+[theme="citrusworx-dark"] :where(footer) :where(a) {
+    color: var(--cw-inverse-muted);
+    text-decoration: none;
+}
+
+[theme="citrusworx"] :where(footer) :where(a:hover, a:focus-visible),
+[theme="citrusworx-dark"] :where(footer) :where(a:hover, a:focus-visible) {
+    color: var(--cw-citrus);
+}
+
+/* Named research band: a dark surface inside either theme. Ink comes from the
+   on-deep tokens so it works whichever theme is active. */
+[theme="citrusworx"] :where([surface="cw-research"]) :where(h1, h2, h3, h4, h5, h6),
+[theme="citrusworx-dark"] :where([surface="cw-research"]) :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--cw-inverse-ink);
+}
+
+[theme="citrusworx"] :where([surface="cw-research"]) :where(p, li, small, figcaption),
+[theme="citrusworx-dark"] :where([surface="cw-research"]) :where(p, li, small, figcaption) {
+    color: var(--cw-inverse-muted);
+}
+
+[theme="citrusworx"] :where([surface="cw-research"]) :where([eyebrow]),
+[theme="citrusworx-dark"] :where([surface="cw-research"]) :where([eyebrow]) {
+    color: var(--cw-citrus);
+}
+
+[theme="citrusworx"] :where([surface="cw-research"]) :where(a),
+[theme="citrusworx-dark"] :where([surface="cw-research"]) :where(a) {
+    color: var(--cw-inverse-ink);
+}
+
+/* 7. Deep-surface buttons and labels ------------------------------------ */
+
+[theme="citrusworx"] :where([hero]) :where(button:not([btn])) {
+    background: var(--cw-inverse-ink);
+    color: var(--cw-deep-surface);
+    border-color: transparent;
+}
+
+[theme="citrusworx"] :where([hero]) :where(button:not([btn]):hover, button:not([btn]):focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--cw-deep-surface);
+}
+
+[theme="citrusworx"] :where([hero]) :where(button[btn="outline"], button[btn="secondary"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--cw-inverse-ink);
+    border: 1px solid color-mix(in srgb, var(--cw-inverse-ink) 55%, transparent);
+    box-shadow: none;
+}
+
+[theme="citrusworx"] :where([hero]) :where(button[btn="outline"]:hover, button[btn="outline"]:focus-visible, button[btn="secondary"]:hover, button[btn="secondary"]:focus-visible) {
+    background: color-mix(in srgb, var(--cw-inverse-ink) 12%, transparent);
+    color: var(--cw-inverse-ink);
+}
+
+[theme="citrusworx"] :where([hero]) :where([eyebrow]) {
+    color: var(--cw-inverse-muted);
+}
+
+[theme="citrusworx"] :where([hero]) :where(figcaption) {
+    color: var(--cw-inverse-muted);
+}
+
+[theme="citrusworx-dark"] :where([hero]) :where(figcaption) {
+    color: var(--jx-text-muted);
+}
+
+/* Link-buttons on deep surfaces ---------------------------------------- */
+
+[theme="citrusworx"] :where([hero], [cta]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--cw-inverse-ink);
+    color: var(--cw-deep-surface);
+}
+
+[theme="citrusworx-dark"] :where([cta]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--jx-text-inverse);
+    color: var(--jx-cta-background);
+}
+
+[theme="citrusworx-dark"] :where([hero]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="citrusworx"] :where([hero], [cta]) :where(a[btn="outline"], a[btn="secondary"]),
+[theme="citrusworx-dark"] :where([cta]) :where(a[btn="outline"], a[btn="secondary"]) {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--jx-text-inverse) 55%, transparent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="citrusworx-dark"] :where([hero]) :where(a[btn="outline"], a[btn="secondary"]) {
+    background: transparent;
+    border-color: var(--jx-border-strong);
+    color: var(--jx-accent);
+}
+
+/* 8. Dark hero keeps the page ink ladder -------------------------------- */
+
+[theme="citrusworx-dark"] [hero] {
+    color: var(--jx-text);
+}
+
+[theme="citrusworx-dark"] [hero] :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--jx-heading);
+}
+
+[theme="citrusworx-dark"] [hero] :where(p, span, small, li, a) {
+    color: var(--jx-text);
+}
+
+[theme="citrusworx-dark"] [hero] :where(a:hover, a:focus-visible) {
+    color: var(--jx-accent);
+}
+
+/* 9. Skip link --------------------------------------------------------- */
+
+/* Juice does not style a skip link. It is a fixed control that must be the
+   first thing a keyboard user can reach and invisible otherwise. */
+[theme="citrusworx"] :where([skip-link]),
+[theme="citrusworx-dark"] :where([skip-link]) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    padding: 0.5rem 1rem;
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+    font-family: var(--cw-mono);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    border-radius: 0 0 0.25rem 0;
+    transform: translateY(-120%);
+    transition: transform 120ms ease;
+}
+
+[theme="citrusworx"] :where([skip-link]:focus, [skip-link]:focus-visible),
+[theme="citrusworx-dark"] :where([skip-link]:focus, [skip-link]:focus-visible) {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [theme="citrusworx"] :where([skip-link]),
+    [theme="citrusworx-dark"] :where([skip-link]) {
+        transition: none;
+    }
+}
+
+/* 10. Prose links, inline code, focus ---------------------------------- */
+
+[theme="citrusworx"] :where(p, li, dd, blockquote) a,
+[theme="citrusworx-dark"] :where(p, li, dd, blockquote) a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+}
+
+[theme="citrusworx"] :where(code),
+[theme="citrusworx-dark"] :where(code) {
+    font-family: var(--cw-mono);
+    font-size: 0.9em;
+}
+
+[theme="citrusworx"] :where(a, button, [tabindex]):focus-visible,
+[theme="citrusworx-dark"] :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--jx-focus-ring);
+    outline-offset: 2px;
+}

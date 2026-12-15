@@ -1,0 +1,311 @@
+/*
+  Supporting-page composition.
+
+  Page-level layout only, the same contract as home.css: Juice owns every
+  primitive, this file exists for composition the primitives do not express.
+  Theme identity and repairs stay in theme-ext.css.
+*/
+
+/* A grid column resolves `minmax(auto, 1fr)`, so a wide <pre> inside one
+   pushes the whole document sideways. Allow the column to shrink; the code
+   block scrolls inside itself. Recorded as F-20. */
+#content [grid] > * {
+    min-width: 0;
+}
+
+/* Page introductions ------------------------------------------------- */
+
+/* The section marker used on the homepage also marks a page introduction. */
+#content [page-header] > [eyebrow] {
+    position: relative;
+    padding-left: 1.6rem;
+}
+
+#content [page-header] > [eyebrow]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 1.05rem;
+    height: 2px;
+    background: var(--cw-marker);
+}
+
+#content [page-header] {
+    max-width: 46rem;
+}
+
+
+/* Ecosystem page ----------------------------------------------------- */
+
+/* The atlas: one band per layer, with a citrus edge as the spine. */
+#atlas article {
+    border-top: 1px solid var(--jx-border);
+    border-left: 2px solid var(--cw-marker);
+    padding: 1.25rem 0 0 1.25rem;
+    background: transparent;
+}
+
+#atlas article h3 {
+    font-size: 1.375rem;
+}
+
+#atlas article small {
+    color: var(--jx-text-muted);
+}
+
+/* Layer blocks read as an index, not as cards. */
+#layers article {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.25rem;
+    background: transparent;
+}
+
+#layers article > h3 {
+    font-size: 1.375rem;
+}
+
+/* Products page ------------------------------------------------------ */
+
+#catalog th {
+    white-space: nowrap;
+}
+
+#catalog td code {
+    font-size: 0.8125rem;
+}
+
+/* A detail block per technology, anchored by id. */
+#products article[id] {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.5rem;
+    background: transparent;
+}
+
+#products article[id]:target {
+    border-top-color: var(--jx-accent);
+}
+
+#products article[id] h2 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+}
+
+/* On phones the catalog becomes a stacked record list, as on the homepage. */
+@media (max-width: 767px) {
+    #catalog {
+        display: block;
+    }
+
+    #catalog thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    #catalog tbody,
+    #catalog tr,
+    #catalog th,
+    #catalog td {
+        display: block;
+        width: 100%;
+    }
+
+    #catalog tr {
+        padding: 0.9rem 0;
+        border-bottom: 1px solid var(--jx-border);
+    }
+
+    #catalog th {
+        white-space: normal;
+        padding-bottom: 0.35rem;
+    }
+
+    #catalog td {
+        border: none;
+        padding: 0.15rem 0;
+    }
+
+    /* Column labels are drawn per cell, so a stacked row keeps its meaning. */
+    #catalog td::before {
+        display: block;
+        font-family: var(--cw-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--jx-text-muted);
+        margin-bottom: 0.1rem;
+    }
+
+    #catalog td:nth-of-type(1)::before { content: "Category"; }
+    #catalog td:nth-of-type(2)::before { content: "Version"; }
+    #catalog td:nth-of-type(3)::before { content: "Status"; }
+}
+
+/* Developers page ---------------------------------------------------- */
+
+/* An in-page index is a nav landmark, not a second navigation bar. */
+#page-index {
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    padding-block: 0.75rem;
+}
+
+#page-index [row] {
+    font-family: var(--cw-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+
+#start pre {
+    margin: 0;
+}
+
+#docs li,
+#repositories li,
+#releases li {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 0.75rem;
+}
+
+#repositories ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+#docs li:first-child,
+#repositories li:first-child,
+#releases li:first-child {
+    border-top: none;
+    padding-top: 0;
+}
+
+/* WebEngine page ----------------------------------------------------- */
+
+#engine-sequence {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+}
+
+#engine-sequence svg {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+    margin-inline: auto;
+}
+
+#engine-sequence figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    max-width: 42ch;
+}
+
+#artifacts article {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.25rem;
+    background: transparent;
+}
+
+/* Research page ------------------------------------------------------ */
+
+#research-features article,
+#directions article,
+#method article {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.25rem;
+    background: transparent;
+}
+
+/* Design system page ------------------------------------------------ */
+
+#design [data-specimen] {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.25rem;
+}
+
+/* Palette swatches display fixed brand references, not live tokens: a swatch
+   must show the brand value in both modes. Values live here, not inline. */
+#design {
+    --cw-palette-citrus: #C8F54A;
+    --cw-palette-orange: #F6A623;
+    --cw-palette-graphite: #20241F;
+    --cw-palette-chalk: #F5F6F0;
+    --cw-palette-mineral: #788176;
+    --cw-palette-carbon: #121510;
+    --cw-palette-slate: #30362E;
+    --cw-palette-ash: #B9C2B4;
+    --cw-palette-olive: #526044;
+}
+
+#design [data-swatch="citrus"] { background: var(--cw-palette-citrus); }
+#design [data-swatch="orange"] { background: var(--cw-palette-orange); }
+#design [data-swatch="graphite"] { background: var(--cw-palette-graphite); }
+#design [data-swatch="chalk"] { background: var(--cw-palette-chalk); }
+#design [data-swatch="mineral"] { background: var(--cw-palette-mineral); }
+#design [data-swatch="carbon"] { background: var(--cw-palette-carbon); }
+#design [data-swatch="slate"] { background: var(--cw-palette-slate); }
+#design [data-swatch="ash"] { background: var(--cw-palette-ash); }
+#design [data-swatch="olive"] { background: var(--cw-palette-olive); }
+
+#design [data-swatch] {
+    display: block;
+    height: 3.5rem;
+    border: 1px solid var(--jx-border);
+    border-radius: 0.25rem;
+}
+
+
+/* Journal page ------------------------------------------------------- */
+
+#elsewhere article {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.25rem;
+    background: transparent;
+}
+
+/* Design page ordered lists: the reset removes the marker gutter. */
+#design ol {
+    list-style: decimal;
+    padding-left: 1.2rem;
+}
+
+/* Contact page ------------------------------------------------------- */
+
+#channels article {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.25rem;
+    background: transparent;
+}
+
+/* 404 ---------------------------------------------------------------- */
+
+#not-found {
+    min-height: 52vh;
+}
+
+/* Site shell --------------------------------------------------------- */
+
+/* app-shell keeps the footer at the bottom of short pages. It is a layout
+   container, not an identity rule. */
+[app-shell] {
+    min-height: 100vh;
+}
+
+[app-shell] > main {
+    flex: 1;
+}
+
+/* Deep links land below the sticky navigation instead of under it. */
+[id] {
+    scroll-margin-top: 5rem;
+}

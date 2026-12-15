@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About — CitrusWorx</title>
+    <meta
+      name="description"
+      content="An independent engineering and creative technology company building software engines, developer tools and computing technologies."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header page-header>
+              <span eyebrow>CitrusWorx / About</span>
+              <h1>An independent engineering company.</h1>
+              <p lede>
+                CitrusWorx builds software engines, developer tools and computing technologies. It is
+                a small, independent practice: part software company, part research laboratory, part
+                design studio.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="expansive" margin-top="2rem">
+              <div stack gap="comfortable">
+                <p>
+                  Most software complexity is not inherent. It accumulates from tools that hide their
+                  own behavior, from dependencies nobody can remove, and from architectures that
+                  answer a framework rather than a problem.
+                </p>
+                <p>
+                  Our response is not to avoid complexity but to place it deliberately: a styling
+                  layer that keeps structure in the markup, a reactivity layer that only updates what
+                  changed, a data layer where the schema is the artifact, and an engine that owns
+                  order rather than capability.
+                </p>
+                <p>
+                  We publish what works, label what does not, and keep the reasoning where the code
+                  is. That is the whole method.
+                </p>
+              </div>
+
+              <div stack gap="cozy">
+                <span eyebrow>What we are</span>
+                <div stack gap="snug">
+                  <p>An independent software company.</p>
+                  <p>A research practice with a preference for small, legible systems.</p>
+                  <p>A design studio that treats the interface as part of the engineering.</p>
+                  <p>A publisher of libraries that are useful on their own.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>About / Principles</span>
+              <h2>What we optimize for.</h2>
+            </header>
+
+            <div grid="3x1" gap="comfortable">
+              <article stack gap="cozy" padding="comfortable">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-declarative"></use></svg>
+                <span eyebrow>01 / Declarative</span>
+                <h3>Intent in the markup.</h3>
+                <p>Layout and structure should be readable without decoding a stylesheet.</p>
+              </article>
+              <article stack gap="cozy" padding="comfortable">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-independence"></use></svg>
+                <span eyebrow>02 / Independence</span>
+                <h3>Libraries that stand alone.</h3>
+                <p>Every package should be adoptable on its own, without the rest of the stack.</p>
+              </article>
+              <article stack gap="cozy" padding="comfortable">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-ownership"></use></svg>
+                <span eyebrow>03 / Ownership</span>
+                <h3>Records you can move.</h3>
+                <p>Schemas are explicit and local. Hosting is a choice, not a lock.</p>
+              </article>
+              <article stack gap="cozy" padding="comfortable">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-interop"></use></svg>
+                <span eyebrow>04 / Interoperability</span>
+                <h3>Contracts, not internals.</h3>
+                <p>Packages agree on shapes instead of reaching into each other.</p>
+              </article>
+              <article stack gap="cozy" padding="comfortable">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-creativity"></use></svg>
+                <span eyebrow>05 / Creativity</span>
+                <h3>Room for judgement.</h3>
+                <p>Tools should answer the work rather than prescribe the outcome.</p>
+              </article>
+              <article stack gap="cozy" padding="comfortable">
+                <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-architecture"></use></svg>
+                <span eyebrow>06 / Practicality</span>
+                <h3>The smallest structure.</h3>
+                <p>No abstraction before it earns its place.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>How we work</span>
+                <h2>Engineered, then inspected.</h2>
+                <p>
+                  Interfaces are built declaratively and reviewed as rendered pages, not only as
+                  passing tests. Accessibility, contrast and responsive behavior are requirements, not
+                  finishing touches.
+                </p>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Status</span>
+                <h2>Honest by default.</h2>
+                <p>
+                  Stable, alpha, early and scaffold are different things, and the site says which is
+                  which. Research is labelled research.
+                </p>
+                <div stack gap="snug">
+                  <a href="/products/">Technology index</a>
+                  <a href="/research/">Research</a>
+                  <a href="/journal/">Engineering journal</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Build something that matters.</h2>
+            <p cta-note>If the approach fits your work, we would like to hear about it.</p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/contact/" btn scale="lg">Contact CitrusWorx</a>
+              <a href="/ecosystem/" btn="outline" scale="lg">Explore the ecosystem</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

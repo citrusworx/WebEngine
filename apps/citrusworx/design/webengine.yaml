@@ -1,0 +1,71 @@
+# Application manifest — CitrusWorx website
+#
+# An application record, not a WebEngine schema. The manifest format proposed in
+# docs/ai/architecture/04-application-manifest.md is a proposal; WebEngine does
+# not validate this file. Keep the two distinctions: this describes the
+# application, it does not configure a runtime.
+
+application:
+  name: citrusworx
+  version: 0.6.0
+  description: Official CitrusWorx website and app-owned Juice theme.
+  route_inventory:
+    - /
+    - /ecosystem/
+    - /products/
+    - /webengine/
+    - /research/
+    - /journal/
+    - /about/
+    - /developers/
+    - /contact/
+    - /design/
+    - /404.html
+
+architecture:
+  frontend: static-mpa          # application choice; not a WebEngine engine id
+  design: juice                 # @citrusworx/juiceui 2.0.0
+  reactivity: sigjs             # @citrusworx/sigjs 2.0.0, two islands only
+  backend: none
+  persistence: none
+  infrastructure: none
+  rendering: build-time-html    # Vite MPA; no SSR, no hydration
+  progressive_enhancement: true # content and routes work without JavaScript
+
+modules:
+  - identity
+  - ecosystem
+  - products
+  - webengine
+  - research
+  - journal
+  - about
+  - developers
+  - contact
+  - design-showcase
+  - theme
+
+resources:
+  routes: ../front/src/site.config.mjs
+  content: ../front/src/content/products.mjs
+  journal_model: ./content/journal-articles.md
+  theme: ./citrusworx.theme.yaml
+  theme_dark: ./citrusworx-dark.theme.yaml
+  theme_extension: ../front/src/theme-ext.css
+  page_css: ../front/src/pages.css
+  home_css: ../front/src/home.css
+  graphics: ../front/partials/graphics/
+  brand: ./brand/
+  generated: ../front/src/generated/
+
+environments:
+  - development
+  - production
+
+governance:
+  validate: true
+  require_tests: true
+  require_visual_review: true
+  require_deployment_approval: true
+  decisions: ./decisions.md
+  findings: ./capability-findings.md

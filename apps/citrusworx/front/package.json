@@ -1,0 +1,28 @@
+{
+    "name": "@citrusworx/citrusworx-front",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "packageManager": "yarn@4.13.0",
+    "engines": {
+        "node": "24.x"
+    },
+    "scripts": {
+        "dev": "vite --host 0.0.0.0 --port 5173",
+        "build": "tsc --noEmit && vite build && node scripts/check-content.mjs",
+        "preview": "vite preview --host 0.0.0.0 --port 5173",
+        "typecheck": "tsc --noEmit",
+        "content:check": "node scripts/check-content.mjs",
+        "theme": "node ../design/build-theme.mjs",
+        "theme:check": "node ../design/check-theme.mjs",
+        "theme:verify": "node ../design/verify-theme.mjs",
+        "theme:all": "yarn theme && yarn theme:verify"
+    },
+    "dependencies": {
+        "@citrusworx/juiceui": "workspace:*"
+    },
+    "devDependencies": {
+        "typescript": "~5.9.3",
+        "vite": "^8.0.0"
+    }
+}

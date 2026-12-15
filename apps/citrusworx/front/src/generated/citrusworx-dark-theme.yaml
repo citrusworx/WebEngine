@@ -1,0 +1,123 @@
+id: citrusworx-dark
+name: CitrusWorx Dark
+selector: theme="citrusworx-dark"
+version: 1
+summary: >-
+  Engineering-workspace identity. Carbon page, graphite surfaces, citrus action, chalk ink. Independently designed, not
+  inverted.
+philosophy:
+  role: Dark identity for CitrusWorx sites, documentation and tooling.
+  owns:
+    - the dark ink ladder
+    - the citrus accent as the action colour
+    - dark surface stepping and border strength
+    - named surfaces for hero, stage, code, diagram and research bands
+  does_not_own:
+    - layout, spacing, gap, row and stack behaviour
+    - responsive breakpoints
+    - component structure or runtime behaviour
+typography:
+  body:
+    family: '"Inter"'
+    fallback: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
+    tone: neutral, high-contrast reading face on dark
+  heading:
+    family: '"korolev-rounded"'
+    fallback: '"Inter", system-ui, sans-serif'
+    tone: architectural display face, tight leading
+palette:
+  page:
+    background: '#121510'
+    tint: '#20241F'
+    deep: '#0A0C09'
+  text:
+    default: '#E3E7DC'
+    muted: '#B9C2B4'
+    soft: '#A6AFA1'
+    heading: '#F7F8F2'
+    inverse: '#121510'
+  accents:
+    primary: '#C8F54A'
+    primaryStrong: '#D9FA78'
+    secondary: '#F6A623'
+    secondaryStrong: '#FFBE4D'
+    soft: '#2B360F'
+    tint: '#23300B'
+    warm: '#F6A623'
+    warmSoft: '#3A2A0C'
+    warmTint: '#2A1E08'
+  surfaces:
+    default: '#20241F'
+    muted: '#30362E'
+    strong: '#3A4238'
+    deep: '#0A0C09'
+    border: rgba(185, 194, 180, 0.18)
+    borderStrong: rgba(185, 194, 180, 0.34)
+    hero: '#0A0C09'
+    cta: '#C8F54A'
+    panel: '#20241F'
+    shadow: 0 1px 2px rgba(0, 0, 0, 0.5)
+    shadowStrong: 0 24px 64px rgba(0, 0, 0, 0.55)
+named_surfaces:
+  - name: cw-citrus
+    purpose: Citrus rule, mark or single accent chip on a dark page.
+    background: '#C8F54A'
+    color: '#121510'
+    border: transparent
+    shadow: none
+  - name: cw-citrus-soft
+    purpose: Quiet citrus wash behind a small label or diagram callout on dark.
+    background: '#23300B'
+    color: '#C8F54A'
+    border: transparent
+    shadow: none
+  - name: cw-stage
+    purpose: Engineering stage for the hero illustration and code specimens.
+    background: '#0A0C09'
+    color: '#E3E7DC'
+    border: rgba(185, 194, 180, 0.18)
+    shadow: 0 24px 64px rgba(0, 0, 0, 0.55)
+  - name: cw-diagram
+    purpose: Technical diagram field on a dark page.
+    background: '#20241F'
+    color: '#E3E7DC'
+    border: rgba(185, 194, 180, 0.18)
+    shadow: none
+  - name: cw-research
+    purpose: Research band, one step deeper than the page.
+    background: '#0A0C09'
+    color: '#E3E7DC'
+    border: rgba(185, 194, 180, 0.18)
+    shadow: none
+  - name: cw-rule
+    purpose: Hairline architectural divider between editorial sections.
+    background: '#C8F54A'
+    color: '#121510'
+    border: transparent
+    shadow: none
+authoring_rules:
+  - Set theme="citrusworx-dark" on html. This is a separate identity, not a filter over the light theme.
+  - Keep structure in Juice attributes; this theme owns identity only.
+  - >-
+    Citrus is the action colour here (12.46:1 on Graphite, 14.57:1 against Carbon ink). Buttons are citrus fill with
+    carbon ink.
+  - The CTA band is citrus fill with carbon ink; every other band keeps the dark ink ladder.
+  - >-
+    [hero] on the dark theme keeps page ink, not inverse ink. The app-level extension removes the generator blanket
+    inverse rule inside [hero] for this theme only.
+  - Links use the ash muted ink; hover may use citrus. Body copy stays chalk-bodied, never citrus.
+  - >-
+    Surfaces step page (#121510) -> default (#20241F) -> muted/strong (#30362E) -> deep (#0A0C09); keep the steps
+    visible.
+  - >-
+    Bind all chrome role families from the accent, surface and border tokens. Closes and triggers stay surface/text
+    controls, never the citrus fill.
+  - Every theme font needs an explicit link: Inter and the Adobe Korolev kit. The generator does not emit font links.
+recommended_use_cases:
+  - CitrusWorx sites viewed in dark mode
+  - engineering documentation and research publications
+  - internal tooling surfaces
+example:
+  root: <html theme="citrusworx-dark">
+  primary: <button type="button">Explore the ecosystem</button>
+  secondary: <button type="button" btn="outline">Developer resources</button>

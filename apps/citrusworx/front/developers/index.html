@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Developers — CitrusWorx</title>
+    <meta
+      name="description"
+      content="Install a CitrusWorx library, read the documentation, browse the repository and follow releases."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Developers / Start</span>
+              <h1>One package at a time.</h1>
+              <p lede>
+                Every library is published on npm and documented in the repository. Start with the
+                one that solves today's problem; the rest can wait.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <nav id="page-index" aria-label="On this page">
+          <div container>
+            <div row wrap gap="comfortable" paddingY="cozy">
+              <a href="#start">Install and quick starts</a>
+              <a href="#docs">Documentation</a>
+              <a href="#repositories">Repositories</a>
+              <a href="#releases">Releases</a>
+            </div>
+          </div>
+        </nav>
+
+        <section id="start" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Start / Presentation</span>
+              <h2>Juice in three lines.</h2>
+              <p lede>
+                Install the package, import the styles and a theme, then set the theme on the
+                document. Attributes do the rest.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <div stack gap="cozy">
+                <span eyebrow>Install</span>
+                <pre code-block><code>npm install @citrusworx/juiceui</code></pre>
+
+                <span eyebrow>Import</span>
+                <pre code-block><code>import "@citrusworx/juiceui/styles";
+import "@citrusworx/juiceui/styles/themes/tide";</code></pre>
+              </div>
+
+              <div stack gap="cozy">
+                <span eyebrow>Use</span>
+                <pre code-block><code>&lt;body theme="tide"&gt;
+  &lt;main stack gap="cozy" padding="comfortable"&gt;
+    &lt;h1&gt;Hello&lt;/h1&gt;
+    &lt;p&gt;Structure is in the markup.&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/body&gt;</code></pre>
+              </div>
+            </div>
+
+            <p><small>
+              Themes shipped with the package: aquaflux, kiwipress, citrusmint, tide and the retro
+              set. An application can also generate its own theme; this site does.
+            </small></p>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Start / Reactivity</span>
+              <h2>Sig.js when a value changes.</h2>
+              <p lede>
+                Signals hold values. Effects write the nodes that read them. Everything else is
+                created once and left alone.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <div stack gap="cozy">
+                <span eyebrow>Install</span>
+                <pre code-block><code>npm install @citrusworx/sigjs</code></pre>
+                <p><small>
+                  Juice depends on Sig.js for its component runtimes, so the two usually arrive
+                  together.
+                </small></p>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Use</span>
+                <pre code-block><code>import { Signal, effect } from "@citrusworx/sigjs";
+
+const count = Signal(0);
+const out = document.createElement("output");
+
+effect(() =&gt; {
+  out.textContent = `Clicks: ${count.get()}`;
+});
+
+document.body.append(out);</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="docs" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Documentation</span>
+              <h2>Every package has a manual.</h2>
+              <p lede>
+                The documentation lives beside the source, versioned with it. These links open the
+                repository at the current state.
+              </p>
+            </header>
+
+            <ul stack gap="comfortable">
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/juice">Juice — attributes, themes, layout</a>
+                <small>Structure in markup, identity in a theme, plus the theme contract.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/sigjs">Sig.js — signals, JSX, router</a>
+                <small>Signals, effects, the JSX runtime and the client router.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/seltzer">Seltzer — HTTP runtime</a>
+                <small>Object routes, the request pipeline and the client.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/nectarine">Nectarine — schemas and queries</a>
+                <small>YAML models, the query compiler and the adapters.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/grapevine">GrapeVine — provisioning</a>
+                <small>Resources, blueprints and the apply order.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/kiwipress">KiwiPress — WordPress and content</a>
+                <small>Domain objects, transfer and the Nectarine-shaped store.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/webengine">WebEngine — orchestration</a>
+                <small>What the engine is today, and what it is meant to become.</small>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="repositories" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Repositories</span>
+              <h2>Where the source lives.</h2>
+              <p lede>
+                One repository holds the libraries, the engine, the packages and the tooling, each in
+                its own workspace.
+              </p>
+            </header>
+
+            <ul grid="2x1" gap="comfortable">
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries">libraries/</a>
+                <small>Juice, Sig.js, Seltzer, Nectarine, GrapeVine, DNS, Stenzil, Types.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/engines">engines/</a>
+                <small>WebEngine.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/packages">packages/</a>
+                <small>KiwiPress.</small>
+              </li>
+              <li stack gap="snug">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/tooling">tooling/</a>
+                <small>Sugar.</small>
+              </li>
+            </ul>
+
+            <p><small>
+              Issues and questions: <a href="https://github.com/citrusworx/WebEngine/issues">github.com/citrusworx/WebEngine/issues</a>.
+            </small></p>
+          </div>
+        </section>
+
+        <section id="releases" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Releases</span>
+              <h2>Versions and changelogs.</h2>
+              <p lede>
+                Packages are versioned and published independently. The versions below are the published
+                npm versions (checked 2026-12-15); changelogs sit beside each source.
+              </p>
+            </header>
+
+            <ul stack gap="comfortable">
+              <li row wrap space="between" gap="cozy">
+                <span><a href="https://www.npmjs.com/package/@citrusworx/juiceui">@citrusworx/juiceui</a></span>
+                <small>2.0.0 · <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/juice">changelog in source</a></small>
+              </li>
+              <li row wrap space="between" gap="cozy">
+                <span><a href="https://www.npmjs.com/package/@citrusworx/sigjs">@citrusworx/sigjs</a></span>
+                <small>2.0.0 · <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/sig">changelog in source</a></small>
+              </li>
+              <li row wrap space="between" gap="cozy">
+                <span><a href="https://www.npmjs.com/package/@citrusworx/seltzer">@citrusworx/seltzer</a></span>
+                <small>0.12.1 · <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/seltzer">changelog in source</a></small>
+              </li>
+              <li row wrap space="between" gap="cozy">
+                <span><a href="https://www.npmjs.com/package/@citrusworx/nectarine">@citrusworx/nectarine</a></span>
+                <small>0.8.0 · <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/nectarine">changelog in source</a></small>
+              </li>
+              <li row wrap space="between" gap="cozy">
+                <span><a href="https://www.npmjs.com/package/@citrusworx/grapevine">@citrusworx/grapevine</a></span>
+                <small>0.4.0 · <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/grapevine">changelog in source</a></small>
+              </li>
+              <li row wrap space="between" gap="cozy">
+                <span><a href="https://www.npmjs.com/package/@citrusworx/kiwipress">@citrusworx/kiwipress</a></span>
+                <small>1.0.2 · <a href="https://github.com/citrusworx/WebEngine/tree/master/packages/kiwipress">changelog in source</a></small>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Read the source, not a summary.</h2>
+            <p cta-note>The documentation is versioned with the code, so it describes what shipped.</p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/products/" btn scale="lg">Technology index</a>
+              <a href="https://github.com/citrusworx/WebEngine" btn="outline" scale="lg">Open the repository</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

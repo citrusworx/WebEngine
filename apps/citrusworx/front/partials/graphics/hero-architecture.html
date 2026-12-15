@@ -1,0 +1,145 @@
+<svg
+  viewBox="0 0 600 700"
+  role="img"
+  aria-labelledby="schematic-title schematic-desc"
+  preserveAspectRatio="xMidYMid meet"
+>
+  <title id="schematic-title">Conceptual CitrusWorx architecture: five exploded layers</title>
+  <desc id="schematic-desc">
+    Five isometric planes with visible thickness, stacked bottom-up: infrastructure, data,
+    services, application and interface. Each plane carries a module and names the library that
+    serves that layer — GrapeVine, Nectarine, Seltzer, Sig.js and Juice. A citrus spine runs
+    through every layer and is labelled WebEngine · orchestration. The relationships are conceptual
+    layering, not a dependency graph.
+  </desc>
+
+  <g fill="none" stroke="currentColor" stroke-linecap="square">
+    <!-- Interface ---------------------------------------------------- -->
+    <g stroke-width="1.2" stroke-opacity="0.34">
+      <path d="M166 72 290 134 290 141 166 79Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M290 134 414 72 414 79 290 141Z" fill="currentColor" fill-opacity="0.1" />
+      <path d="M290 10 414 72 290 134 166 72Z" fill="currentColor" fill-opacity="0.035" />
+    </g>
+    <g stroke-width="1.2" stroke-opacity="0.42">
+      <path d="M174 72 240 96 240 122 174 98Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M240 96 306 72 306 98 240 122Z" fill="currentColor" fill-opacity="0.12" />
+      <path d="M240 48 306 72 240 96 174 72Z" fill="currentColor" fill-opacity="0.14" stroke="var(--cw-citrus, #C8F54A)" stroke-opacity="1" stroke-width="1.5" />
+    </g>
+
+    <!-- Application -------------------------------------------------- -->
+    <g stroke-width="1.2" stroke-opacity="0.34">
+      <path d="M166 208 290 270 290 277 166 215Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M290 270 414 208 414 215 290 277Z" fill="currentColor" fill-opacity="0.1" />
+      <path d="M290 146 414 208 290 270 166 208Z" fill="currentColor" fill-opacity="0.035" />
+    </g>
+    <g stroke-width="1.2" stroke-opacity="0.42">
+      <path d="M174 208 240 232 240 258 174 234Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M240 232 306 208 306 234 240 258Z" fill="currentColor" fill-opacity="0.12" />
+      <path d="M240 184 306 208 240 232 174 208Z" fill="currentColor" fill-opacity="0.14" />
+    </g>
+
+    <!-- Services ----------------------------------------------------- -->
+    <g stroke-width="1.2" stroke-opacity="0.34">
+      <path d="M166 344 290 406 290 413 166 351Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M290 406 414 344 414 351 290 413Z" fill="currentColor" fill-opacity="0.1" />
+      <path d="M290 282 414 344 290 406 166 344Z" fill="currentColor" fill-opacity="0.035" />
+    </g>
+    <g stroke-width="1.2" stroke-opacity="0.42">
+      <path d="M174 344 240 368 240 394 174 370Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M240 368 306 344 306 370 240 394Z" fill="currentColor" fill-opacity="0.12" />
+      <path d="M240 320 306 344 240 368 174 344Z" fill="currentColor" fill-opacity="0.14" />
+    </g>
+
+    <!-- Data --------------------------------------------------------- -->
+    <g stroke-width="1.2" stroke-opacity="0.34">
+      <path d="M166 480 290 542 290 549 166 487Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M290 542 414 480 414 487 290 549Z" fill="currentColor" fill-opacity="0.1" />
+      <path d="M290 418 414 480 290 542 166 480Z" fill="currentColor" fill-opacity="0.035" />
+    </g>
+    <g stroke-width="1.2" stroke-opacity="0.42">
+      <path d="M174 480 240 504 240 530 174 506Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M240 504 306 480 306 506 240 530Z" fill="currentColor" fill-opacity="0.12" />
+      <path d="M240 456 306 480 240 504 174 480Z" fill="currentColor" fill-opacity="0.14" />
+    </g>
+
+    <!-- Infrastructure ----------------------------------------------- -->
+    <g stroke-width="1.2" stroke-opacity="0.34">
+      <path d="M166 616 290 678 290 685 166 623Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M290 678 414 616 414 623 290 685Z" fill="currentColor" fill-opacity="0.1" />
+      <path d="M290 554 414 616 290 678 166 616Z" fill="currentColor" fill-opacity="0.035" />
+    </g>
+    <g stroke-width="1.2" stroke-opacity="0.42">
+      <path d="M174 616 240 640 240 666 174 642Z" fill="currentColor" fill-opacity="0.05" />
+      <path d="M240 640 306 616 306 642 240 666Z" fill="currentColor" fill-opacity="0.12" />
+      <path d="M240 592 306 616 240 640 174 616Z" fill="currentColor" fill-opacity="0.14" />
+    </g>
+
+    <!-- Orchestration spine ------------------------------------------ -->
+    <path d="M340 72V616" stroke="var(--cw-citrus, #C8F54A)" stroke-width="2.25" />
+    <g fill="var(--cw-citrus, #C8F54A)" stroke="none">
+      <rect x="332.5" y="64.5" width="15" height="15" fill-opacity="0.16" />
+      <rect x="335.5" y="67.5" width="9" height="9" />
+      <rect x="332.5" y="200.5" width="15" height="15" fill-opacity="0.16" />
+      <rect x="335.5" y="203.5" width="9" height="9" />
+      <rect x="332.5" y="336.5" width="15" height="15" fill-opacity="0.16" />
+      <rect x="335.5" y="339.5" width="9" height="9" />
+      <rect x="332.5" y="472.5" width="15" height="15" fill-opacity="0.16" />
+      <rect x="335.5" y="475.5" width="9" height="9" />
+    </g>
+    <rect x="334.5" y="609.5" width="11" height="11" fill="#F6A623" />
+
+    <!-- Dimension bracket -------------------------------------------- -->
+    <path d="M520 10V678M512 10h16M512 678h16" stroke-width="1" stroke-opacity="0.3" />
+  </g>
+
+  <!-- Annotations ---------------------------------------------------- -->
+  <g fill="currentColor" font-family="var(--cw-mono, monospace)">
+    <g stroke="currentColor" stroke-width="1" stroke-opacity="0.3">
+      <path d="M124 72h36M124 208h36M124 344h36M124 480h36M124 616h36" />
+    </g>
+
+    <g font-size="9.5" fill-opacity="0.6" letter-spacing="1.3">
+      <text x="18" y="76">INTERFACE</text>
+      <text x="18" y="212">APPLICATION</text>
+      <text x="18" y="348">SERVICES</text>
+      <text x="18" y="484">DATA</text>
+      <text x="18" y="620">INFRASTRUCTURE</text>
+    </g>
+
+    <g font-size="11" fill-opacity="0.88" letter-spacing="0.25">
+      <text x="358" y="76">Juice</text>
+      <text x="358" y="212">Sig.js</text>
+      <text x="358" y="348">Seltzer</text>
+      <text x="358" y="484">Nectarine</text>
+      <text x="358" y="620">GrapeVine</text>
+    </g>
+
+    <text
+      x="0"
+      y="0"
+      font-size="8.5"
+      fill-opacity="0.55"
+      letter-spacing="1.1"
+      text-anchor="middle"
+      transform="translate(538 344) rotate(-90)"
+    >
+      FIVE LAYERS
+    </text>
+
+    <text
+      x="0"
+      y="0"
+      font-size="9"
+      fill="var(--cw-citrus, #C8F54A)"
+      letter-spacing="0.9"
+      text-anchor="middle"
+      transform="translate(324 344) rotate(-90)"
+    >
+      WEBENGINE · ORCHESTRATION
+    </text>
+
+    <text x="18" y="690" font-size="8.5" fill-opacity="0.45" letter-spacing="0.3">
+      conceptual layering · not a dependency graph
+    </text>
+  </g>
+</svg>

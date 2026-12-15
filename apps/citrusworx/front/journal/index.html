@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Engineering Journal — CitrusWorx</title>
+    <meta
+      name="description"
+      content="Architecture decisions, release notes and investigations from CitrusWorx, published as the work produces them."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header page-header>
+              <span eyebrow>Journal / Engineering</span>
+              <h1>Notes from the work.</h1>
+              <p lede>
+                Architecture decisions, releases and investigations — the reasoning behind the
+                software, written down as the work produces it.
+              </p>
+            </header>
+
+            <div stack gap="comfortable" paddingY="comfortable" id="journal-masthead">
+              <div stack gap="snug">
+                <span eyebrow>Forthcoming</span>
+                <h2>No articles published yet.</h2>
+                <p>
+                  The first entries will cover the choices that shaped the current libraries:
+                  attribute-first styling, a signal runtime with no server rendering, and why the
+                  theme is generated rather than hand-written.
+                </p>
+              </div>
+              <div row wrap gap="cozy">
+                <span badge>Architecture notes</span>
+                <span badge>Release notes</span>
+                <span badge>Investigations</span>
+                <span badge>Field reports</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Journal / Elsewhere</span>
+              <h2>The written record that already exists.</h2>
+              <p lede>
+                Until the journal opens, release history and design reasoning live where the code
+                does.
+              </p>
+            </header>
+
+            <div id="elsewhere" grid="3x1" gap="comfortable">
+              <article stack gap="cozy">
+                <span eyebrow>Releases</span>
+                <h3>Changelogs</h3>
+                <p>Each package keeps its own changelog, with versions and dates.</p>
+                <a href="/developers/#releases">Release history</a>
+              </article>
+              <article stack gap="cozy">
+                <span eyebrow>Decisions</span>
+                <h3>Design records</h3>
+                <p>The theme contract, the typography rules and the attribute reference are documents, not blog posts.</p>
+                <a href="/design/">Design system</a>
+              </article>
+              <article stack gap="cozy">
+                <span eyebrow>Investigations</span>
+                <h3>Research notes</h3>
+                <p>Open questions and proposed directions, labelled as such.</p>
+                <a href="/research/">Research</a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>Publishing</span>
+                <h2>What will appear here.</h2>
+                <p>
+                  One article at a time, when there is something worth reading. No scheduled cadence,
+                  no filler, no announcement of announcements.
+                </p>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Following along</span>
+                <h2>Watch the repository.</h2>
+                <p>
+                  Releases and commits are public. Watching the repository is the reliable way to see
+                  work as it lands.
+                </p>
+                <a href="https://github.com/citrusworx/WebEngine">github.com/citrusworx/WebEngine</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

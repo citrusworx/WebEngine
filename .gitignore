@@ -44,6 +44,10 @@ apps/*
 !apps/seltzer
 !apps/nectarine
 !apps/grapevine
+!apps/citrusworx
+
+# Regenerable review artifacts stay out of the repo even for tracked apps.
+apps/citrusworx/design/review/
 
 # Tracked-site build output and local env never enter the repo.
 apps/**/dist/

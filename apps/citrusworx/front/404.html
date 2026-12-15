@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — CitrusWorx</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section paddingY="roomy">
+          <div container stack gap="comfortable" centered id="not-found">
+            <span eyebrow>404 / Not found</span>
+            <h1>That page is not here.</h1>
+            <p lede>
+              The address may have moved, or it may never have existed. These are the places most
+              people are looking for.
+            </p>
+            <div row wrap gap="cozy">
+              <a href="/ecosystem/" btn>Explore the ecosystem</a>
+              <a href="/developers/" btn="outline">Developer resources</a>
+            </div>
+            <div stack gap="snug">
+              <a href="/products/">Technology index</a>
+              <a href="/research/">Research</a>
+              <a href="/journal/">Engineering journal</a>
+              <a href="/contact/">Contact</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>CitrusWorx theme specimen</title>
+    <link rel="icon" href="public/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+    />
+    <link rel="stylesheet" href="https://use.typekit.net/iuv1iky.css" />
+    <link rel="stylesheet" href="../../../libraries/juice/dist/index.css" />
+    <link rel="stylesheet" href="src/generated/citrusworx-theme.css" />
+    <link rel="stylesheet" href="src/generated/citrusworx-dark-theme.css" />
+    <link rel="stylesheet" href="src/theme-ext.css" />
+    <script>
+      // Prototype of the Phase 3 mode resolver: explicit ?mode= wins, then system preference.
+      (function () {
+        var requested = new URLSearchParams(location.search).get("mode");
+        var dark =
+          requested === "dark" ||
+          (requested !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute(
+          "theme",
+          dark ? "citrusworx-dark" : "citrusworx"
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <nav sticky aria-label="Primary">
+        <div container>
+          <a href="/" nav-brand logo aria-label="CitrusWorx home">
+            <svg
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect
+                x="1.25"
+                y="1.25"
+                width="21.5"
+                height="21.5"
+                rx="3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path d="M21.75 11.25Q21.75 21.75 11.25 21.75L21.75 21.75Z" fill="var(--cw-citrus, #C8F54A)" />
+            </svg>
+            <span logo="text">CitrusWorx</span>
+          </a>
+
+          <nav type="mobile" aria-label="Open menu"></nav>
+
+          <div nav-links>
+            <a href="#" nav-link="active">Ecosystem</a>
+            <a href="#">WebEngine</a>
+            <a href="#">Research</a>
+            <a href="#">Journal</a>
+            <a href="#">About</a>
+            <a href="#">Developers</a>
+          </div>
+
+          <div nav-actions>
+            <button type="button" btn="outline" scale="sm">Developer resources</button>
+            <button type="button" scale="sm">Explore the ecosystem</button>
+          </div>
+        </div>
+
+        <nav type="sidebar" hidden aria-label="Primary">
+          <div stack gap="cozy" padding="cozy">
+            <a href="#" nav-link="active">Ecosystem</a>
+            <a href="#">WebEngine</a>
+            <a href="#">Research</a>
+            <a href="#">Journal</a>
+            <a href="#">About</a>
+            <a href="#">Developers</a>
+            <button type="button">Explore the ecosystem</button>
+          </div>
+        </nav>
+      </nav>
+
+      <main id="content" tabindex="-1">
+        <section hero>
+          <div container>
+            <div stack gap="comfortable">
+              <span hero-eyebrow><span eyebrow>CitrusWorx / Engineering</span></span>
+
+              <h1 hero-title>Engineering without unnecessary complexity.</h1>
+
+              <p hero-subtitle>
+                An ecosystem of technologies built around clarity, creativity, and developer
+                independence. We develop software engines, developer tools, and computing
+                technologies that give people greater control over what they build and how they
+                build it.
+              </p>
+
+              <div hero-actions>
+                <button type="button" scale="lg">Explore the ecosystem</button>
+                <button type="button" btn="outline" scale="lg">Developer resources</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <div stats>
+              <div stat gap="cozy">
+                <div stat-value>Nine</div>
+                <div stat-label>Libraries and packages in active development</div>
+              </div>
+              <div stat gap="cozy">
+                <div stat-value>One</div>
+                <div stat-label>Design system shared across the ecosystem</div>
+              </div>
+              <div stat gap="cozy">
+                <div stat-value>Zero</div>
+                <div stat-label>Framework runtimes required to read this page</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <header section-header>
+              <span eyebrow>Ecosystem / Layers</span>
+              <h2>An ecosystem, not another framework.</h2>
+              <p lede>
+                Each layer answers a different question. Structure in markup, identity in a theme,
+                behaviour only where it is needed.
+              </p>
+            </header>
+
+            <div tier-diagram>
+              <div tier-cell>
+                <span tier-label>Application</span>
+                <div tier="application">
+                  <strong>WebEngine</strong>
+                  <span>Orchestration scaffold</span>
+                </div>
+              </div>
+              <div tier-arrow aria-hidden="true">→</div>
+              <div tier-cell>
+                <span tier-label>Engines</span>
+                <div tier="engines">
+                  <strong>Juice · Sig.js</strong>
+                  <span>Presentation and reactivity</span>
+                </div>
+              </div>
+              <div tier-arrow aria-hidden="true">→</div>
+              <div tier-cell>
+                <span tier-label>Infrastructure</span>
+                <div tier="infrastructure">
+                  <strong>GrapeVine</strong>
+                  <span>Provisioning</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <header section-header>
+              <span eyebrow>Ecosystem / Index</span>
+              <h2>What exists today.</h2>
+            </header>
+
+            <div arch-stack>
+              <div arch-layer-wrap>
+                <span arch-layer-label>Application</span>
+                <div arch-layer="application">
+                  <h3>WebEngine</h3>
+                  <div arch-features>
+                    <div arch-feature>Workspace orchestration</div>
+                    <div arch-feature>Lifecycle scaffold</div>
+                    <div arch-feature>Stub methods</div>
+                  </div>
+                </div>
+              </div>
+              <div arch-divider><span>depends on</span></div>
+              <div arch-layer-wrap>
+                <span arch-layer-label>Engines</span>
+                <div arch-layer="engines">
+                  <h3>Juice and Sig.js</h3>
+                  <div arch-features>
+                    <div arch-feature>Attribute-first styling</div>
+                    <div arch-feature>Signals and JSX</div>
+                    <div arch-feature>Client router</div>
+                  </div>
+                </div>
+              </div>
+              <div arch-divider><span>depends on</span></div>
+              <div arch-layer-wrap>
+                <span arch-layer-label>Infrastructure</span>
+                <div arch-layer="infrastructure">
+                  <h3>GrapeVine, Nectarine, Seltzer</h3>
+                  <div arch-features>
+                    <div arch-feature>Provisioning</div>
+                    <div arch-feature>Data contracts</div>
+                    <div arch-feature>HTTP runtime</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div arch-summary>
+              <div arch-summary-item>
+                <h4>Status is stated</h4>
+                <p>Every entry carries its maturity. Stable, Emerging, Alpha, In development.</p>
+              </div>
+              <div arch-summary-item>
+                <h4>Nothing is implied</h4>
+                <p>A planned technology is labelled research, not listed as a product.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <header section-header>
+              <span eyebrow>WebEngine / Lifecycle</span>
+              <h2>From design to deployment.</h2>
+            </header>
+
+            <div workflow>
+              <div workflow-step>
+                <div workflow-step-marker>01</div>
+                <h3>Describe</h3>
+                <p>Blueprint, environment, and deployment manifest as typed objects.</p>
+              </div>
+              <div workflow-connector aria-hidden="true"></div>
+              <div workflow-step>
+                <div workflow-step-marker>02</div>
+                <h3>Compose</h3>
+                <p>Libraries supply capability; the sequence is the engine's job.</p>
+              </div>
+              <div workflow-connector aria-hidden="true"></div>
+              <div workflow-step>
+                <div workflow-step-marker>03</div>
+                <h3>Operate</h3>
+                <p>Lifecycle methods are stubs today. The site says so.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container>
+            <div grid="2x1" gap="roomy">
+              <div stack gap="cozy">
+                <span eyebrow>Juice / Markup</span>
+                <h2>Your markup should tell you what it does.</h2>
+                <p lede>
+                  Structure lives in attributes. Identity lives in the theme. No class names, no
+                  utility dialect.
+                </p>
+                <p><a href="#">Read the Juice documentation</a></p>
+              </div>
+
+              <div panel stack gap="cozy" padding="comfortable">
+                <pre code-block><code>&lt;section stack gap="cozy" padding="comfortable"&gt;
+  &lt;h2&gt;Harbor Press&lt;/h2&gt;
+  &lt;p&gt;Short-run books and a catalog&lt;/p&gt;
+  &lt;div grid="2x1" gap="cozy"&gt;
+    &lt;article card padding="cozy"&gt;
+      &lt;h3&gt;The Inlet&lt;/h3&gt;
+    &lt;/article&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                <div stack gap="snug">
+                  <span badge>Rendered</span>
+                  <section stack gap="cozy" padding="comfortable" surfaceTone="strong">
+                    <h2>Harbor Press</h2>
+                    <p>Short-run books and a catalog.</p>
+                    <div grid="2x1" gap="cozy">
+                      <article card padding="cozy">
+                        <h3>The Inlet</h3>
+                      </article>
+                      <article card padding="cozy">
+                        <h3>Letterpress Hours</h3>
+                      </article>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section cta padding="expansive">
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Build something that matters.</h2>
+            <p cta-note>Explore the technologies, read the documentation, follow development.</p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <button type="button" scale="lg">Explore the ecosystem</button>
+              <button type="button" btn="outline" scale="lg">Contact CitrusWorx</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer paddingY="roomy">
+        <div container>
+          <div grid="4x1" gap="comfortable">
+            <div stack gap="cozy">
+              <h4>CitrusWorx</h4>
+              <p>
+                Engineering and creative technology. Software that stays understandable.
+              </p>
+            </div>
+            <div stack gap="cozy">
+              <h4>Technologies</h4>
+              <ul stack gap="snug">
+                <li><a href="#">WebEngine</a></li>
+                <li><a href="#">Juice</a></li>
+                <li><a href="#">Sig.js</a></li>
+                <li><a href="#">Seltzer</a></li>
+              </ul>
+            </div>
+            <div stack gap="cozy">
+              <h4>Developers</h4>
+              <ul stack gap="snug">
+                <li><a href="#">Getting started</a></li>
+                <li><a href="#">Documentation</a></li>
+                <li><a href="#">Repositories</a></li>
+              </ul>
+            </div>
+            <div stack gap="cozy">
+              <h4>Company</h4>
+              <ul stack gap="snug">
+                <li><a href="#">About</a></li>
+                <li><a href="#">Research</a></li>
+                <li><a href="#">Journal</a></li>
+                <li><a href="#">Contact</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Technology index — CitrusWorx</title>
+    <meta
+      name="description"
+      content="Every CitrusWorx package with its category, version and development status, from stable libraries to early tooling."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Products / Index</span>
+              <h1>Every package, with its status.</h1>
+              <p lede>
+                Ten packages and one engine. Versions are the current workspace versions; where the
+                published package differs, the npm version is noted. Statuses describe how far each
+                one is from the one after it. Versions checked 2026-12-15.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <div table-scroll>
+              <table table id="catalog">
+                <thead>
+                  <tr>
+                    <th scope="col">Technology</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Version</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><a href="#webengine">WebEngine</a></th>
+                    <td>Orchestration</td>
+                    <td><code>0.3.0</code><br /><small>npm 0.3.2</small></td>
+                    <td>Scaffold</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#juice">Juice</a></th>
+                    <td>Presentation</td>
+                    <td><code>2.0.0</code></td>
+                    <td>Stable core</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#sigjs">Sig.js</a></th>
+                    <td>Reactivity</td>
+                    <td><code>2.0.0</code></td>
+                    <td>Stable</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#seltzer">Seltzer</a></th>
+                    <td>Services</td>
+                    <td><code>0.11.0</code><br /><small>npm 0.12.1</small></td>
+                    <td>Stable core</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#nectarine">Nectarine</a></th>
+                    <td>Data</td>
+                    <td><code>0.6.0</code><br /><small>npm 0.8.0</small></td>
+                    <td>Alpha</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#grapevine">GrapeVine</a></th>
+                    <td>Infrastructure</td>
+                    <td><code>0.4.0</code></td>
+                    <td>In development</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#kiwipress">KiwiPress</a></th>
+                    <td>Content</td>
+                    <td><code>0.5.0</code><br /><small>npm 1.0.2</small></td>
+                    <td>In development</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#types">Types</a></th>
+                    <td>Contracts</td>
+                    <td><code>0.2.0</code></td>
+                    <td>Stable core</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#dns">DNS</a></th>
+                    <td>Infrastructure</td>
+                    <td><code>0.1.0</code></td>
+                    <td>Early</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#stenzil">Stenzil</a></th>
+                    <td>Templates</td>
+                    <td><code>0.1.0</code></td>
+                    <td>Early</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="#sugar">Sugar</a></th>
+                    <td>Tooling</td>
+                    <td><code>0.3.2</code><br /><small>npm 0.3.1</small></td>
+                    <td>In development</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p><small>
+              Statuses: <strong>Stable</strong> and <strong>Stable core</strong> are usable today;
+              <strong>Alpha</strong>, <strong>In development</strong>, <strong>Early</strong> and
+              <strong>Scaffold</strong> are not production recommendations. Research directions are
+              not listed here; they are <a href="/research/">documented separately</a>.
+            </small></p>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container id="products" stack gap="roomy">
+            <header section-header align="left">
+              <span eyebrow>Products / Detail</span>
+              <h2>What each one is, and what it is not.</h2>
+              <p lede>
+                The second line matters as much as the first: it is the boundary a reader needs
+                before adopting a package.
+              </p>
+            </header>
+
+            <article id="webengine" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Orchestration · 0.3.0</span>
+                  <h2>WebEngine</h2>
+                </div>
+                <span badge>Scaffold</span>
+              </div>
+              <p>
+                The engine that owns sequence while the libraries own capability: describe an
+                application, compose it, deploy it, operate it. It holds a blueprint, an environment
+                and a deployment manifest.
+              </p>
+              <p><strong>Not</strong> a working kernel, and not a CLI that scaffolds an application.</p>
+              <div row wrap gap="cozy">
+                <a href="/webengine/">Overview</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/webengine">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/engines/webengine">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/webengine">npm</a>
+              </div>
+            </article>
+
+            <article id="juice" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Presentation · 2.0.0</span>
+                  <h2>Juice</h2>
+                </div>
+                <span badge>Stable core</span>
+              </div>
+              <p>
+                Attribute-first styling. Structure lives in the markup, identity lives in a theme.
+                This site is built with it.
+              </p>
+              <p><strong>Not</strong> a utility-class framework, and not a component library.</p>
+              <div row wrap gap="cozy">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/juice">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/juice">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/juiceui">npm</a>
+              </div>
+            </article>
+
+            <article id="sigjs" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Reactivity · 2.0.0</span>
+                  <h2>Sig.js</h2>
+                </div>
+                <span badge>Stable</span>
+              </div>
+              <p>
+                Signals, a JSX-to-DOM runtime and a client router. It updates the nodes that read a
+                value and leaves the rest of the page alone.
+              </p>
+              <p><strong>Not</strong> a component framework, and it does not ship server rendering.</p>
+              <div row wrap gap="cozy">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/sigjs">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/sig">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/sigjs">npm</a>
+              </div>
+            </article>
+
+            <article id="seltzer" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Services · 0.11.0</span>
+                  <h2>Seltzer</h2>
+                </div>
+                <span badge>Stable core</span>
+              </div>
+              <p>
+                A structured Node HTTP runtime: object routes, response data and a named request
+                pipeline, with a small client for calling other services.
+              </p>
+              <p><strong>Not</strong> a framework and not a hosting product; you run it yourself.</p>
+              <div row wrap gap="cozy">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/seltzer">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/seltzer">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/seltzer">npm</a>
+              </div>
+            </article>
+
+            <article id="nectarine" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Data · 0.6.0</span>
+                  <h2>Nectarine</h2>
+                </div>
+                <span badge>Alpha</span>
+              </div>
+              <p>
+                Models, schemas and queries written in YAML, compiled to SQL with database adapters.
+                The schema is the artifact; the database is an implementation detail.
+              </p>
+              <p><strong>Not</strong> a server, and not a migration service.</p>
+              <div row wrap gap="cozy">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/nectarine">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/nectarine">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/nectarine">npm</a>
+              </div>
+            </article>
+
+            <article id="grapevine" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Infrastructure · 0.4.0</span>
+                  <h2>GrapeVine</h2>
+                </div>
+                <span badge>In development</span>
+              </div>
+              <p>
+                Provisioning described in YAML or TypeScript and applied in dependency order, with a
+                CLI that reads the same definitions.
+              </p>
+              <p><strong>Not</strong> multi-cloud, and not a control panel.</p>
+              <div row wrap gap="cozy">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/grapevine">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/libraries/grapevine">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/grapevine">npm</a>
+              </div>
+            </article>
+
+            <article id="kiwipress" stack gap="cozy">
+              <div row wrap space="between" gap="cozy">
+                <div stack gap="snug">
+                  <span eyebrow>Content · 0.5.0</span>
+                  <h2>KiwiPress</h2>
+                </div>
+                <span badge>In development</span>
+              </div>
+              <p>
+                Hides WordPress query quirks behind domain objects, then transfers content into a
+                Nectarine-shaped store. WordPress is the starting point, not the destination.
+              </p>
+              <p><strong>Not</strong> a hosted CMS, and not a WordPress replacement.</p>
+              <div row wrap gap="cozy">
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/kiwipress">Documentation</a>
+                <a href="https://github.com/citrusworx/WebEngine/tree/master/packages/kiwipress">Source</a>
+                <a href="https://www.npmjs.com/package/@citrusworx/kiwipress">npm</a>
+              </div>
+            </article>
+
+            <div stack gap="comfortable">
+              <header section-header align="left">
+                <span eyebrow>Supporting</span>
+                <h2>Smaller pieces that the stack leans on.</h2>
+              </header>
+
+              <div grid="2x1" gap="comfortable">
+                <article id="types" stack gap="cozy">
+                  <div row wrap space="between" gap="cozy">
+                    <h2>Types</h2>
+                    <div row gap="cozy" centered><small>0.2.0</small><span badge>Stable core</span></div>
+                  </div>
+                  <p>
+                    The shared vocabulary: project, blueprint, environment, deployment.
+                    <strong>Not</strong> a runtime and not a validator.
+                  </p>
+                  <div row wrap gap="cozy">
+                    <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/types">Documentation</a>
+                    <a href="https://www.npmjs.com/package/@citrusworx/types">npm</a>
+                  </div>
+                </article>
+
+                <article id="dns" stack gap="cozy">
+                  <div row wrap space="between" gap="cozy">
+                    <h2>DNS</h2>
+                    <div row gap="cozy" centered><small>0.1.0</small><span badge>Early</span></div>
+                  </div>
+                  <p>
+                    One interface for a registrar, with vendor quirks kept in adapters.
+                    <strong>Not</strong> a nameserver and not a DNS hosting panel.
+                  </p>
+                  <div row wrap gap="cozy">
+                    <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/dns">Documentation</a>
+                    <a href="https://www.npmjs.com/package/@citrusworx/dns">npm</a>
+                  </div>
+                </article>
+
+                <article id="stenzil" stack gap="cozy">
+                  <div row wrap space="between" gap="cozy">
+                    <h2>Stenzil</h2>
+                    <div row gap="cozy" centered><small>0.1.0</small><span badge>Early</span></div>
+                  </div>
+                  <p>
+                    A template-language front end: source to tokens, then to a typed AST.
+                    <strong>Not</strong> a runtime or a Juice replacement.
+                  </p>
+                  <div row wrap gap="cozy">
+                    <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/stenzil">Documentation</a>
+                    <a href="https://www.npmjs.com/package/@citrusworx/stenzil">npm</a>
+                  </div>
+                </article>
+
+                <article id="sugar" stack gap="cozy">
+                  <div row wrap space="between" gap="cozy">
+                    <h2>Sugar</h2>
+                    <div row gap="cozy" centered><small>0.3.2</small><span badge>In development</span></div>
+                  </div>
+                  <p>
+                    A visual, node-based editor for creating and managing blueprints.
+                    <strong>Not</strong> a hosted service.
+                  </p>
+                  <div row wrap gap="cozy">
+                    <a href="https://github.com/citrusworx/WebEngine/tree/master/tooling/sugar">Source</a>
+                    <a href="https://www.npmjs.com/package/@citrusworx/sugar">npm</a>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Pick the piece you need.</h2>
+            <p cta-note>Installation, documentation and repository links are on the developer page.</p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/developers/" btn scale="lg">Start building</a>
+              <a href="/ecosystem/" btn="outline" scale="lg">How the pieces fit</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

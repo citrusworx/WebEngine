@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" theme="citrusworx">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebEngine — CitrusWorx</title>
+    <meta
+      name="description"
+      content="WebEngine owns the sequence around an application: describe it, compose it, deploy it, operate it. Scaffold at 0.3.0."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div app-shell stack>
+      <!-- include: graphics-sprite.html -->
+      <!-- include: nav.html -->
+
+      <main id="content" tabindex="-1">
+        <section surface="cw-stage" paddingY="roomy">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="comfortable">
+                <span eyebrow>WebEngine / The engine</span>
+                <h1>The sequence around the application.</h1>
+                <p>
+                  Libraries own capability. Something still has to own order: what happens first,
+                  what depends on what, and how a change gets from an idea to a running system.
+                </p>
+                <p><small>0.3.0 · Scaffold · orchestration under construction</small></p>
+                <div row wrap gap="cozy">
+                  <a href="/products/" btn>Technology index</a>
+                  <a href="/research/" btn="outline">Research behind it</a>
+                </div>
+              </div>
+
+              <figure id="engine-sequence">
+                <!-- include: graphics/webengine-sequence.html -->
+                <figcaption>
+                  Four stages and three artifacts. The dashed return path is the point: operating a
+                  system produces the next design. The sequence is intended, not shipped.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container>
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>What it does</span>
+                <h2>Architecture as data.</h2>
+                <p>
+                  A blueprint describes the application. An environment describes where it runs. A
+                  deployment manifest describes what was released. WebEngine holds those three
+                  objects and the sequence that moves between them.
+                </p>
+                <p>
+                  It does not render pages, compile schemas or provision servers. It decides when
+                  Seltzer is asked for a service, when Nectarine's schema is applied, and when
+                  GrapeVine provisions the machine underneath.
+                </p>
+              </div>
+
+              <div panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Status</span>
+                  <span badge>Scaffold</span>
+                </div>
+                <div stack gap="snug">
+                  <div row space="between"><span eyebrow>Version</span><code>0.3.0</code></div>
+                  <div row space="between"><span eyebrow>Stage</span><span>Scaffold</span></div>
+                  <div row space="between"><span eyebrow>Owns</span><span>Sequence</span></div>
+                  <div row space="between"><span eyebrow>Leaves</span><span>Capability</span></div>
+                </div>
+                <p><small>
+                  The package stores the three objects and names the stages; orchestration is the
+                  part being built.
+                </small></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>WebEngine / Artifacts</span>
+              <h2>Three files carry the sequence.</h2>
+              <p lede>
+                Each stage hands the next one a document, not a meeting. The document is what makes
+                the sequence repeatable.
+              </p>
+            </header>
+
+            <div id="artifacts" grid="3x1" gap="comfortable">
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>01 / Design</span>
+                  <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-design"></use></svg>
+                </div>
+                <h3>Blueprint</h3>
+                <p>
+                  What the application is: modules, contracts and the shape of its data. Read by the
+                  develop stage, not interpreted twice.
+                </p>
+              </article>
+
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>02 / Develop</span>
+                  <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-develop"></use></svg>
+                </div>
+                <h3>Environment</h3>
+                <p>
+                  Where it runs: services, configuration and the resources it expects to exist. It
+                  names what it needs; it does not create it.
+                </p>
+              </article>
+
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>03 / Deploy</span>
+                  <svg width="26" height="26" aria-hidden="true" focusable="false"><use href="#cw-deploy"></use></svg>
+                </div>
+                <h3>Manifest</h3>
+                <p>
+                  What was released, from which blueprint and environment. The record that makes a
+                  rollback a choice rather than an investigation.
+                </p>
+              </article>
+            </div>
+
+            <p><small>
+              Operate is the fourth stage and the least settled: monitoring, updates and recovery are
+              the parts of the lifecycle still being designed.
+            </small></p>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>WebEngine / Architecture</span>
+              <h2>What sits under it.</h2>
+              <p lede>
+                WebEngine declares dependencies on three packages. Everything else it orchestrates is
+                optional to the engine itself.
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table>
+                <thead>
+                  <tr>
+                    <th scope="col">Package</th>
+                    <th scope="col">Role in the sequence</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><a href="/products/#nectarine">Nectarine</a></th>
+                    <td>Applies the data schema the application describes.</td>
+                    <td>Alpha</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="/products/#seltzer">Seltzer</a></th>
+                    <td>Hosts the services the application exposes.</td>
+                    <td>Stable core</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><a href="/products/#types">Types</a></th>
+                    <td>Defines blueprint, environment and deployment.</td>
+                    <td>Stable core</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div grid="2x1" gap="expansive">
+              <div stack gap="cozy">
+                <span eyebrow>What it is not</span>
+                <h2>Not a framework, not a platform.</h2>
+                <p>
+                  WebEngine is not a working kernel and not a CLI that scaffolds an application. It
+                  is not a hosting service, and it does not take ownership of your data.
+                </p>
+                <p>
+                  It also does not replace the libraries. If you only need a page, you do not need
+                  WebEngine at all.
+                </p>
+              </div>
+              <div stack gap="cozy">
+                <span eyebrow>Where to read more</span>
+                <h2>Source and documentation.</h2>
+                <div stack gap="snug">
+                  <a href="https://github.com/citrusworx/WebEngine/tree/master/docs/webengine">docs/webengine — the reality check</a>
+                  <a href="https://github.com/citrusworx/WebEngine/tree/master/engines/webengine">engines/webengine — source</a>
+                  <a href="https://www.npmjs.com/package/@citrusworx/webengine">@citrusworx/webengine on npm</a>
+                  <a href="/research/">Application engines — the research behind it</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Orchestrate less, later.</h2>
+            <p cta-note>
+              Start with the library that solves today's problem. WebEngine will be here when the
+              sequence matters.
+            </p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/products/" btn scale="lg">Technology index</a>
+              <a href="/ecosystem/" btn="outline" scale="lg">How the pieces fit</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
