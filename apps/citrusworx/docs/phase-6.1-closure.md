@@ -94,7 +94,7 @@ theme as a product, evidence discipline), what failed (visual quality ungated, v
 copy, per-page rather than per-claim checks, responsive utility reachability, version sources), and the
 method's strongest idea: turn every finding into a check.
 
-## 10. Proposed Git checkpoint (not executed)
+## 10. Git checkpoint (executed 2026-12-15)
 
 **Verified inventory** (`git add --dry-run`, 115 files; no `dist/`, `node_modules`, `.env` or review
 images included):
@@ -113,7 +113,7 @@ images included):
 changes), other `apps/**`, and the untracked `docs/engineering/{CURRENT-STATE,KNOWN-ISSUES,RELEASE-GATES,ROADMAP}.md`
 and `docs/engineering/decisions/` (repository stubs, not part of this app).
 
-**Proposed commands (do not run without approval):**
+**Commands used:**
 
 ```bash
 git add .gitignore
