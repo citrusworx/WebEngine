@@ -1,5 +1,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createApp } from "../dist/app.js";
 import { JOURNAL, PRODUCTS, SUPPORTING } from "../../front/src/content/products.mjs";
 
@@ -51,9 +53,19 @@ test("products projects every register entry with resolved links", async () => {
     assert.ok(juice.links.repo.endsWith("/libraries/juice"), juice.links.repo);
 });
 
-test("journal returns the honest empty state", async () => {
+test("journal serves the entries the build rendered", async () => {
+    const manifest = JSON.parse(readFileSync(fileURLToPath(new URL("../../front/dist/journal.json", import.meta.url)), "utf8"));
     const body = await (await fetch(`${base}/api/journal`)).json();
-    assert.deepEqual(body.published, JOURNAL.published);
+
+    assert.equal(body.published.length, manifest.entries.length);
+    assert.deepEqual(
+        body.published.map((entry) => entry.slug),
+        manifest.entries.map((entry) => entry.slug)
+    );
+    for (const entry of body.published) {
+        assert.ok(entry.url.startsWith("/journal/"), entry.url);
+        assert.match(entry.publishedAt, /^\d{4}-\d{2}-\d{2}$/);
+    }
     assert.deepEqual(body.plannedCategories, JOURNAL.plannedCategories);
     assert.equal("requiredFields" in body, false);
 });

@@ -445,3 +445,23 @@ emptied and reused.
 
 **Uncommitted.** 69 modified, 43 deleted, 13 new under the app. Nothing committed, pushed
 or deployed.
+## 2026-12-16 — CitrusWorx journal from markdown
+
+**Done.** Journal entries are markdown with frontmatter in
+`apps/citrusworx/content/journal/`. `front/scripts/journal.mjs` renders them with
+marked into attribute-only HTML (0 classes, code fences as titled windows, heading
+anchors); `render-journal.mjs` writes `front/journal/<slug>/` pages and
+`front/public/journal.json`. The journal index lists the entries, and
+`/api/journal` serves the same manifest, so pages and API cannot disagree. One
+entry is published: "Serving the site with Seltzer".
+
+**Model.** This replaces the Juice-style browser rendering with build-time pages:
+the Juice docs are 4.6 kB shells that fill `article.innerHTML` in the browser,
+which cannot hold on a no-JavaScript site.
+
+**Checks.** `check-content.mjs` now validates every entry (required fields,
+categories, date format), requires each entry to be listed and rendered, and fails
+if the empty state survives published entries. Server tests 17/17.
+
+**Cost.** `marked` added to the front's devDependencies (one lockfile line). The
+lockfile still carries unrelated changes and remains uncommitted.

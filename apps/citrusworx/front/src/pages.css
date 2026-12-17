@@ -309,3 +309,56 @@
 [id] {
     scroll-margin-top: 5rem;
 }
+/* Journal ------------------------------------------------------------ */
+
+/* A theme paints every <article> as a surface (F-23). An entry body is prose,
+   not a card, so it sits on the page band. */
+#content [journal-entry] {
+    background: transparent;
+}
+
+#content [journal-entry] > h2 {
+    margin-top: 1.8em;
+}
+
+#content [journal-entry] > h2:first-child {
+    margin-top: 0;
+}
+
+/* Code fences become titled windows, matching the docs treatment. Attributes
+   only, so generated markup stays class-free. */
+#content [code-window] {
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    margin-block: 0.4rem;
+}
+
+#content [code-window-chrome] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+#content [code-window-title] {
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    opacity: 0.75;
+}
+
+#content [code-window] pre {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+}
+
+#content [journal-list-item] {
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+#content [journal-list-item]:last-child {
+    border-bottom: 0;
+}

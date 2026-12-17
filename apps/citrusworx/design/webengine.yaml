@@ -48,6 +48,7 @@ modules:
 resources:
   routes: ../front/src/site.config.mjs
   content: ../front/src/content/products.mjs
+  journal: ../content/journal          # markdown entries; rendered at build time
   journal_model: ./content/journal-articles.md
   theme: ./citrusworx.theme.yaml
   theme_dark: ./citrusworx-dark.theme.yaml

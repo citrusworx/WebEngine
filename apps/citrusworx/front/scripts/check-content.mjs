@@ -23,9 +23,11 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CATALOG, JOURNAL, RESEARCH, VISION } from "../src/content/products.mjs";
+import { loadEntries, REQUIRED_FIELDS } from "./journal.mjs";
 import { FOOTER_GROUPS, NAV, PAGES } from "../src/site.config.mjs";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const journalEntries = loadEntries(path.resolve(appRoot, "../content/journal"));
 const distDir = path.join(appRoot, "dist");
 
 const problems = [];
@@ -163,7 +165,7 @@ for (const [routePath, html] of pages) {
     if (pattern.test(text)) fail(`${routePath}: placeholder content (${pattern})`);
   }
 
-  if (JOURNAL.published.length === 0 && /<time\s+datetime="/i.test(html)) {
+  if (journalEntries.length === 0 && /<time\s+datetime="/i.test(html)) {
     fail(`${routePath}: a publication date exists but no article has been published`);
   }
 }

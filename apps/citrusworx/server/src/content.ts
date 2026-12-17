@@ -12,6 +12,8 @@
   the API. `JOURNAL.requiredFields` is a check contract, so it is not exposed.
 */
 
+import { readFileSync } from "node:fs";
+
 type Unknown = Record<string, unknown>;
 
 type RegisterLinks = {
@@ -144,7 +146,36 @@ const catalog = asArray(register.CATALOG, "CATALOG").map((entry, index) => {
 });
 
 const journal = asRecord(register.JOURNAL, "JOURNAL");
-const published = asArray(journal.published, "JOURNAL.published");
+/*
+  Journal entries are authored as markdown under content/journal and rendered at
+  build time. The build writes a manifest into dist; the API serves that, so the
+  pages and the API cannot disagree. A tree without a build falls back to the
+  register's (empty) list; a malformed manifest fails loudly rather than serving
+  an empty journal.
+*/
+const JOURNAL_MANIFEST = new URL("../../front/dist/journal.json", import.meta.url);
+
+function loadPublished(): unknown[] {
+    let raw: string;
+    try {
+        raw = readFileSync(JOURNAL_MANIFEST, "utf8");
+    } catch {
+        return asArray(journal.published, "JOURNAL.published");
+    }
+
+    const parsed = JSON.parse(raw) as Unknown;
+    const entries = asArray(asRecord(parsed, "journal.json").entries, "journal.json.entries");
+    for (const [index, entry] of entries.entries()) {
+        const where = `journal.json.entries[${index}]`;
+        const record = asRecord(entry, where);
+        for (const key of ["slug", "title", "publishedAt", "category", "summary", "url"]) {
+            requiredString(record, key, where);
+        }
+    }
+    return entries;
+}
+
+const published = loadPublished();
 
 export function getProducts(): ProductsPayload {
     return {

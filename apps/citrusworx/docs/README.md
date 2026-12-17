@@ -13,6 +13,26 @@ deployment blocked (D8, brand mark, contact, font entitlement, visual approval).
 | `seltzer-first.md` | The rebuild: teardown, architecture, measurements, verification, limitations |
 | `decisions.md` | Binding decisions and standing constraints |
 
+## Journal
+
+Entries are markdown with frontmatter, authored in `content/journal/`:
+
+```markdown
+---
+title: Serving the site with Seltzer
+publishedAt: 2026-12-16
+category: Architecture notes
+summary: One sentence, used as the meta description and the index line.
+---
+
+Body. `##` headings get anchored ids; fenced code becomes a titled window.
+```
+
+`front/scripts/render-journal.mjs` renders one page per entry to
+`front/journal/<slug>/` and writes `front/public/journal.json`; the index lists
+the entries and the API serves the same manifest. Categories are
+`Architecture notes`, `Release notes`, `Investigations`, `Field reports`.
+
 ## Running it
 
 ```bash

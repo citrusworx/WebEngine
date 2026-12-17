@@ -58,3 +58,7 @@ apps/**/.env.*
 
 ./kiwipresser/*
 kiwipresser/*
+
+# Generated journal pages and manifest (source: apps/citrusworx/content/journal)
+apps/citrusworx/front/journal/*/index.html
+apps/citrusworx/front/public/journal.json

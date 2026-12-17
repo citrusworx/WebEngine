@@ -17,6 +17,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { loadEntries, renderIndex } from "./scripts/journal.mjs";
 import {
   normalizePath,
   robotsTxt,
@@ -78,6 +79,18 @@ export function citrusworxSite({ roots, site, routes }) {
       order: "pre",
       handler(html, ctx) {
         let out = expand(html, partialsDir);
+
+        // The journal index lists entries from content/journal/*.md. The markers
+        // exist only in journal/index.html; with no entries the honest empty
+        // state stays, and with entries it is replaced by the list.
+        if (out.includes("<!-- journal-list -->")) {
+          const entries = loadEntries(join(roots.root, "..", "content", "journal"));
+          out = entries.length
+            ? out
+                .replace(/<!-- journal-empty -->[\s\S]*?<!-- \/journal-empty -->\s*/, "")
+                .replace("<!-- journal-list -->", renderIndex(entries))
+            : out.replace("<!-- journal-list -->", "");
+        }
         const { title, description, noindex } = pageMeta(out, site.name);
 
         // Pages opt out of indexing with a robots noindex meta tag.

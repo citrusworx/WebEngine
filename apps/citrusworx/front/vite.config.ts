@@ -2,10 +2,15 @@ import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 import { citrusworxSite } from "./vite-plugin-citrusworx-site.mjs";
 import { BUILT_PAGES, SITE } from "./src/site.config.mjs";
+import { listEntryFiles } from "./scripts/journal.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const page = (path) => fileURLToPath(new URL(`.${path}index.html`, import.meta.url));
+
+// Journal entry pages are generated from content/journal/*.md before Vite runs.
+const journalDir = fileURLToPath(new URL("../content/journal/", import.meta.url));
+const journalEntries = listEntryFiles(journalDir).map((file) => file.replace(/\.md$/, ""));
 
 export default defineConfig({
   root,
@@ -44,6 +49,9 @@ export default defineConfig({
         developers: page("/developers/"),
         contact: page("/contact/"),
         design: page("/design/"),
+        ...Object.fromEntries(
+          journalEntries.map((slug) => [`journal-${slug}`, page(`/journal/${slug}/`)])
+        ),
         notFound: fileURLToPath(new URL("./404.html", import.meta.url))
       }
     }
