@@ -1,0 +1,26 @@
+# Build context for apps/citrusworx/docker/Dockerfile.
+#
+# BuildKit uses this file instead of the repository .dockerignore when it sits
+# next to the Dockerfile.
+#
+#  * `libraries/*/dist` is INCLUDED: the image consumes the published packages
+#    the site was validated against, which are tracked in git, and Sig and Juice
+#    cannot bootstrap from source in either order.
+#  * Application dist trees are EXCLUDED; the site and the server are built here.
+#  * Juice's PNG textures are source art the emitted stylesheet never references.
+
+**/.git
+**/node_modules
+**/.turbo
+**/.mockup-audit
+**/.cursor
+**/terminals
+**/*.log
+**/test-results
+.mockups
+apps/**/dist
+apps/citrusworx/design/review
+.opencode
+
+libraries/juice/src/styles/textures
+libraries/juice/.mockups

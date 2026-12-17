@@ -1,5 +1,22 @@
 {
-  "name": "@citrusworx/citrusworxapp",
-  "private": true,
-  "version": "0.1.0"
+    "name": "@citrusworx/citrusworxapp",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "scripts": {
+        "build": "yarn site:build && yarn precompress && yarn server:build",
+        "precompress": "node server/scripts/precompress.mjs",
+        "site:build": "yarn workspace @citrusworx/citrusworx-front build",
+        "server:build": "tsc -p server/tsconfig.json",
+        "server:check": "tsc -p server/tsconfig.json --noEmit",
+        "start": "node server/dist/server.js",
+        "dev": "node --watch server/src/server.ts",
+        "test": "tsc -p server/tsconfig.json && node --test \"server/test/*.test.mjs\""
+    },
+    "dependencies": {
+        "@citrusworx/seltzer": "workspace:*"
+    },
+    "devDependencies": {
+        "typescript": "^5.9.3"
+    }
 }

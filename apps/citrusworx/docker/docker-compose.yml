@@ -1,0 +1,33 @@
+name: citrusworx
+
+# One container: Seltzer serves the static site and the content API.
+# Hosting selection (D8) is still open; this runs on a workstation or any host.
+#
+#   docker compose -f apps/citrusworx/docker/docker-compose.yml up --build
+#   open http://localhost:8080
+services:
+  site:
+    build:
+      context: ../../..
+      dockerfile: apps/citrusworx/docker/Dockerfile
+    image: citrusworx-site:local
+    container_name: citrusworx-site
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:3011"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3011/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3

@@ -392,3 +392,56 @@ and `docs/engineering/HANDOFF.md`. Unrelated working-tree changes were not stage
 
 Git normalized LF to CRLF for the staged text files (Windows `core.autocrlf`); the committed content is
 normalized, and a later checkout may present CRLF line endings.
+
+## 2026-12-16 — Docker image for the website
+
+**Done.** `apps/citrusworx/docker/` now holds a two-stage image (Node 24 build, nginx runtime), a hardened
+compose file, and the site's headers/routing. 114 MB. Verified on 10 routes: 200 + `<h1>`, fonts loaded,
+theme toggle working, no overflow, **0 CSP violations and 0 console errors** in Chromium. The image's
+2,037 served files hash identically to the locally audited `front/dist`. 404 mapping, gzip, cache
+durations, dotfile denial, `POST → 405`, `/healthz`, read-only rootfs and dropped capabilities all pass.
+
+**Two decisions.** The image consumes the published `libraries/{juice,sig}/dist` instead of rebuilding
+them: Sig's Juice adapter imports Juice's declarations and Juice's build needs Sig's, so a clean tree
+cannot bootstrap either — the committed dist closes the cycle and is the artifact the evidence covers.
+A Dockerfile-specific ignore file narrows the context from 1.01 GB to 11.75 MB.
+
+**Defects found by running it.** A doubled `sha256-sha256-…` CSP prefix that would have blocked the
+pre-paint theme script; Typekit's `p.typekit.net` stylesheet blocked (console error on every page); the
+stock nginx `50x.html` left in the document root; a conflicting `/healthz` content-type header.
+
+**Not done.** No registry push, no deployment, no TLS/HSTS, no multi-arch build, no load test. Hosting
+(D8), DNS, rollback and the runbook remain open. Phase 7 is not closed by this work.
+
+**Disclosure.** The first build attempt was killed by me after I mistook buffered output for a hang, and I
+restarted Docker Desktop unnecessarily in the course of that misdiagnosis. The image was written and
+verified by the same agent; no independent review.
+
+## 2026-12-16 — CitrusWorx rebuilt: Seltzer serves everything
+
+**Scope.** `apps/citrusworx` was deleted (2,289 files) and rebuilt so that one Seltzer
+process serves the static site, the security headers and the content API. No nginx, no
+reverse proxy, one container. Approved as D11 after the nginx + sidecar design was
+rejected: the flagship should be served by WebEngine.
+
+**Reused, not rewritten.** Site source and theme were restored from `a52a3621`; the
+restored build reproduces the audited asset hashes exactly. Old Phase 0–6.1 records are
+not restored and remain in git history at `a52a3621`.
+
+**Result — the performance objective is met for the first time.** Slow 4G + 4x CPU:
+2,232 ms and 2,276 ms (previous nginx build 2,824 ms; Seltzer with per-request gzip
+3,016 ms). Payload 163.8 kB against 322.9 kB. The stylesheet is served as 120,219 bytes
+brotli from a build-time sidecar instead of 270 kB gzip compressed per request.
+
+**Verification.** 17/17 tests; structural audit on 10 pages; keyboard, zoom, reflow,
+forced colours and reduced motion pass; 27/27 container checks including 304 without a
+body, per-representation ETags, dotfile and traversal refusal, HEAD, API and 405 on
+writes. Container is non-root, read-only and `cap_drop: ALL`, and is healthy.
+
+**Known limits.** No TLS/HSTS (D8 open), no byte ranges, ~4,000 generated sidecar files,
+and Seltzer's own router 404s for nested unknown `/api` paths can miss the CSP header.
+One stale Vite process could not be killed and still holds `front/src`; the directory was
+emptied and reused.
+
+**Uncommitted.** 69 modified, 43 deleted, 13 new under the app. Nothing committed, pushed
+or deployed.

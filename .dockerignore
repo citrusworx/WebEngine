@@ -11,3 +11,12 @@
 .mockups
 apps/**/front/dist
 apps/**/back/dist
+
+# CitrusWorx website image: evidence images and agent assets are not build inputs.
+apps/citrusworx/design/review
+.opencode
+
+# Juice ships ~450 MB of PNG shadow textures. Its build inlines SVG textures only
+# and the emitted stylesheet contains no PNG reference, so these never reach an
+# image. Keeping them out of the context makes every container build faster.
+libraries/juice/src/styles/textures/**/*.png
