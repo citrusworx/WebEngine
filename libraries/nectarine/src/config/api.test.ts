@@ -11,7 +11,7 @@ const fixtureConfig = path.resolve(
 
 const blackwaterSchemas = path.resolve(
     import.meta.dirname,
-    "../../../../apps/blackwatersound/back/src/schemas",
+    "../compiler/__fixtures__/blackwater/schemas",
 );
 
 const userApiPath = path.resolve(import.meta.dirname, "../../models/user/userAPI.yml");

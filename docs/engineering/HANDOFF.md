@@ -465,3 +465,119 @@ if the empty state survives published entries. Server tests 17/17.
 
 **Cost.** `marked` added to the front's devDependencies (one lockfile line). The
 lockfile still carries unrelated changes and remains uncommitted.
+
+## 2026-12-17 — Nectarine Gate 0: source and release reconciliation
+
+**Objective.** Execute reconciliation actions R1–R5 for the reported repository/manifest discrepancy
+(Nectarine `0.6.0` in the tree vs `0.8.0` on npm) without implementing, publishing, or rewriting history.
+
+**Completed.**
+
+- Recovered the published 0.8.0 source. It exists on the unmerged branch
+  `chore/release-cut-2026-12-03`, which is also on `origin`.
+- Verified identity: all 87 files of the published tarball equal that branch's committed `dist/` after
+  line-ending normalization (`realDiffs=0`). The 58 apparent diffs were CRLF from `git archive`.
+- Explained the unreachable `gitHead` (`d710fe0`): the publish preceded its release commit, and a later
+  `chore(security): stop tracking local .env files` commit rewrote history. Recorded as a permanent
+  exception.
+- Established that the 0.8.0 capabilities, tests, smoke harness, CI services, and rebuilt `dist` all
+  entered git in one WIP snapshot commit (`bed3b15e`); the two release commits (`be59d1bb`,
+  `054799d7`) changed only `CHANGELOG.md` and `package.json`.
+- Compared published capabilities one by one: Mongo resource setup, Mongo named CRUD, vendor-aware
+  compilation, MySQL named upserts, the revised MySQL migration path, MySQL JSONB identifier handling,
+  the live smoke harness, declarations/exports, and documentation records.
+- Confirmed published 0.8.0 shipped with its two live database gates **open**, per its own status page.
+- Searched for `N09`/`N10`: no occurrence in any Git object, tracked file, documentation directory, other
+  clone, or worktree. Their descriptions are corroborated against the transaction and migration course
+  lessons, not recovered.
+- Proposed a ten-requirement release provenance standard modeled on the failures found.
+
+**Files (all new except the last).**
+
+- `docs/nectarine/reconciliation/README.md`
+- `docs/nectarine/reconciliation/01-provenance-and-recovery.md`
+- `docs/nectarine/reconciliation/02-capability-comparison.md`
+- `docs/nectarine/reconciliation/03-capability-register.md`
+- `docs/nectarine/reconciliation/04-release-provenance-standard.md`
+- `docs/nectarine/reconciliation/05-architecture-contracts.md`
+- `docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md`
+- this file
+
+**Decisions recorded.** D-N22–D-N30 in the new decision register, plus the eight human decisions Q1–Q8.
+Notable: baseline is content rather than a branch (D-N23); recovered source is reviewed, not re-presented
+(D-N27); `onUnknown` added (D-N22); one acquisition timeout (D-N25); Mongo named queries independent of
+transactions (D-N26); compiler correctness before runtime work (D-N28); 0.8.0 `gitHead` is a permanent
+exception (D-N29).
+
+**Validation performed.** Read-only Git inspection only: `worktree list`, `branch -a`, `tag -l`, `log`,
+`show`, `diff --stat`, `fsck --unreachable`, `git archive` extraction, and `git grep` across refs.
+Registry inspection of the 0.8.0 packument and tarball. Content comparison of 87 files with line-ending
+normalization. No build, typecheck, test, or database run. No history, index, or tracked file was
+modified other than these documents.
+
+**Not done.** No core Nectarine change. No B1. No merge of the release branch. No version bump (0.9.0
+remains a candidate only). No tag created. No publish or deploy. Rebuild equality `src → dist` for 0.8.0
+(action R6) not performed. Corner Slice Phase 2A remains paused.
+
+**Blockers.** Release-branch landing mechanism (Q9); unrecoverable `N09`/`N10` text; open live MySQL and
+MongoDB gates for the published version; unresolved `v1/libraries` `1.0.0` claim; missing tags; stale
+`master` release-gate baseline (0.4.0).
+
+**Next action.** Human review of the six reconciliation documents and the decision register. If approved,
+B1 (contracts only) is the first authorized implementation step.
+
+## 2026-12-17 — Nectarine Gate 0-R1: controlled recovery and verification
+
+**Objective.** Execute R1 controlled source recovery and verification on isolated branch
+`nectarine/reconcile-0.8.0` without implementing B1, publishing, tagging, merging to `master`, or
+disturbing the main working tree.
+
+**Completed.**
+
+- Created isolated worktree branch from `master` `dd8c12de`; main tree preserved with 75 entries
+  (61 modified, 14 untracked) and `master` unchanged.
+- Selectively recovered Nectarine-relevant 0.8.0 content from `chore/release-cut-2026-12-03` (83 files:
+  Nectarine src/tests/fixtures/dist/docs, smoke harness, CI workflow, engine host integration + compiled
+  modules); excluded unrelated release-branch work.
+- Updated consumer manifests only: `engines/webengine/package.json` and
+  `packages/kiwipress/package.json` `@citrusworx/nectarine` range `^0.6.0` → `^0.8.0` (D-N32); package
+  versions unchanged.
+- R6 build verification: Nectarine typecheck/build exit 0; fresh 87 `dist` files match published 0.8.0
+  tarball 87/87 after line-ending normalization (0 EOL-only in dist, 0 source-map/functional/missing/extra
+  diffs); `pack:check` 90 files. B0-8 resolved.
+- API compatibility: root `index.d.ts` identical; nine export subpaths/peers unchanged; 4 declaration
+  files changed additively/non-breaking; package-exports test passed.
+- Tests: Nectarine full unit suite 16/17 files, 214/215 tests — single real failure is `ENOENT` for
+  untracked `apps/miamakes/back/src/store` (B0-10, not waived); targeted export/compiler/migration/PG/
+  MySQL/Mongo subset 6 files / 113 tests passed; WebEngine typecheck exit 0, tests 6 files / 60 passed.
+- Live disposable verification: PostgreSQL 17 (temporary scripts later removed) passed migrations
+  transaction rollback on simulated failure, retry/skip, vendor-aware quoting, named CRUD, kernel
+  lifecycle + Seltzer HTTP; MySQL 8.4 passed recovered `test:databases` smoke (migrations, upserts, JSON
+  path, named CRUD, kernel/Seltzer HTTP); MongoDB 8.0 passed smoke (ensureResource idempotency, unique
+  index, named CRUD, kernel/Seltzer HTTP). No test credential values recorded.
+- Amended proposed transaction contract (D-N31, proposed, not self-approved): outcomes
+  `notStarted | committed | rolledBack | unknown`; uncertain outcomes never `rolledBack`; failed `BEGIN`
+  never assumes healthy connection; `onUnknown` vs `onRollback` separated. Updated acceptance matrix and
+  blockers.
+- Appended register findings P08–P11; wrote R1 Deliverables 1–13 under
+  `docs/nectarine/reconciliation/r1/`; updated reconciliation README and decision register D-N32/D-N33.
+- Reviewed reconciliation records and HANDOFF amendment for secrets: no passwords, connection strings,
+  private `.env` values, or test credential values recorded.
+
+**Not done.** No Nectarine core implementation beyond recovered source; no B1; no managed transactions;
+no new query grammar or strict validation implementation; no schema constraints; no runtime; no Corner
+Slice changes; no version bump; no publish/deploy; no tags; no merge to `master`; no history rewrite.
+Lockfile churn (B0-9) and EOL-only dist/tsbuildinfo noise were not committed.
+
+**Files.** 83 recovered baseline files + two consumer manifest range changes + reconciliation records
+(`docs/nectarine/reconciliation/**`, `docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md`, this
+file). See R1 Deliverables 3 and 13 for the full inventory.
+
+**Blockers.** B0-1 landing mechanism (Q9); B0-2 permanent gitHead exception; B0-3 N09/N10 text
+unavailable; B0-4 published 0.8.0 open gates cannot be retroactively qualified (D-N33); B0-5
+`v1/libraries`; B0-6 no tags (Q14); B0-7 stale master release-gate doc; B0-9 lockfile drift; B0-10
+clean-checkout test dependency on untracked app. B0-8 resolved.
+
+**Next action.** Independent engineering review of Deliverables 1–13 and branch
+`nectarine/reconcile-0.8.0`; human decisions on D-N31 and Q9–Q14. Stop after verification; do not
+self-approve, publish, deploy, tag, merge, or begin B1.

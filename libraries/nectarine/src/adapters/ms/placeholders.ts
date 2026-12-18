@@ -230,6 +230,14 @@ export function rewriteMysqlJsonbOperators(sql: string): string {
         }
 
         if (ch === "'" || ch === '"' || ch === "`") {
+            if (ch !== "'" && isIdentBoundary(sql, i)) {
+                const operand = rewriteJsonbOperand(sql, i);
+                if (operand) {
+                    out += operand.sql;
+                    i = operand.end;
+                    continue;
+                }
+            }
             const next = skipQuoted(sql, i, ch);
             out += sql.slice(i, next);
             i = next;
@@ -283,7 +291,7 @@ function isIdentBoundary(sql: string, index: number): boolean {
         }
     }
     const ch = sql[index];
-    return ch === '"' || (ch !== undefined && /[A-Za-z_]/.test(ch));
+    return ch === '"' || ch === "`" || (ch !== undefined && /[A-Za-z_]/.test(ch));
 }
 
 function rewriteJsonbOperand(sql: string, start: number): { sql: string; end: number } | undefined {
@@ -361,8 +369,10 @@ function readIdentPath(sql: string, start: number): { ident: string; end: number
 }
 
 function readIdent(sql: string, start: number): { ident: string; end: number } | undefined {
-    if (sql[start] === '"') {
-        return { ident: sql.slice(start, skipQuoted(sql, start, '"')), end: skipQuoted(sql, start, '"') };
+    const quote = sql[start];
+    if (quote === '"' || quote === "`") {
+        const end = skipQuoted(sql, start, quote);
+        return { ident: sql.slice(start, end), end };
     }
     const match = sql.slice(start).match(/^[A-Za-z_][A-Za-z0-9_]*/);
     if (!match) {

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadNectarineConfig } from "../../config/loadConfig.js";
-import type { DatabaseCredentials } from "../../config/types.js";
+import type { DatabaseCredentials, LoadedResource } from "../../config/types.js";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 
 const mocks = vi.hoisted(() => ({
@@ -54,6 +54,17 @@ const creds: DatabaseCredentials = {
 const expectedUri =
     "mongodb://bw:secret@localhost:27017/blackwater?authSource=admin";
 
+const usersResource: LoadedResource = {
+    name: "user",
+    schema: { collection: "users", indexes: { email_idx: { keys: { email: 1 }, unique: true } } },
+    queries: { user: {
+        get: { byEmail: { one: true, filter: { email: { $param: "email" } } } },
+        delete: { all: { filter: {} } },
+    } },
+    api: {},
+    paths: { schema: "userSchema.yml", queries: "userQueries.yml", api: "userAPI.yml" },
+};
+
 function mockClient() {
     return vi.mocked(MongoClient).mock.results.at(-1)?.value as {
         connect: typeof mocks.connect;
@@ -85,6 +96,37 @@ describe("Mngz", () => {
         mocks.createCollection.mockResolvedValue({ name: "users" });
         mocks.insertOne.mockResolvedValue({ acknowledged: true, insertedId: "1" });
         mocks.insertMany.mockResolvedValue({ acknowledged: true, insertedCount: 2 });
+    });
+
+    it("applies declared indexes when the collection already exists", async () => {
+        const adapter = createMongoAdapter(creds);
+        const createIndexes = vi.fn().mockResolvedValue(["email_idx"]);
+        mocks.createCollection.mockRejectedValue(Object.assign(new Error("Already exists"), { code: 48 }));
+        mocks.collection.mockReturnValue({ createIndexes });
+        await adapter.connect();
+
+        await adapter.ensureResource(usersResource);
+
+        expect(createIndexes).toHaveBeenCalledWith([
+            { name: "email_idx", key: new Map([["email", 1]]), unique: true },
+        ]);
+    });
+
+    it("binds scalar parameters and rejects operator objects and empty write filters", async () => {
+        const adapter = createMongoAdapter(creds);
+        const findOne = vi.fn().mockResolvedValue({ email: "one@example.com" });
+        const deleteOne = vi.fn();
+        mocks.collection.mockReturnValue({ findOne, deleteOne });
+        await adapter.connect();
+
+        await expect(adapter.runNamedQuery(usersResource, "read", "byEmail", { email: "one@example.com" }))
+            .resolves.toEqual({ email: "one@example.com" });
+        expect(findOne).toHaveBeenCalledWith({ email: "one@example.com" });
+        await expect(adapter.runNamedQuery(usersResource, "read", "byEmail", { email: { $ne: null } as never }))
+            .rejects.toThrow("must be a scalar");
+        await expect(adapter.runNamedQuery(usersResource, "delete", "all")).rejects.toThrow("nonempty filter");
+        expect(findOne).toHaveBeenCalledTimes(1);
+        expect(deleteOne).not.toHaveBeenCalled();
     });
 
     it("constructs from DatabaseCredentials and does not read process.env", async () => {

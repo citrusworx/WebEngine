@@ -4,7 +4,7 @@ import { CCompiler, QueryCompileError, compileQuery } from "./compiler.js";
 
 const schemas = path.resolve(
     import.meta.dirname,
-    "../../../../apps/blackwatersound/back/src/schemas",
+    "__fixtures__/blackwater/schemas",
 );
 const fixtureProduct = path.resolve(
     import.meta.dirname,

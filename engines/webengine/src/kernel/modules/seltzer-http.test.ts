@@ -3,7 +3,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ResponseData } from "@citrusworx/seltzer";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadKiwiConfigFromPath } from "../../config/index.js";
 import {
     KernelContext,
@@ -211,6 +211,77 @@ describe("startSeltzerFromKernel", () => {
 
     it("serveNectarineHttp is the same helper", () => {
         expect(serveNectarineHttp).toBe(startSeltzerFromKernel);
+    });
+
+    it.each(["mysql", "mongodb"] as const)("generates %s write routes through the kernel handle", async (vendor) => {
+        const project = copyNectarineFixture();
+        const configPath = path.join(project, "nectarine.config.yaml");
+        fs.writeFileSync(configPath, fs.readFileSync(configPath, "utf8").replace("default: postgres", `default: ${vendor}`));
+        const product = path.join(project, "schemas/product");
+        if (vendor === "mongodb") {
+            fs.writeFileSync(path.join(product, "productSchema.yml"), "collection: products\n");
+        }
+        fs.writeFileSync(path.join(product, "productAPI.yml"), `product:
+  create:
+    add:
+      method: POST
+      path: /items
+      query: add
+      body: { id: string.required, displayName: string.required }
+`);
+        fs.writeFileSync(path.join(product, "productQueries.yml"), vendor === "mysql" ? `product:
+  create:
+    add:
+      insert: { into: products, columns: [id, displayName], values: ['$1', '$2'] }
+      onDuplicateKeyUpdate: [displayName]
+` : `product:
+  create:
+    add:
+      document: { id: { $param: id }, displayName: { $param: displayName } }
+`);
+        const loaded = await loadKiwiConfigFromPath(path.join(project, "kiwi.config.toml"));
+        const ctx = new KernelContext(loaded.config, loaded.projectRoot);
+        const ensureResource = vi.fn(async () => undefined);
+        const runNamedQuery = vi.fn(async () => ({ acknowledged: true }));
+        const query = vi.fn(async (sql: string, _params?: readonly unknown[]) =>
+            sql.startsWith("INSERT INTO products") ? { rows: { affectedRows: 1 } } : { rows: [] },
+        );
+        const mod = createNectarineModule({
+            adapter: {
+                async connect() {},
+                async disconnect() {},
+                ...(vendor === "mysql" ? { query } : { ensureResource, runNamedQuery }),
+            },
+        });
+        await mod.bootstrap(ctx);
+        try {
+            const http = await startSeltzerFromKernel(ctx, { port: 0, resources: ["product"], onListening: () => {} });
+            httpHandles.push(http);
+            const post = (displayName: unknown) => request(`http://127.0.0.1:${http.port}/items`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: "one", displayName, ignored: true }),
+            });
+            const created = await post("Ada");
+            expect(created.status).toBe(200);
+            expect(created.json).toEqual({ ok: true, rowCount: 1 });
+            if (vendor === "mysql") {
+                expect(query).toHaveBeenCalledWith(
+                    "INSERT INTO products (id, `displayName`) VALUES ($1, $2) ON DUPLICATE KEY UPDATE `displayName` = $2",
+                    ["one", "Ada"],
+                );
+            } else {
+                expect(ensureResource).toHaveBeenCalledTimes(1);
+                expect(ensureResource).toHaveBeenCalledWith(expect.objectContaining({ name: "product" }));
+                expect(runNamedQuery).toHaveBeenCalledWith(
+                    expect.objectContaining({ name: "product" }), "create", "add", { id: "one", displayName: "Ada" },
+                );
+                expect((await post({ value: "Ada" })).status).toBe(400);
+                expect(runNamedQuery).toHaveBeenCalledTimes(1);
+            }
+        } finally {
+            await mod.shutdown?.(ctx);
+        }
     });
 
     it("registers extra health routes, CORS, and compiled course reads", async () => {

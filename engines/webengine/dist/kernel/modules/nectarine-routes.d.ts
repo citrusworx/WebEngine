@@ -1,6 +1,8 @@
-import { type ApiOperation, type NectarineConfig } from "@citrusworx/nectarine";
+import { type ApiOperation, type CrudMethod, type LoadedResource, type NectarineConfig } from "@citrusworx/nectarine";
+import type { MongoQueryParams } from "@citrusworx/nectarine/adapters/mg";
 import { type ExecuteArgs, type RequestContext, type ResponseData, type Route } from "@citrusworx/seltzer";
 export type NectarineQueryFn = (sql: string, params?: readonly unknown[]) => Promise<unknown>;
+export type NectarineMongoQueryFn = (resource: LoadedResource, method: CrudMethod, name: string, params: MongoQueryParams) => Promise<unknown>;
 export type RouteExclude = ((operation: ApiOperation) => boolean) | ReadonlyArray<{
     resource: string;
     name: string;
@@ -17,6 +19,7 @@ export type CreateNectarineRoutesOptions<TContext extends RequestContext = Reque
     execute?: (args: ExecuteArgs<TContext>) => unknown | Promise<unknown>;
     /** Adapter `query(sql, params)`. Used by the default compiled execute. */
     query?: NectarineQueryFn;
+    runNamedQuery?: NectarineMongoQueryFn;
     /**
      * When false, compiled reads skip the adapter (collections `[]`, unique
      * lookups `null` → 404). Writes without a database also return `null`
@@ -25,7 +28,8 @@ export type CreateNectarineRoutesOptions<TContext extends RequestContext = Reque
     connected?: boolean | (() => boolean);
     exclude?: RouteExclude;
     /**
-     * Extra ops beyond `methods` (waitlist `joinWaitlist` on the read helper).
+     * Extra ops beyond `methods`. Prefer {@link createNectarineRoutes} with
+     * a host `execute` for specialized resources (waitlist join / JSONB).
      */
     include?: (operation: ApiOperation) => boolean;
     /**
@@ -49,6 +53,7 @@ export type NectarineRouteSource = {
     /** When set, compiled execute calls `adapter.query` as a method (`this` stays the adapter). */
     adapter?: {
         query?: NectarineQueryFn;
+        runNamedQuery?: NectarineMongoQueryFn;
     } | null;
 };
 export declare function isWriteOperation(operation: ApiOperation): boolean;
@@ -81,10 +86,11 @@ export declare function resolveResourceQueries(nectarine: NectarineConfig, resou
  *
  * YAML tokens → CCompiler → SQL. Hosts must not embed SQL in TypeScript.
  */
-export declare function compileResourceQuery(source: string | Record<string, unknown>, resource: string, method: string, name: string): string;
+export declare function compileResourceQuery(source: string | Record<string, unknown>, resource: string, method: string, name: string, vendor?: "postgres" | "mysql"): string;
 export type CompiledNectarineExecuteOptions = {
     config: NectarineConfig;
     query?: NectarineQueryFn;
+    runNamedQuery?: NectarineMongoQueryFn;
     connected?: boolean | (() => boolean);
 };
 /**
@@ -95,10 +101,10 @@ export type CompiledNectarineExecuteOptions = {
  *
  * Writes: bind YAML columns from body / path (`order_id` ↔ `orderId`).
  * No database or zero affected rows → `null` (404). JSONB catalog mapping
- * and waitlist join (generated id, allowlist, duplicates) stay in host
- * `execute` callbacks.
+ * (product create/update merge) and waitlist join (generated id, allowlist,
+ * duplicates) stay in host `execute` callbacks.
  */
-export declare function createCompiledNectarineExecute<TContext extends RequestContext = RequestContext>(options: CompiledNectarineExecuteOptions): (args: ExecuteArgs<TContext>) => Promise<Record<string, unknown> | Record<string, unknown>[] | null>;
+export declare function createCompiledNectarineExecute<TContext extends RequestContext = RequestContext>(options: CompiledNectarineExecuteOptions): (args: ExecuteArgs<TContext>) => Promise<Record<string, unknown> | Record<string, unknown>[] | ResponseData | null>;
 /**
  * Map loaded `*API.yml` operations onto Seltzer `Route`s via `generateRoutes`.
  *
@@ -115,12 +121,14 @@ export declare function createCompiledNectarineExecute<TContext extends RequestC
  *
  * Default `execute` compiles `operation.query` from `*Queries.yml` and runs
  * adapter `query(sql, params)`. Pass `execute` to specialize (Blackwater
- * product JSONB / waitlist join).
+ * product JSONB catalog writes / waitlist join).
  */
 export declare function createNectarineRoutes<TContext extends RequestContext = RequestContext>(nectarine: NectarineConfig, options: CreateNectarineRoutesOptions<TContext>): Route<TContext>[];
 /**
- * GET reads from `*API.yml`. `include` can add a non-GET op such as waitlist
- * `joinWaitlist`; those typically need a custom `execute`.
+ * GET reads from `*API.yml`. `include` can add a non-GET op (e.g. a host
+ * that only wants GET + one extra write). Specialized resources such as
+ * Blackwater waitlist `joinWaitlist` prefer {@link createNectarineRoutes}
+ * with a host `execute` instead.
  */
 export declare function createNectarineReadRoutes<TContext extends RequestContext = RequestContext>(nectarine: NectarineConfig, options: CreateNectarineReadRoutesOptions<TContext>): Route<TContext>[];
 /**

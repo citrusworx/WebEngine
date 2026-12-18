@@ -1,6 +1,6 @@
 {
     "name": "@citrusworx/nectarine",
-    "version": "0.6.0",
+    "version": "0.8.0",
     "description": "YAML-driven query compiler and database adapters for CitrusWorx / WebEngine",
     "license": "MIT",
     "author": "CitrusWorx",
@@ -116,6 +116,7 @@
         "prepack": "yarn build",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
+        "test:databases": "tsx examples/database-smoke.ts",
         "test:all": "playwright test && vitest run",
         "example": "tsx examples/showcase.ts",
         "pack:check": "npm pack --dry-run",
