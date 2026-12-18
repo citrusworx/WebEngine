@@ -275,6 +275,23 @@ export class TransactionError extends NectarineError {
 Existing classes keep their names and `instanceof` identity by extending `NectarineError`, so today's
 `catch` blocks continue to work.
 
+### 5.8 Reviewer follow-up on D-N31 (proposal remains proposed)
+
+Recorded 2026-12-18 before implementation; D-N31 is still **proposed**:
+
+- **Per-driver evidence for transaction start.** The contract must define concrete, driver-specific
+  evidence that a failed `BEGIN` did not begin a transaction (`notStarted`), versus ambiguity that must
+  be reported as `unknown`. Where no such evidence exists, `unknown` is the only valid outcome.
+- **Per-driver evidence for safe connection reuse.** The contract must define what driver condition
+  proves a session is clean and idle after a failed `BEGIN`; absent that proof the client is
+  retired/destroyed.
+- **Callback/phase naming.** §5.1 lists an `afterRollback` row, but `TransactionOptions` exposes only
+  `onCommit`/`onRollback`/`onUnknown` and `TransactionPhase` has no `afterRollback` member. Specify
+  whether the row describes `onRollback` notification or add/rename the phase member.
+- **Roadmap/matrix scope.** Roadmap B4 below names `transaction()` on Postgres while the vendor
+  capability matrix lists managed transaction ownership as `Proposed` for both PostgreSQL and MySQL.
+  Align scope before B4.
+
 ---
 
 ## 6. Concurrency architecture
@@ -499,6 +516,10 @@ something else. N07's own evidence is the argument: `limit: 5` compiled to `SELE
 A2–A6; no new adapter surface between B1 and B3 (the positional Mongo executor is exactly how that goes
 wrong).
 
+**Open scope question (reviewer follow-up, 2026-12-18):** B4 names Postgres only, while the vendor
+matrix lists managed transaction ownership as `Proposed` for PostgreSQL and MySQL. Resolve scope before
+B4; D-N31 remains proposed.
+
 ---
 
 ## 11. Acceptance matrix additions (Gate 0 corrections)
@@ -538,6 +559,6 @@ Carried forward from the prior matrix, plus:
 | B0-5 | `v1/libraries` asserts nectarine `1.0.0` |
 | B0-6 | No tags for 0.2.0–0.8.0 |
 | B0-7 | `master` release-gate doc cites 0.4.0 |
-| B0-8 | **Resolved in R1:** fresh isolated build matches published 0.8.0 `dist` 87/87 after EOL normalization (action R6) |
-| B0-9 | Clean-checkout `yarn.lock` drift: tracked workspace entries are missing from the committed lockfile, and installing in a partial checkout rewrites the lockfile heavily; lockfile churn is not committed in R1 |
-| B0-10 | `src/compiler/no-hardcoded-sql.test.ts` depends on untracked `apps/miamakes/back/src/store`, so the clean-worktree unit suite is 16/17 files (214/215 tests), not fully green |
+| B0-8 | **Resolved in R1:** fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) (action R6) |
+| B0-9 | **Resolved 2026-12-18:** `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
+| B0-10 | **Resolved 2026-12-18:** `src/compiler/no-hardcoded-sql.test.ts` scans tracked fixture `src/compiler/__fixtures__/miamakes-store/`; full suite 17/17 files, 215/215 tests without MiaMakes |

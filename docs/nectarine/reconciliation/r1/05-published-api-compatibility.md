@@ -54,11 +54,11 @@ Behavioral changes to already-published functions (recorded, not hidden):
 | Declaration diff `master` → recovered `0.8.0` | 4 files changed/added as above; root index identical; no removals |
 | `package-exports.test.ts` | Passed inside targeted run (6 files / 113 tests) |
 | Recovered `typecheck` | exit 0 |
-| Recovered `build` | exit 0; declarations match published tarball 87/87 |
+| Recovered `build` | exit 0; fresh Windows build matches published tarball 87/87 byte-identical; committed `dist` 29 byte-identical + 58 EOL-only (content-equal after normalization) |
 | Consumer engine `typecheck` | exit 0 with `engines/webengine` linked to workspace `0.8.0` |
 | Consumer engine tests | 6 files passed, 60 tests passed |
 | Nectarine targeted suite | 6 files passed, 113 tests passed |
-| Full Nectarine unit suite | 16/17 files, 214/215 tests pass; single failure is unrelated missing untracked app (B0-10) |
+| Full Nectarine unit suite | R1: 16/17 files, 214/215 tests (B0-10); 2026-12-18 follow-up: 17/17 files, 215/215 tests after fixture relocation (B0-10 resolved) |
 | Consumer manifests | `engines/webengine` and `packages/kiwipress` range changed `^0.6.0` → `^0.8.0` only; versions unchanged |
 
 ---

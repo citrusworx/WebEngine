@@ -1,7 +1,7 @@
 # R1 Deliverable 12 — Remaining Blockers and Human Decisions
 
-**Date:** 2026-12-17
-**Status:** R1 verification complete; blockers below remain open unless marked resolved.
+**Date:** 2026-12-17 (updated 2026-12-18)
+**Status:** R1 verification complete; B0-9 and B0-10 resolved in the 2026-12-18 follow-up; blockers below remain open unless marked resolved.
 
 ---
 
@@ -16,9 +16,9 @@
 | B0-5 | `v1/libraries` asserts Nectarine `1.0.0` (unpublished/exploratory) | Open — human disposition Q11; not used as baseline |
 | B0-6 | No Git tags for Nectarine `0.2.0`–`0.8.0` | Open — human approval Q14; no tags created |
 | B0-7 | `master` `docs/webengine/library-release-gates.md` mixes stale Nectarine `0.4.0` baseline with unrelated updates; release branch version was not selectively recovered | Open — selective doc correction not done in R1 |
-| B0-8 | R6 fresh-build equality `src → dist` for `0.8.0` not verified | **Resolved in R1** — 87/87 content match after EOL normalization (Deliverable 4) |
-| B0-9 | Committed `yarn.lock` is stale relative to tracked workspace packages (e.g. `@citrusworx/citrusworx-front`); clean `--immutable` install fails, and install in partial worktree rewrites lockfile heavily | Open — repository-level; lockfile churn intentionally not committed (finding P09) |
-| B0-10 | `src/compiler/no-hardcoded-sql.test.ts` depends on untracked `apps/miamakes/back/src/store`; clean worktree full unit suite is 16/17 files, 214/215 tests | Open — test fails in clean checkout; not waived or rewritten (finding P10) |
+| B0-8 | R6 fresh-build equality `src → dist` for `0.8.0` not verified | **Resolved in R1** — fresh Windows build matches published tarball 87/87 byte-identical; committed `dist` matches 87/87 content after EOL normalization (29 byte-identical, 58 EOL-only) (Deliverable 4) |
+| B0-9 | Committed `yarn.lock` is stale relative to tracked workspace packages (e.g. `@citrusworx/citrusworx-front`); clean `--immutable` install fails, and install in partial worktree rewrites lockfile heavily | **Resolved in 2026-12-18 follow-up** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes without an existing `node_modules` (Deliverable 13) |
+| B0-10 | `src/compiler/no-hardcoded-sql.test.ts` depends on untracked `apps/miamakes/back/src/store`; clean worktree full unit suite is 16/17 files, 214/215 tests | **Resolved in 2026-12-18 follow-up** — guard now scans tracked fixture `src/compiler/__fixtures__/miamakes-store/`; full suite 17/17 files, 215/215 tests with MiaMakes absent (Deliverable 13) |
 
 ---
 
@@ -45,8 +45,25 @@
 
 Additional decisions surfaced by R1:
 - Whether to retain a permanent PostgreSQL live smoke harness (temporary R1 scripts were deleted).
-- Whether to fix or relocate the clean-checkout test coupling to untracked `apps/miamakes` (B0-10).
-- How to reconcile `yarn.lock` drift without pulling unrelated app workspace changes into a commit.
+- ~~Whether to fix or relocate the clean-checkout test coupling to untracked `apps/miamakes` (B0-10).~~
+  Resolved 2026-12-18: assertion preserved against a tracked fixture.
+- ~~How to reconcile `yarn.lock` drift without pulling unrelated app workspace changes into a commit.~~
+  Resolved 2026-12-18: lockfile reconciled with tracked manifests only (stale entries for removed local
+  apps dropped; no app manifest changes).
+
+### Reviewer-requested clarifications on proposed D-N31 (still proposed)
+
+1. **Per-driver evidence for transaction start:** specify how a driver proves `BEGIN` did not start a
+   transaction (`notStarted`) versus ambiguous failure (`unknown`); default to `unknown` when evidence is
+   absent.
+2. **Per-driver evidence for safe connection reuse:** specify what proves a session is clean and idle
+   after a failed `BEGIN`; default to retiring/destroying the client.
+3. **Callback/phase consistency:** §5.1 of `05-architecture-contracts.md` lists an `afterRollback` phase
+   while `TransactionOptions` exposes only `onCommit`/`onRollback`/`onUnknown` and `TransactionPhase`
+   has no `afterRollback` member; resolve naming/semantics before implementation.
+4. **Roadmap/matrix scope:** roadmap B4 says `transaction()` on Postgres while the vendor capability
+   matrix records managed transaction ownership as `Proposed` for both PostgreSQL and MySQL; align
+   scope before B4.
 
 ---
 

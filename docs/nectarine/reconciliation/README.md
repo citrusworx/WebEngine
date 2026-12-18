@@ -1,7 +1,8 @@
 ﻿# Nectarine Evolution Program — Gate 0-R1 Reconciliation
 
 **Status:** Gate 0 investigation plus R1 controlled source recovery and verification complete on isolated
-branch `nectarine/reconcile-0.8.0`. Awaiting **independent engineering review**; no self-approval.
+branch `nectarine/reconcile-0.8.0`; 2026-12-18 reproducibility follow-up resolved B0-9 and B0-10 and
+corrected the build-comparison evidence. Awaiting **independent engineering review**; no self-approval.
 **Core implementation:** not authorized and not started. **B1 not begun.**
 **Corner Slice Phase 2A:** paused.
 **Package versions:** not bumped. **Nothing published or deployed.** No Git tags created. No history
@@ -13,9 +14,10 @@ rewritten. No merge to `master`.
 
 `master` records Nectarine `0.6.0`, but npm `latest` is `0.8.0`. The published source was not lost: it
 exists on the unmerged branch `chore/release-cut-2026-12-03`, and its committed `dist/` matches the
-published tarball across all 87 files. R1 recovered the Nectarine-relevant content selectively onto an
-isolated branch, verified a fresh build reproduces the published `dist` 87/87 after EOL normalization,
-ran unit, consumer and disposable PostgreSQL/MySQL/MongoDB checks, and recorded all results. The
+published tarball across all 87 files by content after line-ending normalization (29 byte-identical, 58
+EOL-only). R1 recovered the Nectarine-relevant content selectively onto an isolated branch, verified a
+fresh Windows build reproduces the published `dist` 87/87 byte-identically, ran unit, consumer and
+disposable PostgreSQL/MySQL/MongoDB checks, and recorded all results. The
 published `gitHead` is permanently unreachable because history was rewritten after publication; 0.8.0
 had entered git as a single WIP snapshot and shipped with its live database gates open. R1 evidence does
 not retroactively release-qualify it.
@@ -64,9 +66,11 @@ not retroactively release-qualify it.
 | Check | Result |
 |---|---|
 | Nectarine `typecheck` / `build` | exit 0; 87 `dist` files generated |
-| Fresh `dist` vs published `0.8.0` | 87 exact content matches after EOL normalization; 0 differ, 0 source-map/functional/missing/extra diffs |
-| `pack:check` | 90 packed files |
-| Nectarine full unit suite | 16/17 files, 214/215 tests; single failure is clean-worktree missing untracked `apps/miamakes` path (B0-10) |
+| Committed `dist` vs published `0.8.0` | 29 byte-identical, 58 EOL-only; 87/87 content-equal after normalization; 0 source-map/functional/missing/extra diffs |
+| Fresh Windows `tsc` build vs published `0.8.0` | 87/87 byte-identical |
+| `yarn install --immutable` (fresh checkout) | exit 0 (follow-up; B0-9 resolved) |
+| `pack:check` | exit 0; 90 packed files |
+| Nectarine full unit suite | follow-up: 17/17 files, 215/215 tests (R1: 16/17 files, 214/215 tests — B0-10 resolved via tracked fixture) |
 | Targeted export/compiler/migration/PG/MySQL/Mongo tests | 6 files / 113 tests passed |
 | WebEngine `typecheck` / tests | exit 0; 6 files / 60 tests passed |
 | Disposable live PostgreSQL 17 | migrations rollback/retry/skip, named CRUD, vendor-aware compile, kernel + Seltzer HTTP — passed |
@@ -105,9 +109,9 @@ not retroactively release-qualify it.
 | B0-5 | `v1/libraries` asserts Nectarine `1.0.0` (Q11) |
 | B0-6 | No Git tags for 0.2.0–0.8.0 (Q14); none created |
 | B0-7 | `master` release-gate documentation cites 0.4.0; drift remains |
-| B0-8 | **Resolved in R1** — R6 fresh build matches published 0.8.0 `dist` 87/87 after EOL normalization |
-| B0-9 | Committed `yarn.lock` stale relative to tracked workspaces; lockfile churn not committed |
-| B0-10 | Clean-checkout unit test depends on untracked `apps/miamakes` store path |
+| B0-8 | **Resolved in R1** — fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) |
+| B0-9 | **Resolved in 2026-12-18 follow-up** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
+| B0-10 | **Resolved in 2026-12-18 follow-up** — no-hardcoded-SQL test scans tracked fixture; full suite 17/17 files, 215/215 tests without MiaMakes |
 
 ---
 

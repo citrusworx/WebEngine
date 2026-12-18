@@ -10,9 +10,9 @@
 
 | Document | R1 change |
 |---|---|
-| [`../05-architecture-contracts.md`](../05-architecture-contracts.md) | R1 amendment to transaction outcome contract and failed-`BEGIN` handling; acceptance matrix rows 31/33 updated and rows 45–47 added; blocker list updated with B0-8 resolved and B0-9/B0-10 added |
-| [`../../engineering/decisions/NECTARINE-DECISION-REGISTER.md`](../../engineering/decisions/NECTARINE-DECISION-REGISTER.md) | Appended D-N31 (proposed outcome amendment), D-N32 (R1 selective recovery scope), D-N33 (release qualification restraint); Q9–Q14 remain open |
-| [`../03-capability-register.md`](../03-capability-register.md) | Appended findings P08–P11: R6 build match, lockfile drift, clean-checkout test dependency, post-release verification is not release qualification |
+| [`../05-architecture-contracts.md`](../05-architecture-contracts.md) | R1 amendment to transaction outcome contract and failed-`BEGIN` handling; acceptance matrix rows 31/33 updated and rows 45–47 added; blocker list updated (B0-8 resolved in R1; B0-9/B0-10 resolved in the 2026-12-18 follow-up); §5.8 reviewer follow-up and §10 scope note added 2026-12-18 |
+| [`../../engineering/decisions/NECTARINE-DECISION-REGISTER.md`](../../engineering/decisions/NECTARINE-DECISION-REGISTER.md) | Appended D-N31 (proposed outcome amendment), D-N32 (R1 selective recovery scope), D-N33 (release qualification restraint); Q9–Q14 remain open; D-N31 reviewer follow-up recorded 2026-12-18 (status remains proposed) |
+| [`../03-capability-register.md`](../03-capability-register.md) | Appended findings P08–P11: R6 build match (comparison corrected 2026-12-18 to distinguish committed dist 29 byte-identical/58 EOL-only from fresh Windows build 87/87 byte-identical), lockfile drift (B0-9 resolved), clean-checkout test dependency (B0-10 resolved), post-release verification is not release qualification |
 | [`../04-release-provenance-standard.md`](../04-release-provenance-standard.md) | Added R1 conformance addendum pointing to Deliverable 10; standard remains proposed |
 | [`../README.md`](../README.md) | Updated status, R1 deliverable map, verification summary, blockers |
 | `docs/engineering/HANDOFF.md` | Appended R1 handoff record |
@@ -39,6 +39,13 @@ Key corrections:
 5. `onRollback` fires only for proven rollbacks; `onUnknown` for unknown; neither for `notStarted`.
 
 D-N31 is **proposed** because it amends approved D-N09; a human must approve it before implementation.
+
+**2026-12-18 reviewer follow-up (D-N31 remains proposed):** before approval/implementation, record
+per-driver evidence for (a) proving `BEGIN` did not start a transaction (`notStarted` vs `unknown`) and
+(b) proving a session is clean/idle for safe reuse after a failed `BEGIN`; resolve the §5.1
+`afterRollback` row versus `TransactionOptions` callbacks/`TransactionPhase` naming; align roadmap B4
+(Postgres-only wording) with the vendor matrix (PostgreSQL and MySQL both `Proposed` for managed
+transaction ownership). See `05-architecture-contracts.md` §5.8 and Deliverables 12–13.
 
 ---
 

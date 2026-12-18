@@ -103,6 +103,19 @@ does not change D-N09's status until a human approves it.
 | D-N32 | R1 recovers the Nectarine-relevant 0.8.0 content onto isolated branch `nectarine/reconcile-0.8.0` based on `master` `dd8c12de`. Engine and KiwiPress consumer manifests change only their `@citrusworx/nectarine` range from `^0.6.0` to `^0.8.0` to link the workspace package; no package versions are bumped, the release branch is not merged, and `master` working-tree entries are not disturbed. | approved (R1 direction) | selective recovery keeps unrelated release-branch and local changes out of scope |
 | D-N33 | R1 live verification evidence (disposable PostgreSQL 17, MySQL 8.4, MongoDB 8.0) is recorded as post-release integration evidence and does not retroactively release-qualify published 0.8.0. Published 0.8.0 remains recorded with open gates; no capability or vendor is marked `Release qualified` in R1. | approved (R1 direction) | qualification requires an approved release gate decision and a new release, neither of which R1 has |
 
+**D-N31 reviewer follow-up (2026-12-18; D-N31 remains `proposed`).** Before approval or B1
+implementation, D-N31 must specify:
+
+1. Per-driver evidence that a failed `BEGIN` did not start a transaction (`notStarted`) versus ambiguous
+   failure (`unknown`), defaulting to `unknown` when evidence is absent.
+2. Per-driver evidence that a connection/session is clean and idle and safe to reuse after a failed
+   `BEGIN`, defaulting to retiring/destroying the client.
+3. Resolution of the callback/phase naming inconsistency: `05-architecture-contracts.md` §5.1 lists an
+   `afterRollback` phase while `TransactionOptions` exposes only `onCommit`/`onRollback`/`onUnknown` and
+   `TransactionPhase` has no `afterRollback` member.
+4. Alignment of roadmap B4 (`transaction()` on Postgres) with the vendor capability matrix (managed
+   transaction ownership `Proposed` for PostgreSQL and MySQL).
+
 ---
 
 ## Part 4 — Open decisions (Q9 … Q14)

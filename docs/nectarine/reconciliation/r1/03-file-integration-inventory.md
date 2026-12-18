@@ -25,6 +25,10 @@
 This count excludes R1 reconciliation records, the decision register, HANDOFF, and the two consumer
 manifest range changes listed in §4.
 
+The 2026-12-18 follow-up adds 7 tracked fixture files under
+`libraries/nectarine/src/compiler/__fixtures__/miamakes-store/` to make `no-hardcoded-sql.test.ts`
+self-contained (B0-10 resolved); those fixture files are not part of the 83-file 0.8.0 recovery count.
+
 ---
 
 ## 2. Source, test, engine, CI and documentation files
@@ -55,7 +59,7 @@ manifest range changes listed in §4.
 | `libraries/nectarine/src/compiler/sql.ts` | M | Vendor-aware identifier quoting; MySQL upserts |
 | `libraries/nectarine/src/compiler/compiler.blackwater.test.ts` | M | Fixture/vendor tests |
 | `libraries/nectarine/src/compiler/compiler.blackwater.ddl.test.ts` | M | Fixture DDL tests |
-| `libraries/nectarine/src/compiler/no-hardcoded-sql.test.ts` | M | Retained MiaMakes guard test (depends on untracked app, B0-10) |
+| `libraries/nectarine/src/compiler/no-hardcoded-sql.test.ts` | M | MiaMakes guard test; made self-contained via tracked fixture `__fixtures__/miamakes-store/` in 2026-12-18 follow-up (B0-10 resolved) |
 | `libraries/nectarine/src/config/api.test.ts` | M | Config/API test adjustment |
 | `libraries/nectarine/src/migrate/runner.ts` | M | MySQL migration path executes directly; Postgres keeps transactional path |
 
@@ -108,7 +112,8 @@ Nectarine `0.8.0` baseline with unrelated changes; stale `0.4.0` references on `
 
 ## 6. Uncommitted worktree noise
 
-The following were intentionally not staged or committed: install-generated `yarn.lock` rewrite
-(B0-9), EOL-only `libraries/nectarine/dist` differences from running the build on Windows, and
-`engines/webengine/tsconfig.tsbuildinfo`. The build-generated `dist` content matched the published
-tarball after normalization; EOL-only noise was restored from the index.
+The following were intentionally not staged or committed in R1: install-generated `yarn.lock` rewrite
+(reconciled and committed in the 2026-12-18 follow-up; B0-9 resolved), EOL-only `libraries/nectarine/dist`
+differences from running the build on Windows, and `engines/webengine/tsconfig.tsbuildinfo`. The
+build-generated `dist` content matched the published tarball after normalization; EOL-only noise was
+restored from the index and remains uncommitted.

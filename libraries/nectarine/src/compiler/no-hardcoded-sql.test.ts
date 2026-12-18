@@ -2,9 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+// Tracked snapshot of the MiaMakes data-access store modules (`apps/miamakes/back/src/store`,
+// non-test `.ts` files). Keeping the snapshot in-package makes the assertion self-contained; it
+// does not depend on the local, untracked MiaMakes app checkout. Refresh the snapshot when that
+// store changes.
 const miamakesStore = path.resolve(
     import.meta.dirname,
-    "../../../../apps/miamakes/back/src/store",
+    "__fixtures__/miamakes-store",
 );
 
 const SQL_LITERAL =

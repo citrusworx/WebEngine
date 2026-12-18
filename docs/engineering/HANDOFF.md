@@ -542,9 +542,10 @@ disturbing the main working tree.
 - Updated consumer manifests only: `engines/webengine/package.json` and
   `packages/kiwipress/package.json` `@citrusworx/nectarine` range `^0.6.0` → `^0.8.0` (D-N32); package
   versions unchanged.
-- R6 build verification: Nectarine typecheck/build exit 0; fresh 87 `dist` files match published 0.8.0
-  tarball 87/87 after line-ending normalization (0 EOL-only in dist, 0 source-map/functional/missing/extra
-  diffs); `pack:check` 90 files. B0-8 resolved.
+- R6 build verification: Nectarine typecheck/build exit 0; **corrected 2026-12-18** — committed
+  `dist` vs published tarball is 29 byte-identical + 58 EOL-only (87/87 content-equal after
+  normalization); fresh Windows `tsc` build is 87/87 byte-identical; 0 source-map/functional/missing/extra
+  diffs; `pack:check` 90 files. B0-8 resolved. Published `gitHead` provenance exception remains separate.
 - API compatibility: root `index.d.ts` identical; nine export subpaths/peers unchanged; 4 declaration
   files changed additively/non-breaking; package-exports test passed.
 - Tests: Nectarine full unit suite 16/17 files, 214/215 tests — single real failure is `ENOENT` for
@@ -567,7 +568,8 @@ disturbing the main working tree.
 **Not done.** No Nectarine core implementation beyond recovered source; no B1; no managed transactions;
 no new query grammar or strict validation implementation; no schema constraints; no runtime; no Corner
 Slice changes; no version bump; no publish/deploy; no tags; no merge to `master`; no history rewrite.
-Lockfile churn (B0-9) and EOL-only dist/tsbuildinfo noise were not committed.
+Lockfile churn (B0-9) and EOL-only dist/tsbuildinfo noise were not committed at R1; B0-9 was resolved
+in the 2026-12-18 follow-up.
 
 **Files.** 83 recovered baseline files + two consumer manifest range changes + reconciliation records
 (`docs/nectarine/reconciliation/**`, `docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md`, this
@@ -575,9 +577,64 @@ file). See R1 Deliverables 3 and 13 for the full inventory.
 
 **Blockers.** B0-1 landing mechanism (Q9); B0-2 permanent gitHead exception; B0-3 N09/N10 text
 unavailable; B0-4 published 0.8.0 open gates cannot be retroactively qualified (D-N33); B0-5
-`v1/libraries`; B0-6 no tags (Q14); B0-7 stale master release-gate doc; B0-9 lockfile drift; B0-10
-clean-checkout test dependency on untracked app. B0-8 resolved.
+`v1/libraries`; B0-6 no tags (Q14); B0-7 stale master release-gate doc. B0-8 resolved in R1; B0-9
+(lockfile) and B0-10 (test dependency) resolved in the 2026-12-18 follow-up.
 
 **Next action.** Independent engineering review of Deliverables 1–13 and branch
 `nectarine/reconcile-0.8.0`; human decisions on D-N31 and Q9–Q14. Stop after verification; do not
+self-approve, publish, deploy, tag, merge, or begin B1.
+
+## 2026-12-18 — Nectarine R1 reproducibility remediation (B0-9, B0-10; R6 evidence correction)
+
+**Objective.** Resolve the R1 reproducibility blockers on the isolated reconciliation checkout
+(`nectarine/reconcile-0.8.0`, starting at `030c18b3`), correct the R1 build-comparison evidence, and
+hand off for independent review before B1 or release work. Main tree preserved on `master` `dd8c12de`.
+
+**Completed.**
+
+- **B0-9 resolved:** regenerated `yarn.lock` from tracked workspace manifests (`yarn install`) and
+  committed it (18,419 → 10,703 lines). Added 7 missing workspace dirs (6 site frontends, `tooling/sugar`
+  case correction); removed 9 stale workspace dirs (drewwinkles, kiwipress back/front, 5 miamakes apps)
+  and 792 distinct npm resolutions (1,068 descriptor keys) unique to them. No third-party version
+  changed for packages remaining in the graph. Material additions: `@citrusworx/juiceui@npm:1.0.0`
+  (`apps/juice` pins exact `1.0.0` while workspace is `2.0.0`; flagged for review) and transitive
+  `@citrusworx/sigjs@npm:1.1.2`. Verified `yarn install --immutable` exit 0 from a fresh worktree with no
+  `node_modules` (peer warnings only; lockfile unchanged).
+- **B0-10 resolved:** `libraries/nectarine/src/compiler/no-hardcoded-sql.test.ts` now scans the tracked
+  fixture `libraries/nectarine/src/compiler/__fixtures__/miamakes-store/` (7 `.ts` files mirrored from
+  the local MiaMakes store) instead of untracked `apps/miamakes/back/src/store`. Verified with MiaMakes
+  absent.
+- **R6 evidence corrected:** committed `dist` vs published tarball is 29 byte-identical + 58 EOL-only
+  (87/87 content-equal after normalization); fresh Windows `tsc` build is 87/87 byte-identical.
+  Published `gitHead` `d710fe0` unreachable exception remains separate (D-N29).
+- **D-N31 kept `proposed`:** recorded reviewer-requested per-driver evidence for transaction start
+  (`notStarted` vs `unknown`) and safe connection reuse after failed `BEGIN`, plus the §5.1
+  `afterRollback` row vs `TransactionOptions`/`TransactionPhase` naming inconsistency and roadmap B4
+  (Postgres) vs vendor matrix (PostgreSQL and MySQL `Proposed`) scope inconsistency. No contract
+  semantics changed.
+
+**Commands and results (isolated worktree, follow-up).**
+
+| Check | Command | Result |
+|---|---|---|
+| Immutable install | `yarn install --immutable` | exit 0 |
+| Fresh-checkout immutable install | `yarn install --immutable` in new worktree with no `node_modules` | exit 0 |
+| Nectarine typecheck | `yarn workspace @citrusworx/nectarine typecheck` | exit 0 |
+| Nectarine build | `yarn workspace @citrusworx/nectarine build` | exit 0; fresh dist 87/87 byte-identical to tarball; restored EOL state |
+| Nectarine full tests | `yarn workspace @citrusworx/nectarine test` | 17/17 files, 215/215 tests passed |
+| Nectarine pack check | `yarn workspace @citrusworx/nectarine pack:check` | exit 0; 90 packed files |
+| WebEngine typecheck | `yarn workspace @citrusworx/webengine typecheck` | exit 0 |
+| WebEngine tests | `yarn workspace @citrusworx/webengine test` | 6/6 files, 60/60 tests passed |
+
+No check was skipped. Live database smoke suites were not rerun in this follow-up (they were run in R1
+and are unaffected by lockfile/test-fixture changes; containers had been removed). D-N31 remains
+proposed; no B1, transaction implementation, version change, tag, merge, publish, or deployment.
+
+**Files.** `yarn.lock`; `libraries/nectarine/src/compiler/no-hardcoded-sql.test.ts`; 7 tracked fixture
+files under `libraries/nectarine/src/compiler/__fixtures__/miamakes-store/`; R1 records and registers
+under `docs/nectarine/reconciliation/**`, `docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md`,
+and this file.
+
+**Next action.** Independent engineering review of the follow-up commit and R1 deliverables; human
+decisions on D-N31 (with the recorded clarifications) and Q9–Q14. Stop after verification; do not
 self-approve, publish, deploy, tag, merge, or begin B1.

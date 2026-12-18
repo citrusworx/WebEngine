@@ -272,27 +272,45 @@ cannot be answered by a status check alone; PR-5 has to compare content, not `gi
 ### P08 — Fresh isolated build reproduces published 0.8.0 `dist` (R6 verified)
 
 On isolated branch `nectarine/reconcile-0.8.0`, `yarn workspace @citrusworx/nectarine typecheck` and
-`build` exited 0. All 87 generated `dist` files match the published `0.8.0` tarball after line-ending
-normalization (87 exact content matches, 0 EOL-only in `dist`, 0 differing, 0 missing, 0 extra). Root
-`README.md` and `LICENSE` match exactly; packed `package.json` is EOL-normalized equal only (3633 vs 3508
-bytes). `pack:check` reports 90 packed files. This resolves B0-8/R6 and satisfies PR-5 evidence for
-0.8.0; it does not release-qualify the published version.
+`build` exited 0. Two comparisons are reported separately (corrected 2026-12-18):
+
+- Committed `libraries/nectarine/dist` vs published `0.8.0` tarball: **29 byte-identical, 58 EOL-only**;
+  87/87 content-equal after line-ending normalization; 0 source-map/functional/missing/extra diffs.
+- Fresh Windows `tsc` build of recovered `src` vs published tarball: **87/87 byte-identical** (independently
+  reproduced by review).
+
+Root `README.md` and `LICENSE` are byte-identical; packed `package.json` is EOL-normalized equal only
+(3633 vs 3508 bytes). `pack:check` reports 90 packed files. This resolves B0-8/R6 and supplies PR-5
+evidence for 0.8.0; it does not release-qualify the published version. The unreachable published
+`gitHead` remains a separate provenance exception (D-N29).
 
 ### P09 — Committed lockfile is stale relative to workspace packages
 
-`master`'s committed `yarn.lock` lacks workspace descriptors for tracked packages (for example
-`@citrusworx/citrusworx-front@workspace:apps/citrusworx/front`), so `yarn install --immutable` fails on a
-clean checkout. Installing in the incomplete isolated worktree rewrites `yarn.lock` heavily (including
-dropping descriptors for untracked local apps). The lockfile churn is deliberately **not** committed in
-R1; this remains a repository-level blocker (B0-9).
+`master`'s committed `yarn.lock` lacked workspace descriptors for tracked packages (for example
+`@citrusworx/citrusworx-front@workspace:apps/citrusworx/front`), so `yarn install --immutable` failed on
+a clean checkout.
+
+**Resolved 2026-12-18 (B0-9):** `yarn.lock` was reconciled with tracked workspace manifests and
+committed (18,419 → 10,703 lines). Added 7 missing workspace entries (6 site frontends and correct
+`tooling/sugar` case); removed 9 stale workspace dirs that no longer exist (drewwinkles, kiwipress apps,
+miamakes apps) and 792 dead npm resolution strings (1,068 descriptor keys). No third-party version
+changed for packages remaining in the graph. Material additions:
+`@citrusworx/juiceui@npm:1.0.0` (pinned exact `1.0.0` by `apps/juice` while the workspace is `2.0.0`,
+flagged for review) and transitive `@citrusworx/sigjs@npm:1.1.2`. `yarn install --immutable` exits 0 in
+a fresh checkout with no `node_modules`.
 
 ### P10 — One clean-checkout unit test depends on an untracked application
 
 `libraries/nectarine/src/compiler/no-hardcoded-sql.test.ts` reads
 `apps/miamakes/back/src/store`, which exists only in the main working tree as an untracked local app. In
 the isolated clean worktree the full Nectarine suite is 16/17 files passed and 214/215 tests passed; the
-single failure is `ENOENT` for that path. This is reported as a failure, not waived or rewritten in R1
+single failure is `ENOENT` for that path. This was reported as a failure, not waived or rewritten in R1
 (B0-10). All other Nectarine tests and the targeted export/vendor/migration/PG suites pass.
+
+**Resolved 2026-12-18 (B0-10):** the assertion now scans the tracked fixture
+`libraries/nectarine/src/compiler/__fixtures__/miamakes-store/` (7 `.ts` files mirrored from the local
+store) instead of the untracked app path. Verified with MiaMakes absent: the test passes and the full
+suite is 17/17 files, 215/215 tests.
 
 ### P11 — Post-release live verification is not release qualification
 
