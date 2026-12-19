@@ -1,4 +1,4 @@
-﻿# Nectarine Architectural Decision Register
+# Nectarine Architectural Decision Register
 
 **Purpose.** A single, append-only record of Nectarine architectural decisions, their status, and what
 each one supersedes. Identifiers are permanent. A decided item is never renumbered; it is superseded by a
@@ -115,6 +115,19 @@ implementation, D-N31 must specify:
    `TransactionPhase` has no `afterRollback` member.
 4. Alignment of roadmap B4 (`transaction()` on Postgres) with the vendor capability matrix (managed
    transaction ownership `Proposed` for PostgreSQL and MySQL).
+
+---
+
+## Part 3b — Gate 0-R3 disposition (D-N34)
+
+D-N34 records the human disposition given at Gate 0-R3. It is not an approval of D-N31 or of any open
+question, and it does not release-qualify published `0.8.0`.
+
+| ID | Decision | Status | Rationale |
+|---|---|---|---|
+| D-N34 | Gate 0-R3 accepts the independent review of `486da09b` for its stated recovery and reproducibility scope; closes B0-8 (distribution reproducibility), B0-9 (immutable installation), and B0-10 (clean-checkout reproducibility); records F-R3-01 (consumer conformance coverage) as open; preserves B0-1/2/3/4/5/6/7; and does not approve D-N31, Q9–Q14, B1, a version bump, a tag, a merge, or release qualification. | approved (human disposition) | The accepted evidence is limited to recovery/reproducibility; live database evidence remains post-release and was not independently reproduced. |
+
+D-N31 remains `proposed`. Q9–Q14 remain open. No tag, merge, publish, or deployment follows from D-N34.
 
 ---
 

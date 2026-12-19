@@ -1,8 +1,10 @@
-﻿# Nectarine Evolution Program — Gate 0-R1 Reconciliation
+# Nectarine Evolution Program — Gate 0-R1/R3 Reconciliation
 
-**Status:** Gate 0 investigation plus R1 controlled source recovery and verification complete on isolated
-branch `nectarine/reconcile-0.8.0`; 2026-12-18 reproducibility follow-up resolved B0-9 and B0-10 and
-corrected the build-comparison evidence. Awaiting **independent engineering review**; no self-approval.
+**Status:** Gate 0 investigation, R1 controlled source recovery/verification, and Gate 0-R3 canonical
+baseline preparation complete on isolated branch `nectarine/reconcile-0.8.0`. The independent review of
+`486da09b` was accepted for its recovery/reproducibility scope; B0-8, B0-9, and B0-10 (clean-checkout)
+are closed. F-R3-01 (consumer conformance coverage) and Q9–Q14 remain open for human disposition. No
+self-approval of D-N31 or release qualification.
 **Core implementation:** not authorized and not started. **B1 not begun.**
 **Corner Slice Phase 2A:** paused.
 **Package versions:** not bumped. **Nothing published or deployed.** No Git tags created. No history
@@ -59,6 +61,22 @@ not retroactively release-qualify it.
 | 12 | Remaining blockers and human decisions | [r1/12-remaining-blockers.md](./r1/12-remaining-blockers.md) |
 | 13 | Independent reviewer handoff | [r1/13-independent-reviewer-handoff.md](./r1/13-independent-reviewer-handoff.md) |
 
+## R3 deliverables 1–11 (Gate 0-R3)
+
+| # | R3 deliverable | Record |
+|---|---|---|
+| 1 | Updated blocker register | [r3/01-updated-blocker-register.md](./r3/01-updated-blocker-register.md) |
+| 2 | Complete reconciliation branch inventory | [r3/02-complete-branch-inventory.md](./r3/02-complete-branch-inventory.md) |
+| 3 | Canonical integration strategy | [r3/03-canonical-integration-strategy.md](./r3/03-canonical-integration-strategy.md) |
+| 4 | Conflict and compatibility assessment | [r3/04-conflict-and-compatibility-assessment.md](./r3/04-conflict-and-compatibility-assessment.md) |
+| 5 | Consumer conformance finding | [r3/05-consumer-conformance-finding.md](./r3/05-consumer-conformance-finding.md) |
+| 6 | Documentation correction plan | [r3/06-documentation-correction-plan.md](./r3/06-documentation-correction-plan.md) |
+| 7 | D-N31 decision review | [r3/07-d-n31-decision-review.md](./r3/07-d-n31-decision-review.md) |
+| 8 | Q9–Q14 decision review | [r3/08-q9-q14-decision-review.md](./r3/08-q9-q14-decision-review.md) |
+| 9 | Vendor qualification matrix | [r3/09-vendor-qualification-matrix.md](./r3/09-vendor-qualification-matrix.md) |
+| 10 | Canonical integration acceptance checklist | [r3/10-canonical-integration-acceptance-checklist.md](./r3/10-canonical-integration-acceptance-checklist.md) |
+| 11 | Recommended R4 execution prompt | [r3/11-recommended-r4-execution-prompt.md](./r3/11-recommended-r4-execution-prompt.md) |
+
 ---
 
 ## R1 verification summary
@@ -109,14 +127,16 @@ not retroactively release-qualify it.
 | B0-5 | `v1/libraries` asserts Nectarine `1.0.0` (Q11) |
 | B0-6 | No Git tags for 0.2.0–0.8.0 (Q14); none created |
 | B0-7 | `master` release-gate documentation cites 0.4.0; drift remains |
-| B0-8 | **Resolved in R1** — fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) |
-| B0-9 | **Resolved in 2026-12-18 follow-up** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
-| B0-10 | **Resolved in 2026-12-18 follow-up** — no-hardcoded-SQL test scans tracked fixture; full suite 17/17 files, 215/215 tests without MiaMakes |
+| B0-8 | **CLOSED at Gate 0-R3** — fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) |
+| B0-9 | **CLOSED at Gate 0-R3** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
+| B0-10 | **CLOSED for clean-checkout reproducibility at Gate 0-R3** — no-hardcoded-SQL test scans tracked fixture; full suite 17/17 files, 215/215 tests without MiaMakes |
+| F-R3-01 | **OPEN** — tracked-fixture guard does not cover live Mia Makes source; application conformance ownership is an engineering-assurance finding (see r3/05). |
 
 ---
 
 ## Next authorized action
 
-Independent engineering review of the branch and deliverables 1–13, then resolution of Q9–Q14 and D-N31.
-No B1 implementation, publish, deploy, tag, or merge occurs before that review and explicit human
-approval.
+Human dispositions on D-N31 and Q9–Q14, then Gate 0-R4 executes the isolated integration and the
+acceptance checklist in r3/10. The independent review of 486da09b is accepted only for its stated
+recovery/reproducibility scope. No B1 implementation, main-tree adoption, publish, deploy, tag, or merge
+occurs before those dispositions and explicit human approval.

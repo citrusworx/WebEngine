@@ -1,7 +1,7 @@
 # R1 Deliverable 12 — Remaining Blockers and Human Decisions
 
 **Date:** 2026-12-17 (updated 2026-12-18)
-**Status:** R1 verification complete; B0-9 and B0-10 resolved in the 2026-12-18 follow-up; blockers below remain open unless marked resolved.
+**Status:** R1 verification complete. Gate 0-R3 (2026-12-18) accepted the independent review for its stated recovery/reproducibility scope and closed B0-8, B0-9, and B0-10 (clean-checkout); the B0-10 consumer coverage limitation remains open as **F-R3-01**. Blockers below remain open unless marked closed.
 
 ---
 
@@ -16,9 +16,10 @@
 | B0-5 | `v1/libraries` asserts Nectarine `1.0.0` (unpublished/exploratory) | Open — human disposition Q11; not used as baseline |
 | B0-6 | No Git tags for Nectarine `0.2.0`–`0.8.0` | Open — human approval Q14; no tags created |
 | B0-7 | `master` `docs/webengine/library-release-gates.md` mixes stale Nectarine `0.4.0` baseline with unrelated updates; release branch version was not selectively recovered | Open — selective doc correction not done in R1 |
-| B0-8 | R6 fresh-build equality `src → dist` for `0.8.0` not verified | **Resolved in R1** — fresh Windows build matches published tarball 87/87 byte-identical; committed `dist` matches 87/87 content after EOL normalization (29 byte-identical, 58 EOL-only) (Deliverable 4) |
-| B0-9 | Committed `yarn.lock` is stale relative to tracked workspace packages (e.g. `@citrusworx/citrusworx-front`); clean `--immutable` install fails, and install in partial worktree rewrites lockfile heavily | **Resolved in 2026-12-18 follow-up** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes without an existing `node_modules` (Deliverable 13) |
-| B0-10 | `src/compiler/no-hardcoded-sql.test.ts` depends on untracked `apps/miamakes/back/src/store`; clean worktree full unit suite is 16/17 files, 214/215 tests | **Resolved in 2026-12-18 follow-up** — guard now scans tracked fixture `src/compiler/__fixtures__/miamakes-store/`; full suite 17/17 files, 215/215 tests with MiaMakes absent (Deliverable 13) |
+| B0-8 | R6 fresh-build equality `src → dist` for `0.8.0` not verified | **CLOSED at Gate 0-R3** — fresh Windows build matches published tarball 87/87 byte-identical; committed `dist` matches 87/87 content after EOL normalization (29 byte-identical, 58 EOL-only) (Deliverable 4) |
+| B0-9 | Committed `yarn.lock` is stale relative to tracked workspace packages (e.g. `@citrusworx/citrusworx-front`); clean `--immutable` install fails, and install in partial worktree rewrites lockfile heavily | **CLOSED at Gate 0-R3 (2026-12-18)** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes without an existing `node_modules` (Deliverable 13) |
+| B0-10 | `src/compiler/no-hardcoded-sql.test.ts` depends on untracked `apps/miamakes/back/src/store`; clean worktree full unit suite is 16/17 files, 214/215 tests | **CLOSED for clean-checkout reproducibility at Gate 0-R3** — guard now scans tracked fixture `src/compiler/__fixtures__/miamakes-store/`; full suite 17/17 files, 215/215 tests with MiaMakes absent (Deliverable 13) |
+| F-R3-01 | The guard protects a tracked fixture snapshot, not live Mia Makes source; future app drift is not detected by the Nectarine package test | **OPEN — engineering assurance finding.** B0-10 remains closed only for clean-checkout reproducibility; ownership model in `r3/05`. |
 
 ---
 

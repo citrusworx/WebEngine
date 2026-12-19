@@ -638,3 +638,54 @@ and this file.
 **Next action.** Independent engineering review of the follow-up commit and R1 deliverables; human
 decisions on D-N31 (with the recorded clarifications) and Q9–Q14. Stop after verification; do not
 self-approve, publish, deploy, tag, merge, or begin B1.
+
+## 2026-12-18 — Nectarine Gate 0-R3: canonical baseline preparation
+
+**Objective.** Prepare the canonical integration of the reconciliation branch without merging, touching
+the dirty `master` working tree, implementing B1, bumping versions, tagging, publishing, or deploying.
+
+**Human disposition accepted.** The independent review of `486da09b` is accepted for its stated recovery
+and reproducibility scope. Accepted findings: fresh immutable install; evidence-consistent workspace
+reconciliation; 17/17 files and 215/215 tests; SQL guard independent of Mia Makes and rejecting
+prohibited SQL in its fixture inputs; 87/87 byte-identical fresh distribution; 75 master working-tree
+entries preserved. This does **not** release-qualify `0.8.0`, approve D-N31, or authorize B1.
+
+**Completed.**
+
+- Closed B0-8 (reproducible distribution build), B0-9 (immutable installation), and B0-10
+  (clean-checkout reproducibility) in the blocker register, contracts doc, README, capability register,
+  and decision register (D-N34).
+- Recorded the B0-10 consumer coverage limitation as **F-R3-01** (tracked fixture no longer covers live
+  Mia Makes source) and proposed an ownership model separating library verification, consumer contract
+  verification, application conformance, and release verification.
+- Inventoried the complete branch vs `master`: **114 files** (48 M, 66 A), two commits, direct
+  descendant of `dd8c12de`; recovered source/tests/fixtures, 16 dist files, engine host integration,
+  CI, docs/records, consumer manifests, and the reconciled lockfile. No unrelated app/Juice changes.
+- Prepared a non-destructive isolated-worktree integration strategy and identified manual reconciliation
+  for `HANDOFF.md`, `yarn.lock`, the divergent untracked reconciliation/decision copies, EOL-only
+  `dist` state, and `.env` files (preserve, never stage).
+- Reviewed D-N31 verbatim (motivation, documented alternatives, compatibility, dependencies,
+  verification, uncertainties). It remains **proposed**; per-driver BEGIN/session evidence and the
+  callback/roadmap inconsistencies remain unresolved.
+- Reviewed Q9–Q14 verbatim; all remain open and are returned individually for human disposition.
+- Produced a vendor qualification matrix distinguishing implementation, unit, live integration,
+  independent reproduction, consumer verification, and release qualification. No live DB run was
+  repeated; R1 evidence is not described as independently reproduced.
+- Produced an executable integration acceptance checklist and a recommended R4 prompt.
+
+**Verification performed in R3.** Documentation and repository inspection only. No builds, installs, tests,
+or live database checks were rerun in this gate; the accepted independent review results are cited, not
+re-executed.
+
+**Files.** New records `docs/nectarine/reconciliation/r3/01..11`; updates to
+`docs/nectarine/reconciliation/{README,03-capability-register,05-architecture-contracts}.md`,
+`docs/nectarine/reconciliation/r1/12-remaining-blockers.md`,
+`docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md` (D-N34), and this file.
+
+**Blockers.** B0-1 (Q9 integration/adoption), B0-2 (permanent gitHead exception), B0-3 (N09/N10 text),
+B0-4 (release history not qualified), B0-5 (Q11 `v1/libraries`), B0-6 (Q14 tags), B0-7 (release-gate doc
+drift), F-R3-01 (consumer conformance coverage), F-R3-02 (untracked record divergence), F-R3-03 (doc
+drift), F-R3-04 (`apps/juice` Juice 1.0.0 pin), F-R3-05 (working-tree overlap). B0-8/9/10 closed as above.
+
+**Next action.** Human dispositions on D-N31 and Q9–Q14, then Gate 0-R4 executes the isolated integration
+and acceptance checklist. Stop before B1, main-tree adoption, merge, tag, publish, or deploy.

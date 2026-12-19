@@ -1,4 +1,4 @@
-﻿# Nectarine Shape-First Architecture — Revised Contracts (Gate 0)
+# Nectarine Shape-First Architecture — Revised Contracts (Gate 0)
 
 **Status:** proposal for human approval. No core implementation is authorized.
 **R1 amendment (2026-12-17):** transaction outcomes are extended to four values and failed-`BEGIN` handling is corrected in §4, §5, and §11 (proposed D-N31; not self-approved).
@@ -559,6 +559,7 @@ Carried forward from the prior matrix, plus:
 | B0-5 | `v1/libraries` asserts nectarine `1.0.0` |
 | B0-6 | No tags for 0.2.0–0.8.0 |
 | B0-7 | `master` release-gate doc cites 0.4.0 |
-| B0-8 | **Resolved in R1:** fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) (action R6) |
-| B0-9 | **Resolved 2026-12-18:** `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
-| B0-10 | **Resolved 2026-12-18:** `src/compiler/no-hardcoded-sql.test.ts` scans tracked fixture `src/compiler/__fixtures__/miamakes-store/`; full suite 17/17 files, 215/215 tests without MiaMakes |
+| B0-8 | **CLOSED at Gate 0-R3:** fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) (action R6) |
+| B0-9 | **CLOSED at Gate 0-R3 (2026-12-18):** `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
+| B0-10 | **CLOSED for clean-checkout reproducibility at Gate 0-R3:** `src/compiler/no-hardcoded-sql.test.ts` scans tracked fixture `src/compiler/__fixtures__/miamakes-store/`; full suite 17/17 files, 215/215 tests without MiaMakes. Consumer coverage limitation remains open as **F-R3-01** |
+| F-R3-01 | Tracked-fixture guard does not cover live Mia Makes source; application conformance remains an open engineering-assurance finding (see `r3/05`) |

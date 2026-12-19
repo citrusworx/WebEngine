@@ -321,6 +321,24 @@ human has approved a new release gate. R1 therefore marks capabilities at most `
 never `Release qualified` (D-N33). See
 [`r1/09-vendor-capability-matrix.md`](./r1/09-vendor-capability-matrix.md).
 
+### P12 — Gate 0-R3 closes the reproducibility blockers
+
+Gate 0-R3 accepted the independent review of `486da09b` for its stated recovery/reproducibility scope.
+B0-8 is closed (fresh 87/87 byte-identical build; committed `dist` 29 byte-identical + 58 EOL-only),
+B0-9 is closed (fresh no-`node_modules` immutable install; lockfile unchanged; workspace removals match
+tracked manifests; the `apps/juice` exact Juice `1.0.0` pin explains the published Juice/Sig.js 1.1.2
+resolutions), and B0-10 is closed for clean-checkout reproducibility (tracked fixture; 17/17 files,
+215/215 tests with Mia Makes absent). This does not release-qualify `0.8.0` and does not approve D-N31.
+
+### P13 — Consumer conformance remains an application-level gap (F-R3-01)
+
+The `no-hardcoded-sql` guard now protects a tracked fixture snapshot, not live Mia Makes source. The
+Nectarine package remains independently testable, but future application drift is not detected by the
+library test. WebEngine's release gate states "App/kernel code never embeds SQL" and has cited this
+application test as evidence, which is an ownership mismatch. The proposed model keeps the policy in
+WebEngine engineering assurance, live-source evidence with the application, and the library free of app
+dependencies. No enforcement tool is implemented in Gate 0-R3.
+
 ---
 
 ## Part 4 — Register maintenance

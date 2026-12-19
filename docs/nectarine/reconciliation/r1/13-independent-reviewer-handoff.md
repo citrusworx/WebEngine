@@ -3,6 +3,9 @@
 **Date:** 2026-12-17 (updated 2026-12-18)
 **Status:** ready for independent engineering review (follow-up pass complete). **Stop after verification; do not self-approve.**
 **Branch to review:** `nectarine/reconcile-0.8.0` (based on `master` `dd8c12de`).
+**Gate 0-R3 status:** the independent review of `486da09b` was accepted by the human for its stated
+recovery/reproducibility scope; scope limitations are preserved and B0-8/B0-9/B0-10 are closed only in
+that scope. See `../r3/01-updated-blocker-register.md`.
 **Do not:** merge to `master`, push/publish, deploy, create tags, rewrite history, or start B1 before
 review and human approval.
 
