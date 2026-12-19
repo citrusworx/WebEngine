@@ -2,7 +2,11 @@ import { MongoClient } from "mongodb";
 import type { Collection, Db, Document, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId } from "mongodb";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import type { LoadedResource } from "../../config/types.js";
+import type { CrudMethod } from "../../compiler/sql.js";
+import { type MongoQueryParams } from "./resources.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+export type { MongoQueryParams } from "./resources.js";
 /**
  * MongoDB adapter for collection helpers on a connected client.
  *
@@ -43,6 +47,10 @@ export declare class Mngz {
      */
     collection<T extends Document = Document>(name: string): Collection<T>;
     createCollection<T extends Document = Document>(name: string): Promise<Collection<T>>;
+    /** Apply collection and index definitions from a loaded resource schema. */
+    ensureResource(resource: LoadedResource): Promise<void>;
+    /** Run one named MongoDB operation from a loaded resource's query YAML. */
+    runNamedQuery(resource: LoadedResource, method: CrudMethod | "read", name: string, params?: MongoQueryParams): Promise<InsertOneResult<Document> | import("mongodb").WithId<Document> | import("mongodb").WithId<Document>[] | import("mongodb").UpdateResult<Document> | import("mongodb").DeleteResult | null>;
     insertOne<T extends Document = Document>(collection: string, document: OptionalUnlessRequiredId<T>): Promise<InsertOneResult<T>>;
     insertMany<T extends Document = Document>(collection: string, documents: ReadonlyArray<OptionalUnlessRequiredId<T>>): Promise<InsertManyResult<T>>;
     disconnect(): Promise<void>;

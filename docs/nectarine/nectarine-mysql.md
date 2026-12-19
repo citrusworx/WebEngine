@@ -1,6 +1,29 @@
 # Nectarine + MySQL
 
-**This page describes a removed adapter shape** (import-time `mysql2` pool, `Mysql()` / `closeSql()`, no class). The current adapter is `createMysqlAdapter` in `libraries/nectarine/src/adapters/ms/msqlz.ts`: credentials from `loadNectarineConfig`, a pool opened in `connect()`, `$N` and JSONB operators rewritten in `query()`, and `ON CONFLICT` plus `RETURNING` rejected. It is a peer adapter on a Postgres-first compiler, not a second compiler and not “early alpha.” See [status](./nectarine-status.md). Do not follow the steps below as the current API.
+## Current workflow
+
+Install `@citrusworx/nectarine` with the optional `mysql2` peer. Set `database.default: mysql` in `nectarine.config.yaml` and declare the credential environment keys under `database.mysql.env`. WebEngine loads that config, opens the pool, applies schema and migration YAML, and compiles generated HTTP routes with the MySQL dialect.
+
+Pass `{ vendor: "mysql" }` to `compileQuery` or as the fourth argument to `CCompiler.buildQuery` when calling the compiler directly. The adapter translates numbered binds and supported JSON operations. Use `onDuplicateKeyUpdate` on a named insert to update selected insert columns when any unique index conflicts. For example:
+
+```yaml
+item:
+  create:
+    save:
+      insert:
+        into: items
+        columns: [id, displayName]
+        values: [$1, $2]
+      onDuplicateKeyUpdate: [displayName]
+```
+
+Use affected-row counts for write results. A separate named read can return the changed record when the app needs it. `ON CONFLICT` and `RETURNING` are PostgreSQL syntax and the MySQL adapter rejects them.
+
+MySQL commits DDL as it runs. If a migration fails before the ledger write, inspect the reported error, correct its cause, and rerun the same migration. The runner recognizes completed renames and drops and records the ledger after all operations succeed. A type change may run again. Index bootstrap retains existing index names. Schedule explicit changes when an index definition needs to change.
+
+## Historical adapter reference
+
+The remaining sections describe the previous import-time pool and its removed `Mysql()` and `closeSql()` helpers.
 
 How an older `Mysql` helper worked in `libraries/nectarine/src/adapters/ms/msqlz.ts`. That shape was a module-level `mysql2` pool plus `Mysql()` / `closeSql()`.
 

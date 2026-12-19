@@ -231,6 +231,9 @@ function normalizeInsert(query) {
     if (onConflict !== undefined) {
         insert.onConflict = onConflict;
     }
+    if (query.onDuplicateKeyUpdate !== undefined) {
+        insert.onDuplicateKeyUpdate = query.onDuplicateKeyUpdate;
+    }
     const normalized = { insert };
     if (query.returning !== undefined) {
         normalized.returning = query.returning;
@@ -288,6 +291,9 @@ function normalizeQuery(query, method) {
     }
     if (query.onConflict !== undefined && kind !== "create") {
         throw new errors_js_1.QueryCompileError("onConflict is only valid on INSERT");
+    }
+    if (query.onDuplicateKeyUpdate !== undefined && kind !== "create") {
+        throw new errors_js_1.QueryCompileError("onDuplicateKeyUpdate is only valid on INSERT");
     }
     switch (kind) {
         case "get":

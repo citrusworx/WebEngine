@@ -42,6 +42,7 @@ export type JsonColumnCast = "json" | "jsonb";
  */
 export type CompileQueryOptions = {
     jsonColumns?: ReadonlyMap<string, JsonColumnCast>;
+    vendor?: "postgres" | "mysql";
 };
 export type CleanedQueries = {
     type: string;

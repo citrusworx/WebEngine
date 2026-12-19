@@ -1,5 +1,15 @@
 # @citrusworx/nectarine
 
+## 0.8.0
+
+> Published as **0.8.0**. The 0.7.0 version was cut but never published; 0.8.0 is the registry version.
+
+### Minor Changes
+
+- 051ff31: Add MySQL named upserts and repeatable schema bootstrap. Add MongoDB resource collection and index setup plus named CRUD with scalar parameter binding.
+
+  Use MySQL query compilation and MongoDB resource setup and named CRUD in WebEngine's default Nectarine integration.
+
 ## 0.6.0
 
 ### Minor Changes

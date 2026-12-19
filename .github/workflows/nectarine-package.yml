@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "libraries/nectarine/**"
+      - "engines/webengine/**"
       - ".github/workflows/nectarine-package.yml"
   push:
     branches:
@@ -13,11 +14,33 @@ on:
       - cursor/blackwater-phase0-backend
     paths:
       - "libraries/nectarine/**"
+      - "engines/webengine/**"
       - ".github/workflows/nectarine-package.yml"
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: nectarine-root-test
+          MYSQL_DATABASE: nectarine_test
+          MYSQL_USER: nectarine
+          MYSQL_PASSWORD: nectarine-test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysql -h 127.0.0.1 -u nectarine -pnectarine-test -e 'SELECT 1' nectarine_test" --health-interval=5s --health-timeout=5s --health-retries=20
+      mongodb:
+        image: mongo:8.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: nectarine
+          MONGO_INITDB_ROOT_PASSWORD: nectarine-test
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --quiet -u nectarine -p nectarine-test --authenticationDatabase admin --eval 'db.adminCommand({ping: 1})'"
+          --health-interval=5s --health-timeout=5s --health-retries=20
 
     steps:
       - name: Checkout
@@ -43,15 +66,24 @@ jobs:
       - name: Verify Nectarine package
         run: yarn verify:nectarine
 
+      - name: Verify live MySQL and MongoDB consumers
+        run: |
+          yarn workspace @citrusworx/webengine build
+          yarn workspace @citrusworx/nectarine test:databases
+        env:
+          NECTARINE_SMOKE_HOST: 127.0.0.1
+          NECTARINE_SMOKE_DATABASE: nectarine_test
+          NECTARINE_SMOKE_USER: nectarine
+          NECTARINE_SMOKE_PASSWORD: nectarine-test
+
       # Changeset status is a *release* gate, not a verify gate. Juice skips
       # this step unless library sources changed; we do the same, but also
       # ignore non-publish Nectarine paths so README/docs/examples/tests-only
       # PRs (see #31) do not fail. Compare against the PR base, not master —
       # this branch is often not based on master.
       #
-      # Require a changeset only for package.json, committed dist/, or src/
-      # excluding tests, specs, and fixtures. verify:nectarine still runs for
-      # any libraries/nectarine/** hit.
+      # Require a changeset for package.json, committed dist/, or src/
+      # in Nectarine and WebEngine, excluding tests, specs, and fixtures.
       - name: Check changeset status
         if: github.event_name == 'pull_request'
         run: |
@@ -59,7 +91,7 @@ jobs:
           CHANGED="$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)"
           echo "$CHANGED"
           RELEASE_CHANGED="$(
-            echo "$CHANGED" | grep -E '^libraries/nectarine/(package\.json|dist/|src/)' \
+            echo "$CHANGED" | grep -E '^(libraries/nectarine|engines/webengine)/(package\.json|dist/|src/)' \
               | grep -Ev '/(__fixtures__|__tests__)/|\.(test|spec)\.[^/]+$' \
               || true
           )"
