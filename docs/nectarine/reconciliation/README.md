@@ -3,8 +3,14 @@
 **Status:** Gate 0 investigation, R1 controlled source recovery/verification, and Gate 0-R3 canonical
 baseline preparation complete on isolated branch `nectarine/reconcile-0.8.0`. The independent review of
 `486da09b` was accepted for its recovery/reproducibility scope; B0-8, B0-9, and B0-10 (clean-checkout)
-are closed. F-R3-01 (consumer conformance coverage) and Q9–Q14 remain open for human disposition. No
-self-approval of D-N31 or release qualification.
+are closed. **Gate 0-R4** executed the isolated integration candidate on
+`nectarine/integration-candidate-0.8.0` (merge `0f05bed7`, base `dd8c12de`, plus R1/R3 commits),
+revalidated install/tests/build/API/WebEngine, reran disposable live checks for PostgreSQL 17,
+MySQL 8.4, and MongoDB 8.0, and applied bounded documentation corrections on the candidate. Those
+are executor-level records awaiting independent review; R4 did **not** merge to `master` or adopt
+anything in the main tree. F-R3-01 (consumer conformance coverage) and Q9–Q14 remain open for human
+disposition; F-R3-03 remediation is prepared on the candidate pending review/adoption. Release
+qualification remains **none**; D-N31 remains **proposed**.
 **Core implementation:** not authorized and not started. **B1 not begun.**
 **Corner Slice Phase 2A:** paused.
 **Package versions:** not bumped. **Nothing published or deployed.** No Git tags created. No history
@@ -77,6 +83,26 @@ not retroactively release-qualify it.
 | 10 | Canonical integration acceptance checklist | [r3/10-canonical-integration-acceptance-checklist.md](./r3/10-canonical-integration-acceptance-checklist.md) |
 | 11 | Recommended R4 execution prompt | [r3/11-recommended-r4-execution-prompt.md](./r3/11-recommended-r4-execution-prompt.md) |
 
+## R4 deliverables 1–15 (Gate 0-R4 isolated integration candidate)
+
+| # | R4 deliverable | Record |
+|---|---|---|
+| 1 | Candidate commit | [r4/01-integration-candidate-commit.md](./r4/01-integration-candidate-commit.md) |
+| 2 | Full integration inventory | [r4/02-integration-inventory.md](./r4/02-integration-inventory.md) |
+| 3 | Dependency reconciliation report | [r4/03-dependency-reconciliation.md](./r4/03-dependency-reconciliation.md) |
+| 4 | Immutable install evidence | [r4/04-immutable-install-evidence.md](./r4/04-immutable-install-evidence.md) |
+| 5 | Nectarine test report | [r4/05-nectarine-test-report.md](./r4/05-nectarine-test-report.md) |
+| 6 | Distribution reproducibility report | [r4/06-distribution-reproducibility.md](./r4/06-distribution-reproducibility.md) |
+| 7 | Public API and package verification report | [r4/07-public-api-package-verification.md](./r4/07-public-api-package-verification.md) |
+| 8 | WebEngine consumer verification report | [r4/08-webengine-consumer-verification.md](./r4/08-webengine-consumer-verification.md) |
+| 9 | Live database verification report | [r4/09-live-database-verification.md](./r4/09-live-database-verification.md) |
+| 10 | Updated vendor capability matrix | [r4/10-updated-vendor-capability-matrix.md](./r4/10-updated-vendor-capability-matrix.md) |
+| 11 | Documentation correction inventory | [r4/11-documentation-correction-inventory.md](./r4/11-documentation-correction-inventory.md) |
+| 12 | Release provenance evidence | [r4/12-release-provenance-evidence.md](./r4/12-release-provenance-evidence.md) |
+| 13 | Updated blocker and decision registers | [r4/13-updated-blocker-decision-registers.md](./r4/13-updated-blocker-decision-registers.md) |
+| 14 | Primary working-tree preservation evidence | [r4/14-primary-working-tree-preservation.md](./r4/14-primary-working-tree-preservation.md) |
+| 15 | Independent reviewer handoff | [r4/15-independent-reviewer-handoff.md](./r4/15-independent-reviewer-handoff.md) |
+
 ---
 
 ## R1 verification summary
@@ -95,6 +121,28 @@ not retroactively release-qualify it.
 | Disposable live MySQL 8.4 | migrations, upserts, JSON path, named CRUD, kernel + Seltzer HTTP — passed |
 | Disposable live MongoDB 8.0 | collection/index setup, unique index, named CRUD, kernel + Seltzer HTTP — passed |
 | Release qualification | **None** — published 0.8.0 retained with gates recorded open (D-N33) |
+
+---
+
+## R4 verification summary (isolated candidate `0f05bed7`, executor evidence)
+
+| Check | Result |
+|---|---|
+| Immutable install (fresh worktree, no `node_modules`) | exit 0; lockfile hash unchanged |
+| Nectarine `typecheck` / full `test` | exit 0; **17/17 files, 215/215 tests** |
+| SQL guard + negative control | guard 1/1 passed; injected SQL failed as expected (exit 1), file deleted |
+| Nectarine `build` vs published `0.8.0` tarball | exit 0; **87/87 byte-identical** on Windows |
+| Committed `dist` vs published tarball | 29 byte-identical + 58 EOL-only; 0 functional/missing/extra; restored |
+| `pack:check` / `package-exports.test.ts` | exit 0; 90 files / 5/5 tests |
+| Public API | 9 subpaths; version 0.8.0; peers unchanged; root `index.d.ts` content-equal; `withTransaction` preserved on pg; no `transaction` on mg; 4 additive/non-breaking declaration changes |
+| WebEngine `typecheck` / tests | exit 0; **6/6 files, 60/60 tests** |
+| Disposable live PostgreSQL 17.12 / MySQL 8.4.13 / MongoDB 8.0.40 | all passed direct + kernel/Seltzer HTTP checks (R4 executor reruns); containers/scripts/seed env cleaned; no credentials recorded |
+| Documentation correction | 9 current-facing docs corrected; remaining grep matches classified historical; `extendSchema`/`validateData` 0 matches in src/dist |
+| Main tree preservation | `master` at `dd8c12de`; 75 entries before/after (diff 0); nothing staged or `.env` staged |
+| Release qualification | **None** — D-N33 retained; D-N31 **proposed**; Q9–Q14 **open** |
+
+These are R4 executor reruns at the isolated candidate, not independent reproduction. Evidence
+records: [`r4/01..15`](./r4/).
 
 ---
 
@@ -126,17 +174,22 @@ not retroactively release-qualify it.
 | B0-4 | Published 0.8.0 shipped with live gates open; R1 disposable checks pass but post-release evidence does not release-qualify (D-N33) |
 | B0-5 | `v1/libraries` asserts Nectarine `1.0.0` (Q11) |
 | B0-6 | No Git tags for 0.2.0–0.8.0 (Q14); none created |
-| B0-7 | `master` release-gate documentation cites 0.4.0; drift remains |
-| B0-8 | **CLOSED at Gate 0-R3** — fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only) |
-| B0-9 | **CLOSED at Gate 0-R3** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes |
-| B0-10 | **CLOSED for clean-checkout reproducibility at Gate 0-R3** — no-hardcoded-SQL test scans tracked fixture; full suite 17/17 files, 215/215 tests without MiaMakes |
-| F-R3-01 | **OPEN** — tracked-fixture guard does not cover live Mia Makes source; application conformance ownership is an engineering-assurance finding (see r3/05). |
+| B0-7 | `master` release-gate documentation cited 0.4.0; R4 corrected it on the candidate branch (separate docs commit) but **master is unchanged**; adoption remains pending |
+| B0-8 | **CLOSED at Gate 0-R3** — fresh Windows build matches published 0.8.0 `dist` 87/87 byte-identical; committed `dist` matches content after EOL normalization (29 byte-identical, 58 EOL-only). R4 revalidated |
+| B0-9 | **CLOSED at Gate 0-R3** — `yarn.lock` reconciled with tracked workspace manifests; fresh-checkout `yarn install --immutable` passes. R4 revalidated |
+| B0-10 | **CLOSED for clean-checkout reproducibility at Gate 0-R3** — no-hardcoded-SQL test scans tracked fixture; full suite 17/17 files, 215/215 tests without MiaMakes. R4 revalidated |
+| F-R3-01 | **OPEN** — tracked-fixture guard does not cover live Mia Makes source; application conformance ownership is an engineering-assurance finding (see r3/05). R4 consumer checks do not close it |
+| F-R3-02 | **OPEN** — divergent untracked reconciliation/decision copies in dirty `master` preserved; no overwrite |
+| F-R3-03 | **Remediation prepared on candidate** — stale README/API/release-gate docs corrected on the candidate branch per r4/11; open on `master` until review/adoption |
+| F-R3-04 | **OPEN** — `apps/juice` exact `@citrusworx/juiceui@1.0.0` pin preserved; lockfile immutable install passes; owner decision needed |
+| F-R3-05 | **OPEN** — dirty `master` EOL-only `dist` and local edits overlapping branch paths preserved; integration isolated |
 
 ---
 
 ## Next authorized action
 
-Human dispositions on D-N31 and Q9–Q14, then Gate 0-R4 executes the isolated integration and the
-acceptance checklist in r3/10. The independent review of 486da09b is accepted only for its stated
-recovery/reproducibility scope. No B1 implementation, main-tree adoption, publish, deploy, tag, or merge
-occurs before those dispositions and explicit human approval.
+Independent engineering review of the R4 candidate branch `nectarine/integration-candidate-0.8.0`
+(merge `0f05bed7` plus docs/records commits) and human dispositions on D-N31 and Q9–Q14, including the
+main-tree adoption mechanism (Q9/B0-1). No B1 implementation, main-tree adoption, merge to `master`,
+publish, deploy, tag, or version bump occurs before those dispositions and explicit human approval.
+Release qualification remains **none**; published `0.8.0` remains not release-qualified.

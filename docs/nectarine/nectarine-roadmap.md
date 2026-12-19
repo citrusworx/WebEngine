@@ -1,6 +1,6 @@
 # Nectarine Roadmap
 
-**Superseded as a status label.** This essay describes an earlier tree (empty `buildQuery`, no migrator) and calls the library “Early / Alpha.” That label is wrong for the current compiler. Maturity is **hostable alpha**. npm and the workspace manifest are **0.4.0**. Read [nectarine-status.md](./nectarine-status.md). The sections below are historical and are not the release claim.
+**Superseded as a status label.** This essay describes an earlier tree (empty `buildQuery`, no migrator) and calls the library “Early / Alpha.” That label is wrong for the current compiler. Maturity is **hostable alpha**; npm and the workspace manifest are **0.8.0**, and release qualification is **none**. Read [nectarine-status.md](./nectarine-status.md). The sections below are historical and are not the release claim.
 
 ## Current position
 

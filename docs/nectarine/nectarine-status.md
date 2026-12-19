@@ -9,10 +9,11 @@ What an outside reader can rely on. Capability claims in this file were checked 
 | npm `@citrusworx/nectarine` | **0.8.0** |
 | Workspace `libraries/nectarine/package.json` | **0.8.0** |
 | Maturity | **Hostable alpha** |
+| Release qualification | **None** — published 0.8.0 is not release-qualified |
 
 Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named DML/DDL, migrate, and query Postgres without embedding SQL. It does not mean a finished ORM, joins, or a stable 1.0 API.
 
-The working tree adds MySQL native upserts and MongoDB named CRUD with collection and index setup. WebEngine uses these features in its default Nectarine integration. The live MySQL and MongoDB release gates are still open. See the [release gates](../webengine/library-release-gates.md#4-nectarine--citrusworxnectarine).
+Published 0.8.0 includes MySQL native upserts and MongoDB named CRUD with collection and index setup. WebEngine uses these features in its default Nectarine integration. The live MySQL and MongoDB release gates were open when 0.8.0 was published; later disposable live verification is post-release evidence and does not retroactively release-qualify 0.8.0. See the [release gates](../webengine/library-release-gates.md#4-nectarine--citrusworxnectarine).
 
 `0.x` minors can break import paths. Adapters are not exported from the package root (that split landed in 0.2.0).
 
@@ -31,16 +32,16 @@ Adapters do not build SQL. The compiler does.
 
 - Canonical CRUD YAML (`select` / `insert` / `update` / `delete`) and Blackwater `type: SELECT` (normalized onto the same model). `read` and `get` resolve to the same method map.
 - Filtering and `orderBy`. Placeholders are `$1`, `$2`, … Mixed-case identifiers are quoted.
-- `COUNT(*)` (`{ fn: count }` / `count: true`) and `EXISTS` (`exists: true`). These are in npm **0.4.0**.
-- JSONB columns, `$N::jsonb` binds, and JSONB `@>` / `?` / `->>`. These are in npm **0.4.0**. JSONB is not being removed.
+- `COUNT(*)` (`{ fn: count }` / `count: true`) and `EXISTS` (`exists: true`). These shipped in npm **0.4.0** and remain in **0.8.0**.
+- JSONB columns, `$N::jsonb` binds, and JSONB `@>` / `?` / `->>`. These shipped in npm **0.4.0** and remain in **0.8.0**. JSONB is not being removed.
 - DDL from schema YAML: `CREATE TABLE`, column `PRIMARY KEY` / `UNIQUE` / `NOT NULL` / `DEFAULT` / `REFERENCES`, and `CREATE INDEX` **only for indexes declared in the schema**. Postgres `ADD COLUMN IF NOT EXISTS` for new fields. There is no automatic `CREATE INDEX` for foreign keys. A schema `relationships:` block is not DDL.
 - Field types the DDL compiler accepts include int/integer, smallint, bigint, string/text/varchar/char, boolean, date/time/timestamp, json/jsonb, serial, sized decimal/numeric, and `enum(...)` (Postgres `CHECK`, MySQL `ENUM`).
 
 **Not compiled:** `LIMIT` / offset, joins, `GROUP BY`, JSONB `||` / `jsonb_set`, blog `queries:` maps (`models/blog/**/sql.yml`), arbitrary SQL casts. A `limit` key in YAML is not a paging clause.
 
-### INSERT `onConflict` (git and npm 0.5.0)
+### INSERT `onConflict` (shipped in npm 0.5.0; in 0.8.0)
 
-`onConflict` compiles to Postgres `ON CONFLICT … DO NOTHING` or `DO UPDATE SET col = EXCLUDED.col`. The MySQL adapter throws at `query()` instead of emitting `ON DUPLICATE KEY UPDATE`. It is in git and in the npm 0.5.0 tarball (published 2026-10-04).
+`onConflict` compiles to Postgres `ON CONFLICT … DO NOTHING` or `DO UPDATE SET col = EXCLUDED.col`. The MySQL adapter throws at `query()` instead of emitting `ON DUPLICATE KEY UPDATE`. It shipped in the npm 0.5.0 tarball (published 2026-10-04) and remains in the 0.8.0 baseline.
 
 ### UPDATE / DELETE `returning` and JSON binds (npm 0.6.0 and later)
 
@@ -121,7 +122,7 @@ MySQL and MongoDB are optional peer adapters. See the [MySQL guide](./nectarine-
 4. **No cross-adapter transactions.**
 5. **No caching, auth, or authorization inside Nectarine.** Hosts guard Seltzer handlers themselves.
 6. **Blog `queries:` YAML is not the compiler grammar.**
-7. **`ON CONFLICT` is Postgres-only.** It is in git and in the npm 0.5.0 tarball.
+7. **`ON CONFLICT` is Postgres-only.** It shipped in npm 0.5.0 and remains in the 0.8.0 baseline.
 8. **`RETURNING` is Postgres-only.** INSERT, UPDATE, and DELETE can emit it. MySQL throws at `query()`. It shipped in npm 0.6.0.
 9. **MongoDB does not run the SQL compiler.**
 

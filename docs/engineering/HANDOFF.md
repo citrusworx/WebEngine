@@ -689,3 +689,51 @@ drift), F-R3-04 (`apps/juice` Juice 1.0.0 pin), F-R3-05 (working-tree overlap). 
 
 **Next action.** Human dispositions on D-N31 and Q9–Q14, then Gate 0-R4 executes the isolated integration
 and acceptance checklist. Stop before B1, main-tree adoption, merge, tag, publish, or deploy.
+
+## 2026-12-18 — Nectarine Gate 0-R4: isolated integration candidate and verification
+
+**Objective.** Execute Gate 0-R4 in an isolated worktree: integrate the accepted recovered `0.8.0`
+baseline and reconciliation records onto a candidate branch based on `master` `dd8c12de`, verify the
+acceptance checklist (`r3/10`), apply bounded documentation corrections (`r3/06`), and hand off to the
+independent Reviewer. Do not merge to `master` or touch the dirty main tree, implement B1, bump versions,
+tag, publish, or deploy.
+
+**Candidate.**
+
+- Branch `nectarine/integration-candidate-0.8.0`, isolated worktree
+  `C:\Users\Stink\AppData\Local\Temp\opencode\worktrees\nectarine-integration-r4`.
+- `git merge --no-ff nectarine/reconcile-0.8.0` (`b31d2b43`) onto `dd8c12de` -> candidate commit
+  **`0f05bed7a3f04448128d9c30b26aa253bdfc6ed3`**; `dd8c12de` verified ancestor of both.
+- Integration diff vs `dd8c12de`: **125 files, 48 modified, 77 added, 0 deleted** (7,808 insertions /
+  9,173 deletions; large deletion count is the reconciled lockfile + recovery diff).
+
+**Verification performed (R4 executor reruns at candidate; not independent reproduction).**
+
+| Check | Command | Result |
+|---|---|---|
+| Immutable install | `yarn install --immutable` in fresh worktree (no `node_modules`) | exit 0; lockfile SHA-256 unchanged `0B0A…F984223`; peer warnings only |
+| Nectarine typecheck | `yarn workspace @citrusworx/nectarine typecheck` | exit 0 |
+| Nectarine tests | `yarn workspace @citrusworx/nectarine test` | **17/17 files, 215/215 tests passed** |
+| SQL guard + negative control | guard standalone; temporary injected `"SELECT * FROM users"` fixture | guard 1/1 passed; negative control exited 1 as expected; temp file removed |
+| Build/dist comparison | build against published `0.8.0` tarball | fresh Windows build **87/87 byte-identical**; committed `dist` 29 byte-identical + 58 EOL-only, 0 functional/missing/extra; committed `dist` restored |
+| Pack / exports | `pack:check`; `package-exports.test.ts` | exit 0; 90 files; 5/5 tests |
+| Public API | manifest/declaration inspection | 9 subpaths; version 0.8.0; peers unchanged; root `index.d.ts` content-equal; `withTransaction` on pg; no `transaction` on mg; 4 additive/non-breaking declaration changes |
+| WebEngine | `yarn workspace @citrusworx/webengine typecheck` / `test` | exit 0; **6/6 files, 60/60 tests passed** |
+| Live DB (disposable) | PG 17.12 temporary scripts; MySQL 8.4.13 + MongoDB 8.0.40 via `test:databases` | all passed direct checks, kernel lifecycle + Seltzer HTTP; containers/scripts/temp env removed; no credential values recorded |
+| Docs corrections | bounded edits from `r3/06` on candidate | 9 current-facing docs corrected; remaining grep matches classified historical; no `extendSchema`/`validateData` in src/dist |
+| Main tree preservation | `git -C G:\CitrusWorx rev-parse HEAD` / `status --porcelain` | `master` `dd8c12de`; 75 entries before and after (61 M, 14 untracked; diff 0); no `.env` staged |
+
+**Records.** New R4 deliverables `docs/nectarine/reconciliation/r4/01..15`; updated
+`docs/nectarine/reconciliation/README.md`, decision register Part 3c, and this file.
+Documentation corrections were committed as docs-only commits on the candidate branch (release-gates
+file separated from Nectarine docs per `r3/06` separation guidance).
+
+**Not done / limits.** No main-tree adoption or merge to `master`; no B1 or proposed transaction
+contracts; no version bump, tag, publish, deploy, or history rewrite. R4 live database reruns are
+executor evidence, not independent reproduction. F-R3-01 remains open (application conformance is not
+covered by tracked-fixture SQL guard or consumer contract tests). Release qualification remains
+**none**; D-N31 remains **proposed**; Q9–Q14 remain **open**.
+
+**Next action.** Independent engineering review of the candidate branch and R4 records; human
+dispositions on D-N31 and Q9–Q14 (including Q9 adoption mechanism for the dirty `master` tree). Stop
+before merge to `master`, B1, tag, publish, or deploy.

@@ -28,7 +28,7 @@ Our project is a **community equipment library** with members, items, and loans.
 
 Nectarine's application convention is named YAML queries with bound values, not embedded SQL strings in backend handlers. Reading and writing SQL in an isolated teaching lab is how we understand what that compiler produces. The companion HTTP example uses named queries and contains no SQL assembly.
 
-Workspace manifest and npm are both **0.4.0**. Git may still be ahead of the published tarball (unreleased INSERT `onConflict`). This course identifies its baseline by source after merge `d25673e`, not by treating the tarball and this checkout as interchangeable. See [the source map](./source-map.md).
+This course was authored against the **0.4.0** checkout (historical baseline, merge `d25673e`). Published npm and the current workspace manifest are **0.8.0** (not release-qualified); do not read the 0.4.0 origin as the current release. This course identifies its baseline by source after merge `d25673e`, not by treating the tarball and this checkout as interchangeable. See [the source map](./source-map.md).
 
 ## Learning path
 

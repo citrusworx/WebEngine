@@ -541,75 +541,9 @@ await applyMigrations({
 
 There is no `migrateDown`. Restore a previous shape with a new forward migration.
 
-### extendSchema()
+### Not implemented: extendSchema() and validateData()
 
-Extend existing schema with overrides.
-
-**Signature**:
-```typescript
-function extendSchema(
-  baseSchema: SchemaDefinition,
-  overrides: Partial<SchemaDefinition>
-): SchemaDefinition
-```
-
-**Parameters**:
-- `baseSchema` - Base schema
-- `overrides` - Fields to override/add
-
-**Returns**: Merged schema
-
-**Example**:
-```typescript
-import { extendSchema, loadSchema } from "@citrusworx/nectarine";
-
-const base = loadSchema("schemas/user/userSchema.yml");
-
-const extended = extendSchema(base, {
-  User: {
-    ...base.User,
-    fields: {
-      ...base.User.fields,
-      phone: "VARCHAR(20)"
-    }
-  }
-});
-```
-
-### validateData()
-
-Validate data against schema. **Zod** is the planned validator on the Seltzer-hosted path; this helper is the intended contract, not a finished generate-routes pipeline.
-
-**Signature**:
-```typescript
-function validateData(
-  model: string,
-  data: any,
-  schema: SchemaDefinition
-): ValidationResult
-```
-
-**Parameters**:
-- `model` - Model name (e.g., "User")
-- `data` - Data to validate
-- `schema` - Schema definition
-
-**Returns**: Validation result
-
-**Example**:
-```typescript
-import { validateData } from "@citrusworx/nectarine";
-
-const result = validateData("User", {
-  username: "john",
-  email: "john@example.com",
-  password: "secret"
-}, userSchema);
-
-if (!result.valid) {
-  console.error("Validation errors:", result.errors);
-}
-```
+These names are **not exported** by `@citrusworx/nectarine`; they are absent from both `src/` and the published `dist/` in the recovered 0.8.0 baseline. There is no schema-extend/override API and no runtime data-validation helper. Do not import them. Schema evolution ships as versioned migration YAML through `applyMigrations()`; Seltzer's default `validate` stage checks `.required` body fields.
 
 ---
 

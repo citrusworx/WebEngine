@@ -131,6 +131,23 @@ D-N31 remains `proposed`. Q9–Q14 remain open. No tag, merge, publish, or deplo
 
 ---
 
+## Part 3c — Gate 0-R4 integration candidate record (2026-12-18)
+
+Gate 0-R4 prepared and verified an **isolated** integration candidate; it did not change any decision
+status, release qualification, version, tag, or `master`.
+
+| Item | R4 record |
+|---|---|
+| Candidate branch / merge | `nectarine/integration-candidate-0.8.0`; merge `0f05bed7a3f04448128d9c30b26aa253bdfc6ed3` of `dd8c12de` + `nectarine/reconcile-0.8.0` (`b31d2b43`) |
+| Verification | Immutable install, Nectarine typecheck/tests (17 files / 215 tests), build 87/87 byte-identical to published tarball, pack check, exports/API checks, WebEngine typecheck/tests (6 / 60), disposable live PostgreSQL 17/MySQL 8.4/MongoDB 8.0 checks — R4 executor evidence, not independent reproduction |
+| Docs | Bounded corrections from `r3/06` applied as docs-only commits on the candidate; `master` working tree untouched |
+| Records | `docs/nectarine/reconciliation/r4/01..15` |
+| Decisions | D-N31 remains **proposed**; D-N33 and D-N34 remain in force; Q9–Q14 remain **open** |
+| Blockers | B0-8/B0-9/B0-10 remain closed; B0-1/B0-2/B0-3/B0-4/B0-5/B0-6/B0-7 remain open; F-R3-01/F-R3-02/F-R3-04/F-R3-05 remain open; F-R3-03 remediation prepared on candidate pending review/adoption |
+| Release qualification | **None** — published `0.8.0` remains not release-qualified; 0.8.0 `gitHead` permanent exception preserved |
+
+---
+
 ## Part 4 — Open decisions (Q9 … Q14)
 
 Q9-Q14 remain **open**; R1 did not resolve or silently decide any of them.

@@ -2,7 +2,7 @@
 
 Compiler and adapter utilities for CitrusWorx data and query tooling.
 
-**Versions:** npm **0.5.0** is published (2026-10-04). This workspace manifest is **0.5.0**. Maturity is still **hostable alpha**. INSERT `onConflict` is in git and in the npm 0.5.0 tarball. See `docs/nectarine/nectarine-status.md`.
+**Versions:** npm **0.8.0** is published (2026-12-03). This workspace manifest is **0.8.0** and is the recovered 0.8.0 source baseline. Maturity is **hostable alpha**. Published 0.8.0 is **not release-qualified**. See `docs/nectarine/nectarine-status.md`.
 
 ## Published surface
 
