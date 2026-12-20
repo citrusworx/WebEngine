@@ -62,3 +62,9 @@ kiwipresser/*
 # Generated journal pages and manifest (source: apps/citrusworx/content/journal)
 apps/citrusworx/front/journal/*/index.html
 apps/citrusworx/front/public/journal.json
+
+# Local secrets never enter the repo, at any depth.
+# The apps/** rules above are kept for their neighbouring build output.
+.env
+.env.*
+!.env.example
