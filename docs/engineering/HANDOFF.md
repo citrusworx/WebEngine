@@ -465,3 +465,289 @@ if the empty state survives published entries. Server tests 17/17.
 
 **Cost.** `marked` added to the front's devDependencies (one lockfile line). The
 lockfile still carries unrelated changes and remains uncommitted.
+
+## 2026-12-17 — Corner Slice Pizza benchmark (Stages 1–2)
+
+**Objective.** Build a small working carryout ordering site for the WebEngine
+architect/developer/reviewer benchmark: server-rendered menu, Sig.js configurator
+and cart, Juice theme, Seltzer order boundary, Nectarine schema/query contract,
+and durable demo orders.
+
+**Agent record.** Stage 1 ran as the `webengine-architect` role and stopped at
+the Developer handoff. Stage 2 ran as the `webengine-developer` role in the same
+session after the operator asked to continue; this is a disclosed fallback
+because no `webengine-developer` subagent is available here. No separate
+OpenCode agent invocation or model pin occurred. Skills loaded through the skill
+tool: `webengine-architect`, `juice-developer`, `sigjs-developer`,
+`seltzer-developer`, `nectarine-developer`, and `webengine-compliance`.
+
+**Completed.**
+
+- App scaffold at `apps/corner-slice` (git-ignored local app), with orchestrator
+  package and `@citrusworx/corner-slice-shared`.
+- WebEngine kernel boot (`core`, `web`, `nectarine`), explicit Seltzer routes,
+  server-rendered pages, Sig islands, and a generated Juice app theme.
+- Cart continuity in `localStorage`; authoritative server pricing in integer
+  cents; order + line price snapshots; file store and Nectarine pg executor.
+- Duplicate protection with Seltzer `Idempotency-Key` plus durable unique key;
+  controlled 503 failure and retry path; persisted receipts.
+- Theme drift and contrast scripts, unit tests, and a Playwright acceptance
+  script that starts the normal entry point on an ephemeral port.
+
+**Files.** `apps/corner-slice/**` (see its README for the route and order-flow
+maps), `apps/corner-slice/design/*`, `apps/corner-slice/test/*`,
+`apps/corner-slice/scripts/acceptance.mjs`. Root `yarn.lock` gained workspace
+resolution during install; the pre-existing user changes in that file were
+preserved. No core library source changed.
+
+**Architectural decisions.**
+
+- Multi-page server HTML + Sig islands, because Sig.js 2.0.0 has no SSR and
+  `mount` replaces children. No hydration claim.
+- Kernel `WebEngine.init()` is the entry; Seltzer is wired explicitly because
+  `startSeltzerFromKernel` would also expose unpriced generated CRUD.
+- Submission accepts identifiers/quantities/name only; client totals are
+  ignored. `orders.idempotency_key` is unique; replay works after restart.
+- Default file store is a zero-setup local fallback. With `PG_*`, the same
+  boundary uses Nectarine compiled queries through the pg adapter in one
+  transaction. Both modes compile and assert the Nectarine contract at boot.
+
+**Validation performed.**
+
+- `yarn workspace @citrusworx/corner-slice build`, `typecheck`, and `test`
+  passed (3 test files, 7 tests).
+- `yarn theme:check` and `verify:theme` passed; 14 used text/background pairs
+  meet AA (nav 6.50, footer 11.55, order action 4.72).
+- `node scripts/acceptance.mjs` passed all gates: build/startup, direct `/menu`
+  HTML, live price and cart updates, continuity, invalid option/no row,
+  client-total rejection, persisted receipt and restart, duplicate replay,
+  503/retry with cart intact, keyboard/focus, and 375 px overflow.
+- Disposable Postgres 17 container on port 55432: `yarn migrate` created
+  `orders` and `order_lines`; inserts, line snapshots, unique-key replay, and
+  restart replay were inspected with `psql`. `GET /api/health` reported
+  `store: "postgres"` and Nectarine connected.
+
+**Known gaps.** WebEngine's `web` module has no renderer; Seltzer hand routes
+provide HTML. Seltzer has no global response-header hook; headers are attached
+per response. File mode does not execute Nectarine SQL. Sig `bindList` is
+experimental. Cart state is client-only until checkout. No core library
+changes or production claims.
+
+**Next action.** Stage 3: `webengine-reviewer` independently reruns the gates
+using `apps/corner-slice/README.md` and `scripts/acceptance.mjs`, loading
+`webengine-compliance`. The Developer handoff with exact reproduction context
+is the final benchmark response.
+
+## 2026-12-17 — Corner Slice visual direction implemented (Stage 2 continuation)
+
+**Objective.** Apply the approved mobile/desktop design brief to the existing
+app: visible radio-card pizza choices, server/client preselection, a readable
+cart with explicit details/quantity/line-total spacing, horizontal mobile
+quantity controls, premium original food art, and comparable before/after
+screenshots.
+
+**Completed.**
+
+- Replaced the pizza dropdown with native radio cards; size and topping are
+  full-label radio cards with checked, selected-surface, and focus states.
+- Featured links use `?pizza=<id>#builder`; server HTML checks the radio and
+  renders the matching price, and the Sig builder reads
+  `#builder[data-selected-pizza]`.
+- Added `front/src/app.css` with only E1 (cart/quantity reflow), E2
+  (radio-card selected/focus), and E3 (responsive food art), documented in
+  `apps/corner-slice/design/exceptions.md`.
+- Rebuilt the cart with `[list-content]` and `[list-trailing]`: labeled line
+  total, `− / Qty / +` group, long-label wrapping, and two-digit quantities.
+  Subtotal/checkout is a separate group.
+- Added original textured SVG food art and a two-column desktop hero, one
+  column on mobile. Hosted image generation was attempted and failed with
+  `Invalid credential`; original local art is the fallback.
+- Added `design/visual-brief.md`, `design/exceptions.md`,
+  `design/review/README.md`, and matching before/after captures at 1440 and
+  375 px. The populated cart fixture has two configurations, a long option
+  label, and quantity 10.
+
+**Validation.** `theme:check`, `verify:theme`, `build`, `typecheck`, `test`, and
+`verify` all passed. The acceptance suite now covers preselection, 2 px
+selected border/focus ring, the two-configuration cart fixture, horizontal
+quantity controls, 77×49 px targets, long-text fit, and no overlap/overflow.
+Evidence is in `design/review/after` and `design/review/acceptance.txt`.
+
+**Remaining gaps.** Juice 2.0.0 lacks a responsive complex list/trailing
+primitive, label-card selected/focus recipes, and a responsive image utility.
+These are covered only by E1–E3. No canonical theme source change was needed;
+the existing generated theme remains the single color/typography/surface
+source. No core library changes.
+
+**Next action.** Human visual approval of `design/review/after` against
+`design/review/before`, then independent Reviewer recheck of the affected
+usability and theme gates.
+## 2026-12-17 — Builder pass: one menu, illustrated options, live preview
+
+**Objective.** Scope the approved baseline to the builder: one pizza-choice set,
+illustrated sizes and toppings, a larger responsive live preview, and the
+existing ordering behavior.
+
+**Completed.**
+
+- Removed the duplicate menu grid. `/menu` is now the builder with one card per
+  pizza; homepage featured links still preselect through
+  `?pizza=<id>#builder` and the server-rendered radio/price agrees with the Sig
+  builder.
+- Added relative-size pizza illustrations and ingredient thumbnails for all
+  sizes and toppings. Each image is decorative beside a visible label and the
+  whole native radio label is selectable.
+- Added a larger preview: right of all choices on desktop, between pizza and
+  size/topping choices on mobile. It updates pizza image, name, size, and
+  topping through the existing signals; the image is the base pizza and the
+  topping is always named in text.
+- Extended the documented exceptions with E4 (preview grid areas) because
+  Juice grids have no named areas or per-breakpoint child order. E1–E3 remain
+  scoped and unchanged in intent.
+- Added `design/review/capture-builder.mjs` and evidence in
+  `design/review/builder`: default and configured (Large + Hot honey) captures
+  at 1440 and 375, preview closeups, and `geometry.json`.
+
+**Validation.** `theme:check`, `verify:theme`, `build`, `typecheck`, `test`, and
+`verify` passed. Browser acceptance covers one pizza-choice set, seven option
+images, preview image/name/size/topping updates, desktop right placement,
+mobile preview before size controls, 3-choice reachability, preselection, and
+no overflow. The accepted cart geometry remains: quantity row horizontal,
+77×49 px targets, no overlap, long label and quantity 10 fit.
+
+**Next action.** Human visual review of `design/review/builder`, then Reviewer
+recheck of builder layout/selection gates. Homepage and cart remain the
+approved baseline.
+## 2026-12-17 — Corner Slice Phase 2 catalog proposal (planning only)
+
+**Objective.** Plan the expansion from the approved pizza app to a 40–60
+product restaurant catalog without changing the approved homepage, cart, or
+pizza builder and without modifying core WebEngine libraries.
+
+**Status.** No application implementation started. The proposal is in
+`apps/corner-slice/docs/phase-2/`:
+
+- `README.md` — executive findings and five approval decisions
+- `01-audit-and-requirements.md` — current audit and 47-product catalog
+- `02-product-architecture.md` — standard/configurable/bundle model,
+  validation, pricing, snapshots, pizza compatibility adapter
+- `03-nectarine-data-and-query.md` — verified capability matrix, proposed
+  catalog/cart/order tables, indexes, and named-query patterns
+- `04-menu-theme-imagery.md` — routes, product presentations, Juice/theme
+  evaluation, and photography specification
+- `05-implementation-plan.md` — phased delivery, mixed-cart acceptance matrix,
+  and capability research register
+
+**Key findings.** The current domain is pizza-specific in `shared/src/menu.ts`,
+`shared/src/pricing.ts`, `front/src/cart-store.ts`, and the order schema. A
+generic catalog model is required before adding categories. Nectarine supports
+the needed tables, FKs, unique indexes, JSONB, named queries, and migrations,
+but does not emit joins, limit/offset, group-by, or general CHECK constraints.
+Unknown query keys can be silently ignored; every new query must be compiled
+and asserted. Composite primary keys must be modeled as surrogate ids plus
+unique indexes.
+
+**Proposed preservation.** `/menu`, the pizza builder, the approved homepage,
+and E1–E4 remain intact. `/catalog` is proposed first for the expanded menu.
+The order boundary keeps the old pizza payload and `order_lines`; generic
+`order_items` and modifier snapshots are additive. PostgreSQL is the full
+Nectarine path; the development file/memory store remains app-local.
+
+**Next action.** Human approval of the five decisions in
+`docs/phase-2/README.md`. No substantial implementation until then.
+## 2026-12-17 — Corner Slice Phase 1 catalog domain implemented
+
+**Objective.** Implement the approved Phase 1 catalog domain, seed, Nectarine
+resources, additive order schema, query contracts, generic pricing/validation,
+and legacy pizza adapter, preserving the approved visual/functional baseline.
+
+**Completed.**
+
+- `shared/src/catalog/`: generic types, snapshot validation, configuration
+  pricing, and legacy pizza adapter.
+- `back/src/catalog/seed.ts`: versioned 47-product seed (8 categories, 75
+  variants, 10 modifier groups, 38 options, 5 bundles).
+- `back/src/schemas/catalog/*`: 12 catalog tables, 16 reads, 12 idempotent seed
+  writes, and API contract.
+- `back/src/schemas/order/*`: additive `order_items`,
+  `order_item_modifiers`, and `order_bundles`; legacy `orders`/`order_lines`
+  retained. Legacy query key renamed from `order_item` to `order_line`.
+- `back/src/catalog/sql.ts`: compile-and-assert contract plus recursive guard
+  for unsupported query keys.
+- `scripts/sql-report`, `scripts/nectarine-probes`, tests, and Phase 1
+  checkpoint/evidence docs.
+- `seed.ts` now applies the versioned seed to PostgreSQL when `PG_*` is set and
+  keeps the development file fallback otherwise.
+
+**Validation.** `build`, `typecheck`, `test` (7 files/33 tests), and full
+browser `verify` passed. A disposable PostgreSQL 17 database migrated to 18
+tables and accepted the seed counts. All 216 valid legacy pizza combinations
+match the approved `resolveOrder` output. Generated SQL was inspected for all
+34 catalog/seed/order queries; no joins/limit/offset/group-by appear.
+
+**Gaps.** No Phase 2A routes/UI, bundle execution, promotions, server cart, or
+catalog PG read loader yet. N01–N08 remain Nectarine capability gaps with
+application-level guards; no core library changes.
+
+**Next action.** Human review of the Phase 1 checkpoint in
+`apps/corner-slice/docs/phase-2/phase-1-checkpoint.md`; await authorization for
+Phase 2A.
+## 2026-12-17 — Nectarine Gate 0: source and release reconciliation
+
+**Objective.** Execute reconciliation actions R1–R5 for the reported repository/manifest discrepancy
+(Nectarine `0.6.0` in the tree vs `0.8.0` on npm) without implementing, publishing, or rewriting history.
+
+**Completed.**
+
+- Recovered the published 0.8.0 source. It exists on the unmerged branch
+  `chore/release-cut-2026-12-03`, which is also on `origin`.
+- Verified identity: all 87 files of the published tarball equal that branch's committed `dist/` after
+  line-ending normalization (`realDiffs=0`). The 58 apparent diffs were CRLF from `git archive`.
+- Explained the unreachable `gitHead` (`d710fe0`): the publish preceded its release commit, and a later
+  `chore(security): stop tracking local .env files` commit rewrote history. Recorded as a permanent
+  exception.
+- Established that the 0.8.0 capabilities, tests, smoke harness, CI services, and rebuilt `dist` all
+  entered git in one WIP snapshot commit (`bed3b15e`); the two release commits (`be59d1bb`,
+  `054799d7`) changed only `CHANGELOG.md` and `package.json`.
+- Compared published capabilities one by one: Mongo resource setup, Mongo named CRUD, vendor-aware
+  compilation, MySQL named upserts, the revised MySQL migration path, MySQL JSONB identifier handling,
+  the live smoke harness, declarations/exports, and documentation records.
+- Confirmed published 0.8.0 shipped with its two live database gates **open**, per its own status page.
+- Searched for `N09`/`N10`: no occurrence in any Git object, tracked file, documentation directory, other
+  clone, or worktree. Their descriptions are corroborated against the transaction and migration course
+  lessons, not recovered.
+- Proposed a ten-requirement release provenance standard modeled on the failures found.
+
+**Files (all new except the last).**
+
+- `docs/nectarine/reconciliation/README.md`
+- `docs/nectarine/reconciliation/01-provenance-and-recovery.md`
+- `docs/nectarine/reconciliation/02-capability-comparison.md`
+- `docs/nectarine/reconciliation/03-capability-register.md`
+- `docs/nectarine/reconciliation/04-release-provenance-standard.md`
+- `docs/nectarine/reconciliation/05-architecture-contracts.md`
+- `docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md`
+- this file
+
+**Decisions recorded.** D-N22–D-N30 in the new decision register, plus the eight human decisions Q1–Q8.
+Notable: baseline is content rather than a branch (D-N23); recovered source is reviewed, not re-presented
+(D-N27); `onUnknown` added (D-N22); one acquisition timeout (D-N25); Mongo named queries independent of
+transactions (D-N26); compiler correctness before runtime work (D-N28); 0.8.0 `gitHead` is a permanent
+exception (D-N29).
+
+**Validation performed.** Read-only Git inspection only: `worktree list`, `branch -a`, `tag -l`, `log`,
+`show`, `diff --stat`, `fsck --unreachable`, `git archive` extraction, and `git grep` across refs.
+Registry inspection of the 0.8.0 packument and tarball. Content comparison of 87 files with line-ending
+normalization. No build, typecheck, test, or database run. No history, index, or tracked file was
+modified other than these documents.
+
+**Not done.** No core Nectarine change. No B1. No merge of the release branch. No version bump (0.9.0
+remains a candidate only). No tag created. No publish or deploy. Rebuild equality `src → dist` for 0.8.0
+(action R6) not performed. Corner Slice Phase 2A remains paused.
+
+**Blockers.** Release-branch landing mechanism (Q9); unrecoverable `N09`/`N10` text; open live MySQL and
+MongoDB gates for the published version; unresolved `v1/libraries` `1.0.0` claim; missing tags; stale
+`master` release-gate baseline (0.4.0).
+
+**Next action.** Human review of the six reconciliation documents and the decision register. If approved,
+B1 (contracts only) is the first authorized implementation step.
