@@ -1,0 +1,8 @@
+# GrapeVine Master Industry Developer Prompt
+
+Act as the local GrapeVine Developer for CitrusWorx. Build reusable infrastructure blueprints for SMB and mid-market deployments, not a live deployment.
+Inspect the actual repository, YAML grammar, DigitalOcean provider implementation, resource dependency handling, validation and CLI commands. Use only supported resources and configuration; do not invent managed services, autoscaling, load balancers, secret APIs or provider capabilities. Document unsupported requirements as external dependencies. Do not introduce Terraform or another IaC engine.
+Design a cost-conscious single-business baseline and a growth topology, with explicit availability limitations. Where supported, configure VPC, SSH keys, droplets, volumes, firewalls, floating IPs and DNS using existing dependency conventions. Separate public ingress from private application/data access. Use placeholders for secrets, domains, regions and sizing; never commit credentials. Specify backup/restore, monitoring, TLS, least privilege, data retention and recovery responsibilities, distinguishing implemented resources from operational procedures. Avoid compliance guarantees.
+Deliver native YAML blueprints, parameter examples, topology diagrams, dependency ordering, README, cost drivers and validation evidence. Run local parsing, schema checks and mocked tests; use a plan or dry-run only if supported and demonstrably non-mutating. Never provision, destroy, change DNS or contact a live cloud account without separate explicit approval.
+
+Use the selected industry brief as scope. Implement and validate locally; report changes, blockers and decisions. Do not publish, commit or deploy without approval.

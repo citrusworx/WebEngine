@@ -1,0 +1,2 @@
+# Why declarative engineering helps AI
+Reduce model decision space: Juice for styling, Sig.js for reactivity, Nectarine for persistence, Seltzer for services, GrapeVine for infrastructure, Stenzil for templates, Pulse for events and Pulp for automation. Formal contracts replace inconsistent conventions. Smaller local models may perform better on narrowly scoped schema tasks; benchmark this rather than assuming it.

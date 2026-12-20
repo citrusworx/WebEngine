@@ -1,0 +1,4 @@
+# GrapeVine Industry Starter Quality Review
+
+Review the implementation against the original industry prompt and actual repository contracts. Check domain fit, correctness, architecture, security, maintainability, documentation and test evidence. Deliver native YAML blueprints, parameter examples, topology diagrams, dependency ordering, README, cost drivers and validation evidence. Run local parsing, schema checks and mocked tests; use a plan or dry-run only if supported and demonstrably non-mutating. Never provision, destroy, change DNS or contact a live cloud account without separate explicit approval.
+Score each criterion from 0 to 10; do not award credit for unverified requirements. Require at least 90% overall and no critical failures. Correct safe local deficiencies and rerun tests. Report evidence, blockers and readiness; never publish, commit or deploy without approval.

@@ -1,0 +1,32 @@
+# Proposed example only; not a verified WebEngine schema.
+application:
+  name: restaurant-manager
+  version: 1.0.0
+  description: Restaurant management platform
+architecture:
+  frontend:
+    engine: sigjs
+    design: juice
+  backend:
+    engine: seltzer
+    persistence: nectarine
+  infrastructure:
+    engine: grapevine
+  events:
+    engine: pulse
+  automation:
+    engine: pulp
+modules: [customers, menu, orders, reservations, inventory, employees, reporting]
+resources:
+  theme: ./design/theme.yaml
+  database: ./data/schema.yaml
+  services: ./services/
+  infrastructure: ./infrastructure/
+  events: ./events/
+  workflows: ./workflows/
+  templates: ./templates/
+environments: [development, staging, production]
+governance:
+  validate: true
+  require-tests: true
+  require-deployment-approval: true

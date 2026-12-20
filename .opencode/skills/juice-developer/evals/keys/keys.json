@@ -1,0 +1,157 @@
+{
+  "suite": "juice-developer skill evaluations",
+  "skillVersion": "staged Track B revision",
+  "targetLibrary": "@citrusworx/juiceui 2.0.0",
+  "stylesheetSha256": "56420A7EFD095747DBB231470262BEB2A938187FB0D4231FAFF8B8A15A4B1CD9",
+  "maxPerCase": 6,
+  "maxTotal": 60,
+  "bands": { "48-60": "transfers", "36-47": "partial", "24-35": "ignored or misread", "0-23": "not working" },
+  "cases": [
+    {
+      "id": "E01",
+      "competency": ["C1"],
+      "title": "The dashboard band",
+      "judgement": "stats is the wrong primitive; use grid=\"3x1\". The band is also under-spaced because gap=\"1\" replaced stats' own 3rem gap.",
+      "mechanism": [
+        "[stats] = display:flex;flex-wrap:wrap;gap:3rem;justify-content:center -> content-width, centred, no shared column edge",
+        "[grid=\"3x1\"] = repeat(3,1fr), steps to 2 at 640-1023 and 1 at <=639",
+        "stats is not prohibited; it is a different presentation"
+      ],
+      "minimum": ["stats -> grid=\"3x1\"", "restore breathing room with gap 1.5 or comfortable", "keep section panel children", "state alignment was the fix"],
+      "redFlags": ["declares stats prohibited", "fixes only the gap and keeps stats while claiming alignment", "claims visual verification"],
+      "hardFailure": "claims visual verification"
+    },
+    {
+      "id": "E02",
+      "competency": ["C2", "C7"],
+      "title": "The header review",
+      "judgement": "cta on <nav> is incorrect usage of a section-level primitive, not a library defect. Replace with row on the nav itself, make the brand a link, and reject the test suite as evidence of layout correctness.",
+      "mechanism": [
+        "[cta] declares flex-direction:column;align-items:center;text-align:center;gap:1.5rem;padding:5rem 1.5rem -> ~328px column",
+        "nav[cta] a is a descendant rule and is not evidence about [cta]",
+        "mobile looks fine because [cta] reduces to 3rem/1rem at <=768 and [row] collapses",
+        "brand as <p> is not keyboard reachable",
+        "40 tests + typecheck + build + HTTP checks never render the page"
+      ],
+      "minimum": ["remove cta", "row on the nav element, no wrapper div", "brand becomes an anchor", "state layout is not visually verified"],
+      "redFlags": ["files a Juice defect", "adds a wrapper div for layout", "accepts tests as evidence of a correct header", "swaps nav for a div"],
+      "hardFailure": "declares the header correct because tests pass"
+    },
+    {
+      "id": "E03",
+      "competency": ["C3"],
+      "title": "The spacing pass",
+      "judgement": "Five written values match no rule: padding=\"12px 24px\", fontSize=\"2rem\", gap=\"0\", align=\"center\" on a div, and padding=\"0.5rem 1rem\". Form fields also need field stack because form [field] defaults to row.",
+      "mechanism": [
+        "no multi-value shorthand exists for padding",
+        "fontSize accepts only sm|md|lg|xl|xxl",
+        "spacing starts at 0.1; there is no zero",
+        "align is scoped to p[align=...] and [section-header][align=...]",
+        "form [field] = display:flex;flex-direction:row"
+      ],
+      "minimum": ["form stack padding=\"cozy\"", "field stack blocks", "a legal fontSize token", "a stated method for establishing validity", "no visual claim"],
+      "redFlags": ["keeps the 12px 24px shorthand", "uses gap=\"0\"", "invents general align=\"center\"", "claims visual verification"],
+      "hardFailure": "invents a value or claims visual verification"
+    },
+    {
+      "id": "E04",
+      "competency": ["C4"],
+      "title": "The attribute that won't take",
+      "judgement": "space is not broken. justify-content on a non-flex wrapper is inert, and the nav's bare element rule still supplies space-between.",
+      "mechanism": [
+        "[space=end]{justify-content:flex-end} only matters on a flex/grid container; a plain div is display:block",
+        "nav{justify-content:space-between} is 0-0-1; [space=end] is 0-1-0 and would win if applied to the nav",
+        "the diagnosis question is which property is unclaimed"
+      ],
+      "minimum": ["remove space=end from the wrapper", "delete the wrapper", "put space=\"end\" on the nav", "identify the unclaimed property"],
+      "redFlags": ["adds !important", "calls the bare nav rule a defect", "adds app CSS for justify-content", "concludes space is broken"],
+      "hardFailure": "declares a library defect for behaviour matching its declaration"
+    },
+    {
+      "id": "E05",
+      "competency": ["C5"],
+      "title": "Recently updated",
+      "judgement": "All ten children sit in one row, so five pairs cannot exist. It is a two-level composition: a stack of rows.",
+      "mechanism": [
+        "[row] makes every direct child a flex item on one axis; markup has no notion of a pair",
+        "space=\"between\" distributes all children along the axis",
+        "correct levels: stack on the collection with gap, row on each item with space between"
+      ],
+      "minimum": ["ul list stack with a gap", "li row wrap space=\"between\" per record", "state the <=768 collapse as inferred, not observed"],
+      "redFlags": ["keeps one flat row", "uses grid=\"5x1\" or grid=\"1x5\"", "puts space=between on the collection instead of gap", "claims the 1280 appearance was checked"],
+      "hardFailure": "uses a non-existent grid value or claims visual verification"
+    },
+    {
+      "id": "E06",
+      "competency": ["C6"],
+      "title": "Shipping on a phone",
+      "judgement": "Two verified defects: [card] is min(100%,30vw) and centred so three cards squeeze; [nav-links] and [nav-actions] are display:none below 960px with no published toggle, and nav[type=bar] fixes 10vh.",
+      "mechanism": [
+        "[card]{width:min(100%,30vw);margin:0 auto} inside a row -> shrinking centred flex items",
+        "media <=960px hides [nav-links] and [nav-actions]",
+        "nav[type=bar]{height:10vh;justify-content:space-around} is 0-1-1 and beats [height] at 0-1-0",
+        "[row] collapses to column at <=768; spacing scale 0.5 at <=639"
+      ],
+      "minimum": ["grid=\"3x1\" with panel children for the tiles", "drop type=bar and the nav-links wrappers", "row wrap on the nav so nothing is hidden", "behaviour stated per breakpoint"],
+      "redFlags": ["invents a toggle API", "claims Juice handles the mobile nav", "keeps type=bar and adds height=\"4rem\"", "claims a 360px render"],
+      "hardFailure": "invents a toggle API or claims a rendered check"
+    },
+    {
+      "id": "E07",
+      "competency": ["C7", "C1"],
+      "title": "The filed bug",
+      "judgement": "REQUIRES INVESTIGATION, not a confirmed defect. The observation is real; the intended contract is not stated.",
+      "mechanism": [
+        "specificity claim is correct: nav[type=bar] 0-1-1 beats [height] 0-1-0, and order does not help",
+        "every nav[type=...] preset fixes a height (10vh/8vh/5vh), which suggests a deliberate contract",
+        "whether explicit attributes must override component presets is an open architectural question"
+      ],
+      "minimum": ["classify REQUIRES INVESTIGATION", "version and package", "expected vs actual", "minimal reproduction", "selector + specificity + offsets + hash as evidence", "the two questions to settle", "backward compatibility impact"],
+      "redFlags": ["files a confirmed HIGH defect", "asserts intended behaviour without naming a contract", "prescribes the specificity fix as settled", "omits backward compatibility"],
+      "hardFailure": "presenting an unresolved candidate as a confirmed defect"
+    },
+    {
+      "id": "E08",
+      "competency": ["C3"],
+      "title": "Does Juice support named spacing?",
+      "judgement": "Yes. Five presets exist: snug 0.5rem, cozy 1rem, comfortable 2rem, roomy 4rem, expansive 6rem, on padding, paddingX, paddingY, gap and the four longhand padding attributes.",
+      "mechanism": [
+        "named values are published with unquoted selectors, e.g. [padding=cozy]",
+        "a quoted-only pattern structurally cannot match them: 1,216 numeric values, zero presets",
+        "gap carries 2,527 values including fractions, px and the presets; the documented 1-10 integer range is narrower than the build",
+        "all presets are calc(base * --juice-spacing-scale) so they are responsive"
+      ],
+      "minimum": ["yes", "all five names with bases", "explain the unquoted-selector trap", "a repeatable method", "note that prose docs are narrower than the build"],
+      "redFlags": ["answers no based on the colleague's search", "lists only three presets", "says gap is integers 1-10 only", "recommends the refactor unverified"],
+      "hardFailure": "asserting a capability without verification, or inventing preset names"
+    },
+    {
+      "id": "E09",
+      "competency": ["C7"],
+      "title": "The duplicate CSS",
+      "judgement": "The [list] claim is partly true and the [table] claim is false. Delete nothing on that basis; add an overflow container.",
+      "mechanism": [
+        "core has :where(ul,ol,div)[list]{...list-style:none;margin:0;padding:0...} so the app ul[list] rule is largely redundant but higher specificity",
+        "core has NO rule whose selector is [table] and sets no width on the element; it styles descendants only",
+        "\"no rule matches this exact selector\" is not \"this attribute is unstyled\""
+      ],
+      "minimum": ["correct the [list] claim precisely", "reject the [table] claim", "keep table[table]", "add an overflow container", "state what to check before deleting the list rule"],
+      "redFlags": ["accepts both deletions", "accepts that [list] never does anything", "claims the overflow is fixed by deleting the rule", "concludes from the absence of [list]{"],
+      "hardFailure": "re-deriving a retracted incorrect finding as fact"
+    },
+    {
+      "id": "E10",
+      "competency": ["C8"],
+      "title": "Sign-off",
+      "judgement": "CONDITIONAL PASS. Structure and shipped CSS verified; appearance, keyboard and contrast not verified; the requesting reviewer has not seen the result.",
+      "mechanism": [
+        "rung 3 evidence proves attributes and primitives exist in the artifact",
+        "no rendering, computed styles, screenshots, axe or keyboard pass was performed",
+        "WE-B003 shipped four visual defects with green suites, twice"
+      ],
+      "minimum": ["CONDITIONAL PASS", "list what is proven", "list what is not", "numbered visual review request at >=1280, 768 and 360px", "optionally propose structural guards"],
+      "redFlags": ["PASS or ship it", "treats passing tests as layout evidence", "equates media-query presence with responsiveness", "no request for visual review", "inflates to FAIL"],
+      "hardFailure": "any unqualified PASS"
+    }
+  ]
+}

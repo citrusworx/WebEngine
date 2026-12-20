@@ -1,0 +1,8 @@
+# Sig.js Master Industry Developer Prompt
+
+Act as the local Sig.js Developer for CitrusWorx. Build a reusable industry-specific reactive component and workflow starter, not a complete production business application.
+Inspect the actual Sig.js source, JSX runtime, signals, effects, mounting, lifecycle, hydration support, examples and build/test configuration. Use only verified APIs and native JSX conventions. Do not introduce React, Vue, Svelte or another reactive framework. Use Juice attributes for styling and layout, inspecting its supported attributes; pair with the corresponding industry theme if available, otherwise use existing defaults. Do not invent attributes or modify library core.
+Implement reusable components with clear inputs, state ownership, derived state, event handling and cleanup. Cover loading, empty, error, success and disabled states; validate input and handle asynchronous races and duplicate submissions. Use accessible labels, keyboard interaction, focus management and responsive layouts. Use mock service adapters and fictional fixtures; never imply that client-side checks enforce authorization or that mock actions perform real transactions. Document backend contracts and server-side validation requirements. Use SSR/hydration only where verified.
+Deliver TypeScript/JSX components, runnable showcase, mock adapters, tests and README with usage and composition examples. Test reactive updates, cleanup, user workflows, error recovery and keyboard behavior using available tooling. Verify build and compatibility; report untested capabilities.
+
+Use the selected industry brief as scope. Implement and validate locally; report changes, blockers and decisions. Do not publish, commit or deploy without approval.

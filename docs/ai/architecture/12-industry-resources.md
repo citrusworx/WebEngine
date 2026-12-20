@@ -1,0 +1,2 @@
+# Industry reference implementations
+The four existing collections target 36 industries each: Juice themes, Sig.js reactive workflows, Nectarine data models and GrapeVine infrastructure. Use them as starter kits, canonical examples, regression fixtures, in-context examples, benchmarks, educational resources and marketplace candidates. The bundled archives contain prompts, not completed implementations.

@@ -1,0 +1,4 @@
+# Nectarine Industry Starter Quality Review
+
+Review the implementation against the original industry prompt and actual repository contracts. Check domain fit, correctness, architecture, security, maintainability, documentation and test evidence. Deliver native schema files, generated artifacts where required, migration examples, seed fixtures, representative typed queries, tests and README with ER relationships and integration boundaries. Test clean migration, supported upgrade/rollback paths, constraint failures, query correctness and repeatable generation against a disposable database. Do not run destructive migrations against existing data. Report unsupported operations and unrun tests.
+Score each criterion from 0 to 10; do not award credit for unverified requirements. Require at least 90% overall and no critical failures. Correct safe local deficiencies and rerun tests. Report evidence, blockers and readiness; never publish, commit or deploy without approval.

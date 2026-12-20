@@ -1,0 +1,4 @@
+# Sig.js Industry Starter Quality Review
+
+Review the implementation against the original industry prompt and actual repository contracts. Check domain fit, correctness, architecture, security, maintainability, documentation and test evidence. Deliver TypeScript/JSX components, runnable showcase, mock adapters, tests and README with usage and composition examples. Test reactive updates, cleanup, user workflows, error recovery and keyboard behavior using available tooling. Verify build and compatibility; report untested capabilities.
+Score each criterion from 0 to 10; do not award credit for unverified requirements. Require at least 90% overall and no critical failures. Correct safe local deficiencies and rerun tests. Report evidence, blockers and readiness; never publish, commit or deploy without approval.
