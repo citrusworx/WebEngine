@@ -751,3 +751,48 @@ MongoDB gates for the published version; unresolved `v1/libraries` `1.0.0` claim
 
 **Next action.** Human review of the six reconciliation documents and the decision register. If approved,
 B1 (contracts only) is the first authorized implementation step.
+
+## 2026-12-20 — Nectarine Gate 0 human review and approval
+
+**Objective.** Walk the six Gate 0 documents with the repository owner, reproduce their load-bearing
+claims independently, record errata, and decide the six `proposed` items case by case.
+
+**Approved.** D-N23 (baseline is content), D-N24 (seed atomicity), D-N25 (one acquisition timeout),
+D-N26 (Mongo named queries independent of transactions), D-N28 (compiler first, widened by D-N31 to
+schema YAML), D-N30 (provenance standard, amended by D-N32). D-N29 stays `exception`; D-N06, D-N19 and
+D-N20 stay `proposed`; Q9-Q14 stay open.
+
+**Independently reproduced.** Published tarball vs release branch: 90/90 files equal after CRLF
+normalization (87 under `dist`, plus `package.json`, `README.md`, `LICENSE`); eight registry versions
+with `0.7.0` absent and every publish time matching to the second; `gitHead` `d710fe0` unresolvable;
+`master` 0.6.0/84 `dist` vs branch 0.8.0/87; one nectarine tag; both release commits touching only
+`CHANGELOG.md` and `package.json`; the 65-file +2050/-115 delta; C5's MySQL change in both sources.
+Compiler probes reproduced N01/N02/N04/N05/N06/N07 exactly, including the `ON DELETE CASCADE` error text.
+
+**Findings added.** N11 — canonical-shape `count: true` is silently discarded (`normalize.ts:202-215`
+gates the rejection on Blackwater). N12 — unknown schema keys are silently ignored, which is why D-N31
+widens D-N28. P08 — `models/blog/post/schema.yml` does not compile and teaches the wrong enum form.
+
+**Errata recorded, documents unedited.** E-1 "74 working-tree entries" is 75, of which three carry
+content changes. E-4 "57 dist files" is 56. E-5 "87/87" is 90/90. E-6 §5.4 contradicts D-N18 on
+`onRollback`. E-7 `TransactionPhase` cannot express §5.1's table. E-8 `createPgAdapter` gains an options
+parameter rather than being preserved. E-9 the new factories have no stated module path and cannot be
+root exports.
+
+**Files.** `docs/nectarine/reconciliation/06-gate-0-human-review.md` (new),
+`docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md` (statuses, heading, D-N31, D-N32),
+this file.
+
+**Validation.** Registry fetches, `git` inspection, `git archive` and tarball extraction, SHA-256 content
+comparison with a mutation control, and compiler probes through the installed 0.6.0 `dist`. One false
+pass was produced and discarded: the first tarball comparison used a helper named `H`, which PowerShell
+resolved to `Get-History`, so every comparison threw and the counter never moved. The rerun used a
+distinct name, `Stop` error preference, and a control that proved detection works. No build, test, or
+database run.
+
+**Not authorized.** Track A, B2 and later, any merge of `chore/release-cut-2026-12-03`, version bump, tag,
+publish or deploy. R6 (`src -> dist` rebuild equality) is still unperformed. The live MySQL and MongoDB
+gates remain open.
+
+**Next action.** B1, contracts only, against the eight constraints in the review record §5. The eight
+constraints are the definition of done.

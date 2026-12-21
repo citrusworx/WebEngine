@@ -76,19 +76,21 @@ the Gate 0 authorization.
 
 ---
 
-## Part 3 — Gate 0 decisions (D-N22 … D-N28)
+## Part 3 — Gate 0 decisions (D-N22 … D-N32)
 
 | ID | Decision | Status | Rationale |
 |---|---|---|---|
 | D-N22 | Transaction lifecycle adds `onUnknown` alongside `onCommit`/`onRollback`, with `TransactionFailure.outcome` distinguishing `rolledBack` from `unknown` | approved (Q3) | a failed commit proves no acknowledgement, not a rollback |
-| D-N23 | The canonical published baseline is **content, not a branch**: the Nectarine-relevant commits and file sets on `chore/release-cut-2026-12-03` are brought forward deliberately and reviewed; the branch is not merged wholesale | proposed | the branch also carries unrelated work; 0.8.0's `dist` is verified equal to the published tarball |
-| D-N24 | Default seed atomicity is `"all"` on Postgres and MySQL/InnoDB; MongoDB requires an explicit non-`"all"` value and `"all"` there is an error | proposed | safe default for relational initialisation; no false guarantee on Mongo |
-| D-N25 | Exactly one acquisition timeout (`pool.connectionTimeoutMs`); `policies.statementTimeoutMs` covers statements; `transaction({ timeoutMs })` overrides the policy for one transaction | proposed | removes a duplicate knob from the earlier proposal |
-| D-N26 | MongoDB named-query execution is independent of transaction support: the runtime executes Mongo named queries through collection semantics, and `transaction()` is absent | proposed | published behaviour already works without sessions |
+| D-N23 | The canonical published baseline is **content, not a branch**: the Nectarine-relevant commits and file sets on `chore/release-cut-2026-12-03` are brought forward deliberately and reviewed; the branch is not merged wholesale | approved (2026-12-20) | the branch also carries unrelated work; 0.8.0's `dist` is verified equal to the published tarball |
+| D-N24 | Default seed atomicity is `"all"` on Postgres and MySQL/InnoDB; MongoDB requires an explicit non-`"all"` value and `"all"` there is an error | approved (2026-12-20) | safe default for relational initialisation; no false guarantee on Mongo |
+| D-N25 | Exactly one acquisition timeout (`pool.connectionTimeoutMs`); `policies.statementTimeoutMs` covers statements; `transaction({ timeoutMs })` overrides the policy for one transaction | approved (2026-12-20) | removes a duplicate knob from the earlier proposal |
+| D-N26 | MongoDB named-query execution is independent of transaction support: the runtime executes Mongo named queries through collection semantics, and `transaction()` is absent | approved (2026-12-20) | published behaviour already works without sessions |
 | D-N27 | Recovered 0.8.0 capabilities are recorded as **recovered source**, reviewed before re-landing, and never presented as new design | approved (Q6) | `bed3b15e` was an unreviewed WIP snapshot |
-| D-N28 | Compiler correctness (strict declarative validation, N07) precedes substantial resource-runtime implementation | proposed | a declaration that silently compiles to different SQL invalidates every layer above it |
+| D-N28 | Compiler correctness (strict declarative validation, N07) precedes substantial resource-runtime implementation | approved (2026-12-20) | a declaration that silently compiles to different SQL invalidates every layer above it |
 | D-N29 | The 0.8.0 `gitHead` is a permanent **exception**: unreachable because history was rewritten after publication; recorded rather than repaired | exception | see provenance report §3 |
-| D-N30 | Release provenance follows the proposed ten requirements (PR-1…PR-10) once adopted | proposed | see the provenance standard |
+| D-N30 | Release provenance follows the proposed ten requirements (PR-1…PR-10) once adopted | approved (2026-12-20) | see the provenance standard |
+| D-N31 | D-N28's validation scope covers **schema YAML as well as query YAML**: unknown keys are rejected in both, because the DDL path silently ignores them today (N12) | approved (2026-12-20) | N12 reproduces against 0.6.0; a schema that silently loses a constraint is worse than one that fails |
+| D-N32 | D-N30 is adopted with three corrections: PR-5 compares normalized content hashes rather than `git diff`; PR-1 requires ancestry of the ref named in the release note, not `origin/master`; the standard applies to Nectarine first, with extension stated as intent | approved (2026-12-20) | `core.autocrlf` leaves `git diff` non-empty with zero content change; D-N23 keeps the release branch unmerged; the conformance evidence covers Nectarine only |
 
 ---
 
@@ -112,3 +114,4 @@ the Gate 0 authorization.
 - `exception` entries are permanent records, not to-do items.
 - This register is the authority for status. Prose documents may describe decisions but do not change
   their status.
+- The human review record for Gate 0 is `docs/nectarine/reconciliation/06-gate-0-human-review.md`; it is the authority for review status and errata.
