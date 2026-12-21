@@ -863,3 +863,39 @@ fails on a dirty tree. R6 for 0.8.0 remains open.
 
 **Next action.** B3: `open()` and unified `create*Connection` factories on adapter subpaths,
 `withPinnedClient`, remaining adapter diagnostics.
+
+## 2026-12-21 — Nectarine B3: unified connections, open, pinned clients
+
+**Objective.** Execute B3: `open()`, unified `create*Connection` factories on adapter subpaths,
+`withPinnedClient`, and the MySQL/Mongo diagnostics deferred from B2.
+
+**Completed.** `open()` on all three adapters. `createPgConnection`, `createMysqlConnection` and
+`createMongoConnection` on their subpaths, never the root (E-9, now asserted by
+`package-exports.test.ts`). `PgSql.withPinnedClient({ handler })` — one client, `query` plus `driver()`,
+release in `finally`, no `BEGIN`/`COMMIT`, `withTransaction` untouched. `ConnectionPoolOptions`,
+`NectarineConnectionOptions`, `QueryFn`, `PinnedClient`, `WithPinnedClientOptions`; `AdapterOptions`
+gains `pool`, applied as `connectionLimit`/`idleTimeout`/`connectTimeout` on MySQL and
+`maxPoolSize`/`maxIdleTimeMS`/`connectTimeoutMS` on MongoDB. MySQL and MongoDB now emit connect,
+connect-failed and disconnect events, and MySQL emits query-failed with a coded error keeping the
+driver message as `cause`.
+
+**Defaults preserved.** With no pool option the drivers receive exactly their previous arguments,
+including the one-argument `new MongoClient(uri)`; a test caught the empty-options regression and the
+code now omits the second argument entirely.
+
+**Files.** `libraries/nectarine/src/contracts/connection.ts`, `src/adapters/{pg,ms,mg}/*`,
+`src/package-exports.test.ts`, `export-surface.json`, rebuilt `dist/`,
+`docs/nectarine/b3-connections-and-pinning.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; affected suites 108/108; full suite 211 pass / 24 fail,
+the same pre-existing Blackwater fixture failures. Gate: PR-5 PASS (68 built files equal committed
+`dist`), PR-8 PASS after recording the five new contract names and three factories; PR-2, PR-3 and PR-4
+remain real failures.
+
+**Not done.** No statement policies (`statementTimeoutMs` stays gated per D-N19), no
+`onConnect`/`onDisconnect`, no `AsyncLocalStorage` scope so nested transactions inside a pinned scope are
+not yet rejected (Q5 needs B4), pinning is Postgres-only, and MongoDB emits no query-failed event until
+B6.
+
+**Next action.** B4: `AsyncLocalStorage` scopes and a managed `transaction()` on Postgres with
+begin/commit/rollback/unknown outcomes.

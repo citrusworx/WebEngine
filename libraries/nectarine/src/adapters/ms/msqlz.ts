@@ -3,7 +3,9 @@ import type { FieldPacket, Pool, QueryResult, RowDataPacket } from "mysql2/promi
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 import { NectarineError } from "../../contracts/errors.js";
-import type { DatabaseDiagnostics } from "../../contracts/connection.js";
+import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions } from "../../contracts/connection.js";
+import { createDiagnosticEmitter } from "../../diagnostics/emitter.js";
+import type { DiagnosticEmitter } from "../../diagnostics/emitter.js";
 import { rewriteMysqlPlaceholders } from "./placeholders.js";
 
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
@@ -48,13 +50,21 @@ export class MysqlSql {
     private pool: Pool | null = null;
     private connecting: Promise<Pool> | null = null;
     private readonly credentials: DatabaseCredentials;
+    private readonly options: AdapterOptions;
+    private readonly diagnostics: DiagnosticEmitter;
 
-    constructor(credentials: DatabaseCredentials) {
+    constructor(credentials: DatabaseCredentials, options: AdapterOptions = {}) {
         this.credentials = requireMysqlCredentials(credentials);
+        this.options = options;
+        this.diagnostics = createDiagnosticEmitter({
+            vendor: "mysql",
+            onDiagnostic: options.onDiagnostic,
+            debug: options.debug,
+        });
     }
 
-    static fromCredentials(credentials: DatabaseCredentials): MysqlSql {
-        return new MysqlSql(credentials);
+    static fromCredentials(credentials: DatabaseCredentials, options: AdapterOptions = {}): MysqlSql {
+        return new MysqlSql(credentials, options);
     }
 
     get connected(): boolean {
@@ -70,20 +80,48 @@ export class MysqlSql {
             return this.pool;
         }
         if (!this.connecting) {
-            this.connecting = this.openPool().finally(() => {
-                this.connecting = null;
-            });
+            const startedAt = Date.now();
+            this.connecting = this.openPool()
+                .then((pool) => {
+                    this.diagnostics.emit(
+                        "info",
+                        "NECTARINE_CONNECTED",
+                        "connect",
+                        "MySQL connection pool ready",
+                        { durationMs: Date.now() - startedAt },
+                    );
+                    return pool;
+                })
+                .catch((error: unknown) => {
+                    this.diagnostics.emit(
+                        "error",
+                        "NECTARINE_CONNECT_FAILED",
+                        "connect",
+                        "MySQL connection pool failed",
+                        { errorName: error instanceof Error ? error.name : typeof error },
+                    );
+                    throw error;
+                })
+                .finally(() => {
+                    this.connecting = null;
+                });
         }
         return this.connecting;
     }
 
     private async openPool(): Promise<Pool> {
+        const poolOptions = this.options.pool ?? {};
         const pool = createPool({
             user: this.credentials.user,
             password: this.credentials.password,
             host: this.credentials.host,
             port: this.credentials.port,
             database: this.credentials.database,
+            ...(poolOptions.max === undefined ? {} : { connectionLimit: poolOptions.max }),
+            ...(poolOptions.idleTimeoutMs === undefined ? {} : { idleTimeout: poolOptions.idleTimeoutMs }),
+            ...(poolOptions.connectionTimeoutMs === undefined
+                ? {}
+                : { connectTimeout: poolOptions.connectionTimeoutMs }),
         });
 
         try {
@@ -122,11 +160,31 @@ export class MysqlSql {
         }
 
         const rewritten = rewriteMysqlPlaceholders(sql, params);
-        const [rows, fields] = await this.pool.execute<T>(
-            rewritten.sql,
-            rewritten.params as (string | number | bigint | boolean | Date | Buffer | null)[],
-        );
-        return { rows, fields };
+        try {
+            const [rows, fields] = await this.pool.execute<T>(
+                rewritten.sql,
+                rewritten.params as (string | number | bigint | boolean | Date | Buffer | null)[],
+            );
+            return { rows, fields };
+        } catch (error) {
+            this.diagnostics.emit(
+                "error",
+                "NECTARINE_QUERY_FAILED",
+                "query",
+                "MySQL query failed",
+                { bindCount: params.length, errorName: error instanceof Error ? error.name : typeof error },
+            );
+            throw new NectarineError(
+                "NECTARINE_QUERY_FAILED",
+                error instanceof Error ? error.message : "MySQL query failed",
+                { cause: error },
+            );
+        }
+    }
+
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    async open(): Promise<void> {
+        await this.connect();
     }
 
     /** Point-in-time adapter state. Issues no query of its own. */
@@ -141,6 +199,13 @@ export class MysqlSql {
         }
         this.pool = null;
         await pool.end();
+        this.diagnostics.emit(
+            "info",
+            "NECTARINE_DISCONNECTED",
+            "connect",
+            "MySQL connection pool closed",
+            { reason: "requested" },
+        );
     }
 
     async end(): Promise<void> {
@@ -148,8 +213,23 @@ export class MysqlSql {
     }
 }
 
-export function createMysqlAdapter(credentials: DatabaseCredentials): MysqlSql {
-    return MysqlSql.fromCredentials(credentials);
+export function createMysqlAdapter(
+    credentials: DatabaseCredentials,
+    options: AdapterOptions = {},
+): MysqlSql {
+    return MysqlSql.fromCredentials(credentials, options);
+}
+
+/**
+ * Unified connection factory for MySQL. Lives on the adapter subpath, never on
+ * the package root: the root entry must not load a driver.
+ */
+export function createMysqlConnection(options: NectarineConnectionOptions): MysqlSql {
+    return createMysqlAdapter(options.credentials, {
+        onDiagnostic: options.onDiagnostic,
+        debug: options.debug,
+        pool: options.pool,
+    });
 }
 
 /**

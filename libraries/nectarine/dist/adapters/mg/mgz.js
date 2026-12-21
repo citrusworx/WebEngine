@@ -2,11 +2,13 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Mngz = void 0;
 exports.createMongoAdapter = createMongoAdapter;
+exports.createMongoConnection = createMongoConnection;
 exports.createMongoAdapterFromConfig = createMongoAdapterFromConfig;
 exports.requireMongoCredentials = requireMongoCredentials;
 exports.buildMongoUri = buildMongoUri;
 const mongodb_1 = require("mongodb");
 const errors_js_1 = require("../../contracts/errors.js");
+const emitter_js_1 = require("../../diagnostics/emitter.js");
 /**
  * MongoDB adapter for collection helpers on a connected client.
  *
@@ -29,14 +31,20 @@ const errors_js_1 = require("../../contracts/errors.js");
  * ```
  */
 class Mngz {
-    constructor(credentials) {
+    constructor(credentials, options = {}) {
         this.client = null;
         this.connecting = null;
         this.credentials = requireMongoCredentials(credentials);
         this.uri = buildMongoUri(this.credentials);
+        this.options = options;
+        this.diagnostics = (0, emitter_js_1.createDiagnosticEmitter)({
+            vendor: "mongodb",
+            onDiagnostic: options.onDiagnostic,
+            debug: options.debug,
+        });
     }
-    static fromCredentials(credentials) {
-        return new Mngz(credentials);
+    static fromCredentials(credentials, options = {}) {
+        return new Mngz(credentials, options);
     }
     get connected() {
         return this.client !== null;
@@ -45,19 +53,36 @@ class Mngz {
         if (this.client) {
             return this.client;
         }
-        if (this.connecting) {
-            return this.connecting;
+        if (!this.connecting) {
+            const startedAt = Date.now();
+            this.connecting = this.openClient()
+                .then((client) => {
+                this.diagnostics.emit("info", "NECTARINE_CONNECTED", "connect", "MongoDB client ready", { durationMs: Date.now() - startedAt });
+                return client;
+            })
+                .catch((error) => {
+                this.diagnostics.emit("error", "NECTARINE_CONNECT_FAILED", "connect", "MongoDB client failed", { errorName: error instanceof Error ? error.name : typeof error });
+                throw error;
+            })
+                .finally(() => {
+                this.connecting = null;
+            });
         }
-        this.connecting = this.openClient();
-        try {
-            return await this.connecting;
-        }
-        finally {
-            this.connecting = null;
-        }
+        return this.connecting;
     }
     async openClient() {
-        const client = new mongodb_1.MongoClient(this.uri);
+        const poolOptions = this.options.pool ?? {};
+        const driverOptions = {
+            ...(poolOptions.max === undefined ? {} : { maxPoolSize: poolOptions.max }),
+            ...(poolOptions.idleTimeoutMs === undefined ? {} : { maxIdleTimeMS: poolOptions.idleTimeoutMs }),
+            ...(poolOptions.connectionTimeoutMs === undefined
+                ? {}
+                : { connectTimeoutMS: poolOptions.connectionTimeoutMs }),
+        };
+        // Keep the exact one-argument driver call when no pool sizing is asked for.
+        const client = Object.keys(driverOptions).length === 0
+            ? new mongodb_1.MongoClient(this.uri)
+            : new mongodb_1.MongoClient(this.uri, driverOptions);
         try {
             await client.connect();
         }
@@ -95,6 +120,10 @@ class Mngz {
         }
         return this.collection(collection).insertMany([...documents]);
     }
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    async open() {
+        await this.connect();
+    }
     /** Point-in-time adapter state. Issues no command of its own. */
     inspect() {
         return { vendor: "mongodb", connected: this.client !== null };
@@ -109,6 +138,7 @@ class Mngz {
         }
         this.client = null;
         await client.close();
+        this.diagnostics.emit("info", "NECTARINE_DISCONNECTED", "connect", "MongoDB client closed", { reason: "requested" });
     }
     async end() {
         return this.disconnect();
@@ -121,8 +151,19 @@ class Mngz {
     }
 }
 exports.Mngz = Mngz;
-function createMongoAdapter(credentials) {
-    return Mngz.fromCredentials(credentials);
+function createMongoAdapter(credentials, options = {}) {
+    return Mngz.fromCredentials(credentials, options);
+}
+/**
+ * Unified connection factory for MongoDB. Lives on the adapter subpath, never
+ * on the package root: the root entry must not load a driver.
+ */
+function createMongoConnection(options) {
+    return createMongoAdapter(options.credentials, {
+        onDiagnostic: options.onDiagnostic,
+        debug: options.debug,
+        pool: options.pool,
+    });
 }
 /**
  * Build a MongoDB adapter from a loaded config when the active vendor is

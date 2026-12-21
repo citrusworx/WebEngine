@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PgSql = exports.encodePgJsonBinds = void 0;
 exports.createPgAdapter = createPgAdapter;
+exports.createPgConnection = createPgConnection;
 exports.createPgAdapterFromConfig = createPgAdapterFromConfig;
 exports.requirePgCredentials = requirePgCredentials;
 const pg_1 = require("pg");
@@ -18,7 +19,7 @@ function diagnosticErrorName(error) {
  *
  * Uses a `pg.Pool` so concurrent HTTP requests do not share a single client.
  * Credentials are {@link DatabaseCredentials} from
- * {@link NectarineConfig.resolveCredentials} — YAML names the env keys;
+ * {@link NectarineConfig.resolveCredentials} â€” YAML names the env keys;
  * this adapter receives the resolved values. It does not read `process.env`
  * itself.
  *
@@ -43,6 +44,7 @@ class PgSql {
         this.pool = null;
         this.connecting = null;
         this.credentials = requirePgCredentials(credentials);
+        this.options = options;
         this.diagnostics = (0, emitter_js_1.createDiagnosticEmitter)({
             vendor: "postgres",
             onDiagnostic: options.onDiagnostic,
@@ -81,15 +83,16 @@ class PgSql {
         return this.connecting;
     }
     async openPool() {
+        const poolOptions = this.options.pool ?? {};
         const pool = new pg_1.Pool({
             user: this.credentials.user,
             password: this.credentials.password,
             host: this.credentials.host,
             port: this.credentials.port,
             database: this.credentials.database,
-            max: 10,
-            idleTimeoutMillis: 30000,
-            connectionTimeoutMillis: 5000,
+            max: poolOptions.max ?? 10,
+            idleTimeoutMillis: poolOptions.idleTimeoutMs ?? 30000,
+            connectionTimeoutMillis: poolOptions.connectionTimeoutMs ?? 5000,
         });
         pool.on("error", (error) => {
             this.diagnostics.emit("warn", "NECTARINE_POOL_IDLE_ERROR", "connect", "Postgres pool idle client error", { errorName: diagnosticErrorName(error) });
@@ -106,7 +109,7 @@ class PgSql {
         return pool;
     }
     /**
-     * Run parameterized SQL (`$1`, `$2`, …) against the connected pool.
+     * Run parameterized SQL (`$1`, `$2`, â€¦) against the connected pool.
      */
     async query(sql, params = []) {
         if (!this.pool) {
@@ -145,6 +148,33 @@ class PgSql {
             client.release();
         }
     }
+    /**
+     * Pin one client for a handler without starting a transaction.
+     *
+     * The handler owns session state; the adapter owns release. No `BEGIN`,
+     * `COMMIT` or `ROLLBACK` is issued, which is the documented distinction
+     * behind N09 and `withPinnedClient`.
+     */
+    async withPinnedClient(options) {
+        const pool = this.pool;
+        if (!pool) {
+            throw new errors_js_1.NectarineError("NECTARINE_NOT_CONNECTED", "Postgres adapter is not connected. Call connect() before withPinnedClient()");
+        }
+        const client = await pool.connect();
+        try {
+            return await options.handler({
+                query: (sql, params = []) => client.query(sql, (0, json_binds_js_1.encodePgJsonBinds)(sql, params)),
+                driver: () => client,
+            });
+        }
+        finally {
+            client.release();
+        }
+    }
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    async open() {
+        await this.connect();
+    }
     /** Point-in-time adapter state. Issues no query of its own. */
     inspect() {
         const pool = this.pool;
@@ -178,6 +208,17 @@ class PgSql {
 exports.PgSql = PgSql;
 function createPgAdapter(credentials, options = {}) {
     return PgSql.fromCredentials(credentials, options);
+}
+/**
+ * Unified connection factory for Postgres. Lives on the adapter subpath, never
+ * on the package root: the root entry must not load a driver.
+ */
+function createPgConnection(options) {
+    return createPgAdapter(options.credentials, {
+        onDiagnostic: options.onDiagnostic,
+        debug: options.debug,
+        pool: options.pool,
+    });
 }
 /**
  * Build a Postgres adapter from a loaded config when the active vendor is

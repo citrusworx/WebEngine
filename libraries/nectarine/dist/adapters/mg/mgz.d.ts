@@ -2,7 +2,7 @@ import { MongoClient } from "mongodb";
 import type { Collection, Db, Document, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId } from "mongodb";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
-import type { DatabaseDiagnostics } from "../../contracts/connection.js";
+import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions } from "../../contracts/connection.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 /**
  * MongoDB adapter for collection helpers on a connected client.
@@ -30,8 +30,10 @@ export declare class Mngz {
     private connecting;
     private readonly credentials;
     private readonly uri;
-    constructor(credentials: DatabaseCredentials);
-    static fromCredentials(credentials: DatabaseCredentials): Mngz;
+    private readonly options;
+    private readonly diagnostics;
+    constructor(credentials: DatabaseCredentials, options?: AdapterOptions);
+    static fromCredentials(credentials: DatabaseCredentials, options?: AdapterOptions): Mngz;
     get connected(): boolean;
     connect(): Promise<MongoClient>;
     private openClient;
@@ -46,13 +48,20 @@ export declare class Mngz {
     createCollection<T extends Document = Document>(name: string): Promise<Collection<T>>;
     insertOne<T extends Document = Document>(collection: string, document: OptionalUnlessRequiredId<T>): Promise<InsertOneResult<T>>;
     insertMany<T extends Document = Document>(collection: string, documents: ReadonlyArray<OptionalUnlessRequiredId<T>>): Promise<InsertManyResult<T>>;
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    open(): Promise<void>;
     /** Point-in-time adapter state. Issues no command of its own. */
     inspect(): DatabaseDiagnostics;
     disconnect(): Promise<void>;
     end(): Promise<void>;
     private requireClient;
 }
-export declare function createMongoAdapter(credentials: DatabaseCredentials): Mngz;
+export declare function createMongoAdapter(credentials: DatabaseCredentials, options?: AdapterOptions): Mngz;
+/**
+ * Unified connection factory for MongoDB. Lives on the adapter subpath, never
+ * on the package root: the root entry must not load a driver.
+ */
+export declare function createMongoConnection(options: NectarineConnectionOptions): Mngz;
 /**
  * Build a MongoDB adapter from a loaded config when the active vendor is
  * mongodb and env values resolve. Returns `null` when the vendor is not

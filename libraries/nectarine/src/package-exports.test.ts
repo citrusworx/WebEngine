@@ -96,6 +96,10 @@ describe("Nectarine package contract", () => {
         expect(module.createPgAdapter).toBeUndefined();
         expect(module.createMysqlAdapter).toBeUndefined();
         expect(module.createMongoAdapter).toBeUndefined();
+        // E-9: the unified factories belong on adapter subpaths, never the root.
+        expect(module.createPgConnection).toBeUndefined();
+        expect(module.createMysqlConnection).toBeUndefined();
+        expect(module.createMongoConnection).toBeUndefined();
     });
 
     it("exports the driver-free contracts from the root entry", async () => {

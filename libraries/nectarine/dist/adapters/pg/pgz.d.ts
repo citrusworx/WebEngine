@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import type { QueryResult, QueryResultRow } from "pg";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
-import type { AdapterOptions, DatabaseDiagnostics } from "../../contracts/connection.js";
+import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions, WithPinnedClientOptions } from "../../contracts/connection.js";
 export { encodePgJsonBinds } from "./json-binds.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 /**
@@ -10,7 +10,7 @@ export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js"
  *
  * Uses a `pg.Pool` so concurrent HTTP requests do not share a single client.
  * Credentials are {@link DatabaseCredentials} from
- * {@link NectarineConfig.resolveCredentials} — YAML names the env keys;
+ * {@link NectarineConfig.resolveCredentials} â€” YAML names the env keys;
  * this adapter receives the resolved values. It does not read `process.env`
  * itself.
  *
@@ -34,6 +34,7 @@ export declare class PgSql {
     private pool;
     private connecting;
     private readonly credentials;
+    private readonly options;
     private readonly diagnostics;
     constructor(credentials: DatabaseCredentials, options?: AdapterOptions);
     static fromCredentials(credentials: DatabaseCredentials, options?: AdapterOptions): PgSql;
@@ -45,7 +46,7 @@ export declare class PgSql {
     connect(): Promise<Pool>;
     private openPool;
     /**
-     * Run parameterized SQL (`$1`, `$2`, …) against the connected pool.
+     * Run parameterized SQL (`$1`, `$2`, â€¦) against the connected pool.
      */
     query<T extends QueryResultRow = QueryResultRow>(sql: string, params?: readonly unknown[]): Promise<QueryResult<T>>;
     /**
@@ -54,12 +55,27 @@ export declare class PgSql {
      * a transaction (`pool.query()` would use a different client per call).
      */
     withTransaction<T>(work: (query: <R extends QueryResultRow = QueryResultRow>(sql: string, params?: readonly unknown[]) => Promise<QueryResult<R>>) => Promise<T>): Promise<T>;
+    /**
+     * Pin one client for a handler without starting a transaction.
+     *
+     * The handler owns session state; the adapter owns release. No `BEGIN`,
+     * `COMMIT` or `ROLLBACK` is issued, which is the documented distinction
+     * behind N09 and `withPinnedClient`.
+     */
+    withPinnedClient<T>(options: WithPinnedClientOptions<T>): Promise<T>;
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    open(): Promise<void>;
     /** Point-in-time adapter state. Issues no query of its own. */
     inspect(): DatabaseDiagnostics;
     disconnect(): Promise<void>;
     end(): Promise<void>;
 }
 export declare function createPgAdapter(credentials: DatabaseCredentials, options?: AdapterOptions): PgSql;
+/**
+ * Unified connection factory for Postgres. Lives on the adapter subpath, never
+ * on the package root: the root entry must not load a driver.
+ */
+export declare function createPgConnection(options: NectarineConnectionOptions): PgSql;
 /**
  * Build a Postgres adapter from a loaded config when the active vendor is
  * postgres and env values resolve. Returns `null` when the vendor is not

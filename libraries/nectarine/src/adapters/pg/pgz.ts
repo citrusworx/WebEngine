@@ -1,9 +1,9 @@
-import { Pool } from "pg";
+﻿import { Pool } from "pg";
 import type { QueryResult, QueryResultRow } from "pg";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 import { NectarineError } from "../../contracts/errors.js";
-import type { AdapterOptions, DatabaseDiagnostics } from "../../contracts/connection.js";
+import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions, WithPinnedClientOptions } from "../../contracts/connection.js";
 import { createDiagnosticEmitter } from "../../diagnostics/emitter.js";
 import type { DiagnosticEmitter } from "../../diagnostics/emitter.js";
 import { encodePgJsonBinds } from "./json-binds.js";
@@ -21,7 +21,7 @@ function diagnosticErrorName(error: unknown): string {
  *
  * Uses a `pg.Pool` so concurrent HTTP requests do not share a single client.
  * Credentials are {@link DatabaseCredentials} from
- * {@link NectarineConfig.resolveCredentials} — YAML names the env keys;
+ * {@link NectarineConfig.resolveCredentials} â€” YAML names the env keys;
  * this adapter receives the resolved values. It does not read `process.env`
  * itself.
  *
@@ -45,10 +45,12 @@ export class PgSql {
     private pool: Pool | null = null;
     private connecting: Promise<Pool> | null = null;
     private readonly credentials: DatabaseCredentials;
+    private readonly options: AdapterOptions;
     private readonly diagnostics: DiagnosticEmitter;
 
     constructor(credentials: DatabaseCredentials, options: AdapterOptions = {}) {
         this.credentials = requirePgCredentials(credentials);
+        this.options = options;
         this.diagnostics = createDiagnosticEmitter({
             vendor: "postgres",
             onDiagnostic: options.onDiagnostic,
@@ -103,15 +105,16 @@ export class PgSql {
     }
 
     private async openPool(): Promise<Pool> {
+        const poolOptions = this.options.pool ?? {};
         const pool = new Pool({
             user: this.credentials.user,
             password: this.credentials.password,
             host: this.credentials.host,
             port: this.credentials.port,
             database: this.credentials.database,
-            max: 10,
-            idleTimeoutMillis: 30_000,
-            connectionTimeoutMillis: 5_000,
+            max: poolOptions.max ?? 10,
+            idleTimeoutMillis: poolOptions.idleTimeoutMs ?? 30_000,
+            connectionTimeoutMillis: poolOptions.connectionTimeoutMs ?? 5_000,
         });
 
         pool.on("error", (error) => {
@@ -137,7 +140,7 @@ export class PgSql {
     }
 
     /**
-     * Run parameterized SQL (`$1`, `$2`, …) against the connected pool.
+     * Run parameterized SQL (`$1`, `$2`, â€¦) against the connected pool.
      */
     async query<T extends QueryResultRow = QueryResultRow>(
         sql: string,
@@ -210,6 +213,38 @@ export class PgSql {
         }
     }
 
+    /**
+     * Pin one client for a handler without starting a transaction.
+     *
+     * The handler owns session state; the adapter owns release. No `BEGIN`,
+     * `COMMIT` or `ROLLBACK` is issued, which is the documented distinction
+     * behind N09 and `withPinnedClient`.
+     */
+    async withPinnedClient<T>(options: WithPinnedClientOptions<T>): Promise<T> {
+        const pool = this.pool;
+        if (!pool) {
+            throw new NectarineError(
+                "NECTARINE_NOT_CONNECTED",
+                "Postgres adapter is not connected. Call connect() before withPinnedClient()",
+            );
+        }
+
+        const client = await pool.connect();
+        try {
+            return await options.handler({
+                query: (sql, params = []) => client.query(sql, encodePgJsonBinds(sql, params)),
+                driver: () => client,
+            });
+        } finally {
+            client.release();
+        }
+    }
+
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    async open(): Promise<void> {
+        await this.connect();
+    }
+
     /** Point-in-time adapter state. Issues no query of its own. */
     inspect(): DatabaseDiagnostics {
         const pool = this.pool;
@@ -254,6 +289,18 @@ export function createPgAdapter(
     options: AdapterOptions = {},
 ): PgSql {
     return PgSql.fromCredentials(credentials, options);
+}
+
+/**
+ * Unified connection factory for Postgres. Lives on the adapter subpath, never
+ * on the package root: the root entry must not load a driver.
+ */
+export function createPgConnection(options: NectarineConnectionOptions): PgSql {
+    return createPgAdapter(options.credentials, {
+        onDiagnostic: options.onDiagnostic,
+        debug: options.debug,
+        pool: options.pool,
+    });
 }
 
 /**
@@ -310,3 +357,4 @@ export function requirePgCredentials(
 
     return { user, password, host, port, database };
 }
+

@@ -1,7 +1,7 @@
 import type { FieldPacket, Pool, QueryResult, RowDataPacket } from "mysql2/promise";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
-import type { DatabaseDiagnostics } from "../../contracts/connection.js";
+import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions } from "../../contracts/connection.js";
 import { rewriteMysqlPlaceholders } from "./placeholders.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 export { rewriteMysqlPlaceholders };
@@ -43,8 +43,10 @@ export declare class MysqlSql {
     private pool;
     private connecting;
     private readonly credentials;
-    constructor(credentials: DatabaseCredentials);
-    static fromCredentials(credentials: DatabaseCredentials): MysqlSql;
+    private readonly options;
+    private readonly diagnostics;
+    constructor(credentials: DatabaseCredentials, options?: AdapterOptions);
+    static fromCredentials(credentials: DatabaseCredentials, options?: AdapterOptions): MysqlSql;
     get connected(): boolean;
     /**
      * Create the connection pool and check out one connection so failures
@@ -59,12 +61,19 @@ export declare class MysqlSql {
      * Existing `?` SQL is executed as given.
      */
     query<T extends QueryResult = RowDataPacket[]>(sql: string, params?: readonly unknown[]): Promise<MysqlQueryResult<T>>;
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    open(): Promise<void>;
     /** Point-in-time adapter state. Issues no query of its own. */
     inspect(): DatabaseDiagnostics;
     disconnect(): Promise<void>;
     end(): Promise<void>;
 }
-export declare function createMysqlAdapter(credentials: DatabaseCredentials): MysqlSql;
+export declare function createMysqlAdapter(credentials: DatabaseCredentials, options?: AdapterOptions): MysqlSql;
+/**
+ * Unified connection factory for MySQL. Lives on the adapter subpath, never on
+ * the package root: the root entry must not load a driver.
+ */
+export declare function createMysqlConnection(options: NectarineConnectionOptions): MysqlSql;
 /**
  * Build a MySQL adapter from a loaded config when the active vendor is
  * mysql and env values resolve. Returns `null` when the vendor is not

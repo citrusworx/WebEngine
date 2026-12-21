@@ -20,6 +20,7 @@ import { createPool } from "mysql2/promise";
 import {
     createMysqlAdapter,
     createMysqlAdapterFromConfig,
+    createMysqlConnection,
     MysqlSql,
     requireMysqlCredentials,
 } from "./msqlz.js";
@@ -251,6 +252,42 @@ describe("MysqlSql", () => {
             port: 3306,
             database: "blackwater",
         });
+    });
+
+    it("open() connects and returns nothing", async () => {
+        const adapter = createMysqlAdapter(creds);
+
+        await expect(adapter.open()).resolves.toBeUndefined();
+        expect(adapter.connected).toBe(true);
+    });
+
+    it("createMysqlConnection maps pool sizing onto the driver pool", async () => {
+        const adapter = createMysqlConnection({
+            credentials: creds,
+            pool: { max: 3, idleTimeoutMs: 1_000, connectionTimeoutMs: 200 },
+        });
+        await adapter.connect();
+
+        expect(createPool).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                connectionLimit: 3,
+                idleTimeout: 1_000,
+                connectTimeout: 200,
+            }),
+        );
+    });
+
+    it("emits connect and disconnect diagnostics", async () => {
+        const codes: string[] = [];
+        const adapter = createMysqlConnection({
+            credentials: creds,
+            onDiagnostic: (event) => codes.push(event.code),
+        });
+
+        await adapter.connect();
+        await adapter.disconnect();
+
+        expect(codes).toEqual(["NECTARINE_CONNECTED", "NECTARINE_DISCONNECTED"]);
     });
 
     it("connect() ends the pool when getConnection fails", async () => {

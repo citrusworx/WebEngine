@@ -29,6 +29,7 @@ import { Pool } from "pg";
 import {
     createPgAdapter,
     createPgAdapterFromConfig,
+    createPgConnection,
     encodePgJsonBinds,
     PgSql,
     requirePgCredentials,
@@ -222,6 +223,69 @@ describe("PgSql", () => {
         expect(clientQuery).toHaveBeenCalledWith(
             "UPDATE recipes SET notes = $1::json WHERE id = $2",
             ['{"a":1}', "rec_1"],
+        );
+    });
+
+    it("withPinnedClient pins one client, exposes the driver, and releases it", async () => {
+        const clientQuery = vi.fn().mockResolvedValue({ rows: [] });
+        const client = { query: clientQuery, release: mocks.release };
+        mocks.poolConnect.mockResolvedValue(client);
+        const adapter = createPgAdapter(creds);
+        await adapter.connect();
+        mocks.poolConnect.mockClear();
+        mocks.release.mockClear();
+        mocks.poolConnect.mockResolvedValue(client);
+
+        const seen = await adapter.withPinnedClient({
+            handler: async (pinned) => {
+                await pinned.query("SELECT 1", [1]);
+                return pinned.driver();
+            },
+        });
+
+        expect(seen).toBe(client);
+        expect(clientQuery).toHaveBeenCalledWith("SELECT 1", [1]);
+        expect(mocks.release).toHaveBeenCalledOnce();
+        expect(mockPool().query).not.toHaveBeenCalled();
+    });
+
+    it("withPinnedClient releases the client when the handler throws", async () => {
+        const clientQuery = vi.fn().mockResolvedValue({ rows: [] });
+        mocks.poolConnect.mockResolvedValue({ query: clientQuery, release: mocks.release });
+        const adapter = createPgAdapter(creds);
+        await adapter.connect();
+        mocks.release.mockClear();
+
+        await expect(
+            adapter.withPinnedClient({
+                handler: async () => {
+                    throw new Error("pinned boom");
+                },
+            }),
+        ).rejects.toThrow(/pinned boom/);
+        expect(mocks.release).toHaveBeenCalledOnce();
+    });
+
+    it("open() connects and returns nothing", async () => {
+        const adapter = createPgAdapter(creds);
+
+        await expect(adapter.open()).resolves.toBeUndefined();
+        expect(adapter.connected).toBe(true);
+    });
+
+    it("createPgConnection maps pool sizing onto the driver pool", async () => {
+        const adapter = createPgConnection({
+            credentials: creds,
+            pool: { max: 4, idleTimeoutMs: 1_000, connectionTimeoutMs: 250 },
+        });
+        await adapter.connect();
+
+        expect(Pool).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                max: 4,
+                idleTimeoutMillis: 1_000,
+                connectionTimeoutMillis: 250,
+            }),
         );
     });
 

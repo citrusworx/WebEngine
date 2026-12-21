@@ -29,6 +29,7 @@ import {
     buildMongoUri,
     createMongoAdapter,
     createMongoAdapterFromConfig,
+    createMongoConnection,
     Mngz,
     requireMongoCredentials,
 } from "./mgz.js";
@@ -257,6 +258,39 @@ describe("Mngz", () => {
         expect(await first).toBe(await second);
         expect(MongoClient).toHaveBeenCalledOnce();
         expect(mocks.connect).toHaveBeenCalledOnce();
+    });
+
+    it("open() connects and returns nothing", async () => {
+        const adapter = createMongoAdapter(creds);
+
+        await expect(adapter.open()).resolves.toBeUndefined();
+        expect(adapter.connected).toBe(true);
+    });
+
+    it("createMongoConnection maps pool sizing onto the driver client", async () => {
+        const adapter = createMongoConnection({
+            credentials: creds,
+            pool: { max: 3, idleTimeoutMs: 1_000, connectionTimeoutMs: 200 },
+        });
+        await adapter.connect();
+
+        expect(MongoClient).toHaveBeenLastCalledWith(
+            expect.any(String),
+            expect.objectContaining({ maxPoolSize: 3, maxIdleTimeMS: 1_000, connectTimeoutMS: 200 }),
+        );
+    });
+
+    it("emits connect and disconnect diagnostics", async () => {
+        const codes: string[] = [];
+        const adapter = createMongoConnection({
+            credentials: creds,
+            onDiagnostic: (event) => codes.push(event.code),
+        });
+
+        await adapter.connect();
+        await adapter.disconnect();
+
+        expect(codes).toEqual(["NECTARINE_CONNECTED", "NECTARINE_DISCONNECTED"]);
     });
 
     it("connect() closes the client when connect fails", async () => {

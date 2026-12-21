@@ -10,7 +10,9 @@ import type {
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 import { NectarineError } from "../../contracts/errors.js";
-import type { DatabaseDiagnostics } from "../../contracts/connection.js";
+import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions } from "../../contracts/connection.js";
+import { createDiagnosticEmitter } from "../../diagnostics/emitter.js";
+import type { DiagnosticEmitter } from "../../diagnostics/emitter.js";
 
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 
@@ -40,14 +42,22 @@ export class Mngz {
     private connecting: Promise<MongoClient> | null = null;
     private readonly credentials: DatabaseCredentials;
     private readonly uri: string;
+    private readonly options: AdapterOptions;
+    private readonly diagnostics: DiagnosticEmitter;
 
-    constructor(credentials: DatabaseCredentials) {
+    constructor(credentials: DatabaseCredentials, options: AdapterOptions = {}) {
         this.credentials = requireMongoCredentials(credentials);
         this.uri = buildMongoUri(this.credentials);
+        this.options = options;
+        this.diagnostics = createDiagnosticEmitter({
+            vendor: "mongodb",
+            onDiagnostic: options.onDiagnostic,
+            debug: options.debug,
+        });
     }
 
-    static fromCredentials(credentials: DatabaseCredentials): Mngz {
-        return new Mngz(credentials);
+    static fromCredentials(credentials: DatabaseCredentials, options: AdapterOptions = {}): Mngz {
+        return new Mngz(credentials, options);
     }
 
     get connected(): boolean {
@@ -58,20 +68,50 @@ export class Mngz {
         if (this.client) {
             return this.client;
         }
-        if (this.connecting) {
-            return this.connecting;
+        if (!this.connecting) {
+            const startedAt = Date.now();
+            this.connecting = this.openClient()
+                .then((client) => {
+                    this.diagnostics.emit(
+                        "info",
+                        "NECTARINE_CONNECTED",
+                        "connect",
+                        "MongoDB client ready",
+                        { durationMs: Date.now() - startedAt },
+                    );
+                    return client;
+                })
+                .catch((error: unknown) => {
+                    this.diagnostics.emit(
+                        "error",
+                        "NECTARINE_CONNECT_FAILED",
+                        "connect",
+                        "MongoDB client failed",
+                        { errorName: error instanceof Error ? error.name : typeof error },
+                    );
+                    throw error;
+                })
+                .finally(() => {
+                    this.connecting = null;
+                });
         }
-
-        this.connecting = this.openClient();
-        try {
-            return await this.connecting;
-        } finally {
-            this.connecting = null;
-        }
+        return this.connecting;
     }
 
     private async openClient(): Promise<MongoClient> {
-        const client = new MongoClient(this.uri);
+        const poolOptions = this.options.pool ?? {};
+        const driverOptions = {
+            ...(poolOptions.max === undefined ? {} : { maxPoolSize: poolOptions.max }),
+            ...(poolOptions.idleTimeoutMs === undefined ? {} : { maxIdleTimeMS: poolOptions.idleTimeoutMs }),
+            ...(poolOptions.connectionTimeoutMs === undefined
+                ? {}
+                : { connectTimeoutMS: poolOptions.connectionTimeoutMs }),
+        };
+        // Keep the exact one-argument driver call when no pool sizing is asked for.
+        const client =
+            Object.keys(driverOptions).length === 0
+                ? new MongoClient(this.uri)
+                : new MongoClient(this.uri, driverOptions);
 
         try {
             await client.connect();
@@ -124,6 +164,11 @@ export class Mngz {
         return this.collection<T>(collection).insertMany([...documents]);
     }
 
+    /** Driver-independent lifecycle: connect and discard the driver handle. */
+    async open(): Promise<void> {
+        await this.connect();
+    }
+
     /** Point-in-time adapter state. Issues no command of its own. */
     inspect(): DatabaseDiagnostics {
         return { vendor: "mongodb", connected: this.client !== null };
@@ -140,6 +185,13 @@ export class Mngz {
         }
         this.client = null;
         await client.close();
+        this.diagnostics.emit(
+            "info",
+            "NECTARINE_DISCONNECTED",
+            "connect",
+            "MongoDB client closed",
+            { reason: "requested" },
+        );
     }
 
     async end(): Promise<void> {
@@ -157,8 +209,23 @@ export class Mngz {
     }
 }
 
-export function createMongoAdapter(credentials: DatabaseCredentials): Mngz {
-    return Mngz.fromCredentials(credentials);
+export function createMongoAdapter(
+    credentials: DatabaseCredentials,
+    options: AdapterOptions = {},
+): Mngz {
+    return Mngz.fromCredentials(credentials, options);
+}
+
+/**
+ * Unified connection factory for MongoDB. Lives on the adapter subpath, never
+ * on the package root: the root entry must not load a driver.
+ */
+export function createMongoConnection(options: NectarineConnectionOptions): Mngz {
+    return createMongoAdapter(options.credentials, {
+        onDiagnostic: options.onDiagnostic,
+        debug: options.debug,
+        pool: options.pool,
+    });
 }
 
 /**
