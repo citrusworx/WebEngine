@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Stable error and transaction vocabulary.
  *
  * This module is contracts only (B1). It defines the names and shapes that later
@@ -14,7 +14,7 @@
  * Stable error identifiers. Message text is never the contract.
  *
  * `NECTARINE_TX_UNSUPPORTED_VENDOR` is included because the revised contracts
- * require it for Mongo transaction attempts (§7.1); the earlier codes list
+ * require it for Mongo transaction attempts (Â§7.1); the earlier codes list
  * omitted it.
  */
 export type NectarineErrorCode =
@@ -24,6 +24,7 @@ export type NectarineErrorCode =
     | "NECTARINE_QUERY_INVALID"
     | "NECTARINE_QUERY_FAILED"
     | "NECTARINE_TX_NESTED"
+    | "NECTARINE_TX_ACQUIRE_FAILED"
     | "NECTARINE_TX_BEGIN_FAILED"
     | "NECTARINE_TX_COMMIT_FAILED"
     | "NECTARINE_TX_AFTER_COMMIT_FAILED"
@@ -139,3 +140,4 @@ export class TransactionError extends NectarineError {
         this.suppressed = options.suppressed ?? [];
     }
 }
+

@@ -899,3 +899,39 @@ B6.
 
 **Next action.** B4: `AsyncLocalStorage` scopes and a managed `transaction()` on Postgres with
 begin/commit/rollback/unknown outcomes.
+
+## 2026-12-21 — Nectarine B4: managed transactions on Postgres
+
+**Objective.** Execute B4 after an explicit design review: per-adapter `AsyncLocalStorage` scopes and
+`PgSql.transaction()` with proven outcomes.
+
+**Design approved before code (D1–D5).** Handler errors reject the original error; `onCommit` failure
+rejects `AFTER_COMMIT_FAILED` with `committed: true`; no savepoints until B5; no `timeoutMs` (D-N19);
+`NECTARINE_TX_ACQUIRE_FAILED` added rather than mislabelling acquire failures as begin failures.
+
+**Completed.** `src/transactions/scopes.ts` (per-adapter ALS in a `WeakMap`, `assertNoNestedScope`, scope
+factories) and `src/transactions/managed.ts` (`runManagedTransaction`, `beginStatement`), plus
+`PgSql.transaction()`. Outcomes are `committed`, `rolledBack` or `unknown`; a failed COMMIT is never
+reported as a rollback; a failed ROLLBACK reports through `onUnknown` (E-6) and destroys the client; a
+transaction that never began fires no callback and reports `began: false`. The scope settles before
+release and before callbacks, release is once-only, suspect sessions are destroyed, a throwing lifecycle
+callback is appended to `suppressed`, and an expired client throws `TX_CLIENT_EXPIRED` without reaching
+the driver. `withPinnedClient` now establishes a pinned scope, so Q5's rejection is real.
+
+**Files.** `libraries/nectarine/src/contracts/{transaction,errors}.ts`,
+`src/transactions/{scopes,managed}.ts` and their tests, `src/adapters/pg/pgz.ts`,
+`src/adapters/pg/pgz.test.ts`, `export-surface.json`, rebuilt `dist/`,
+`docs/nectarine/b4-managed-transactions.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; transaction suites 17/17; Postgres adapter suite 34/34;
+full suite 232 pass / 24 fail (the same pre-existing Blackwater fixture failures); gate PR-5 PASS
+(74 built files equal committed `dist`) and PR-8 PASS after snapshot update. A disposable Postgres 17
+container on 127.0.0.1:55433 confirmed commit, rollback-on-throw with no residual row, READ ONLY
+rejection, SERIALIZABLE acceptance, nested rejection and `inspect()` pool counts; the container was
+removed afterwards.
+
+**Not done.** Savepoints (B5), `nestedPinnedScope: "allow"` policy, transaction diagnostic events,
+MySQL/Mongo transactions (absent by decision), statement timeouts (gated). The live check is manual and
+not part of `yarn test`.
+
+**Next action.** B5: savepoints, the pinned-scope allow policy, expiry coverage, acceptance items 34–36.

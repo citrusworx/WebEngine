@@ -3,6 +3,7 @@ import type { QueryResult, QueryResultRow } from "pg";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 import type { AdapterOptions, DatabaseDiagnostics, NectarineConnectionOptions, WithPinnedClientOptions } from "../../contracts/connection.js";
+import type { TransactionOptions } from "../../contracts/transaction.js";
 export { encodePgJsonBinds } from "./json-binds.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 /**
@@ -55,6 +56,14 @@ export declare class PgSql {
      * a transaction (`pool.query()` would use a different client per call).
      */
     withTransaction<T>(work: (query: <R extends QueryResultRow = QueryResultRow>(sql: string, params?: readonly unknown[]) => Promise<QueryResult<R>>) => Promise<T>): Promise<T>;
+    /**
+     * Run one managed transaction on a pinned client.
+     *
+     * Outcomes are `committed`, `rolledBack` or `unknown`. A failed COMMIT is
+     * never reported as a rollback; a failed ROLLBACK reports through
+     * `onUnknown` and destroys the client.
+     */
+    transaction<T>(options: TransactionOptions<T>): Promise<T>;
     /**
      * Pin one client for a handler without starting a transaction.
      *

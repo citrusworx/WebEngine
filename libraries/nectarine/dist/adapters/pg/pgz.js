@@ -8,6 +8,8 @@ exports.requirePgCredentials = requirePgCredentials;
 const pg_1 = require("pg");
 const errors_js_1 = require("../../contracts/errors.js");
 const emitter_js_1 = require("../../diagnostics/emitter.js");
+const managed_js_1 = require("../../transactions/managed.js");
+const scopes_js_1 = require("../../transactions/scopes.js");
 const json_binds_js_1 = require("./json-binds.js");
 var json_binds_js_2 = require("./json-binds.js");
 Object.defineProperty(exports, "encodePgJsonBinds", { enumerable: true, get: function () { return json_binds_js_2.encodePgJsonBinds; } });
@@ -149,6 +151,34 @@ class PgSql {
         }
     }
     /**
+     * Run one managed transaction on a pinned client.
+     *
+     * Outcomes are `committed`, `rolledBack` or `unknown`. A failed COMMIT is
+     * never reported as a rollback; a failed ROLLBACK reports through
+     * `onUnknown` and destroys the client.
+     */
+    async transaction(options) {
+        const name = options.name?.trim();
+        if (!name) {
+            throw new errors_js_1.NectarineError("NECTARINE_CONFIG_INVALID", "transaction() requires a non-empty name");
+        }
+        const pool = this.pool;
+        if (!pool) {
+            throw new errors_js_1.NectarineError("NECTARINE_NOT_CONNECTED", "Postgres adapter is not connected. Call connect() before transaction()");
+        }
+        (0, scopes_js_1.assertNoNestedScope)(this);
+        const scope = (0, scopes_js_1.newTransactionScope)(name);
+        return (0, scopes_js_1.scopeStorage)(this).run(scope, () => (0, managed_js_1.runManagedTransaction)({
+            acquire: async () => {
+                const client = await pool.connect();
+                return {
+                    query: (sql, params = []) => client.query(sql, (0, json_binds_js_1.encodePgJsonBinds)(sql, params)),
+                    release: (destroy = false) => client.release(destroy),
+                };
+            },
+        }, { ...options, name }, scope));
+    }
+    /**
      * Pin one client for a handler without starting a transaction.
      *
      * The handler owns session state; the adapter owns release. No `BEGIN`,
@@ -160,16 +190,21 @@ class PgSql {
         if (!pool) {
             throw new errors_js_1.NectarineError("NECTARINE_NOT_CONNECTED", "Postgres adapter is not connected. Call connect() before withPinnedClient()");
         }
-        const client = await pool.connect();
-        try {
-            return await options.handler({
-                query: (sql, params = []) => client.query(sql, (0, json_binds_js_1.encodePgJsonBinds)(sql, params)),
-                driver: () => client,
-            });
-        }
-        finally {
-            client.release();
-        }
+        (0, scopes_js_1.assertNoNestedScope)(this);
+        const scope = (0, scopes_js_1.newPinnedScope)();
+        return (0, scopes_js_1.scopeStorage)(this).run(scope, async () => {
+            const client = await pool.connect();
+            try {
+                return await options.handler({
+                    query: (sql, params = []) => client.query(sql, (0, json_binds_js_1.encodePgJsonBinds)(sql, params)),
+                    driver: () => client,
+                });
+            }
+            finally {
+                scope.state = "settled";
+                client.release();
+            }
+        });
     }
     /** Driver-independent lifecycle: connect and discard the driver handle. */
     async open() {

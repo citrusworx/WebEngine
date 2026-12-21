@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Driver-free contracts for Nectarine.
  *
  * Nothing here imports an adapter or a database driver, so the module is safe
@@ -9,3 +9,5 @@
 export * from "./errors.js";
 export * from "./diagnostics.js";
 export * from "./connection.js";
+export * from "./transaction.js";
+

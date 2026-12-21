@@ -1,4 +1,4 @@
-import path from "node:path";
+﻿import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadNectarineConfig } from "../../config/loadConfig.js";
 import type { DatabaseCredentials } from "../../config/types.js";
@@ -266,6 +266,95 @@ describe("PgSql", () => {
         expect(mocks.release).toHaveBeenCalledOnce();
     });
 
+    it("transaction() requires a connection and a name", async () => {
+        const adapter = createPgAdapter(creds);
+        await expect(
+            adapter.transaction({ name: "t", handler: async () => undefined }),
+        ).rejects.toMatchObject({ code: "NECTARINE_NOT_CONNECTED" });
+
+        await adapter.connect();
+        await expect(
+            adapter.transaction({ name: "   ", handler: async () => undefined }),
+        ).rejects.toMatchObject({ code: "NECTARINE_CONFIG_INVALID" });
+    });
+
+    it("rejects a transaction opened inside another transaction", async () => {
+        const clientQuery = vi.fn().mockResolvedValue({ rows: [] });
+        mocks.poolConnect.mockResolvedValue({ query: clientQuery, release: mocks.release });
+        const adapter = createPgAdapter(creds);
+        await adapter.connect();
+        mocks.poolConnect.mockResolvedValue({ query: clientQuery, release: mocks.release });
+
+        await adapter.transaction({
+            name: "outer",
+            handler: async () => {
+                await expect(
+                    adapter.transaction({ name: "inner", handler: async () => undefined }),
+                ).rejects.toMatchObject({
+                    code: "NECTARINE_TX_NESTED",
+                    details: { reason: "nested-transaction" },
+                });
+            },
+        });
+
+        expect(clientQuery).toHaveBeenCalledWith("BEGIN ISOLATION LEVEL READ COMMITTED", []);
+        expect(clientQuery).toHaveBeenCalledWith("COMMIT", []);
+    });
+
+    it("rejects a transaction opened inside a pinned client scope", async () => {
+        const clientQuery = vi.fn().mockResolvedValue({ rows: [] });
+        mocks.poolConnect.mockResolvedValue({ query: clientQuery, release: mocks.release });
+        const adapter = createPgAdapter(creds);
+        await adapter.connect();
+        mocks.poolConnect.mockResolvedValue({ query: clientQuery, release: mocks.release });
+
+        await adapter.withPinnedClient({
+            handler: async () => {
+                await expect(
+                    adapter.transaction({ name: "tx", handler: async () => undefined }),
+                ).rejects.toMatchObject({
+                    code: "NECTARINE_TX_NESTED",
+                    details: { reason: "pinned-scope" },
+                });
+            },
+        });
+    });
+
+    it("allows sibling transactions to proceed independently", async () => {
+        const clients: Array<{ query: ReturnType<typeof vi.fn>; release: typeof mocks.release }> = [];
+        mocks.poolConnect.mockImplementation(async () => {
+            const client = { query: vi.fn().mockResolvedValue({ rows: [] }), release: mocks.release };
+            clients.push(client);
+            return client;
+        });
+        const adapter = createPgAdapter(creds);
+        await adapter.connect();
+        clients.length = 0;
+
+        const [first, second] = await Promise.all([
+            adapter.transaction({
+                name: "first",
+                handler: async (tx) => {
+                    await tx.query("SELECT 1");
+                    return "first";
+                },
+            }),
+            adapter.transaction({
+                name: "second",
+                handler: async (tx) => {
+                    await tx.query("SELECT 2");
+                    return "second";
+                },
+            }),
+        ]);
+
+        expect([first, second]).toEqual(["first", "second"]);
+        expect(clients).toHaveLength(2);
+        for (const client of clients) {
+            expect(client.query).toHaveBeenCalledWith("COMMIT", []);
+        }
+    });
+
     it("open() connects and returns nothing", async () => {
         const adapter = createPgAdapter(creds);
 
@@ -524,3 +613,4 @@ describe("encodePgJsonBinds", () => {
         );
     });
 });
+
