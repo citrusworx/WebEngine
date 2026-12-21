@@ -39,6 +39,10 @@
             "types": "./dist/config/index.d.ts",
             "default": "./dist/config/index.js"
         },
+        "./contracts": {
+            "types": "./dist/contracts/index.d.ts",
+            "default": "./dist/contracts/index.js"
+        },
         "./api": {
             "types": "./dist/config/api.d.ts",
             "default": "./dist/config/api.js"

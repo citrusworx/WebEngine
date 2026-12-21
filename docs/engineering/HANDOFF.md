@@ -796,3 +796,36 @@ gates remain open.
 
 **Next action.** B1, contracts only, against the eight constraints in the review record §5. The eight
 constraints are the definition of done.
+
+## 2026-12-21 — Nectarine B1: contract vocabulary
+
+**Objective.** Execute B1 of the unified roadmap: error taxonomy, diagnostic types and exported
+aliases only, with no behaviour change.
+
+**Completed.** Driver-free `src/contracts/` module exported from the package root and from a new
+`"./contracts"` subpath. `NectarineErrorCode`, `NectarineError`, `TransactionError` with a derived
+`committed` flag; `TransactionOutcome`, `TransactionPhase` completed with `validate`, `acquire` and
+`afterRollback` (E-7); `TransactionFailure`, `TransactionContext`, `IsolationLevel`;
+`DiagnosticSeverity`, `DiagnosticOperation`, `NectarineDiagnosticCode`, `DiagnosticEvent`,
+`DiagnosticHandler`. `NECTARINE_TX_UNSUPPORTED_VENDOR` added to the code union (E-13). No adapter is
+imported, so the root-export isolation test still holds and the future `create*Connection` factories
+stay on adapter subpaths (E-9).
+
+**Files.** `libraries/nectarine/src/contracts/{errors,diagnostics,index}.ts`,
+`src/contracts/contracts.test.ts`, `src/index.ts`, `src/package-exports.test.ts`, `package.json`,
+the rebuilt `dist/` (`index.*` plus `dist/contracts/`), `docs/nectarine/b1-contracts.md`, and the
+errata row E-13 in the Gate 0 review record.
+
+**Validation.** `typecheck` clean; `build` clean; `vitest run src/contracts/contracts.test.ts
+src/package-exports.test.ts` 10/10 pass, including the manifest check that every export target exists.
+Full suite 192 pass / 24 fail: every failure is a Blackwater app-fixture test resolving
+`apps/blackwatersound/...`, which has zero tracked files at `HEAD`, so those failures are environmental
+and pre-date this change. `dist` content diff is `index.js`, `index.d.ts`, `index.js.map`, and the new
+`dist/contracts/`; the rest of the `dist` noise is line-ending only.
+
+**Not done.** No adapter change, no diagnostics delivery, no `inspect()`, no transaction
+implementation, no `verify:release-provenance` script, no live database. Existing error classes still
+extend `Error` directly (B2 preserves `instanceof` when rebasing them).
+
+**Next action.** Decide whether `verify:release-provenance` joins B2 or becomes its own step, then B2
+(diagnostics + `inspect()`, adapter errors gain `code`).

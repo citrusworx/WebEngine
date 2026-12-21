@@ -60,6 +60,7 @@ Recorded here; not applied to the source documents.
 | E-10 | 05 §2, §4 | `statementTimeoutMs` presented as an ordinary field | D-N19 keeps timeouts gated. B1 defines the type; implementation waits for vendor verification |
 | E-11 | Register Part 3 heading | "Gate 0 decisions (D-N22 … D-N28)" while the table contains D-N29 and D-N30 | Heading corrected to D-N22 … D-N32; the entries themselves are untouched |
 | E-12 | README.md line 3 | "Awaiting human approval" | Superseded by this record. Left unedited; this document is the authority for review status |
+| E-13 | 05 §5.7 | The error-code union omits `NECTARINE_TX_UNSUPPORTED_VENDOR`, which §7.1 requires for Mongo transaction attempts | Added to the union in B1; see `docs/nectarine/b1-contracts.md` §2 |
 
 ---
 

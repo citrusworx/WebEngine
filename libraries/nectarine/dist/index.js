@@ -15,6 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LEDGER_TABLE = exports.MigrationRunError = exports.loadMigrationDocuments = exports.applyMigrations = void 0;
+__exportStar(require("./contracts/index.js"), exports);
 __exportStar(require("./compiler/compiler.js"), exports);
 __exportStar(require("./config/index.js"), exports);
 __exportStar(require("./util/util.js"), exports);

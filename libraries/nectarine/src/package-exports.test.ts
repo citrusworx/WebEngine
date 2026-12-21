@@ -97,4 +97,23 @@ describe("Nectarine package contract", () => {
         expect(module.createMysqlAdapter).toBeUndefined();
         expect(module.createMongoAdapter).toBeUndefined();
     });
+
+    it("exports the driver-free contracts from the root entry", async () => {
+        const indexJs = readFileSync(join(DIST_DIR, "index.js"), "utf-8");
+        expect(indexJs).toContain("./contracts/index");
+
+        const entryUrl = pathToFileURL(join(DIST_DIR, "index.js")).href;
+        const module = await import(entryUrl);
+        expect(module.NectarineError).toEqual(expect.any(Function));
+        expect(module.TransactionError).toEqual(expect.any(Function));
+
+        const errors = readFileSync(join(DIST_DIR, "contracts", "errors.d.ts"), "utf-8");
+        expect(errors).toContain("NectarineErrorCode");
+        expect(errors).toContain("TransactionPhase");
+        expect(errors).toContain("TransactionOutcome");
+
+        const diagnostics = readFileSync(join(DIST_DIR, "contracts", "diagnostics.d.ts"), "utf-8");
+        expect(diagnostics).toContain("DiagnosticEvent");
+        expect(diagnostics).toContain("DiagnosticHandler");
+    });
 });
