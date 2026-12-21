@@ -2,11 +2,19 @@ import { Pool } from "pg";
 import type { QueryResult, QueryResultRow } from "pg";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import { NectarineError } from "../../contracts/errors.js";
+import type { AdapterOptions, DatabaseDiagnostics } from "../../contracts/connection.js";
+import { createDiagnosticEmitter } from "../../diagnostics/emitter.js";
+import type { DiagnosticEmitter } from "../../diagnostics/emitter.js";
 import { encodePgJsonBinds } from "./json-binds.js";
 
 export { encodePgJsonBinds } from "./json-binds.js";
 
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+
+function diagnosticErrorName(error: unknown): string {
+    return error instanceof Error ? error.name : typeof error;
+}
 
 /**
  * Postgres adapter for parameterized SQL from the Nectarine compiler.
@@ -37,13 +45,19 @@ export class PgSql {
     private pool: Pool | null = null;
     private connecting: Promise<Pool> | null = null;
     private readonly credentials: DatabaseCredentials;
+    private readonly diagnostics: DiagnosticEmitter;
 
-    constructor(credentials: DatabaseCredentials) {
+    constructor(credentials: DatabaseCredentials, options: AdapterOptions = {}) {
         this.credentials = requirePgCredentials(credentials);
+        this.diagnostics = createDiagnosticEmitter({
+            vendor: "postgres",
+            onDiagnostic: options.onDiagnostic,
+            debug: options.debug,
+        });
     }
 
-    static fromCredentials(credentials: DatabaseCredentials): PgSql {
-        return new PgSql(credentials);
+    static fromCredentials(credentials: DatabaseCredentials, options: AdapterOptions = {}): PgSql {
+        return new PgSql(credentials, options);
     }
 
     get connected(): boolean {
@@ -59,9 +73,31 @@ export class PgSql {
             return this.pool;
         }
         if (!this.connecting) {
-            this.connecting = this.openPool().finally(() => {
-                this.connecting = null;
-            });
+            const startedAt = Date.now();
+            this.connecting = this.openPool()
+                .then((pool) => {
+                    this.diagnostics.emit(
+                        "info",
+                        "NECTARINE_CONNECTED",
+                        "connect",
+                        "Postgres connection pool ready",
+                        { durationMs: Date.now() - startedAt },
+                    );
+                    return pool;
+                })
+                .catch((error: unknown) => {
+                    this.diagnostics.emit(
+                        "error",
+                        "NECTARINE_CONNECT_FAILED",
+                        "connect",
+                        "Postgres connection pool failed",
+                        { errorName: diagnosticErrorName(error) },
+                    );
+                    throw error;
+                })
+                .finally(() => {
+                    this.connecting = null;
+                });
         }
         return this.connecting;
     }
@@ -79,7 +115,13 @@ export class PgSql {
         });
 
         pool.on("error", (error) => {
-            console.error("Nectarine Postgres pool idle client error:", error);
+            this.diagnostics.emit(
+                "warn",
+                "NECTARINE_POOL_IDLE_ERROR",
+                "connect",
+                "Postgres pool idle client error",
+                { errorName: diagnosticErrorName(error) },
+            );
         });
 
         try {
@@ -102,13 +144,34 @@ export class PgSql {
         params: readonly unknown[] = [],
     ): Promise<QueryResult<T>> {
         if (!this.pool) {
-            throw new Error("Postgres adapter is not connected. Call connect() before query()");
+            throw new NectarineError(
+                "NECTARINE_NOT_CONNECTED",
+                "Postgres adapter is not connected. Call connect() before query()",
+            );
         }
         if (typeof sql !== "string" || !sql.trim()) {
-            throw new Error("Postgres adapter query() requires a SQL string");
+            throw new NectarineError(
+                "NECTARINE_QUERY_INVALID",
+                "Postgres adapter query() requires a SQL string",
+            );
         }
 
-        return this.pool.query<T>(sql, encodePgJsonBinds(sql, params));
+        try {
+            return await this.pool.query<T>(sql, encodePgJsonBinds(sql, params));
+        } catch (error) {
+            this.diagnostics.emit(
+                "error",
+                "NECTARINE_QUERY_FAILED",
+                "query",
+                "Postgres query failed",
+                { bindCount: params.length, errorName: diagnosticErrorName(error) },
+            );
+            throw new NectarineError(
+                "NECTARINE_QUERY_FAILED",
+                error instanceof Error ? error.message : "Postgres query failed",
+                { cause: error },
+            );
+        }
     }
 
     /**
@@ -125,7 +188,8 @@ export class PgSql {
         ) => Promise<T>,
     ): Promise<T> {
         if (!this.pool) {
-            throw new Error(
+            throw new NectarineError(
+                "NECTARINE_NOT_CONNECTED",
                 "Postgres adapter is not connected. Call connect() before withTransaction()",
             );
         }
@@ -134,13 +198,34 @@ export class PgSql {
         try {
             return await work((sql, params = []) => {
                 if (typeof sql !== "string" || !sql.trim()) {
-                    throw new Error("Postgres adapter query() requires a SQL string");
+                    throw new NectarineError(
+                        "NECTARINE_QUERY_INVALID",
+                        "Postgres adapter query() requires a SQL string",
+                    );
                 }
                 return client.query(sql, encodePgJsonBinds(sql, params));
             });
         } finally {
             client.release();
         }
+    }
+
+    /** Point-in-time adapter state. Issues no query of its own. */
+    inspect(): DatabaseDiagnostics {
+        const pool = this.pool;
+        return {
+            vendor: "postgres",
+            connected: pool !== null,
+            ...(pool === null
+                ? {}
+                : {
+                      pool: {
+                          total: pool.totalCount,
+                          idle: pool.idleCount,
+                          waiting: pool.waitingCount,
+                      },
+                  }),
+        };
     }
 
     async disconnect(): Promise<void> {
@@ -150,6 +235,13 @@ export class PgSql {
         }
         this.pool = null;
         await pool.end();
+        this.diagnostics.emit(
+            "info",
+            "NECTARINE_DISCONNECTED",
+            "connect",
+            "Postgres connection pool closed",
+            { reason: "requested" },
+        );
     }
 
     async end(): Promise<void> {
@@ -157,8 +249,11 @@ export class PgSql {
     }
 }
 
-export function createPgAdapter(credentials: DatabaseCredentials): PgSql {
-    return PgSql.fromCredentials(credentials);
+export function createPgAdapter(
+    credentials: DatabaseCredentials,
+    options: AdapterOptions = {},
+): PgSql {
+    return PgSql.fromCredentials(credentials, options);
 }
 
 /**
@@ -169,6 +264,7 @@ export function createPgAdapter(credentials: DatabaseCredentials): PgSql {
 export function createPgAdapterFromConfig(
     config: NectarineConfig,
     vendor?: DatabaseVendor,
+    options: AdapterOptions = {},
 ): PgSql | null {
     if (config.getVendor(vendor) !== "postgres") {
         return null;
@@ -179,14 +275,17 @@ export function createPgAdapterFromConfig(
         return null;
     }
 
-    return createPgAdapter(credentials);
+    return createPgAdapter(credentials, options);
 }
 
 export function requirePgCredentials(
     credentials: Partial<DatabaseCredentials> | null | undefined,
 ): DatabaseCredentials {
     if (!credentials) {
-        throw new Error("Postgres adapter requires DatabaseCredentials");
+        throw new NectarineError(
+            "NECTARINE_CREDENTIALS_INCOMPLETE",
+            "Postgres adapter requires DatabaseCredentials",
+        );
     }
 
     const user = credentials.user?.trim();
@@ -196,13 +295,15 @@ export function requirePgCredentials(
     const port = Number(credentials.port);
 
     if (!user || password == null || password === "" || !host || !database) {
-        throw new Error(
+        throw new NectarineError(
+            "NECTARINE_CREDENTIALS_INCOMPLETE",
             "Postgres adapter requires complete credentials: user, password, host, port, and database",
         );
     }
 
     if (!Number.isFinite(port)) {
-        throw new Error(
+        throw new NectarineError(
+            "NECTARINE_CONFIG_INVALID",
             `Postgres adapter port must be a finite number, got ${JSON.stringify(credentials.port)}`,
         );
     }

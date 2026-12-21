@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+﻿import { MongoClient } from "mongodb";
 import type {
     Collection,
     Db,
@@ -9,6 +9,8 @@ import type {
 } from "mongodb";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import { NectarineError } from "../../contracts/errors.js";
+import type { DatabaseDiagnostics } from "../../contracts/connection.js";
 
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 
@@ -16,7 +18,7 @@ export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js"
  * MongoDB adapter for collection helpers on a connected client.
  *
  * Credentials are {@link DatabaseCredentials} from
- * {@link NectarineConfig.resolveCredentials} — YAML names the env keys;
+ * {@link NectarineConfig.resolveCredentials} â€” YAML names the env keys;
  * this adapter receives the resolved values. It does not read `process.env`
  * itself.
  *
@@ -105,7 +107,7 @@ export class Mngz {
         document: OptionalUnlessRequiredId<T>,
     ): Promise<InsertOneResult<T>> {
         if (document == null || typeof document !== "object" || Array.isArray(document)) {
-            throw new Error("MongoDB adapter insertOne() requires a document object");
+            throw new NectarineError("NECTARINE_QUERY_INVALID", "MongoDB adapter insertOne() requires a document object");
         }
 
         return this.collection<T>(collection).insertOne(document);
@@ -116,10 +118,15 @@ export class Mngz {
         documents: ReadonlyArray<OptionalUnlessRequiredId<T>>,
     ): Promise<InsertManyResult<T>> {
         if (!Array.isArray(documents) || documents.length === 0) {
-            throw new Error("MongoDB adapter insertMany() requires a non-empty documents array");
+            throw new NectarineError("NECTARINE_QUERY_INVALID", "MongoDB adapter insertMany() requires a non-empty documents array");
         }
 
         return this.collection<T>(collection).insertMany([...documents]);
+    }
+
+    /** Point-in-time adapter state. Issues no command of its own. */
+    inspect(): DatabaseDiagnostics {
+        return { vendor: "mongodb", connected: this.client !== null };
     }
 
     async disconnect(): Promise<void> {
@@ -141,7 +148,8 @@ export class Mngz {
 
     private requireClient(): MongoClient {
         if (!this.client) {
-            throw new Error(
+            throw new NectarineError(
+                "NECTARINE_NOT_CONNECTED",
                 "MongoDB adapter is not connected. Call connect() before using the client",
             );
         }
@@ -178,7 +186,10 @@ export function requireMongoCredentials(
     credentials: Partial<DatabaseCredentials> | null | undefined,
 ): DatabaseCredentials {
     if (!credentials) {
-        throw new Error("MongoDB adapter requires DatabaseCredentials");
+        throw new NectarineError(
+            "NECTARINE_CREDENTIALS_INCOMPLETE",
+            "MongoDB adapter requires DatabaseCredentials",
+        );
     }
 
     const user = credentials.user?.trim();
@@ -188,13 +199,15 @@ export function requireMongoCredentials(
     const port = Number(credentials.port);
 
     if (!user || !password || !host || !database) {
-        throw new Error(
+        throw new NectarineError(
+            "NECTARINE_CREDENTIALS_INCOMPLETE",
             "MongoDB adapter requires complete credentials: user, password, host, port, and database",
         );
     }
 
     if (!Number.isFinite(port)) {
-        throw new Error(
+        throw new NectarineError(
+            "NECTARINE_CONFIG_INVALID",
             `MongoDB adapter port must be a finite number, got ${JSON.stringify(credentials.port)}`,
         );
     }
@@ -212,7 +225,8 @@ export function buildMongoUri(credentials: DatabaseCredentials): string {
 function requireCollectionName(name: string): string {
     const collection = name?.trim();
     if (!collection) {
-        throw new Error("MongoDB adapter requires a collection name");
+        throw new NectarineError("NECTARINE_CONFIG_INVALID", "MongoDB adapter requires a collection name");
     }
     return collection;
 }
+

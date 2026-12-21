@@ -2,6 +2,8 @@ import { createPool } from "mysql2/promise";
 import type { FieldPacket, Pool, QueryResult, RowDataPacket } from "mysql2/promise";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import { NectarineError } from "../../contracts/errors.js";
+import type { DatabaseDiagnostics } from "../../contracts/connection.js";
 import { rewriteMysqlPlaceholders } from "./placeholders.js";
 
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
@@ -107,10 +109,16 @@ export class MysqlSql {
         params: readonly unknown[] = [],
     ): Promise<MysqlQueryResult<T>> {
         if (!this.pool) {
-            throw new Error("MySQL adapter is not connected. Call connect() before query()");
+            throw new NectarineError(
+                "NECTARINE_NOT_CONNECTED",
+                "MySQL adapter is not connected. Call connect() before query()",
+            );
         }
         if (typeof sql !== "string" || !sql.trim()) {
-            throw new Error("MySQL adapter query() requires a SQL string");
+            throw new NectarineError(
+                "NECTARINE_QUERY_INVALID",
+                "MySQL adapter query() requires a SQL string",
+            );
         }
 
         const rewritten = rewriteMysqlPlaceholders(sql, params);
@@ -119,6 +127,11 @@ export class MysqlSql {
             rewritten.params as (string | number | bigint | boolean | Date | Buffer | null)[],
         );
         return { rows, fields };
+    }
+
+    /** Point-in-time adapter state. Issues no query of its own. */
+    inspect(): DatabaseDiagnostics {
+        return { vendor: "mysql", connected: this.pool !== null };
     }
 
     async disconnect(): Promise<void> {
@@ -164,7 +177,10 @@ export function requireMysqlCredentials(
     credentials: Partial<DatabaseCredentials> | null | undefined,
 ): DatabaseCredentials {
     if (!credentials) {
-        throw new Error("MySQL adapter requires DatabaseCredentials");
+        throw new NectarineError(
+            "NECTARINE_CREDENTIALS_INCOMPLETE",
+            "MySQL adapter requires DatabaseCredentials",
+        );
     }
 
     const user = credentials.user?.trim();
@@ -174,13 +190,15 @@ export function requireMysqlCredentials(
     const port = Number(credentials.port);
 
     if (!user || password == null || password === "" || !host || !database) {
-        throw new Error(
+        throw new NectarineError(
+            "NECTARINE_CREDENTIALS_INCOMPLETE",
             "MySQL adapter requires complete credentials: user, password, host, port, and database",
         );
     }
 
     if (!Number.isFinite(port)) {
-        throw new Error(
+        throw new NectarineError(
+            "NECTARINE_CONFIG_INVALID",
             `MySQL adapter port must be a finite number, got ${JSON.stringify(credentials.port)}`,
         );
     }

@@ -2,12 +2,13 @@ import { MongoClient } from "mongodb";
 import type { Collection, Db, Document, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId } from "mongodb";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import type { DatabaseDiagnostics } from "../../contracts/connection.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 /**
  * MongoDB adapter for collection helpers on a connected client.
  *
  * Credentials are {@link DatabaseCredentials} from
- * {@link NectarineConfig.resolveCredentials} — YAML names the env keys;
+ * {@link NectarineConfig.resolveCredentials} â€” YAML names the env keys;
  * this adapter receives the resolved values. It does not read `process.env`
  * itself.
  *
@@ -45,6 +46,8 @@ export declare class Mngz {
     createCollection<T extends Document = Document>(name: string): Promise<Collection<T>>;
     insertOne<T extends Document = Document>(collection: string, document: OptionalUnlessRequiredId<T>): Promise<InsertOneResult<T>>;
     insertMany<T extends Document = Document>(collection: string, documents: ReadonlyArray<OptionalUnlessRequiredId<T>>): Promise<InsertManyResult<T>>;
+    /** Point-in-time adapter state. Issues no command of its own. */
+    inspect(): DatabaseDiagnostics;
     disconnect(): Promise<void>;
     end(): Promise<void>;
     private requireClient;

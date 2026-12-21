@@ -12,12 +12,11 @@ export type DiagnosticOperation = "connect" | "query" | "transaction" | "migrati
 /**
  * A stable, enumerable diagnostic identifier.
  *
- * B1 deliberately introduces no vocabulary: the literal union is defined in B2
- * when events are first produced, so that every code has a producer and an
- * allowlisted detail set. Narrowing this alias is not a breaking change for
- * consumers that treat codes as strings.
+ * The union lists every code that has a producer today. Adding a code is
+ * additive; removing or renaming one is a breaking change. Consumers may treat
+ * codes as strings, so narrowing this union is not a breaking change.
  */
-export type NectarineDiagnosticCode = string;
+export type NectarineDiagnosticCode = "NECTARINE_CONNECTED" | "NECTARINE_CONNECT_FAILED" | "NECTARINE_DISCONNECTED" | "NECTARINE_QUERY_FAILED" | "NECTARINE_POOL_IDLE_ERROR";
 /**
  * One structured diagnostic event.
  *

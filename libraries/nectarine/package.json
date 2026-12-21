@@ -123,6 +123,7 @@
         "test:all": "playwright test && vitest run",
         "example": "tsx examples/showcase.ts",
         "pack:check": "npm pack --dry-run",
-        "verify": "yarn typecheck && yarn build && yarn test && yarn pack:check"
+        "verify": "yarn typecheck && yarn build && yarn test && yarn pack:check",
+        "verify:release-provenance": "node scripts/verify-release-provenance.mjs"
     }
 }

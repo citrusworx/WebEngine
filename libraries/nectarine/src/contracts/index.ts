@@ -8,3 +8,4 @@
 
 export * from "./errors.js";
 export * from "./diagnostics.js";
+export * from "./connection.js";

@@ -829,3 +829,37 @@ extend `Error` directly (B2 preserves `instanceof` when rebasing them).
 
 **Next action.** Decide whether `verify:release-provenance` joins B2 or becomes its own step, then B2
 (diagnostics + `inspect()`, adapter errors gain `code`).
+
+## 2026-12-21 — Nectarine B2: diagnostics, inspect, coded errors, provenance gate
+
+**Objective.** Execute B2 (diagnostics delivery, `inspect()`, adapter errors gain `code`) and the
+`verify:release-provenance` gate that the Gate 0 review moved from B1 to B2.
+
+**Completed.** `src/diagnostics/emitter.ts` with per-code detail allowlists, handler isolation and a
+default sink; `NectarineDiagnosticCode` narrowed to the five codes that have producers; `AdapterOptions`
+and `DatabaseDiagnostics` contracts; all three adapters throw `NectarineError` with stable codes while
+keeping the exact message text (query failures keep the driver message and carry `cause`); `inspect()` on
+all three; Postgres emits connect, disconnect, query-failed and idle-client events.
+`scripts/verify-release-provenance.mjs` implements PR-2, PR-3, PR-4, PR-5 and PR-8 with an export-surface
+snapshot; flags `--offline`, `--skip-build`, `--update-exports`.
+
+**Files.** `libraries/nectarine/src/diagnostics/*`, `src/contracts/{diagnostics,connection}.ts`,
+`src/adapters/{pg,ms,mg}/*`, `src/package-exports.test.ts`, `src/provenance.test.ts`,
+`scripts/verify-release-provenance.mjs`, `export-surface.json`, `package.json`, rebuilt `dist/`,
+`docs/nectarine/b2-diagnostics-and-provenance.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; targeted suites 99/99; full suite 201 pass / 24 fail,
+the failures being the same Blackwater app-fixture tests as before B2 (`apps/blackwatersound` has no
+tracked files at `HEAD`). The gate was run with and without `--skip-build`.
+
+**Gate result at HEAD.** PR-5 PASS: 68 built `.js`/`.d.ts` files are content-identical to committed
+`dist` — the R6 technique applied to `master`, not to 0.8.0. PR-8 PASS. PR-2 FAIL (manifest 0.6.0,
+status 0.5.0, published 0.8.0), PR-3 FAIL (0.4.0, 0.5.0, 0.8.0 absent from the changelog), PR-4 FAIL
+(28 uncommitted entries). Those three are real repository defects the gate exists to catch.
+
+**Known limits.** Diagnostics events are wired for Postgres only; MySQL and MongoDB have coded errors
+and `inspect()` but emit no events until B3. The gate is not part of `verify`, because PR-4 correctly
+fails on a dirty tree. R6 for 0.8.0 remains open.
+
+**Next action.** B3: `open()` and unified `create*Connection` factories on adapter subpaths,
+`withPinnedClient`, remaining adapter diagnostics.

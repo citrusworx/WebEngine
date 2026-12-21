@@ -2,6 +2,7 @@ import { Pool } from "pg";
 import type { QueryResult, QueryResultRow } from "pg";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import type { AdapterOptions, DatabaseDiagnostics } from "../../contracts/connection.js";
 export { encodePgJsonBinds } from "./json-binds.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 /**
@@ -33,8 +34,9 @@ export declare class PgSql {
     private pool;
     private connecting;
     private readonly credentials;
-    constructor(credentials: DatabaseCredentials);
-    static fromCredentials(credentials: DatabaseCredentials): PgSql;
+    private readonly diagnostics;
+    constructor(credentials: DatabaseCredentials, options?: AdapterOptions);
+    static fromCredentials(credentials: DatabaseCredentials, options?: AdapterOptions): PgSql;
     get connected(): boolean;
     /**
      * Create the connection pool and check out one client so failures
@@ -52,14 +54,16 @@ export declare class PgSql {
      * a transaction (`pool.query()` would use a different client per call).
      */
     withTransaction<T>(work: (query: <R extends QueryResultRow = QueryResultRow>(sql: string, params?: readonly unknown[]) => Promise<QueryResult<R>>) => Promise<T>): Promise<T>;
+    /** Point-in-time adapter state. Issues no query of its own. */
+    inspect(): DatabaseDiagnostics;
     disconnect(): Promise<void>;
     end(): Promise<void>;
 }
-export declare function createPgAdapter(credentials: DatabaseCredentials): PgSql;
+export declare function createPgAdapter(credentials: DatabaseCredentials, options?: AdapterOptions): PgSql;
 /**
  * Build a Postgres adapter from a loaded config when the active vendor is
  * postgres and env values resolve. Returns `null` when the vendor is not
  * postgres or credentials are incomplete (same as `resolveCredentials()`).
  */
-export declare function createPgAdapterFromConfig(config: NectarineConfig, vendor?: DatabaseVendor): PgSql | null;
+export declare function createPgAdapterFromConfig(config: NectarineConfig, vendor?: DatabaseVendor, options?: AdapterOptions): PgSql | null;
 export declare function requirePgCredentials(credentials: Partial<DatabaseCredentials> | null | undefined): DatabaseCredentials;

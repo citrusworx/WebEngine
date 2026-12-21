@@ -5,6 +5,7 @@ exports.createMysqlAdapter = createMysqlAdapter;
 exports.createMysqlAdapterFromConfig = createMysqlAdapterFromConfig;
 exports.requireMysqlCredentials = requireMysqlCredentials;
 const promise_1 = require("mysql2/promise");
+const errors_js_1 = require("../../contracts/errors.js");
 const placeholders_js_1 = require("./placeholders.js");
 Object.defineProperty(exports, "rewriteMysqlPlaceholders", { enumerable: true, get: function () { return placeholders_js_1.rewriteMysqlPlaceholders; } });
 /**
@@ -86,14 +87,18 @@ class MysqlSql {
      */
     async query(sql, params = []) {
         if (!this.pool) {
-            throw new Error("MySQL adapter is not connected. Call connect() before query()");
+            throw new errors_js_1.NectarineError("NECTARINE_NOT_CONNECTED", "MySQL adapter is not connected. Call connect() before query()");
         }
         if (typeof sql !== "string" || !sql.trim()) {
-            throw new Error("MySQL adapter query() requires a SQL string");
+            throw new errors_js_1.NectarineError("NECTARINE_QUERY_INVALID", "MySQL adapter query() requires a SQL string");
         }
         const rewritten = (0, placeholders_js_1.rewriteMysqlPlaceholders)(sql, params);
         const [rows, fields] = await this.pool.execute(rewritten.sql, rewritten.params);
         return { rows, fields };
+    }
+    /** Point-in-time adapter state. Issues no query of its own. */
+    inspect() {
+        return { vendor: "mysql", connected: this.pool !== null };
     }
     async disconnect() {
         const pool = this.pool;
@@ -128,7 +133,7 @@ function createMysqlAdapterFromConfig(config, vendor) {
 }
 function requireMysqlCredentials(credentials) {
     if (!credentials) {
-        throw new Error("MySQL adapter requires DatabaseCredentials");
+        throw new errors_js_1.NectarineError("NECTARINE_CREDENTIALS_INCOMPLETE", "MySQL adapter requires DatabaseCredentials");
     }
     const user = credentials.user?.trim();
     const password = credentials.password;
@@ -136,10 +141,10 @@ function requireMysqlCredentials(credentials) {
     const database = credentials.database?.trim();
     const port = Number(credentials.port);
     if (!user || password == null || password === "" || !host || !database) {
-        throw new Error("MySQL adapter requires complete credentials: user, password, host, port, and database");
+        throw new errors_js_1.NectarineError("NECTARINE_CREDENTIALS_INCOMPLETE", "MySQL adapter requires complete credentials: user, password, host, port, and database");
     }
     if (!Number.isFinite(port)) {
-        throw new Error(`MySQL adapter port must be a finite number, got ${JSON.stringify(credentials.port)}`);
+        throw new errors_js_1.NectarineError("NECTARINE_CONFIG_INVALID", `MySQL adapter port must be a finite number, got ${JSON.stringify(credentials.port)}`);
     }
     return { user, password, host, port, database };
 }

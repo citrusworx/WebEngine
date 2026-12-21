@@ -1,6 +1,7 @@
 import type { FieldPacket, Pool, QueryResult, RowDataPacket } from "mysql2/promise";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
 import type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
+import type { DatabaseDiagnostics } from "../../contracts/connection.js";
 import { rewriteMysqlPlaceholders } from "./placeholders.js";
 export type { DatabaseCredentials, DatabaseVendor } from "../../config/types.js";
 export { rewriteMysqlPlaceholders };
@@ -58,6 +59,8 @@ export declare class MysqlSql {
      * Existing `?` SQL is executed as given.
      */
     query<T extends QueryResult = RowDataPacket[]>(sql: string, params?: readonly unknown[]): Promise<MysqlQueryResult<T>>;
+    /** Point-in-time adapter state. Issues no query of its own. */
+    inspect(): DatabaseDiagnostics;
     disconnect(): Promise<void>;
     end(): Promise<void>;
 }

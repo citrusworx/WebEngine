@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadNectarineConfig } from "../../config/loadConfig.js";
 import type { DatabaseCredentials } from "../../config/types.js";
 import type { NectarineConfig } from "../../config/NectarineConfig.js";
+import type { DiagnosticEvent } from "../../contracts/diagnostics.js";
+import { NectarineError } from "../../contracts/errors.js";
 
 const mocks = vi.hoisted(() => ({
     poolConnect: vi.fn(),
@@ -313,9 +315,9 @@ describe("PgSql", () => {
         expect(adapter.connected).toBe(false);
     });
 
-    it("registers an idle-client error handler so pool errors are not unhandled", async () => {
-        const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
-        const adapter = createPgAdapter(creds);
+    it("registers an idle-client error handler and reports it as a diagnostic", async () => {
+        const events: DiagnosticEvent[] = [];
+        const adapter = createPgAdapter(creds, { onDiagnostic: (event) => events.push(event) });
         await adapter.connect();
 
         expect(mocks.on).toHaveBeenCalledWith("error", expect.any(Function));
@@ -325,11 +327,53 @@ describe("PgSql", () => {
         const idleError = new Error("idle client boom");
         handler(idleError);
 
-        expect(spy).toHaveBeenCalledWith(
-            "Nectarine Postgres pool idle client error:",
-            idleError,
+        expect(events).toContainEqual(
+            expect.objectContaining({
+                severity: "warn",
+                code: "NECTARINE_POOL_IDLE_ERROR",
+                vendor: "postgres",
+                operation: "connect",
+                details: { errorName: "Error" },
+            }),
         );
-        spy.mockRestore();
+    });
+
+    it("reports vendor and connection state through inspect()", async () => {
+        const adapter = createPgAdapter(creds);
+        expect(adapter.inspect()).toMatchObject({ vendor: "postgres", connected: false });
+
+        await adapter.connect();
+
+        expect(adapter.inspect()).toMatchObject({ vendor: "postgres", connected: true });
+    });
+
+    it("emits connect and query diagnostics without leaking bound values", async () => {
+        const events: DiagnosticEvent[] = [];
+        const adapter = createPgAdapter(creds, { onDiagnostic: (event) => events.push(event) });
+
+        await adapter.connect();
+        expect(events.map((event) => event.code)).toContain("NECTARINE_CONNECTED");
+
+        mocks.query.mockRejectedValueOnce(new Error("driver exploded"));
+        await expect(adapter.query("SELECT 1 WHERE $1", ["secret"])).rejects.toThrow(/driver exploded/);
+
+        const failed = events.find((event) => event.code === "NECTARINE_QUERY_FAILED");
+        expect(failed).toMatchObject({ details: { bindCount: 1, errorName: "Error" } });
+        expect(JSON.stringify(events)).not.toContain("secret");
+    });
+
+    it("throws coded errors for missing credentials and unconnected queries", async () => {
+        expect(() => createPgAdapter({ ...creds, user: "" })).toThrowError(NectarineError);
+        try {
+            createPgAdapter({ ...creds, user: "" });
+        } catch (error) {
+            expect((error as NectarineError).code).toBe("NECTARINE_CREDENTIALS_INCOMPLETE");
+        }
+
+        const adapter = createPgAdapter(creds);
+        await expect(adapter.query("SELECT 1")).rejects.toMatchObject({
+            code: "NECTARINE_NOT_CONNECTED",
+        });
     });
 
     it("disconnect() / end() close the pool and require reconnect", async () => {
