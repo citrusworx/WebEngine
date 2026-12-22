@@ -174,7 +174,7 @@ const requireAuth: Stage = (ctx) => {
     }
 };
 
-const app = Seltzer.init().before("handle", requireAuth);
+const app = Seltzer.init({ idempotency: false }).before("idempotency", requireAuth);
 // Optional: app.replace("validate", customValidate);
 
 app.route({
@@ -202,6 +202,8 @@ app.route({
 `init().route().listen()` is the supported shape. A route with `contract.body` `.required` keys turns on presence checks. `listen` binds `127.0.0.1`, applies the default timeouts and the 1 MB body limit, and leaves CORS off until you pass `cors`.
 
 ## Idempotency
+
+**Security boundary (v1 review):** The builtin cache is not principal- or tenant-scoped and does not include query parameters in its identity. Replay skips later stages, including `before("handle")`. Register authentication and authorization before `idempotency`, not before `handle`. Disable builtin replay (`idempotency: false`) for authenticated, tenant-specific, or query-dependent writes unless you provide a replacement with an appropriately isolated identity. The process-local memory store is not a durable exactly-once guarantee.
 
 The `idempotency` stage is on by default. It runs after `validate` and before `handle`. `before("idempotency", …)` and `replace("idempotency", …)` target it like any other named stage.
 

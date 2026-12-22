@@ -83,9 +83,9 @@ async function readBody(
 
     const raw = Buffer.concat(chunks);
     const text = raw.toString("utf8");
-    const contentType = String(req.headers["content-type"] ?? "");
+    const contentType = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
 
-    if (contentType.includes("application/json")) {
+    if (contentType === "application/json" || contentType.endsWith("+json")) {
         try {
             return { body: JSON.parse(text) as unknown, raw };
         } catch {
@@ -109,11 +109,8 @@ function normalizeHeaders(headers: IncomingMessage["headers"]): Record<string, s
 }
 
 function queryFromUrl(url: URL): Record<string, string> {
-    const query: Record<string, string> = {};
-    url.searchParams.forEach((value, key) => {
-        query[key] = value;
-    });
-    return query;
+    // Own data properties, including __proto__; repeated keys remain last-wins.
+    return Object.fromEntries(url.searchParams);
 }
 
 /**
@@ -247,7 +244,9 @@ export function validateStage(ctx: PipelineContext): ResponseData | void {
         return { status: 400, body: { error: "Request body must be an object" } };
     }
 
-    const missing = required.filter((field) => !isPresent(payload[field]));
+    const missing = required.filter(
+        (field) => !Object.prototype.hasOwnProperty.call(payload, field) || !isPresent(payload[field]),
+    );
     if (missing.length === 0) {
         return;
     }

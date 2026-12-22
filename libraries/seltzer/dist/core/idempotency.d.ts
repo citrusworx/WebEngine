@@ -66,13 +66,14 @@ export declare class MemoryIdempotencyStore implements IdempotencyStore {
     private readonly records;
     private readonly now;
     private readonly cleanupThreshold;
+    private sweepCursor?;
     constructor(options?: MemoryIdempotencyStoreOptions);
     begin(key: string, fingerprint: string, ttlMs: number): Promise<IdempotencyBeginResult>;
     complete(key: string, fingerprint: string, response: IdempotencyResponse): Promise<void>;
     release(key: string, fingerprint: string): Promise<void>;
     /** Drop one expired key. Live records stay. */
     private read;
-    /** Visit a fixed number of the oldest records and drop the expired ones. */
+    /** Visit a bounded batch, resuming across calls so live records cannot starve later entries. */
     private sweep;
 }
 export declare function fingerprintBytes(bytes: Buffer): string;

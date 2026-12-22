@@ -63,8 +63,8 @@ async function readBody(req, res, limit) {
     }
     const raw = Buffer.concat(chunks);
     const text = raw.toString("utf8");
-    const contentType = String(req.headers["content-type"] ?? "");
-    if (contentType.includes("application/json")) {
+    const contentType = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+    if (contentType === "application/json" || contentType.endsWith("+json")) {
         try {
             return { body: JSON.parse(text), raw };
         }
@@ -87,11 +87,8 @@ function normalizeHeaders(headers) {
     return result;
 }
 function queryFromUrl(url) {
-    const query = {};
-    url.searchParams.forEach((value, key) => {
-        query[key] = value;
-    });
-    return query;
+    // Own data properties, including __proto__; repeated keys remain last-wins.
+    return Object.fromEntries(url.searchParams);
 }
 /**
  * Read the request body.
@@ -206,7 +203,7 @@ export function validateStage(ctx) {
     if (!isPlainObject(payload)) {
         return { status: 400, body: { error: "Request body must be an object" } };
     }
-    const missing = required.filter((field) => !isPresent(payload[field]));
+    const missing = required.filter((field) => !Object.prototype.hasOwnProperty.call(payload, field) || !isPresent(payload[field]));
     if (missing.length === 0) {
         return;
     }

@@ -129,10 +129,10 @@ Applies defaults and `writeHead` + `end`. No-op if `res.headersSent`. Builtin 40
 |---|---|
 | GET / HEAD | skipped (`ctx.body` stays `undefined`) |
 | others, empty | `undefined` (not a JSON parse error) |
-| others, `Content-Type` includes `application/json` | `JSON.parse`; failure → 400 `{ error: "Invalid JSON body" }` |
+| others, media type is `application/json` or ends with `+json` (case-insensitive; parameters ignored) | `JSON.parse`; failure → 400 `{ error: "Invalid JSON body" }` |
 | others, any other content type, or no content type | UTF-8 string. Not 415. Not parsed as a form |
 
-`application/x-www-form-urlencoded` and multipart bodies stay strings. Parsing them into fields is a [non-goal](../../libraries/seltzer/README.md#no-form-or-multipart-parsing). The urlencoded recipe is below. `+json` types that do not contain the substring `application/json` are strings too.
+`application/x-www-form-urlencoded` and multipart bodies stay strings. Parsing them into fields is a [non-goal](../../libraries/seltzer/README.md#no-form-or-multipart-parsing). The urlencoded recipe is below. Structured `+json` types are parsed as JSON; `application/json-seq` remains raw text.
 
 The default limit is 1 MB (`1048576` bytes, `DEFAULT_BODY_LIMIT_BYTES`). `listen({ bodyLimit })` overrides it. `0` means unlimited. A `Content-Length` over the limit, or chunks whose running total passes it, is **413** `{ error: "Payload Too Large" }`. Seltzer does not keep reading that body, and the handler does not run. A single socket chunk that already exceeds the limit is rejected without parsing, which is as early as the chunk can be seen.
 

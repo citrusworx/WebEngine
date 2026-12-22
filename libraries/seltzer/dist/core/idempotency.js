@@ -70,20 +70,22 @@ export class MemoryIdempotencyStore {
         }
         return record;
     }
-    /** Visit a fixed number of the oldest records and drop the expired ones. */
+    /** Visit a bounded batch, resuming across calls so live records cannot starve later entries. */
     sweep() {
         if (this.records.size <= this.cleanupThreshold) {
             return;
         }
         const now = this.now();
-        let scanned = 0;
-        for (const [key, record] of this.records) {
+        this.sweepCursor ?? (this.sweepCursor = this.records.entries());
+        for (let scanned = 0; scanned < CLEANUP_BATCH; scanned += 1) {
+            const next = this.sweepCursor.next();
+            if (next.done) {
+                this.sweepCursor = undefined;
+                break;
+            }
+            const [key, record] = next.value;
             if (record.expiresAt <= now) {
                 this.records.delete(key);
-            }
-            scanned += 1;
-            if (scanned >= CLEANUP_BATCH) {
-                break;
             }
         }
     }
@@ -103,7 +105,7 @@ function cloneBody(body) {
         return Buffer.from(body);
     }
     if (body instanceof Uint8Array) {
-        return Buffer.from(body.buffer, body.byteOffset, body.byteLength);
+        return Buffer.from(body);
     }
     if (body !== null && typeof body === "object") {
         return structuredClone(body);

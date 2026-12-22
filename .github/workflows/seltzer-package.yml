@@ -7,12 +7,30 @@ on:
   pull_request:
     paths:
       - "libraries/seltzer/**"
+      - "docs/seltzer/**"
+      - "docs/webengine/library-release-gates.md"
+      - "docs/webengine/v1-progress.md"
+      - "docs/webengine/make-a-web-app.md"
+      - "docs/webengine/todo-course/00-setup.md"
+      - "examples/todo-app/**"
+      - "package.json"
+      - "yarn.lock"
+      - ".yarnrc.yml"
       - ".github/workflows/seltzer-package.yml"
   push:
     branches:
       - master
     paths:
       - "libraries/seltzer/**"
+      - "docs/seltzer/**"
+      - "docs/webengine/library-release-gates.md"
+      - "docs/webengine/v1-progress.md"
+      - "docs/webengine/make-a-web-app.md"
+      - "docs/webengine/todo-course/00-setup.md"
+      - "examples/todo-app/**"
+      - "package.json"
+      - "yarn.lock"
+      - ".yarnrc.yml"
       - ".github/workflows/seltzer-package.yml"
 
 jobs:

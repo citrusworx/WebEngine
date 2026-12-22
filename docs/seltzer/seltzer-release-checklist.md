@@ -7,6 +7,8 @@ this page records Seltzer's own policy and the state of the current cut.
 - **Published version:** **0.12.0** (npm `latest`, published 2026-12-03). `libraries/seltzer/package.json` is **0.12.0**.
 - **Source version:** **0.12.0** — `version-packages` cut the release and the package was published manually. Source and published versions now match.
 
+For the unpublished v1 hardening candidate, see [v1 readiness](./seltzer-v1-readiness.md). Its open gates are separate from the 0.12.0 release evidence below.
+
 ## Shared bar
 
 | Box | State | Evidence |

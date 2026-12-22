@@ -73,7 +73,7 @@ Type/format checks still belong in `replace("validate", …)` or the handler —
 
 ## Put auth on the pipeline, not in every handler
 
-Good: `app.before("handle", requireAuth)` with a `ResponseData` 401.
+Good: `app.before("idempotency", requireAuth)` with a `ResponseData` 401.
 
 Less ideal: copy-pasted `Authorization` checks that miss a new route.
 

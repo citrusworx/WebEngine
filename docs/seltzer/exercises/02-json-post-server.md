@@ -4,7 +4,7 @@
 
 **Proves you can rebuild:** Seltzer's shipped `parse` stage (`parseStage` in `pipeline/stages.ts`).
 
-**Shipped:** `@citrusworx/seltzer` already sets `ctx.body` and returns 400 `{ error: "Invalid JSON body" }` for bad JSON when `Content-Type` includes `application/json`. This exercise reconstructs that loop so you never cargo-cult it.
+**Shipped:** `@citrusworx/seltzer` already sets `ctx.body` and returns 400 `{ error: "Invalid JSON body" }` for bad JSON when the case-insensitive media type is `application/json` or ends with `+json`. This exercise reconstructs that loop so you never cargo-cult it.
 
 ## Requirements
 

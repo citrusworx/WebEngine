@@ -176,7 +176,7 @@ app.listen(3000, {
 
 When `cors` is set, do not register a per-path `OPTIONS` handler: the builtin 204 runs first. CORS headers are sent only when the request has an `Origin` that the config allows. Omit `cors` and `OPTIONS` is a normal route.
 
-## Auth as `before("handle")`
+## Auth as `before("idempotency")`
 
 ```ts
 const requireAuth: Stage = (ctx) => {
@@ -185,10 +185,10 @@ const requireAuth: Stage = (ctx) => {
   }
 };
 
-app.before("handle", requireAuth);
+app.before("idempotency", requireAuth);
 ```
 
-404s still run first (`route` is earlier). Public routes on the same app will also see this stage — branch on `ctx.path` if you need exceptions, or mount public and private apps separately.
+404s still run first (`route` is earlier). This example checks only header presence, not credential validity. For actual authentication validate credentials and authorize the operation. Disable builtin idempotency on authenticated or tenant-specific apps unless a replacement safely scopes replay to the verified principal. Public routes on the same app will also see this stage — branch on `ctx.path` if you need exceptions, or mount public and private apps separately.
 
 ## Generate list + by-id
 

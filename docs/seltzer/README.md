@@ -198,7 +198,7 @@ const requireAuth: Stage = (ctx) => {
   }
 };
 
-const app = Seltzer.init().before("handle", requireAuth);
+const app = Seltzer.init({ idempotency: false }).before("idempotency", requireAuth);
 ```
 
 See [Pipeline](./seltzer-pipeline.md). `replace("validate", stage)` removes the `.required` checks. The replacement returns `undefined` to continue or `validationError(issues)` for 400 `{ error: "Validation failed", issues: [{ path, message }] }`. `path` is `(string | number)[]`. Put parsed values on `ctx.valid` (`{ body?, params?, query? }`) and leave `ctx.body` raw. Any other return is 500 and is logged. A throw is a generic 500, logged. Seltzer does not depend on Zod. `Route` and `generateRoutes` have no schema field; dispatch on `` `${method} ${path}` `` or `contract.name` inside the replacement. The Zod `safeParse` recipe is in [Pipeline](./seltzer-pipeline.md#replacement-validate) and in the package README.
@@ -321,7 +321,7 @@ HTTP request
 | Request body | `ctx.body` (JSON parsed in `parse`). Parsed output of a replacement validator is `ctx.valid` |
 | Query string | `ctx.query` |
 | `/users/:id` | `ctx.params.id` |
-| Auth / logging | `before("handle", stage)` |
+| Auth / logging | `before("idempotency", authStage)` / `before("handle", stage)` |
 | Richer contracts | `replace("validate", …)` + `validationError()`. Zod stays an app dependency |
 | YAML APIs | `listApiOperations` + `generateRoutes` |
 | CORS | `listen(port, { cors })` |

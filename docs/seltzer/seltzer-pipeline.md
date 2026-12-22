@@ -65,7 +65,7 @@ const requireAuth: Stage = (ctx) => {
   }
 };
 
-const app = Seltzer.init().before("handle", requireAuth);
+const app = Seltzer.init({ idempotency: false }).before("idempotency", requireAuth);
 
 app.route({
   method: "GET",
@@ -88,7 +88,7 @@ app.before("route", (ctx) => {
 });
 ```
 
-Put logging `before("route")` if you need `ctx.path`. Put auth `before("handle")` so 404s still happen first.
+Put logging `before("route")` if you need `ctx.path`. Put auth `before("idempotency")` so replay cannot bypass it and 404s still happen first. Disable builtin replay for authenticated or tenant-specific apps until the application supplies a correctly scoped replacement stage.
 
 ## `replace`
 
@@ -215,6 +215,8 @@ app.route({
 Do not reimplement JSON parse in the replacement. `parse` already did that.
 
 ## Idempotency
+
+**Security boundary (v1 review):** The builtin cache is not principal- or tenant-scoped and does not include query parameters in its identity. Replay skips later stages, including `before("handle")`. Register authentication and authorization before `idempotency`, not before `handle`. Disable builtin replay (`idempotency: false`) for authenticated, tenant-specific, or query-dependent writes unless you provide a replacement with an appropriately isolated identity. The process-local memory store is not a durable exactly-once guarantee.
 
 `idempotency` is a builtin between `validate` and `handle`. It is on unless `init({ idempotency: false })` or `listen({ idempotency: false })`. `before("idempotency", …)` and `replace("idempotency", …)` work like the other names. Replacing the stage removes replay and the in-flight lock.
 

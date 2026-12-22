@@ -8,7 +8,7 @@
 
 The sender writes bytes. They can arrive in several chunks, and chunk boundaries do not correspond to JSON properties. A server cannot assume the first chunk contains the whole body.
 
-Node exposes the request as a readable stream. Seltzer collects its chunks, concatenates them, decodes UTF-8, then parses JSON when the content type contains `application/json`. The asynchronous loop waits for the stream to finish. [Node's stream documentation](https://nodejs.org/api/stream.html#streams-compatibility-with-async-generators-and-async-iterators)
+Node exposes the request as a readable stream. Seltzer collects its chunks, concatenates them, decodes UTF-8, then parses JSON when the case-insensitive media type is `application/json` or ends with `+json`. The asynchronous loop waits for the stream to finish. [Node's stream documentation](https://nodejs.org/api/stream.html#streams-compatibility-with-async-generators-and-async-iterators)
 
 Read `readBody` and `parseStage` in [stages.ts](../../../libraries/seltzer/src/pipeline/stages.ts). GET and HEAD skip body parsing. An empty body becomes `undefined`. Other content types become UTF-8 strings, not 415. Multipart files and HTML form bodies are not converted into objects. That parser is a [non-goal](../../../libraries/seltzer/README.md#no-form-or-multipart-parsing). Urlencoded fields are a host `URLSearchParams` recipe ([Form urlencoded](../seltzer-request-response.md#form-urlencoded)).
 
