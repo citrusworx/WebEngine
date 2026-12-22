@@ -166,7 +166,9 @@ class PgSql {
         if (!pool) {
             throw new errors_js_1.NectarineError("NECTARINE_NOT_CONNECTED", "Postgres adapter is not connected. Call connect() before transaction()");
         }
-        (0, scopes_js_1.assertNoNestedScope)(this);
+        (0, scopes_js_1.assertNoNestedScope)(this, {
+            allowPinnedScope: this.options.policies?.nestedPinnedScope === "allow",
+        });
         const scope = (0, scopes_js_1.newTransactionScope)(name);
         return (0, scopes_js_1.scopeStorage)(this).run(scope, () => (0, managed_js_1.runManagedTransaction)({
             acquire: async () => {

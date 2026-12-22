@@ -10,6 +10,7 @@ export type ManagedTransactionDeps = {
     acquire: () => Promise<TransactionClientHandle>;
 };
 export declare function beginStatement(isolation: IsolationLevel, readOnly: boolean): string;
+export declare function requireSavepointName(name: string): string;
 /**
  * Run one managed transaction with a proven outcome.
  *

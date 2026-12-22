@@ -14,9 +14,18 @@ export type ConnectionPoolOptions = {
  *
  * B2 introduced the diagnostic sink as an additive second argument; B3 adds
  * pool sizing. Existing one-argument calls keep working. Lifecycle callbacks
- * (`onConnect`, `onDisconnect`) and statement policies arrive with B4, when a
- * managed owner exists to honour them.
+ * (`onConnect`, `onDisconnect`) and statement timeouts arrive with the managed
+ * lifecycle that owns them (B7); no inert option is added before then.
  */
+export type ConnectionPolicies = {
+    /**
+     * Default "reject": a transaction opened inside a pinned client scope
+     * throws NECTARINE_TX_NESTED. "allow" permits it; the pinned scope then
+     * shares a session with a second transaction owner, which is the
+     * caller's risk to take.
+     */
+    nestedPinnedScope?: "reject" | "allow";
+};
 export type AdapterOptions = {
     /** Structured diagnostic sink. A throwing handler cannot change an outcome. */
     onDiagnostic?: DiagnosticHandler;
@@ -24,6 +33,8 @@ export type AdapterOptions = {
     debug?: boolean;
     /** Pool sizing. Unsupported fields are ignored, not emulated. */
     pool?: ConnectionPoolOptions;
+    /** Policies that affect scope behaviour. */
+    policies?: ConnectionPolicies;
 };
 /**
  * Options for the unified, driver-independent connection factories

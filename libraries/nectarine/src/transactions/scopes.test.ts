@@ -65,3 +65,20 @@ describe("execution scopes", () => {
         expect(newTransactionScope("a").id).not.toBe(newTransactionScope("a").id);
     });
 });
+
+it("allows a transaction inside a pinned scope only under the policy", () => {
+    const owner = {};
+    const pinned = newPinnedScope();
+
+    scopeStorage(owner).run(pinned, () => {
+        expect(codeOf(() => assertNoNestedScope(owner))).toBe("NECTARINE_TX_NESTED");
+        expect(() => assertNoNestedScope(owner, { allowPinnedScope: true })).not.toThrow();
+    });
+
+    const outer = newTransactionScope("outer");
+    scopeStorage(owner).run(outer, () => {
+        expect(codeOf(() => assertNoNestedScope(owner, { allowPinnedScope: true }))).toBe(
+            "NECTARINE_TX_NESTED",
+        );
+    });
+});

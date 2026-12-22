@@ -22,11 +22,16 @@ function scopeStorage(owner) {
  *
  * A sibling `als.run` is independent; only an *active* inherited scope blocks.
  * A settled scope does not, so detached continuations cannot deadlock a later
- * transaction.
+ * transaction. `allowPinnedScope` is the adapter's `nestedPinnedScope: "allow"`
+ * policy and applies only to an active *pinned* scope: nesting two transactions
+ * is never allowed.
  */
-function assertNoNestedScope(owner) {
+function assertNoNestedScope(owner, options = {}) {
     const active = scopeStorage(owner).getStore();
     if (active === undefined || active.state !== "active") {
+        return;
+    }
+    if (active.kind === "pinned" && options.allowPinnedScope === true) {
         return;
     }
     throw new errors_js_1.NectarineError("NECTARINE_TX_NESTED", active.kind === "pinned"

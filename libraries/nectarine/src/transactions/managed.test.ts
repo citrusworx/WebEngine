@@ -398,3 +398,184 @@ describe("runManagedTransaction", () => {
             ),
         ).rejects.toBe(handlerError);
     });
+
+it("runs a savepoint, releases it, and returns its result", async () => {
+    const { client, sqls } = fakeClient();
+    const scope = newTransactionScope("t");
+
+    const result = await runManagedTransaction(
+        { acquire: async () => client },
+        {
+            name: "t",
+            handler: async (tx) =>
+                tx.savepoint({
+                    handler: async (savepoint) => {
+                        await savepoint.query("INSERT INTO audit (id) VALUES ($1)", ["a"]);
+                        return 7;
+                    },
+                }),
+        },
+        scope,
+    );
+
+    expect(result).toBe(7);
+    expect(sqls).toEqual([
+        "BEGIN ISOLATION LEVEL READ COMMITTED",
+        "SAVEPOINT sp_1",
+        "INSERT INTO audit (id) VALUES ($1)",
+        "RELEASE SAVEPOINT sp_1",
+        "COMMIT",
+    ]);
+});
+
+it("rolls back only the savepoint and lets the transaction continue", async () => {
+    const { client, sqls } = fakeClient();
+    const scope = newTransactionScope("t");
+    const failures: Array<{ outcome: string; phase: string }> = [];
+
+    await runManagedTransaction(
+        { acquire: async () => client },
+        {
+            name: "t",
+            handler: async (tx) => {
+                await expect(
+                    tx.savepoint({
+                        name: "attempt",
+                        handler: async () => {
+                            throw new Error("inner failure");
+                        },
+                        onRollback: (failure) => {
+                            failures.push(failure);
+                        },
+                    }),
+                ).rejects.toThrow("inner failure");
+                await tx.query("INSERT INTO audit (id) VALUES ($1)", ["kept"]);
+            },
+        },
+        scope,
+    );
+
+    expect(sqls).toEqual([
+        "BEGIN ISOLATION LEVEL READ COMMITTED",
+        "SAVEPOINT attempt",
+        "ROLLBACK TO SAVEPOINT attempt",
+        "RELEASE SAVEPOINT attempt",
+        "INSERT INTO audit (id) VALUES ($1)",
+        "COMMIT",
+    ]);
+    expect(failures[0]).toMatchObject({ outcome: "rolledBack", phase: "rollback" });
+});
+
+it("rejects a savepoint name that is not an identifier", async () => {
+    const { client } = fakeClient();
+    const scope = newTransactionScope("t");
+
+    await expect(
+        runManagedTransaction(
+            { acquire: async () => client },
+            {
+                name: "t",
+                handler: async (tx) =>
+                    tx.savepoint({ name: "bad name; DROP TABLE users", handler: async () => 1 }),
+            },
+            scope,
+        ),
+    ).rejects.toMatchObject({ code: "NECTARINE_CONFIG_INVALID" });
+});
+
+it("reports a failed savepoint rollback as unknown", async () => {
+    const { client } = fakeClient((sql) => {
+        if (sql.startsWith("ROLLBACK TO SAVEPOINT")) throw new Error("savepoint lost");
+        return { rows: [] };
+    });
+    const scope = newTransactionScope("t");
+
+    await expect(
+        runManagedTransaction(
+            { acquire: async () => client },
+            {
+                name: "t",
+                handler: async (tx) =>
+                    tx.savepoint({
+                        handler: async () => {
+                            throw new Error("inner failure");
+                        },
+                    }),
+            },
+            scope,
+        ),
+    ).rejects.toMatchObject({
+        code: "NECTARINE_TX_ROLLBACK_FAILED",
+        outcome: "unknown",
+        phase: "rollback",
+    });
+});
+
+it("expires a savepoint client with its transaction", async () => {
+    const { client, sqls } = fakeClient();
+    const scope = newTransactionScope("t");
+    let captured;
+
+    await runManagedTransaction(
+        { acquire: async () => client },
+        {
+            name: "t",
+            handler: async (tx) => {
+                await tx.savepoint({
+                    handler: async (savepoint) => {
+                        captured = savepoint;
+                    },
+                });
+            },
+        },
+        scope,
+    );
+    const before = sqls.length;
+
+    expect(() => captured?.query("SELECT 1")).toThrowError(NectarineError);
+    expect(() => captured?.query("SELECT 1")).toThrowError(/no longer active/);
+    expect(sqls.length).toBe(before);
+});
+
+it("never reuses a savepoint name, even when a generated one would collide", async () => {
+    const { client, sqls } = fakeClient();
+    const scope = newTransactionScope("t");
+
+    await runManagedTransaction(
+        { acquire: async () => client },
+        {
+            name: "t",
+            handler: async (tx) => {
+                await tx.savepoint({ name: "sp_1", handler: async () => undefined });
+                await tx.savepoint({ handler: async () => undefined });
+            },
+        },
+        scope,
+    );
+
+    expect(sqls.filter((sql) => sql.startsWith("SAVEPOINT "))).toEqual([
+        "SAVEPOINT sp_1",
+        "SAVEPOINT sp_2",
+    ]);
+});
+
+it("rejects a duplicate explicit savepoint name before emitting SQL", async () => {
+    const { client, sqls } = fakeClient();
+    const scope = newTransactionScope("t");
+
+    await expect(
+        runManagedTransaction(
+            { acquire: async () => client },
+            {
+                name: "t",
+                handler: async (tx) => {
+                    await tx.savepoint({ name: "same", handler: async () => undefined });
+                    await tx.savepoint({ name: "same", handler: async () => undefined });
+                },
+            },
+            scope,
+        ),
+    ).rejects.toMatchObject({ code: "NECTARINE_CONFIG_INVALID" });
+
+    expect(sqls.filter((sql) => sql === "SAVEPOINT same")).toHaveLength(1);
+});

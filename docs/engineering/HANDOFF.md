@@ -935,3 +935,33 @@ MySQL/Mongo transactions (absent by decision), statement timeouts (gated). The l
 not part of `yarn test`.
 
 **Next action.** B5: savepoints, the pinned-scope allow policy, expiry coverage, acceptance items 34–36.
+
+## 2026-12-21 — Nectarine B5: savepoints and the pinned-scope policy
+
+**Objective.** Execute B5: `tx.savepoint`, `nestedPinnedScope: "allow"`, expiry coverage, and
+acceptance items 34–36.
+
+**Completed.** `SavepointClient`, `SavepointOptions`, `TransactionClient.savepoint`. Generated names are
+`sp_N`; explicit names must match `[A-Za-z_][A-Za-z0-9_]{0,62}` and are rejected with
+`NECTARINE_CONFIG_INVALID` before any SQL. Success emits `SAVEPOINT`/`RELEASE`; a throwing handler emits
+`ROLLBACK TO`/`RELEASE`, reports `rolledBack` and rethrows the handler error; a failed `ROLLBACK TO`
+reports `unknown` and raises `TX_ROLLBACK_FAILED`. Savepoint clients expire with the transaction. The
+`nestedPinnedScope` policy allows a transaction inside a pinned scope while still rejecting
+transaction-in-transaction; the allowed transaction uses its own pooled client, so the sessions stay
+independent.
+
+**Files.** `libraries/nectarine/src/contracts/{transaction,connection}.ts`,
+`src/transactions/{scopes,managed}.ts` and their tests, `src/adapters/pg/pgz.ts` and its test,
+`export-surface.json`, rebuilt `dist/`, `docs/nectarine/b5-savepoints-and-policy.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; transaction suites 25/25; Postgres adapter suite 35/35;
+full suite 241 pass / 24 fail (the same pre-existing Blackwater fixture failures); gate PR-5 PASS
+(74 built files equal committed `dist`) and PR-8 PASS after snapshot update. A disposable Postgres 17
+container confirmed that a savepoint discard leaves `a` and `c` while dropping `b`, that `onRollback`
+fires, that a hostile savepoint name is refused, and that the table survives; the container was removed.
+
+**Not done.** No savepoint or transaction diagnostic events; the allow policy is per adapter; savepoint
+depth is unmeasured; the live checks remain manual; MySQL and MongoDB still have no transaction surface.
+
+**Next action.** B6: `createNectarineRuntime` and `execute`, with Mongo named queries routed through the
+runtime.

@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.beginStatement = beginStatement;
+exports.requireSavepointName = requireSavepointName;
 exports.runManagedTransaction = runManagedTransaction;
 const errors_js_1 = require("../contracts/errors.js");
 const BEGIN = {
@@ -10,6 +11,14 @@ const BEGIN = {
 };
 function beginStatement(isolation, readOnly) {
     return readOnly ? `${BEGIN[isolation]} READ ONLY` : BEGIN[isolation];
+}
+const SAVEPOINT_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/;
+function requireSavepointName(name) {
+    const trimmed = name.trim();
+    if (!SAVEPOINT_NAME.test(trimmed)) {
+        throw new errors_js_1.NectarineError("NECTARINE_CONFIG_INVALID", `Invalid savepoint name: ${JSON.stringify(name)}`);
+    }
+    return trimmed;
 }
 /** Settle before release and before callbacks: clients expire at settlement. */
 function settle(scope) {
@@ -30,7 +39,7 @@ async function notify(callback, failure, context) {
         failure.suppressed.push(error);
     }
 }
-function clientFor(handle, scope, isolation, readOnly) {
+function clientFor(handle, scope, isolation, readOnly, savepoint) {
     return {
         name: scope.name,
         isolation,
@@ -41,6 +50,7 @@ function clientFor(handle, scope, isolation, readOnly) {
             }
             return handle.query(sql, params);
         },
+        savepoint,
     };
 }
 /**
@@ -100,9 +110,86 @@ async function runManagedTransaction(deps, options, scope) {
                 details: { began: false },
             });
         }
+        const transactionHandle = handle;
+        let savepointIndex = 0;
+        const usedSavepointNames = new Set();
+        const nextSavepointName = (requested) => {
+            let name;
+            if (requested === undefined) {
+                do {
+                    name = `sp_${++savepointIndex}`;
+                } while (usedSavepointNames.has(name));
+            }
+            else {
+                name = requireSavepointName(requested);
+                if (usedSavepointNames.has(name)) {
+                    throw new errors_js_1.NectarineError("NECTARINE_CONFIG_INVALID", `Savepoint name ${JSON.stringify(name)} is already in use in this transaction`);
+                }
+            }
+            usedSavepointNames.add(name);
+            return name;
+        };
+        const savepoint = async (savepointOptions) => {
+            if (scope.state !== "active") {
+                throw new errors_js_1.NectarineError("NECTARINE_TX_CLIENT_EXPIRED", `Transaction "${scope.name}" is no longer active`);
+            }
+            const savepointName = nextSavepointName(savepointOptions.name);
+            const savepointClient = {
+                query: (sql, params) => {
+                    if (scope.state !== "active") {
+                        throw new errors_js_1.NectarineError("NECTARINE_TX_CLIENT_EXPIRED", `Savepoint "${savepointName}" is no longer active`);
+                    }
+                    return transactionHandle.query(sql, params);
+                },
+            };
+            await transactionHandle.query(`SAVEPOINT ${savepointName}`);
+            let savepointResult;
+            try {
+                savepointResult = await savepointOptions.handler(savepointClient);
+            }
+            catch (savepointError) {
+                try {
+                    await transactionHandle.query(`ROLLBACK TO SAVEPOINT ${savepointName}`);
+                }
+                catch (rollbackError) {
+                    const suppressed = [rollbackError];
+                    const failure = {
+                        txId: context.txId,
+                        name: context.name,
+                        outcome: "unknown",
+                        phase: "rollback",
+                        error: savepointError,
+                        suppressed,
+                    };
+                    await notify(savepointOptions.onRollback, failure, context);
+                    throw new errors_js_1.TransactionError(`Savepoint "${savepointName}" rollback failed`, {
+                        code: "NECTARINE_TX_ROLLBACK_FAILED",
+                        outcome: "unknown",
+                        phase: "rollback",
+                        cause: rollbackError,
+                        details: { savepoint: savepointName },
+                    });
+                }
+                await transactionHandle
+                    .query(`RELEASE SAVEPOINT ${savepointName}`)
+                    .catch(() => undefined);
+                const failure = {
+                    txId: context.txId,
+                    name: context.name,
+                    outcome: "rolledBack",
+                    phase: "rollback",
+                    error: savepointError,
+                    suppressed: [],
+                };
+                await notify(savepointOptions.onRollback, failure, context);
+                throw savepointError;
+            }
+            await transactionHandle.query(`RELEASE SAVEPOINT ${savepointName}`);
+            return savepointResult;
+        };
         let result;
         try {
-            result = await options.handler(clientFor(handle, scope, isolation, readOnly));
+            result = await options.handler(clientFor(handle, scope, isolation, readOnly, savepoint));
         }
         catch (handlerError) {
             try {

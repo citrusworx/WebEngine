@@ -238,7 +238,9 @@ export class PgSql {
                 "Postgres adapter is not connected. Call connect() before transaction()",
             );
         }
-        assertNoNestedScope(this);
+        assertNoNestedScope(this, {
+            allowPinnedScope: this.options.policies?.nestedPinnedScope === "allow",
+        });
 
         const scope = newTransactionScope(name);
         return scopeStorage(this).run(scope, () =>
@@ -409,6 +411,7 @@ export function requirePgCredentials(
 
     return { user, password, host, port, database };
 }
+
 
 
 

@@ -1,5 +1,15 @@
 import type { QueryFn } from "./connection.js";
 import type { IsolationLevel, TransactionContext, TransactionFailure } from "./errors.js";
+/** A savepoint-scoped client. It expires with its savepoint. */
+export type SavepointClient = {
+    query: QueryFn;
+};
+export type SavepointOptions<T> = {
+    /** Must match [A-Za-z_][A-Za-z0-9_]*; generated when omitted. */
+    name?: string;
+    handler: (savepoint: SavepointClient) => Promise<T>;
+    onRollback?: (failure: TransactionFailure) => void | Promise<void>;
+};
 /**
  * Options for a managed transaction.
  *
@@ -19,13 +29,13 @@ export type TransactionOptions<T> = {
 /**
  * The client handed to a transaction handler.
  *
- * It expires when the transaction settles: any later `query` throws
- * `NECTARINE_TX_CLIENT_EXPIRED` without reaching the driver. It carries no
- * `savepoint` until B5.
+ * It expires when the transaction settles: any later `query` or `savepoint`
+ * throws `NECTARINE_TX_CLIENT_EXPIRED` without reaching the driver.
  */
 export type TransactionClient = {
     readonly name: string;
     readonly isolation: IsolationLevel;
     readonly readOnly: boolean;
     query: QueryFn;
+    savepoint<T>(options: SavepointOptions<T>): Promise<T>;
 };

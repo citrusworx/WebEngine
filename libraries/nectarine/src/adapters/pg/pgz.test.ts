@@ -1,4 +1,4 @@
-﻿import path from "node:path";
+import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadNectarineConfig } from "../../config/loadConfig.js";
 import type { DatabaseCredentials } from "../../config/types.js";
@@ -353,6 +353,36 @@ describe("PgSql", () => {
         for (const client of clients) {
             expect(client.query).toHaveBeenCalledWith("COMMIT", []);
         }
+    });
+
+    it("permits a transaction inside a pinned scope only when the policy allows it", async () => {
+        const clients: Array<{ query: ReturnType<typeof vi.fn> }> = [];
+        mocks.poolConnect.mockImplementation(async () => {
+            const client = { query: vi.fn().mockResolvedValue({ rows: [] }), release: mocks.release };
+            clients.push(client);
+            return client;
+        });
+        const adapter = createPgAdapter(creds, { policies: { nestedPinnedScope: "allow" } });
+        await adapter.connect();
+        clients.length = 0;
+
+        let inner;
+        await adapter.withPinnedClient({
+            handler: async () => {
+                inner = await adapter.transaction({
+                    name: "inner",
+                    handler: async (tx) => {
+                        await tx.query("SELECT 1");
+                        return "ok";
+                    },
+                });
+            },
+        });
+
+        expect(inner).toBe("ok");
+        // The pinned client and the transaction use separate pooled clients.
+        expect(clients).toHaveLength(2);
+        expect(clients[1]?.query).toHaveBeenCalledWith("COMMIT", []);
     });
 
     it("open() connects and returns nothing", async () => {
