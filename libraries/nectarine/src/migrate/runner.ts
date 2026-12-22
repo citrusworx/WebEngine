@@ -76,7 +76,17 @@ export type ApplyMigrationsOptions = {
     tableSchema?: string;
     /** Columns the runner will refuse to rename, drop, or retype. */
     protectedColumns?: readonly ProtectedColumn[];
+    /**
+     * Fired after the run completes, once per applied version, in the order the
+     * result reports. Never fired before commit: a migration announced before a
+     * later failure could be rolled back would be a lie.
+     */
+    onMigrationApplied?: (version: string) => void;
+    /** Fired after the run completes, once per skipped version. */
+    onMigrationSkipped?: (version: string) => void;
 };
+
+export type RunMigrationsOptions = ApplyMigrationsOptions;
 
 export type MigrationRunResult = {
     applied: string[];
@@ -300,7 +310,33 @@ export async function applyMigrations(options: ApplyMigrationsOptions): Promise<
         await execute.query(sql);
     }
 
-    return { applied, skipped };
+    const result: MigrationRunResult = { applied, skipped };
+    for (const version of result.applied) {
+        notifyVersion(options.onMigrationApplied, version);
+    }
+    for (const version of result.skipped) {
+        notifyVersion(options.onMigrationSkipped, version);
+    }
+    return result;
+}
+
+/**
+ * `runMigrations` is the canonical name; `applyMigrations` is kept as a direct
+ * alias so existing callers keep working.
+ */
+export const runMigrations = applyMigrations;
+
+/** A throwing callback cannot change a migration that already committed. */
+function notifyVersion(callback: ((version: string) => void) | undefined, version: string): void {
+    if (callback === undefined) {
+        return;
+    }
+    try {
+        callback(version);
+    } catch (error) {
+        const name = error instanceof Error ? error.name : typeof error;
+        console.error(`Nectarine migration callback failed for ${version}: ${name}`);
+    }
 }
 
 export { MigrationCompileError };

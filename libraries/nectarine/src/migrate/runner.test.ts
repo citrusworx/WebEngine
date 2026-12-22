@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compileMigration } from "../compiler/migration.js";
 import { LEDGER_TABLE } from "./ledger.js";
 import { loadMigrationDocuments } from "./load.js";
-import { applyMigrations, MigrationRunError } from "./runner.js";
+import { applyMigrations, MigrationRunError, runMigrations } from "./runner.js";
 
 const fixtureDir = path.resolve(
     import.meta.dirname,
@@ -335,5 +335,84 @@ describe("applyMigrations runner", () => {
             true,
         );
         fs.rmSync(emptyDir, { recursive: true, force: true });
+    });
+});
+
+describe("runMigrations", () => {
+    it("is the same function as applyMigrations", () => {
+        expect(runMigrations).toBe(applyMigrations);
+    });
+
+    it("fires callbacks after a successful run, matching the result", async () => {
+        const exec = createFakeExecutor({ columns: { users: ["id", "handle", "email"] } });
+        const events: string[] = [];
+
+        const result = await runMigrations({
+            execute: exec,
+            schemas: [usersSchema],
+            migrations: [path.join(fixtureDir, "001_rename_nickname.yml")],
+            onMigrationApplied: (version) => events.push(`applied:${version}`),
+            onMigrationSkipped: (version) => events.push(`skipped:${version}`),
+        });
+
+        expect(result.applied).toEqual(["001_rename_nickname"]);
+        expect(events).toEqual(["applied:001_rename_nickname"]);
+    });
+
+    it("reports skipped versions", async () => {
+        const first = compileMigration(path.join(fixtureDir, "001_rename_nickname.yml"));
+        const exec = createFakeExecutor({
+            columns: { users: ["id", "handle"] },
+            ledger: [{ version: first.version, checksum: first.checksum }],
+        });
+        const skipped: string[] = [];
+
+        const result = await runMigrations({
+            execute: exec,
+            schemas: [usersSchema],
+            migrations: [path.join(fixtureDir, "001_rename_nickname.yml")],
+            onMigrationSkipped: (version) => skipped.push(version),
+        });
+
+        expect(result.skipped).toEqual(["001_rename_nickname"]);
+        expect(skipped).toEqual(["001_rename_nickname"]);
+    });
+
+    it("does not fire any callback when the run fails", async () => {
+        const exec = createFakeExecutor({
+            columns: { users: ["id", "nickname", "email"] },
+            failOn: (sql) => sql.includes("ALTER TABLE users"),
+        });
+        const events: string[] = [];
+
+        await expect(
+            runMigrations({
+                execute: exec,
+                schemas: [usersSchema],
+                migrations: [path.join(fixtureDir, "001_rename_nickname.yml")],
+                onMigrationApplied: (version) => events.push(version),
+                onMigrationSkipped: (version) => events.push(version),
+            }),
+        ).rejects.toThrow();
+
+        expect(events).toEqual([]);
+    });
+
+    it("isolates a throwing callback from a migration that already committed", async () => {
+        const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const exec = createFakeExecutor({ columns: { users: ["id", "handle", "email"] } });
+
+        const result = await runMigrations({
+            execute: exec,
+            schemas: [usersSchema],
+            migrations: [path.join(fixtureDir, "001_rename_nickname.yml")],
+            onMigrationApplied: () => {
+                throw new TypeError("callback boom");
+            },
+        });
+
+        expect(result.applied).toEqual(["001_rename_nickname"]);
+        expect(spy).toHaveBeenCalledWith(expect.stringContaining("TypeError"));
+        spy.mockRestore();
     });
 });

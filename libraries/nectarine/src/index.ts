@@ -5,12 +5,14 @@ export * from "./config/index.js";
 export * from "./util/util.js";
 export {
     applyMigrations,
+    runMigrations,
     loadMigrationDocuments,
     MigrationRunError,
     LEDGER_TABLE,
 } from "./migrate/index.js";
 export type {
     ApplyMigrationsOptions,
+    RunMigrationsOptions,
     MigrationExecutor,
     MigrationQuery,
     MigrationRunResult,

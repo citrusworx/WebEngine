@@ -17,7 +17,7 @@
  * Not Flyway: no down migrations, no raw SQL scripts, no silent schema-diff.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MigrationCompileError = exports.MigrationRunError = void 0;
+exports.MigrationCompileError = exports.runMigrations = exports.MigrationRunError = void 0;
 exports.applyMigrations = applyMigrations;
 const ddl_js_1 = require("../compiler/ddl.js");
 const migration_js_1 = require("../compiler/migration.js");
@@ -196,6 +196,31 @@ async function applyMigrations(options) {
     for (const sql of (0, ddl_js_1.schemaPlanStatements)(plan, "indexes")) {
         await execute.query(sql);
     }
-    return { applied, skipped };
+    const result = { applied, skipped };
+    for (const version of result.applied) {
+        notifyVersion(options.onMigrationApplied, version);
+    }
+    for (const version of result.skipped) {
+        notifyVersion(options.onMigrationSkipped, version);
+    }
+    return result;
+}
+/**
+ * `runMigrations` is the canonical name; `applyMigrations` is kept as a direct
+ * alias so existing callers keep working.
+ */
+exports.runMigrations = applyMigrations;
+/** A throwing callback cannot change a migration that already committed. */
+function notifyVersion(callback, version) {
+    if (callback === undefined) {
+        return;
+    }
+    try {
+        callback(version);
+    }
+    catch (error) {
+        const name = error instanceof Error ? error.name : typeof error;
+        console.error(`Nectarine migration callback failed for ${version}: ${name}`);
+    }
 }
 //# sourceMappingURL=runner.js.map

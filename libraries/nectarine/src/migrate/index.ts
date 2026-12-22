@@ -1,7 +1,9 @@
 export {
     applyMigrations,
+    runMigrations,
     MigrationRunError,
     type ApplyMigrationsOptions,
+    type RunMigrationsOptions,
     type MigrationExecutor,
     type MigrationQuery,
     type MigrationRunResult,

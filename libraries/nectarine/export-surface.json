@@ -72,6 +72,7 @@
       "quoteIdent",
       "quoteIdentPath",
       "resolveCrudMethod",
+      "runMigrations",
       "schemaFieldEnumValues",
       "schemaJsonColumns",
       "schemaPlanStatements"
@@ -167,6 +168,7 @@
       "ledgerInsertSql",
       "ledgerListSql",
       "loadMigrationDocuments",
+      "runMigrations",
       "type ApplyMigrationsOptions",
       "type CompiledChangeType",
       "type CompiledDropColumn",
@@ -176,7 +178,8 @@
       "type MigrationExecutor",
       "type MigrationQuery",
       "type MigrationRunResult",
-      "type ProtectedColumn"
+      "type ProtectedColumn",
+      "type RunMigrationsOptions"
     ],
     "./adapters/mg": [
       "Mngz",

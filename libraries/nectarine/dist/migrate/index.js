@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MIGRATION_VERSION = exports.MigrationCompileError = exports.compileMigrations = exports.compileMigration = exports.ledgerInsertSql = exports.ledgerListSql = exports.ledgerCreateTableSql = exports.LEDGER_TABLE = exports.loadMigrationDocuments = exports.MigrationRunError = exports.applyMigrations = void 0;
+exports.MIGRATION_VERSION = exports.MigrationCompileError = exports.compileMigrations = exports.compileMigration = exports.ledgerInsertSql = exports.ledgerListSql = exports.ledgerCreateTableSql = exports.LEDGER_TABLE = exports.loadMigrationDocuments = exports.MigrationRunError = exports.runMigrations = exports.applyMigrations = void 0;
 var runner_js_1 = require("./runner.js");
 Object.defineProperty(exports, "applyMigrations", { enumerable: true, get: function () { return runner_js_1.applyMigrations; } });
+Object.defineProperty(exports, "runMigrations", { enumerable: true, get: function () { return runner_js_1.runMigrations; } });
 Object.defineProperty(exports, "MigrationRunError", { enumerable: true, get: function () { return runner_js_1.MigrationRunError; } });
 var load_js_1 = require("./load.js");
 Object.defineProperty(exports, "loadMigrationDocuments", { enumerable: true, get: function () { return load_js_1.loadMigrationDocuments; } });

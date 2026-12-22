@@ -48,7 +48,16 @@ export type ApplyMigrationsOptions = {
     tableSchema?: string;
     /** Columns the runner will refuse to rename, drop, or retype. */
     protectedColumns?: readonly ProtectedColumn[];
+    /**
+     * Fired after the run completes, once per applied version, in the order the
+     * result reports. Never fired before commit: a migration announced before a
+     * later failure could be rolled back would be a lie.
+     */
+    onMigrationApplied?: (version: string) => void;
+    /** Fired after the run completes, once per skipped version. */
+    onMigrationSkipped?: (version: string) => void;
 };
+export type RunMigrationsOptions = ApplyMigrationsOptions;
 export type MigrationRunResult = {
     applied: string[];
     skipped: string[];
@@ -57,5 +66,10 @@ export type MigrationRunResult = {
  * Apply pending compiled migrations, then record versions in the ledger.
  */
 export declare function applyMigrations(options: ApplyMigrationsOptions): Promise<MigrationRunResult>;
+/**
+ * `runMigrations` is the canonical name; `applyMigrations` is kept as a direct
+ * alias so existing callers keep working.
+ */
+export declare const runMigrations: typeof applyMigrations;
 export { MigrationCompileError };
 export type { CompiledMigration, CompiledMigrationOp };
