@@ -14,6 +14,7 @@
  */
 
 import { isRecord, QueryCompileError } from "./errors.js";
+import { assertQueryKeys } from "./validate.js";
 import { parseOrderByFragment, parseWhereFragment, whereNodeToYaml } from "./fragments.js";
 import { isSqlIdentifierPath, quoteIdentPath } from "./identifiers.js";
 import { inferMethodFromType, normalizeQuery } from "./normalize.js";
@@ -823,6 +824,7 @@ export function compileQuery(
     }
 
     const resolvedMethod = method ?? inferMethodFromType(query);
+    assertQueryKeys(query, resolvedMethod);
     const normalized = normalizeQuery(query, resolvedMethod);
     const kind = resolvedMethod ?? inferQueryKind(normalized);
     return compileByMethod(normalized, kind, options);

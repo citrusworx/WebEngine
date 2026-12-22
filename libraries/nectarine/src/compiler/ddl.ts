@@ -11,6 +11,7 @@
 
 import { parser } from "../util/util.js";
 import { isRecord, QueryCompileError } from "./errors.js";
+import { FIELD_KEYS, INDEX_KEYS, MODEL_KEYS, unknownKeys } from "./validate.js";
 import { quoteIdent } from "./identifiers.js";
 
 export class SchemaCompileError extends QueryCompileError {
@@ -329,6 +330,12 @@ function parseDefaultFromObject(value: unknown): DefaultValue | undefined {
 }
 
 function parseObjectField(name: string, spec: Record<string, unknown>): FieldSpec {
+    const unknownFieldKeys = unknownKeys(spec, FIELD_KEYS);
+    if (unknownFieldKeys.length > 0) {
+        throw new SchemaCompileError(
+            `Field ${name}: unknown properties ${JSON.stringify(unknownFieldKeys)}`,
+        );
+    }
     const rawType = spec.type;
     if (typeof rawType !== "string" || rawType.trim() === "") {
         throw new SchemaCompileError(`Field ${name} is missing type`);
@@ -389,6 +396,12 @@ function parseIndexEntry(name: string, spec: unknown): IndexSpec {
     if (!isRecord(spec)) {
         throw new SchemaCompileError(`Index ${name} must be an object`);
     }
+        const unknownIndexKeys = unknownKeys(spec, INDEX_KEYS);
+        if (unknownIndexKeys.length > 0) {
+            throw new SchemaCompileError(
+                `Index ${name}: unknown properties ${JSON.stringify(unknownIndexKeys)}`,
+            );
+        }
     const columns = spec.columns;
     const list = Array.isArray(columns)
         ? columns
@@ -439,6 +452,12 @@ function collectModels(schema: Record<string, unknown>): ModelSpec[] {
         }
         if (value.table === undefined && value.fields === undefined) {
             continue;
+        }
+        const unknownModelKeys = unknownKeys(value, MODEL_KEYS);
+        if (unknownModelKeys.length > 0) {
+            throw new SchemaCompileError(
+                `Model ${modelName}: unknown properties ${JSON.stringify(unknownModelKeys)}`,
+            );
         }
         assertIdentifier(modelName, "model");
         if (typeof value.table !== "string") {

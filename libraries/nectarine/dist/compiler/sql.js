@@ -20,6 +20,7 @@ exports.isCleanedQueries = isCleanedQueries;
 exports.compileValue = compileValue;
 exports.compileQuery = compileQuery;
 const errors_js_1 = require("./errors.js");
+const validate_js_1 = require("./validate.js");
 const fragments_js_1 = require("./fragments.js");
 const identifiers_js_1 = require("./identifiers.js");
 const normalize_js_1 = require("./normalize.js");
@@ -657,6 +658,7 @@ function compileQuery(query, method, options) {
         throw new errors_js_1.QueryCompileError("Query must be an object");
     }
     const resolvedMethod = method ?? (0, normalize_js_1.inferMethodFromType)(query);
+    (0, validate_js_1.assertQueryKeys)(query, resolvedMethod);
     const normalized = (0, normalize_js_1.normalizeQuery)(query, resolvedMethod);
     const kind = resolvedMethod ?? inferQueryKind(normalized);
     return compileByMethod(normalized, kind, options);

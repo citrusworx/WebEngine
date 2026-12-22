@@ -1028,3 +1028,33 @@ handler counts are self-reported, and `compileSeedInsert` is new compiler surfac
 source.
 
 **Next action.** Release work, or A7 (C-recovery re-landing) to unlock MongoDB execution and seeds.
+
+## 2026-12-21 — Nectarine A1: strict declarative validation
+
+**Objective.** Execute A1: reject unknown or unsupported declarative keys with resource, method, query
+name and offending key, after normalising supported aliases; widened to schema YAML by D-N31.
+
+**Completed.** `src/compiler/validate.ts` with per-method allowed sets for canonical and Blackwater
+queries, nested `insert`/`exists` checks, and model/field/index key sets for DDL. Wired into
+`compileQuery` (context-free) and `CCompiler.buildQuery` (full `resource.method.query` message), plus
+`collectModels`, `parseObjectField` and `parseIndexEntry`. `onConflict` is recognised but its contents
+stay with the existing, clearer `Unknown onConflict key` check. `collection` stays a recognised model key
+so MongoDB schemas remain parseable until A7.
+
+**Effect.** `limit`, `offset`, `join`, `joins`, `groupBy`, `group_by`, `having` and canonical `count` now
+throw instead of compiling to a broader statement. Schema `constraints`, field `values`/`required` and
+unknown index keys now throw instead of being ignored. `insert.set` is rejected; `compileInsert` never
+honoured it.
+
+**Files.** `libraries/nectarine/src/compiler/{validate,validate.test}.ts`, `sql.ts`, `compiler.ts`,
+`ddl.ts`, rebuilt `dist/`, `docs/nectarine/a1-strict-validation.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; `validate.test.ts` 8/8; `compiler.ops` 33/33 with its
+existing `only valid on INSERT` expectation preserved; full suite **286 pass / 24 fail**, the same
+pre-existing Blackwater app-fixture failures. No database run was needed.
+
+**Known consequences.** `models/blog/post/sql.yml` (`insert.set`) and `models/blog/post/schema.yml`
+(`required`, `values`, `default: {fn: uuid_v4}`) now fail loudly; both were already wrong, and failing is
+the intended outcome. `where`/`orderBy` inner keys remain outside A1's scope.
+
+**Next action.** Release reconciliation (PR-2/PR-3), then A2.

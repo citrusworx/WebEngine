@@ -38,6 +38,7 @@ export {
     OP_TOKENS,
     QueryCompileError,
 } from "./sql.js";
+import { assertQueryKeys } from "./validate.js";
 export { quoteIdent, quoteIdentPath } from "./identifiers.js";
 export { compileSeedInsert } from "./seeds.js";
 export type { CompileSeedInsertOptions } from "./seeds.js";
@@ -161,7 +162,12 @@ export class CCompiler {
             throw new QueryCompileError(`Query not found: ${query}`);
         }
 
-        return compileQuery(bundle.queries[query], bundle.method, options);
+        const raw = bundle.queries[query];
+        if (!isRecord(raw)) {
+            throw new QueryCompileError(`Query ${query} must be an object`);
+        }
+        assertQueryKeys(raw, bundle.method, { resource: bundle.type, query });
+        return compileQuery(raw, bundle.method, options);
     }
 
     /**

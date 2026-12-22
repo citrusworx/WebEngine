@@ -22,6 +22,7 @@ exports.compileSqlType = compileSqlType;
 exports.schemaFieldEnumValues = schemaFieldEnumValues;
 const util_js_1 = require("../util/util.js");
 const errors_js_1 = require("./errors.js");
+const validate_js_1 = require("./validate.js");
 const identifiers_js_1 = require("./identifiers.js");
 class SchemaCompileError extends errors_js_1.QueryCompileError {
     constructor(message) {
@@ -264,6 +265,10 @@ function parseDefaultFromObject(value) {
     throw new SchemaCompileError(`Unsupported object-field default: ${JSON.stringify(value)}`);
 }
 function parseObjectField(name, spec) {
+    const unknownFieldKeys = (0, validate_js_1.unknownKeys)(spec, validate_js_1.FIELD_KEYS);
+    if (unknownFieldKeys.length > 0) {
+        throw new SchemaCompileError(`Field ${name}: unknown properties ${JSON.stringify(unknownFieldKeys)}`);
+    }
     const rawType = spec.type;
     if (typeof rawType !== "string" || rawType.trim() === "") {
         throw new SchemaCompileError(`Field ${name} is missing type`);
@@ -313,6 +318,10 @@ function parseIndexEntry(name, spec) {
     if (!(0, errors_js_1.isRecord)(spec)) {
         throw new SchemaCompileError(`Index ${name} must be an object`);
     }
+    const unknownIndexKeys = (0, validate_js_1.unknownKeys)(spec, validate_js_1.INDEX_KEYS);
+    if (unknownIndexKeys.length > 0) {
+        throw new SchemaCompileError(`Index ${name}: unknown properties ${JSON.stringify(unknownIndexKeys)}`);
+    }
     const columns = spec.columns;
     const list = Array.isArray(columns)
         ? columns
@@ -360,6 +369,10 @@ function collectModels(schema) {
         }
         if (value.table === undefined && value.fields === undefined) {
             continue;
+        }
+        const unknownModelKeys = (0, validate_js_1.unknownKeys)(value, validate_js_1.MODEL_KEYS);
+        if (unknownModelKeys.length > 0) {
+            throw new SchemaCompileError(`Model ${modelName}: unknown properties ${JSON.stringify(unknownModelKeys)}`);
         }
         assertIdentifier(modelName, "model");
         if (typeof value.table !== "string") {

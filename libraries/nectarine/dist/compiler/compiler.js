@@ -12,6 +12,7 @@ Object.defineProperty(exports, "CRUD_METHODS", { enumerable: true, get: function
 Object.defineProperty(exports, "isCrudMethod", { enumerable: true, get: function () { return sql_js_2.isCrudMethod; } });
 Object.defineProperty(exports, "OP_TOKENS", { enumerable: true, get: function () { return sql_js_2.OP_TOKENS; } });
 Object.defineProperty(exports, "QueryCompileError", { enumerable: true, get: function () { return sql_js_2.QueryCompileError; } });
+const validate_js_1 = require("./validate.js");
 var identifiers_js_1 = require("./identifiers.js");
 Object.defineProperty(exports, "quoteIdent", { enumerable: true, get: function () { return identifiers_js_1.quoteIdent; } });
 Object.defineProperty(exports, "quoteIdentPath", { enumerable: true, get: function () { return identifiers_js_1.quoteIdentPath; } });
@@ -119,7 +120,12 @@ class CCompiler {
         if (!Object.prototype.hasOwnProperty.call(bundle.queries, query)) {
             throw new sql_js_1.QueryCompileError(`Query not found: ${query}`);
         }
-        return (0, sql_js_1.compileQuery)(bundle.queries[query], bundle.method, options);
+        const raw = bundle.queries[query];
+        if (!(0, sql_js_1.isRecord)(raw)) {
+            throw new sql_js_1.QueryCompileError(`Query ${query} must be an object`);
+        }
+        (0, validate_js_1.assertQueryKeys)(raw, bundle.method, { resource: bundle.type, query });
+        return (0, sql_js_1.compileQuery)(raw, bundle.method, options);
     }
     /**
      * Compile `*Schema.yml` tokens into CREATE TABLE / INDEX SQL.
