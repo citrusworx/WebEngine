@@ -1092,3 +1092,35 @@ application repository, or an explicit decision to publish on current evidence.
 
 **Next action.** Decide the test-fixture blocker, then run the manual publish sequence in
 `docs/nectarine/release-0.9.0.md`.
+
+## 2026-12-21 — Nectarine: application-coupled tests replaced; verify green
+
+**Trigger.** The 0.9.0 candidate could not pass `yarn verify` because 24 tests resolved
+`apps/blackwatersound/...`, an application directory with no tracked files that is being replaced at 1.0.
+
+**Decision.** A library suite that requires an application checkout is a coupling defect, not coverage.
+The app-shaped suites were removed and their compiler coverage replaced rather than dropped.
+
+**Removed.** `compiler.blackwater.test.ts`, `compiler.blackwater.ddl.test.ts`,
+`no-hardcoded-sql.test.ts`, and four application-path tests in `config/api.test.ts`.
+
+**Added.** `compiler/blackwater.selfcontained.test.ts` with ten declarations covering fragment constants,
+bound placeholders, `read`?`get`, UPDATE placeholder remapping, DELETE, INSERT with RETURNING,
+COUNT/EXISTS, ON CONFLICT, JSONB containment with `::jsonb`, and DDL ordering with JSONB, enum CHECK and
+indexes.
+
+**A1 follow-up found while probing.** `compileQuery(query, "read")` rejected every Blackwater key because
+`read` is not a `CrudMethod` key. Validation now falls back to the dialect union for an unknown method, and
+`compileQuery` normalises the documented alias through `resolveCrudMethod` before the type check. Both are
+covered by the alias test.
+
+**Files.** `libraries/nectarine/src/compiler/{sql,validate}.ts`,
+`src/compiler/blackwater.selfcontained.test.ts`, `src/config/api.test.ts`, rebuilt `dist/`,
+`docs/nectarine/release-0.9.0.md` §5, `libraries/nectarine/CHANGELOG.md`, this file.
+
+**Validation.** `yarn workspace @citrusworx/nectarine verify` — **exit 0**: typecheck, build,
+**293/293 tests across 24 files**, and `pack:check` reporting `citrusworx-nectarine-0.9.0.tgz`,
+132 files, 109.8 kB.
+
+**Not done.** No tag, publish or push. Q14 (retroactive tags) remains open; post-publish PR-1/PR-6/PR-7
+cannot run yet.

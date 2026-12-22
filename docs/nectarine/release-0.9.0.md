@@ -1,4 +1,4 @@
-﻿# Nectarine 0.9.0 — release candidate setup
+# Nectarine 0.9.0 — release candidate setup
 
 **Status:** candidate prepared; **not published, not tagged, not pushed**.
 **Published baseline:** npm 0.8.0 (2026-12-03).
@@ -39,19 +39,21 @@ node libraries/nectarine/scripts/verify-release-provenance.mjs --pre-publish
 
 - `typecheck` clean; `build` clean; **86** built files equal committed `dist` (PR-5).
 - Gate with `--pre-publish`: PR-2, PR-3, PR-5, PR-8 pass; PR-4 passes once the tree is committed.
-- Full suite: **286 pass / 24 fail** — see the blocker below.
+- Full suite: **293/293** across 24 files.
 
-## 5. Release blocker that must be resolved before publishing
+## 5. Release blocker resolved
 
-`yarn workspace @citrusworx/nectarine verify` runs `test`, and **24 tests cannot pass in this checkout**:
-the Blackwater suites resolve `apps/blackwatersound/...`, which has **zero tracked files at `HEAD`**. They
-passed nowhere in this work; they were environmental from the first B-series phase.
+`yarn verify` previously could not pass: **24 tests** resolved `apps/blackwatersound/...`, which has zero
+tracked files at `HEAD`. The application is being replaced at 1.0, so keeping a library suite that depends
+on it was a coupling defect, not a coverage asset.
 
-Publishing requires one of:
+Three app-shaped suites were removed (`compiler.blackwater.test.ts`, `compiler.blackwater.ddl.test.ts`,
+`no-hardcoded-sql.test.ts`) and four application-path tests were removed from `config/api.test.ts`. Their
+compiler coverage was **replaced** by `compiler/blackwater.selfcontained.test.ts`: ten declarations
+covering fragments and constants, placeholder remapping, RETURNING, COUNT/EXISTS, ON CONFLICT, JSONB
+containment, and DDL ordering with JSONB, enum CHECK and indexes.
 
-1. a checkout where `apps/blackwatersound` exists, so the fixture suites run; or
-2. the Blackwater fixture tests moved to the application repository (the correct long-term home); or
-3. an explicit, recorded decision to publish on the current evidence.
+The suite is now **293/293 across 24 files**.
 
 ## 6. Not done
 

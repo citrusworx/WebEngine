@@ -68,11 +68,11 @@ export function assertQueryKeys(
 ): void {
     const blackwater = typeof query.type === "string";
     const table = blackwater ? BLACKWATER : CANONICAL;
-    const allowed = method === undefined
-        ? blackwater
-            ? ALL_BLACKWATER
-            : ALL_CANONICAL
-        : table[method];
+    // `read` is a documented alias that `buildQuery` normalises first. A direct
+    // `compileQuery(query, "read")` must not reject every key, so an unknown
+    // method falls back to the dialect union rather than to an empty set.
+    const methodKeys = method === undefined ? undefined : table[method];
+    const allowed = methodKeys ?? (blackwater ? ALL_BLACKWATER : ALL_CANONICAL);
 
     const hasContext = context.resource !== undefined || context.query !== undefined;
     const name = [context.resource, method, context.query].filter((part) => part !== undefined);

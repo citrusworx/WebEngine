@@ -14,6 +14,7 @@
 ### Patch Changes
 
 - Record the published 0.8.0 baseline in git. Capabilities were recovered from `chore/release-cut-2026-12-03`.
+- Replace application-coupled Blackwater tests with self-contained fixtures. The library suite no longer requires an application checkout.
 
 ### Breaking Changes
 

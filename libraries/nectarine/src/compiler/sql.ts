@@ -17,7 +17,7 @@ import { isRecord, QueryCompileError } from "./errors.js";
 import { assertQueryKeys } from "./validate.js";
 import { parseOrderByFragment, parseWhereFragment, whereNodeToYaml } from "./fragments.js";
 import { isSqlIdentifierPath, quoteIdentPath } from "./identifiers.js";
-import { inferMethodFromType, normalizeQuery } from "./normalize.js";
+import { inferMethodFromType, normalizeQuery, resolveCrudMethod } from "./normalize.js";
 import {
     BIND_CASTS,
     normalizePlaceholder,
@@ -823,7 +823,7 @@ export function compileQuery(
         throw new QueryCompileError("Query must be an object");
     }
 
-    const resolvedMethod = method ?? inferMethodFromType(query);
+    const resolvedMethod = method === undefined ? inferMethodFromType(query) : (resolveCrudMethod(method) ?? method);
     assertQueryKeys(query, resolvedMethod);
     const normalized = normalizeQuery(query, resolvedMethod);
     const kind = resolvedMethod ?? inferQueryKind(normalized);

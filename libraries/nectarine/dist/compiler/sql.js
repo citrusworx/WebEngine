@@ -657,7 +657,7 @@ function compileQuery(query, method, options) {
     if (!(0, errors_js_1.isRecord)(query)) {
         throw new errors_js_1.QueryCompileError("Query must be an object");
     }
-    const resolvedMethod = method ?? (0, normalize_js_1.inferMethodFromType)(query);
+    const resolvedMethod = method === undefined ? (0, normalize_js_1.inferMethodFromType)(query) : ((0, normalize_js_1.resolveCrudMethod)(method) ?? method);
     (0, validate_js_1.assertQueryKeys)(query, resolvedMethod);
     const normalized = (0, normalize_js_1.normalizeQuery)(query, resolvedMethod);
     const kind = resolvedMethod ?? inferQueryKind(normalized);
