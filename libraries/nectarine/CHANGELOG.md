@@ -1,5 +1,31 @@
 # @citrusworx/nectarine
 
+## 0.9.0
+
+### Minor Changes
+
+- Add driver-free contracts for errors, transaction outcomes and diagnostic events.
+- Add managed Postgres transactions with proven `committed`, `rolledBack` and `unknown` outcomes, `onUnknown`, savepoints and pinned-client scopes.
+- Add structured diagnostics, `inspect()`, and unified `create*Connection` factories on adapter subpaths.
+- Add a driver-free resource runtime with named and catch-all handlers and an unbound policy.
+- Add `runMigrations` with post-run callbacks and `applySeeds` with `all` / `document` / `none` atomicity.
+- Reject unknown declarative keys in query and schema YAML instead of silently compiling a different statement.
+
+### Patch Changes
+
+- Record the published 0.8.0 baseline in git. Capabilities were recovered from `chore/release-cut-2026-12-03`.
+
+### Breaking Changes
+
+- Strict validation rejects declarations that previously compiled after silently dropping keys: `limit`, `offset`, `join`, `groupBy`, canonical `count`, schema `constraints`, and field options such as `values` and `required`.
+
+## 0.8.0
+
+> Published as **0.8.0**. The 0.7.0 version was cut but never published; 0.8.0 is the registry version.
+
+### Minor Changes
+
+- Add MySQL named upserts and repeatable schema bootstrap. Add MongoDB resource collection and index setup plus named CRUD with scalar parameter binding.
 ## 0.6.0
 
 ### Minor Changes
@@ -15,6 +41,22 @@
 - 93a3bbe: MySQL-escape JSONB `@>` string constants so backslashes survive CAST(... AS JSON).
 - 53f27b5: Rebuild `libraries/nectarine/dist` so workspace hosts pick up the ON CONFLICT compiler from #81 (no new phonics surface).
 - 910b8f1: Reject COUNT with ORDER BY, rewrite MySQL JSONB `@>` string constants, and quote has_key binds with JSON_QUOTE.
+
+## 0.5.0
+
+> Published 2026-10-04. Reconstructed from `docs/nectarine/nectarine-status.md` and the release checklist: the original entry was never committed.
+
+### Minor Changes
+
+- Compile INSERT `onConflict` to Postgres `ON CONFLICT … DO NOTHING` / `DO UPDATE SET col = EXCLUDED.col` (MySQL rejects this subset at query time).
+
+## 0.4.0
+
+> Published 2026-09-15. Reconstructed from the same records: that publish did not commit its version bump or a changelog entry.
+
+### Minor Changes
+
+- Compile `COUNT`, `EXISTS`, and JSONB `@>` / `?` / `->>` from named YAML phonics (Postgres-first).
 
 ## 0.3.0
 

@@ -1058,3 +1058,37 @@ pre-existing Blackwater app-fixture failures. No database run was needed.
 the intended outcome. `where`/`orderBy` inner keys remain outside A1's scope.
 
 **Next action.** Release reconciliation (PR-2/PR-3), then A2.
+
+## 2026-12-21 — Nectarine release candidate 0.9.0 prepared
+
+**Objective.** Set up the 0.9.0 release candidate after A1: version, changelog, status records and gate
+semantics. Nothing published, tagged or pushed.
+
+**Decisions.** Candidate version **0.9.0** (Q10's recommendation; the B-series added public surface and A1
+tightened validation). The 0.4.0 and 0.5.0 changelog entries are **reconstructed** from
+`nectarine-status.md` and the release checklist, labelled as reconstructed, because neither publish
+committed an entry. D-N33 records the gate split.
+
+**Gate change (D-N33).** `verify-release-provenance --pre-publish` compares manifest, changelog and the
+status release candidate, and requires the candidate to be greater than the published version; npm
+equality is a post-publish check. PR-3 exempts the candidate from the cut-disclosure rule.
+
+**Files.** `libraries/nectarine/package.json` (0.9.0), `libraries/nectarine/CHANGELOG.md` (0.9.0, 0.8.0,
+reconstructed 0.5.0/0.4.0), `docs/nectarine/nectarine-status.md`, `libraries/nectarine/README.md`,
+`docs/webengine/library-release-gates.md`, `libraries/nectarine/scripts/verify-release-provenance.mjs`,
+`docs/engineering/decisions/NECTARINE-DECISION-REGISTER.md` (D-N33),
+`docs/nectarine/release-0.9.0.md`, this file.
+
+**Validation.** `typecheck` and `build` clean; 86 built files equal committed `dist`; gate with
+`--pre-publish` passes PR-2, PR-3, PR-5 and PR-8, with PR-4 passing on a committed tree. Full suite remains
+**286 pass / 24 fail**.
+
+**Blocker for publishing, recorded not hidden.** `yarn verify` runs the test suite, and 24 Blackwater
+fixture tests resolve `apps/blackwatersound/...`, which has no tracked files at `HEAD`. They cannot pass in
+this checkout. Publishing needs a checkout that contains that app, or the fixture tests relocated to the
+application repository, or an explicit decision to publish on current evidence.
+
+**Not done.** No tag (Q14), no publish, no push, no post-publish PR-1/PR-6/PR-7 checks.
+
+**Next action.** Decide the test-fixture blocker, then run the manual publish sequence in
+`docs/nectarine/release-0.9.0.md`.

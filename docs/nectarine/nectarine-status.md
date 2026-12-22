@@ -2,19 +2,21 @@
 
 What an outside reader can rely on. Capability claims in this file were checked against `libraries/nectarine/src`, its tests, and the published npm tarball. If another doc disagrees, this page wins.
 
-## Current published version: 0.5.0
+## Current published version: 0.8.0
+
+**Release candidate:** 0.9.0 (workspace manifest).
 
 | | |
 |---|---|
-| npm `@citrusworx/nectarine` | **0.5.0** (published 2026-10-04; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0) |
-| Workspace `libraries/nectarine/package.json` | **0.5.0** |
+| npm `@citrusworx/nectarine` | **0.8.0** (published 2026-12-03; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0) |
+| Workspace `libraries/nectarine/package.json` | **0.9.0** (release candidate) |
 | Maturity | **Hostable alpha** |
 
 Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named DML/DDL, migrate, and query Postgres without embedding SQL. It does not mean a finished ORM, joins, or a stable 1.0 API.
 
-The workspace manifest is **0.5.0**. The 0.4.0 publish did not commit its bump; that version was restored in git afterward. `libraries/nectarine/CHANGELOG.md` in git still ends at **0.3.0** because later publishes also skipped the changelog commit. Do not publish 0.4.0 again.
+The workspace manifest is **0.9.0** as a release candidate; npm `latest` is **0.8.0**. The 0.4.0 publish did not commit its bump, and the 0.5.0 publish skipped the changelog entry; both are now reconstructed in `libraries/nectarine/CHANGELOG.md`. Do not publish 0.4.0 again.
 
-**npm 0.5.0 is published (2026-10-04).** The workspace manifest is **0.5.0**. Maturity is still **hostable alpha**. INSERT `onConflict` (Postgres `ON CONFLICT`; MySQL rejects it) is in git and in the npm 0.5.0 tarball. Pending Changesets were not consumed by that publish and remain in place:
+**npm 0.8.0 is published (2026-12-03).** The workspace manifest records the **0.9.0** candidate. Maturity is still **hostable alpha**. The pending Changesets below were never consumed; treat them as history, not a backlog:
 
 - minor: `nectarine-on-conflict.md` (INSERT `onConflict`, in git and in the npm 0.5.0 tarball)
 - minor: `nectarine-compiler-ops.md` (COUNT / EXISTS / JSONB `@>` / `?` / `->>`, already inside the 0.4.0 tarball, never consumed)
@@ -155,9 +157,9 @@ MySQL and MongoDB stay peer adapters. “Full MySQL parity” (including `ON DUP
 
 The 0.4.0 tarball’s compiler comments include `COUNT`, `EXISTS`, and JSONB `@>` / `?` / `->>`. They do **not** include `ON CONFLICT`. Git never received the version or changelog commit for this publish.
 
-### 0.5.0 (npm, 2026-10-04) — current published version
+### 0.8.0 (npm, 2026-12-03) - current published version
 
-INSERT `onConflict` is in git and in the npm 0.5.0 tarball.
+0.8.0 adds MySQL named upserts, repeatable schema bootstrap, and MongoDB collection/index setup with named CRUD. See `libraries/nectarine/CHANGELOG.md`.
 
 ### Older npm tags
 

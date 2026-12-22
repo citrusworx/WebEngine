@@ -1,4 +1,4 @@
-﻿# Nectarine Architectural Decision Register
+# Nectarine Architectural Decision Register
 
 **Purpose.** A single, append-only record of Nectarine architectural decisions, their status, and what
 each one supersedes. Identifiers are permanent. A decided item is never renumbered; it is superseded by a
@@ -91,6 +91,7 @@ the Gate 0 authorization.
 | D-N30 | Release provenance follows the proposed ten requirements (PR-1…PR-10) once adopted | approved (2026-12-20) | see the provenance standard |
 | D-N31 | D-N28's validation scope covers **schema YAML as well as query YAML**: unknown keys are rejected in both, because the DDL path silently ignores them today (N12) | approved (2026-12-20) | N12 reproduces against 0.6.0; a schema that silently loses a constraint is worse than one that fails |
 | D-N32 | D-N30 is adopted with three corrections: PR-5 compares normalized content hashes rather than `git diff`; PR-1 requires ancestry of the ref named in the release note, not `origin/master`; the standard applies to Nectarine first, with extension stated as intent | approved (2026-12-20) | `core.autocrlf` leaves `git diff` non-empty with zero content change; D-N23 keeps the release branch unmerged; the conformance evidence covers Nectarine only |
+| D-N33 | The provenance gate distinguishes **pre-publish** from **post-publish** evaluation: before publish, manifest, changelog and status candidate must agree and the candidate must be greater than the published version; registry equality is a post-publish check | approved (2026-12-21) | the equality check could never pass for an unreleased candidate; PR-1/PR-6/PR-7 cover the published artefact |
 
 ---
 

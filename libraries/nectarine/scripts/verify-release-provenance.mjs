@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Pre-publish release-provenance gate.
  *
@@ -26,6 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const PKG_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 const args = new Set(process.argv.slice(2));
 const OFFLINE = args.has("--offline");
+const PRE_PUBLISH = args.has("--pre-publish");
 const SKIP_BUILD = args.has("--skip-build");
 const UPDATE_EXPORTS = args.has("--update-exports");
 const SNAPSHOT_PATH = join(PKG_DIR, "export-surface.json");
@@ -82,6 +83,15 @@ function walk(dir, base = dir, out = []) {
     return out.sort();
 }
 
+function compareVersions(left, right) {
+    const a = left.split(".").map(Number);
+    const b = right.split(".").map(Number);
+    for (let index = 0; index < 3; index += 1) {
+        if (a[index] !== b[index]) return a[index] - b[index];
+    }
+    return 0;
+}
+
 function registry(cmd, argv) {
     const result = run("npm", [cmd, "@citrusworx/nectarine", ...argv], { shell: true });
     if (!result.ok) return { ok: false, error: result.stderr.trim() || `exit ${result.status}` };
@@ -95,11 +105,11 @@ function checkManifest() {
     const changelog = read(join(PKG_DIR, "CHANGELOG.md"));
     const changelogVersion = changelog.match(/^## (\d+\.\d+\.\d+)\b/m)?.[1];
 
-    let statusVersion;
     const statusPath = join(repoRoot(), "docs", "nectarine", "nectarine-status.md");
-    if (existsSync(statusPath)) {
-        statusVersion = read(statusPath).match(/Current published version:\s*(\d+\.\d+\.\d+)/)?.[1];
-    }
+    const statusText = existsSync(statusPath) ? read(statusPath) : "";
+    const publishedStatus = statusText.match(/Current published version:\s*(\d+\.\d+\.\d+)/)?.[1];
+    const candidateStatus = statusText.match(/Release candidate:\**\s*(\d+\.\d+\.\d+)/)?.[1];
+    const statusVersion = PRE_PUBLISH ? (candidateStatus ?? publishedStatus) : publishedStatus;
 
     pr.note(`manifest ${manifest.version}`);
     pr.note(`changelog ${changelogVersion ?? "missing"}`);
@@ -123,6 +133,14 @@ function checkManifest() {
         return;
     }
     pr.note(`published ${published.value}`);
+    if (PRE_PUBLISH) {
+        if (published.value === manifest.version) {
+            pr.fail(`candidate ${manifest.version} equals the published version`);
+        } else if (compareVersions(published.value, manifest.version) > 0) {
+            pr.fail(`published ${published.value} is ahead of candidate ${manifest.version}`);
+        }
+        return;
+    }
     if (published.value !== manifest.version) {
         pr.fail(`published ${published.value} != manifest ${manifest.version}`);
     }
@@ -149,7 +167,12 @@ function checkChangelog() {
 
     pr.note(`published ${published.length}, changelog ${entries.length}`);
     if (missing.length) pr.fail(`published but not in changelog: ${missing.join(", ")}`);
+    const manifestVersion = readJson(join(PKG_DIR, "package.json")).version;
     for (const version of untracked) {
+        if (PRE_PUBLISH && version === manifestVersion) {
+            pr.note(`${version} is the unpublished candidate`);
+            continue;
+        }
         const disclosed = new RegExp(`${version}[^\\n]*never published|never published[^\\n]*${version}`, "i").test(changelog);
         if (!disclosed) pr.fail(`${version} is in the changelog but not published and not marked cut`);
     }
