@@ -8,6 +8,8 @@ export type { CompiledTable, CompileSchemaOptions, DdlVendor } from "./ddl.js";
 export type { CompiledChangeType, CompiledDropColumn, CompiledMigration, CompiledMigrationOp, CompiledRenameColumn, } from "./migration.js";
 export { compileQuery, CRUD_METHODS, isCrudMethod, OP_TOKENS, QueryCompileError, } from "./sql.js";
 export { quoteIdent, quoteIdentPath } from "./identifiers.js";
+export { compileSeedInsert } from "./seeds.js";
+export type { CompileSeedInsertOptions } from "./seeds.js";
 export { compileSchema, compileSchemaPlan, compileSchemas, compileSchemasPlan, compileSqlType, compileTable, DDL_VENDORS, schemaFieldEnumValues, schemaJsonColumns, schemaPlanStatements, SchemaCompileError, } from "./ddl.js";
 export { compileMigration, compileMigrations, MigrationCompileError, MIGRATION_VERSION, } from "./migration.js";
 export { inferMethodFromType, METHOD_ALIASES, normalizeQuery, resolveCrudMethod, } from "./normalize.js";

@@ -26,4 +26,5 @@ __exportStar(require("./diagnostics.js"), exports);
 __exportStar(require("./connection.js"), exports);
 __exportStar(require("./transaction.js"), exports);
 __exportStar(require("./runtime.js"), exports);
+__exportStar(require("./seeds.js"), exports);
 //# sourceMappingURL=index.js.map

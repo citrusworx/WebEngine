@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CCompiler = exports.parseWhereFragment = exports.parseOrderByFragment = exports.resolveCrudMethod = exports.normalizeQuery = exports.METHOD_ALIASES = exports.inferMethodFromType = exports.MIGRATION_VERSION = exports.MigrationCompileError = exports.compileMigrations = exports.compileMigration = exports.SchemaCompileError = exports.schemaPlanStatements = exports.schemaJsonColumns = exports.schemaFieldEnumValues = exports.DDL_VENDORS = exports.compileTable = exports.compileSqlType = exports.compileSchemasPlan = exports.compileSchemas = exports.compileSchemaPlan = exports.compileSchema = exports.quoteIdentPath = exports.quoteIdent = exports.QueryCompileError = exports.OP_TOKENS = exports.isCrudMethod = exports.CRUD_METHODS = exports.compileQuery = void 0;
+exports.CCompiler = exports.parseWhereFragment = exports.parseOrderByFragment = exports.resolveCrudMethod = exports.normalizeQuery = exports.METHOD_ALIASES = exports.inferMethodFromType = exports.MIGRATION_VERSION = exports.MigrationCompileError = exports.compileMigrations = exports.compileMigration = exports.SchemaCompileError = exports.schemaPlanStatements = exports.schemaJsonColumns = exports.schemaFieldEnumValues = exports.DDL_VENDORS = exports.compileTable = exports.compileSqlType = exports.compileSchemasPlan = exports.compileSchemas = exports.compileSchemaPlan = exports.compileSchema = exports.compileSeedInsert = exports.quoteIdentPath = exports.quoteIdent = exports.QueryCompileError = exports.OP_TOKENS = exports.isCrudMethod = exports.CRUD_METHODS = exports.compileQuery = void 0;
 const util_js_1 = require("../util/util.js");
 const ddl_js_1 = require("./ddl.js");
 const migration_js_1 = require("./migration.js");
@@ -15,6 +15,8 @@ Object.defineProperty(exports, "QueryCompileError", { enumerable: true, get: fun
 var identifiers_js_1 = require("./identifiers.js");
 Object.defineProperty(exports, "quoteIdent", { enumerable: true, get: function () { return identifiers_js_1.quoteIdent; } });
 Object.defineProperty(exports, "quoteIdentPath", { enumerable: true, get: function () { return identifiers_js_1.quoteIdentPath; } });
+var seeds_js_1 = require("./seeds.js");
+Object.defineProperty(exports, "compileSeedInsert", { enumerable: true, get: function () { return seeds_js_1.compileSeedInsert; } });
 var ddl_js_2 = require("./ddl.js");
 Object.defineProperty(exports, "compileSchema", { enumerable: true, get: function () { return ddl_js_2.compileSchema; } });
 Object.defineProperty(exports, "compileSchemaPlan", { enumerable: true, get: function () { return ddl_js_2.compileSchemaPlan; } });

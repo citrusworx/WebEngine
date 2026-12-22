@@ -1,12 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MIGRATION_VERSION = exports.MigrationCompileError = exports.compileMigrations = exports.compileMigration = exports.ledgerInsertSql = exports.ledgerListSql = exports.ledgerCreateTableSql = exports.LEDGER_TABLE = exports.loadMigrationDocuments = exports.MigrationRunError = exports.runMigrations = exports.applyMigrations = void 0;
+exports.MIGRATION_VERSION = exports.MigrationCompileError = exports.compileMigrations = exports.compileMigration = exports.ledgerInsertSql = exports.ledgerListSql = exports.ledgerCreateTableSql = exports.LEDGER_TABLE = exports.SeedRunError = exports.applySeeds = exports.loadMigrationDocuments = exports.MigrationRunError = exports.runMigrations = exports.applyMigrations = void 0;
 var runner_js_1 = require("./runner.js");
 Object.defineProperty(exports, "applyMigrations", { enumerable: true, get: function () { return runner_js_1.applyMigrations; } });
 Object.defineProperty(exports, "runMigrations", { enumerable: true, get: function () { return runner_js_1.runMigrations; } });
 Object.defineProperty(exports, "MigrationRunError", { enumerable: true, get: function () { return runner_js_1.MigrationRunError; } });
 var load_js_1 = require("./load.js");
 Object.defineProperty(exports, "loadMigrationDocuments", { enumerable: true, get: function () { return load_js_1.loadMigrationDocuments; } });
+var seeds_js_1 = require("./seeds.js");
+Object.defineProperty(exports, "applySeeds", { enumerable: true, get: function () { return seeds_js_1.applySeeds; } });
+Object.defineProperty(exports, "SeedRunError", { enumerable: true, get: function () { return seeds_js_1.SeedRunError; } });
 var ledger_js_1 = require("./ledger.js");
 Object.defineProperty(exports, "LEDGER_TABLE", { enumerable: true, get: function () { return ledger_js_1.LEDGER_TABLE; } });
 Object.defineProperty(exports, "ledgerCreateTableSql", { enumerable: true, get: function () { return ledger_js_1.ledgerCreateTableSql; } });

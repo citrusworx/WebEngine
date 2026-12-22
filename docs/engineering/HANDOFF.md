@@ -996,3 +996,35 @@ parameterized query and an unparameterized `read` query through the runtime, rep
 `filter` is whole-runtime, and handler keys are unchecked strings.
 
 **Next action.** B7: `runMigrations` alias with top-level callbacks and `applySeeds` with atomicity.
+
+## 2026-12-21 — Nectarine B7b: seeds; B7 split approved
+
+**Design review first.** B7 was split after review: B7a (migrations) shipped separately, and seeds were
+designed explicitly because **no seed implementation exists in master or on the release branch** — the
+only seed references are `fallback.seed` config and a diagnostic operation name. The approved model is
+library-compiled SQL (`compileSeedInsert`), not references to existing named queries, and `verify` was
+deliberately deferred.
+
+**Completed (B7b).** `SeedDocument`, `SeedCounts`, `SeedRunEntry`, `SeedRecordHandler`, `SeedTransaction`
+and `ApplySeedsOptions`; `compileSeedInsert` with validated identifiers, multi-row placeholders and
+Postgres `ON CONFLICT DO NOTHING` (`skip` refused on MySQL); `applySeeds` with `atomic: all | document |
+none`, refusal rather than downgrade when no managed transaction is supplied, counts from
+`rowCount`/`affectedRows`, strict record validation, per-document handlers, `SeedRunError` carrying
+surviving entries, and callbacks that fire only after the run succeeds. MongoDB seeds are refused until
+A7, matching B6.
+
+**Files.** `libraries/nectarine/src/contracts/{seeds,index}.ts`, `src/compiler/{seeds,seeds.test}.ts`,
+`src/migrate/{seeds,seeds.test}.ts`, `src/compiler/compiler.ts`, `src/migrate/index.ts`, `src/index.ts`,
+`export-surface.json`, rebuilt `dist/`, `docs/nectarine/b7-migrations-and-seeds.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; migrate suite 15/15; seed suites 19/19; full suite
+**278 pass / 24 fail** (the same pre-existing Blackwater fixture failures). A disposable Postgres 17
+container confirmed three inserts, `inserted: 0, skipped: 3` on a conflicting rerun, and — the important
+one — an `atomic: all` run whose second document failed left the row count unchanged, proving the first
+document rolled back. The container was removed.
+
+**Not done.** No `verify`, no MySQL `conflict: "skip"`, no MongoDB seeds (A7), no seed diagnostic events,
+handler counts are self-reported, and `compileSeedInsert` is new compiler surface rather than recovered
+source.
+
+**Next action.** Release work, or A7 (C-recovery re-landing) to unlock MongoDB execution and seeds.

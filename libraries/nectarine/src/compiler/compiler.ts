@@ -39,6 +39,8 @@ export {
     QueryCompileError,
 } from "./sql.js";
 export { quoteIdent, quoteIdentPath } from "./identifiers.js";
+export { compileSeedInsert } from "./seeds.js";
+export type { CompileSeedInsertOptions } from "./seeds.js";
 export {
     compileSchema,
     compileSchemaPlan,

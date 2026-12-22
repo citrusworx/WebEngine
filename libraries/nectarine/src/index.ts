@@ -6,6 +6,8 @@ export * from "./util/util.js";
 export {
     applyMigrations,
     runMigrations,
+    applySeeds,
+    SeedRunError,
     loadMigrationDocuments,
     MigrationRunError,
     LEDGER_TABLE,
@@ -13,6 +15,8 @@ export {
 export type {
     ApplyMigrationsOptions,
     RunMigrationsOptions,
+    ApplySeedsOptions,
+    SeedRunEntry,
     MigrationExecutor,
     MigrationQuery,
     MigrationRunResult,

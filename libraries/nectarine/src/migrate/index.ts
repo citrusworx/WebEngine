@@ -10,6 +10,8 @@ export {
     type ProtectedColumn,
 } from "./runner.js";
 export { loadMigrationDocuments } from "./load.js";
+export { applySeeds, SeedRunError } from "./seeds.js";
+export type { SeedAtomicity, SeedConflict, SeedCounts, SeedDocument, SeedRunEntry, SeedRecordHandler, SeedTransaction, ApplySeedsOptions } from "../contracts/seeds.js";
 export { LEDGER_TABLE, ledgerCreateTableSql, ledgerListSql, ledgerInsertSql } from "./ledger.js";
 export {
     compileMigration,
