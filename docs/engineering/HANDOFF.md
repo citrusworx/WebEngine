@@ -965,3 +965,34 @@ depth is unmeasured; the live checks remain manual; MySQL and MongoDB still have
 
 **Next action.** B6: `createNectarineRuntime` and `execute`, with Mongo named queries routed through the
 runtime.
+
+## 2026-12-21 — Nectarine B6: driver-free resource runtime
+
+**Objective.** Execute B6: `createNectarineRuntime` and `execute`.
+
+**The constraint, recorded plainly.** B6 depends on B1 plus C-recovery, and C-recovery is A7 (Track A),
+which is not authorized. The recovered Mongo executor exists only on the unmerged release branch. B6
+therefore implements the SQL runtime and refuses MongoDB-shaped resources with
+`NECTARINE_RUNTIME_UNSUPPORTED` instead of compiling collection YAML as SQL. That guard is temporary and
+is deleted when A7 lands.
+
+**Completed.** `ResourceExecuteArgs`, `ResourceHandler`, `NotImplementedResult`, `NectarineRuntime` and
+`CreateNectarineRuntimeOptions`; `src/runtime/index.ts` with precedence filter ? named handler ? catch-all
+? compile ? execute; `read` as an alias of `get`; an unbound policy that throws or returns a typed
+sentinel; `inspect()` delegating to a supplied source and refusing without one; `createNectarineRuntime`
+exported from the root because it is driver-free.
+
+**Files.** `libraries/nectarine/src/contracts/{runtime,errors,index}.ts`, `src/runtime/{index.ts,
+runtime.test.ts}`, `src/index.ts`, `src/package-exports.test.ts`, `export-surface.json`, rebuilt
+`dist/`, `docs/nectarine/b6-resource-runtime.md`, this file.
+
+**Validation.** `typecheck` clean; `build` clean; runtime suite 11/11; package export suite passes with
+the root factory asserted and adapter factories still absent; full suite 254 pass / 24 fail (the same
+pre-existing Blackwater fixture failures). A disposable Postgres 17 container executed a compiled
+parameterized query and an unparameterized `read` query through the runtime, reported
+`inspect().vendor === "postgres"`, and confirmed the Mongo guard; the container was removed.
+
+**Not done.** No MongoDB execution (A7), no runtime diagnostic events, `inspect()` requires a source,
+`filter` is whole-runtime, and handler keys are unchecked strings.
+
+**Next action.** B7: `runMigrations` alias with top-level callbacks and `applySeeds` with atomicity.

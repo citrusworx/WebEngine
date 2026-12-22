@@ -93,6 +93,7 @@ describe("Nectarine package contract", () => {
         expect(module.CCompiler).toEqual(expect.any(Function));
         expect(module.applyMigrations).toEqual(expect.any(Function));
         expect(module.compileMigration).toEqual(expect.any(Function));
+        expect(module.createNectarineRuntime).toEqual(expect.any(Function));
         expect(module.createPgAdapter).toBeUndefined();
         expect(module.createMysqlAdapter).toBeUndefined();
         expect(module.createMongoAdapter).toBeUndefined();

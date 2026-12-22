@@ -1,4 +1,4 @@
-﻿# Gate 0 — Human review, errata and approval
+# Gate 0 — Human review, errata and approval
 
 **Date:** 2026-12-20
 **Reviewer:** repository owner (human), with an agent performing independent reproduction.
@@ -61,6 +61,7 @@ Recorded here; not applied to the source documents.
 | E-11 | Register Part 3 heading | "Gate 0 decisions (D-N22 … D-N28)" while the table contains D-N29 and D-N30 | Heading corrected to D-N22 … D-N32; the entries themselves are untouched |
 | E-12 | README.md line 3 | "Awaiting human approval" | Superseded by this record. Left unedited; this document is the authority for review status |
 | E-13 | 05 §5.7 | The error-code union omits `NECTARINE_TX_UNSUPPORTED_VENDOR`, which §7.1 requires for Mongo transaction attempts | Added to the union in B1; see `docs/nectarine/b1-contracts.md` §2 |
+| E-14 | 05 §5.7 | The error-code union has no code for refusing a runtime capability by vendor; B6 needs one for MongoDB-shaped resources before C-recovery lands | `NECTARINE_RUNTIME_UNSUPPORTED` added in B6 (`docs/nectarine/b6-resource-runtime.md` §1); temporary guard, deleted when A7 lands |
 
 ---
 

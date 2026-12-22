@@ -25,4 +25,5 @@ __exportStar(require("./errors.js"), exports);
 __exportStar(require("./diagnostics.js"), exports);
 __exportStar(require("./connection.js"), exports);
 __exportStar(require("./transaction.js"), exports);
+__exportStar(require("./runtime.js"), exports);
 //# sourceMappingURL=index.js.map

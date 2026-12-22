@@ -1,4 +1,5 @@
 export * from "./contracts/index.js";
+export * from "./runtime/index.js";
 export * from "./compiler/compiler.js";
 export * from "./config/index.js";
 export * from "./util/util.js";

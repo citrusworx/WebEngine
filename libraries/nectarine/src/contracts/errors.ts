@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Stable error and transaction vocabulary.
  *
  * This module is contracts only (B1). It defines the names and shapes that later
@@ -23,6 +23,7 @@ export type NectarineErrorCode =
     | "NECTARINE_NOT_CONNECTED"
     | "NECTARINE_QUERY_INVALID"
     | "NECTARINE_QUERY_FAILED"
+    | "NECTARINE_RUNTIME_UNSUPPORTED"
     | "NECTARINE_TX_NESTED"
     | "NECTARINE_TX_ACQUIRE_FAILED"
     | "NECTARINE_TX_BEGIN_FAILED"
