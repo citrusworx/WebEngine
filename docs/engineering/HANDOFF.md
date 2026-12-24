@@ -1124,3 +1124,310 @@ covered by the alias test.
 
 **Not done.** No tag, publish or push. Q14 (retroactive tags) remains open; post-publish PR-1/PR-6/PR-7
 cannot run yet.
+
+## 2026-12-23 - CitrusWorx DigitalOcean deployment blueprint and TLS
+
+**Objective.** Prepare the DigitalOcean deployment the owner asked for, provisioned by GrapeVine,
+with TLS. Configuration only: no apply, no DNS change, no certificate requested, no token used.
+
+**Completed.** New `apps/citrusworx/deploy/`:
+
+- `grape.config.yaml` - tag, generated SSH key, VPC, one droplet, firewall, and a `stack` section.
+- `stack/docker-compose.yml` - Caddy plus the existing Seltzer image, both read-only with
+  `cap_drop: ALL`; the app is published on loopback only.
+- `stack/Caddyfile` - automatic Let's Encrypt, HSTS, `www` redirect, reverse proxy.
+- `scripts/bootstrap.sh` - installs Docker, refuses to start on placeholders, pulls, starts, waits.
+- `README.md` - placeholders, image publishing, apply, DNS, verification, rollback, destroy.
+
+`apps/citrusworx/docs/decisions.md` now records D8 as directed to DigitalOcean/GrapeVine (apply not
+run) and adds D12 (TLS termination) as proposed.
+
+**Architecture.** `Internet :80 -> Caddy 308 -> :443 -> Caddy -> site:3011`. Caddy is the only TLS
+listener; the Seltzer container is never published. Certificates live in the `caddy_data` volume.
+
+**Decisions taken.**
+
+- **Caddy, not Traefik.** The KiwiPress blueprints use Traefik but their configuration is HTTP-only
+  and defers Let's Encrypt explicitly, and it reads the Docker socket. Caddy needs no socket.
+- **No DigitalOcean load balancer or `resources.certificates`.** `applyGrapeConfig` creates load
+  balancers before certificates, so a same-apply `certificate_id` attach is impossible; it would
+  also add a monthly load balancer for a single droplet.
+- **HSTS without `includeSubDomains`**, and only on the two hosts this stack terminates.
+- **HTTP/3 off** and UDP 443 closed, so h1/h2 only.
+- **No `encode`**: Seltzer already serves brotli/gzip sidecars with per-representation ETags.
+- **`resources.domains` unused**: apply calls `createDomain` without adopting an existing zone, so
+  declaring a zone that already exists fails on re-apply. DNS is documented as a manual step.
+- **Registry credentials are optional.** Empty means an anonymous pull; a read-only token is
+  supported and its exposure via user data is documented.
+
+**Validation performed.**
+
+- `grape validate` and `grape plan` (built 0.4.0 `dist`): 11 resources, stack assets resolve.
+- `caddy validate` on the real Caddyfile: valid; `caddy fmt` reports no changes.
+- Header behaviour against real containers (`local_certs`, stub upstream sending its own `Server`):
+  apex `200` with `Strict-Transport-Security` and **no `Server` header**; upstream `Server` stripped;
+  `www` `301` to the apex with HSTS; plain HTTP `308` with no HSTS; `/api/health` proxied `200`.
+- `docker compose config --quiet` passes; missing variables fail loudly.
+- `bash -n` and `shellcheck` clean on the bootstrap.
+- Parsed the real generated `.env` with the bootstrap's `awk`: placeholder detection lists
+  `CITRUSWORX_IMAGE,ACME_EMAIL`; empty registry token skips login.
+
+**Findings worth keeping.**
+
+- The plain-HTTP `308` still carries `Server: Caddy`. Caddy adds it before site routing, so the
+  site-level `-Server` cannot reach it. Accepted and documented rather than hidden.
+- `caddy:2.11-alpine` ships no unprivileged user, so Caddy runs as root in its container with
+  `cap_drop: ALL` plus `NET_BIND_SERVICE` and a read-only rootfs.
+- Caddy's active health check marks the upstream down until its first successful probe. The interval
+  is 10 s so that any startup window is short; `depends_on: service_healthy` keeps the app up first.
+- A misnamed test container made the first proxy test report 503. That was a harness bug, not a
+  configuration defect, and it is why the failing probe is recorded here.
+
+**Not done.** No `DO_TOKEN` call, no apply, no DNS record, no Let's Encrypt issuance, no droplet
+boot, no image build or push, no commit. The site's publication gates (brand mark, contact, font
+entitlement, visual approval) are unchanged.
+
+**Next action.** Owner decides the image digest and registry, `ACME_EMAIL`, the SSH source `/32`,
+and region/size; then `validate`, `plan`, `apply`, then DNS.
+## 2026-12-23 - CitrusWorx TLS moved from Caddy to Traefik
+
+**Trigger.** Owner direction: keep Traefik, because CitrusWorx will add services and the routing,
+middleware and observability will matter. Also corrected a misunderstanding: the earlier deprecation
+concern was about MinIO, not Traefik. Traefik v3.8.3 and Caddy v2.11.9 were both confirmed current
+from upstream releases before acting.
+
+**Changed.** `apps/citrusworx/deploy/` only:
+
+- `stack/traefik.yml` (new, static): entrypoints, HTTP-to-HTTPS redirection, file provider, ACME
+  HTTP-01 resolver.
+- `stack/dynamic/site.yml` (new): routers `site` and `www`, middlewares `citrusworx-headers` and
+  `www-to-apex`, service `site` with a `/api/health` health check.
+- `stack/Caddyfile` removed.
+- `stack/docker-compose.yml`: Caddy service replaced by `traefik:v3.8.3`; volume `traefik_data`
+  replaces `caddy_data`.
+- `scripts/bootstrap.sh`: the placeholder guard now scans the whole deployed tree instead of just
+  `.env`, because the ACME address lives in `traefik.yml`.
+- `grape.config.yaml`: `SITE_DOMAIN`, `WWW_DOMAIN` and `ACME_EMAIL` removed from `stack.env`;
+  `files` now ship `traefik.yml` and `dynamic/site.yml`.
+- `README.md` rewritten; `apps/citrusworx/docs/decisions.md` D12 updated.
+
+**Decision.** Traefik with the **file provider**, not the Docker provider. This keeps the owner's
+growth argument (middleware chains, matchers, metrics, multi-service routing) without mounting
+`/var/run/docker.sock`. `:ro` on a Docker socket is not a mitigation, because anything that can
+reach it can start a privileged container. Adding a service is a config edit in `dynamic/site.yml`.
+
+**Validation.** Real `traefik:v3.8.3` containers with a stub upstream:
+
+- Shipped static and dynamic configs load; routers `site@file` and `www@file` are active.
+- Apex over HTTPS: `200`, `Strict-Transport-Security: max-age=31536000`, **no `Server` header**,
+  even though the stub upstream sent `Server: upstream-test`.
+- `www` over HTTPS: `308` to `https://citrusworx.com/...`, with HSTS, no `Server` header.
+- Plain HTTP: `308` to HTTPS, with no HSTS.
+- `/.well-known/acme-challenge/...` over HTTP: `404` from the ACME handler and the log line
+  "Cannot retrieve the ACME challenge", proving the global redirect does not swallow HTTP-01.
+- `/api/health` proxied `200`. `docker compose config --quiet` passes. `grape validate` / `plan`
+  give 11 resources and resolve the stack. `bash -n` and `shellcheck` clean on the bootstrap.
+
+**Findings.**
+
+- Without a `/data` directory Traefik **silently drops the ACME resolver** and then logs
+  "Router uses a nonexistent certificate resolver" for every router. The `traefik_data` volume is
+  what prevents this; it is documented in the runbook.
+- Traefik's entrypoint redirect is `308`, not `301`.
+- `redirectRegex` matches the full URL including the host and port. Testing on `:8443` made `www`
+  appear to return `200` because `--resolve` put the port in the Host header. With a clean Host
+  header it redirects correctly. Harness bug, recorded so it is not re-diagnosed as a config defect.
+- `example.com` is rejected by Let's Encrypt as an ACME contact (`invalidContact`). Do not use it
+  as a test email against the production CA. Later tests pointed `caServer` at a dead local port.
+- Failed validations are limited to 5 per hostname per hour, so DNS should be set promptly after
+  apply; a droplet left without DNS can be rate-limited into a delay.
+
+**Not done.** No `DO_TOKEN` call, no apply, no DNS record, no Let's Encrypt issuance, no droplet
+boot, no image build or push, no commit. Pre-existing working-tree changes (`libraries/sig/dist`,
+`yarn.lock`, `libraries/apps/`, `opencode.json`) were left untouched.
+
+**Next action.** Owner decides the image digest and registry (public, or private with a read-only
+token or a one-time manual `docker login`), `ACME_EMAIL`, the SSH source `/32`, and region/size;
+then `validate`, `plan`, `apply`, then DNS.
+## 2026-12-23 - CitrusWorx image build blocked by stale Nectarine resolution
+
+**Attempt.** `docker build -f apps/citrusworx/docker/Dockerfile -t citrusworx-site:2026-12-23-15eb025e .`
+after filling `drew@citrusworx.com` and the SSH source `/32`. The build failed at
+`yarn install --immutable` (`BUILD_EXIT=1`).
+
+**Cause.** `YN0028`: the lockfile would be modified. `libraries/nectarine` is now **0.9.0**, but
+`engines/webengine/package.json` and `packages/kiwipress/package.json` still declare
+`"@citrusworx/nectarine": "^0.6.0"` while four apps declare `workspace:*`. Because `^0.6.0` no
+longer matches the workspace version, yarn must resolve it from the registry and split the combined
+descriptor.
+
+Both the working tree **and** `HEAD:yarn.lock` still carry the single combined entry:
+
+```text
+"@citrusworx/nectarine@npm:^0.6.0, @citrusworx/nectarine@workspace:*, @citrusworx/nectarine@workspace:libraries/nectarine":
+    resolution: "@citrusworx/nectarine@workspace:libraries/nectarine"
+```
+
+So this is not worktree drift: the committed lockfile cannot be reproduced from the committed
+manifests. It post-dates the 0.9.0 release, where dependents were not bumped.
+
+**Not caused by, and unrelated to, the site.** `apps/citrusworx` depends on Seltzer and Juice only.
+
+**Options (not executed).**
+
+1. Bump the two dependents to `^0.9.0` or `workspace:*`, then regenerate `yarn.lock`. Correct
+   hygiene; touches packages outside the site.
+2. Regenerate `yarn.lock` alone. Yarn would then install 0.6.0 from npm for `engines/webengine` and
+   `packages/kiwipress` alongside the linked 0.9.0 workspace. Two copies of one package.
+3. Relax the Dockerfile to a non-immutable install. Unblocks but gives up the reproducibility the
+   flag was added for.
+
+**Stopgap.** `citrusworx-site:local` (id `sha256:c58d5b82…`, 263.8 MB, built 2026-12-17 04:51)
+predates the version bump and still runs, but it is not reproducible from the current tree.
+
+**Also changed while preparing the build.** `apps/citrusworx/docker/Dockerfile.dockerignore` now
+excludes `**/target`, `.grape` and `apps/citrusworx/deploy`. Measured effect: the context went from
+600.3 MB to 129.9 MB. The `.grape` entry closes a real leak: a Docker context is not git-aware, so
+once `apply` generated `.grape/ssh/citrusworx` the private key would have been copied into the build
+stage.
+
+**Bootstrap.** Now falls back to an image already on the droplet when a pull fails, so a registry is
+optional (`docker save | ssh docker load`). Verified both branches with a stub `docker`.
+
+**Next action.** Decide option 1, 2 or 3 before any image exists; nothing was deployed.
+## 2026-12-23 - Nectarine dependency bump unblocks the image build
+
+**Decision.** Owner chose option 1 from the entry above: bump the dependents.
+
+**Changed.** `@citrusworx/nectarine` `^0.6.0` -> `^0.9.0` in `engines/webengine/package.json` and
+`packages/kiwipress/package.json`. `yarn.lock` regenerated with `yarn install`.
+
+**Why only two manifests.** Every `@citrusworx/*` declaration was compared against the workspace
+versions with `semver.satisfies`; 24 mismatches exist, but only three are workspaces. `.mockups/`,
+`examples/` and `libraries/sig/examples` fall outside the root workspace globs, so yarn never
+installs them. `apps/juice` pins `@citrusworx/juiceui` at exactly `1.0.0`, but the lockfile already
+resolves that from npm as its own entry, so it does not split. `@citrusworx/seltzer@^0.11.0` matches
+the 0.11.0 workspace. Bumping anything else would have been unrelated churn.
+
+**Validation.** `yarn install --immutable` exits 0 - the exact check the Dockerfile performs. The
+descriptor is now `"@citrusworx/nectarine@npm:^0.9.0, ...@workspace:libraries/nectarine"`, resolving to
+the workspace, and both manifests still parse as JSON.
+
+**Note on the lockfile.** It carried pre-existing unrelated changes (about 4,180 lines) before this
+work. Regenerating absorbed them rather than reverting them; the diff is now 4,183/98 against 4,180/95
+before the bump.
+
+**Next action.** Image build running; registry delivery path still undecided (public, private token,
+or `docker save | docker load`).
+## 2026-12-23 - CitrusWorx image built and smoke-tested
+
+**Artifact.** `citrusworx-site:2026-12-23-15eb025e`, id
+`sha256:af1c775271a1ac491a023c06b7a09b38ba0696edb1a5a936cf0b2e729ea98896`, 263,816,382 bytes,
+`USER node`, `EXPOSE 3011`, `CMD ["node","server/dist/server.js"]`.
+
+**Build.** `BUILD_EXIT=0`. The log shows `#14 RUN yarn install --immutable` and
+`#15 RUN yarn workspace @citrusworx/citrusworxapp build` executing rather than being reused, so the
+regenerated lockfile and the bumped manifests were exercised. Other layers were cache hits, which is
+why `docker image inspect` reports `Created=2026-12-17T04:51:45`: the timestamp comes from reused
+layer metadata, not from this run. Do not read it as the build date.
+
+**Smoke test.** Container started with `--read-only --cap-drop ALL
+--security-opt no-new-privileges:true`, listening on loopback:
+
+| Check | Result |
+| --- | --- |
+| `/api/health` | `{"ok":true,"service":"citrusworx","runtime":"seltzer","uptimeSeconds":…}` |
+| `/` | `200`, full CSP with the computed inline-script hash, `X-Frame-Options: DENY`, no `Server` header, `Cache-Control: no-cache` |
+| `/products/` | `200` |
+| unknown path | `404` with the site's page |
+| `main-DBCx8Hua.css` brotli | `Content-Encoding: br`, 120,291 bytes, ETag `…-br` |
+| same asset gzip | 270,622 bytes, ETag `…-gz` |
+| same asset identity | 2,421,002 bytes, base ETag, `Vary: Accept-Encoding` |
+| `/.env`, `%2e%2e/package.json` | `404` |
+| `POST /api/products` | `405` |
+
+The CSS hash is `main-DBCx8Hua.css`, not the `main-DQrqOc6b.css` named in earlier records; the image
+matches the current `front/dist` byte for byte (2,421,002 bytes), so the difference is source drift
+since that record, not a bad build.
+
+**Not done.** No registry push, no deployment, no droplet created, no DNS change.
+
+**Next action.** Choose the delivery path (public registry, private registry with a read-only token,
+or `docker save | docker load`), then `apply` and the DNS A record.
+## 2026-12-23 - CitrusWorx DigitalOcean apply completed
+
+**Authorization.** Owner approved SSH `docker load`, `apply`, and manual DNS update.
+
+**Token handling.** `C:\Users\Stink\AppData\Local\Temp\opencode\do_token.txt` contained separate
+`org` and `project` tokens. The `org` token returned DigitalOcean HTTP 403 before any local `.grape`
+state was created. The `project` token succeeded. No token was written into repository files, command
+output, stack env or cloud-init.
+
+**GrapeVine result.** `node libraries/grapevine/dist/bin/cli.js apply -c apps/citrusworx/deploy/grape.config.yaml --json`
+created/adopted 1 tag, 1 generated SSH key, 1 VPC, 1 droplet, 1 firewall and 1 stack. Droplet:
+
+- Name: `citrusworx-web-01`
+- ID: `633333106`
+- Public IPv4: `64.225.5.57`
+- Region/size/image: `nyc3`, `s-1vcpu-1gb`, `ubuntu-24-04-x64`
+- Generated private key: `.grape/ssh/citrusworx` (Windows ACL restricted to `DREW\Stink:R` so OpenSSH accepts it)
+
+**Image delivery.** `CITRUSWORX_IMAGE` is now `citrusworx-site:2026-12-23-15eb025e` for the no-registry
+path. The saved image archive (`62.3 MB`, SHA-256 `D87E92C66D1BAD1920E61DC660FCFC4B01F0737D009AF37AAAFBE9B21FAB4E1C`)
+was copied to the droplet, loaded, verified as image id
+`sha256:af1c775271a1ac491a023c06b7a09b38ba0696edb1a5a936cf0b2e729ea98896`, then removed from `/root`.
+
+**Bootstrap/runtime.** `/opt/citrusworx/scripts/bootstrap.sh` was rerun after `docker load`. Expected
+registry pull failure occurred, then the bootstrap fell back to the locally loaded image. `traefik:v3.8.3`
+pulled successfully. Running containers:
+
+- `citrusworx-site-1`: healthy, private/loopback published `127.0.0.1:3011->3011/tcp`
+- `citrusworx-traefik-1`: public `80` and `443`
+
+**Verification.**
+
+- Remote loopback: `curl http://127.0.0.1:3011/api/health` returned `{"ok":true,"service":"citrusworx","runtime":"seltzer"...}`.
+- Public HTTP with `Host: citrusworx.com`: `308` to `https://citrusworx.com/`.
+- Public HTTP with `Host: www.citrusworx.com`: `308` to `https://www.citrusworx.com/`.
+- HTTPS via temporary client-side `--resolve` and `-k`: `200`, app CSP, HSTS, `X-Frame-Options: DENY`, health JSON through Traefik.
+
+**DNS next step.** Owner needs to set:
+
+- `citrusworx.com` A -> `64.225.5.57`
+- `www.citrusworx.com` CNAME -> `citrusworx.com` (or A -> same IP if preferred)
+
+After DNS resolves publicly, Traefik can complete Let's Encrypt HTTP-01 issuance. Until then HTTPS is
+reachable only with Traefik's fallback certificate or client-side overrides.
+
+**Operational note.** If this droplet is recreated before using a registry, initial cloud-init will fail
+the site pull as expected. Load the image over SSH again and rerun `sudo bash /opt/citrusworx/scripts/bootstrap.sh`.
+## 2026-12-24 - DNS propagation and apex TLS verified
+
+Owner added the DigitalOcean domain, apex A record and nameserver delegation.
+
+**Observed DNS.** Public resolvers `1.1.1.1` and `8.8.8.8` resolve `citrusworx.com A 64.225.5.57` and
+report DigitalOcean nameservers (`ns1/ns2/ns3.digitalocean.com`). `www.citrusworx.com` is still NXDOMAIN
+on both resolvers; add a `www` CNAME to `citrusworx.com` or an A record to `64.225.5.57`.
+
+**ACME/TLS.** Traefik first failed ACME while Let's Encrypt still saw the old `15.197.148.33` address.
+After public resolvers showed the new A record, Traefik was restarted. Apex validation succeeded and
+Let's Encrypt returned a certificate for `citrusworx.com`. `www.citrusworx.com` ACME still fails because
+DNS is NXDOMAIN.
+
+**Verified.** `https://citrusworx.com/` returns `200` with CSP, HSTS, `X-Frame-Options: DENY`, and no
+visible `Server` header in the filtered response. `https://www.citrusworx.com/` cannot resolve until the
+`www` record is added.
+## 2026-12-24 - Browser security discrepancy diagnosis
+
+Owner reported Firefox shows secure while Chrome does not. External checks show apex is healthy:
+`https://citrusworx.com/` returns `200` with CSP, HSTS and security headers. Public DNS for
+`citrusworx.com` resolves to `64.225.5.57`.
+
+`www.citrusworx.com` is still propagating inconsistently. `ns2.digitalocean.com` and
+`ns3.digitalocean.com` resolve `www` as a CNAME to apex and return the apex A record, but
+`ns1.digitalocean.com` still returns NXDOMAIN for `A www.citrusworx.com`; recursive resolvers may
+therefore still cache NXDOMAIN. Chrome may also have cached the earlier fallback/untrusted TLS state.
+
+Recommended next step: wait for DO authoritative sync/negative-cache expiry, then retry `www` ACME or
+restart Traefik if needed. For local Chrome, clear host cache/socket pools or browse directly to
+`https://citrusworx.com/` until `www` fully resolves.
