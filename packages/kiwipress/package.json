@@ -23,6 +23,7 @@
         "prepack": "yarn build"
     },
     "devDependencies": {
+        "@types/node": "^25.6.0",
         "ts-node": "^10.9.2",
         "typescript": "^6.0.3",
         "zod": "^4.3.6"

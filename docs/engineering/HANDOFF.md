@@ -1470,3 +1470,20 @@ engineering status templates remain open findings.
 
 **Next action.** Refresh `docs/status.json` for Juice/Sig.js 2.0.0 and rerun
 `node scripts/check-status.mjs`, then fix the Seltzer README/version drift.
+
+## 2026-12-24 - Declare missing dev peer dependencies
+
+**Objective.** Remove the three package-level peer warnings reported by `yarn install`.
+
+**Changed.** `libraries/juice` devDependencies now declare `@testing-library/dom` `^10.0.0`
+and `@types/node` `^25.6.0`. `packages/kiwipress` devDependencies now declare `@types/node`
+`^25.6.0`. `yarn.lock` was regenerated with Yarn 4.13.0.
+
+**Validation.** `yarn install --immutable` passes. The three `YN0002` warnings are gone;
+one pre-existing `YN0086` remains for the Sig.js/Juice peer resolution. Juice passes
+869/869 tests; KiwiPress passes 133/133.
+
+**Changeset.** None. These are dev-only declarations and do not change either published
+package's runtime or public API.
+
+**Not done.** No publish or deploy.
