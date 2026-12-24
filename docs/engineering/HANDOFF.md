@@ -1487,3 +1487,39 @@ one pre-existing `YN0086` remains for the Sig.js/Juice peer resolution. Juice pa
 package's runtime or public API.
 
 **Not done.** No publish or deploy.
+
+## 2026-12-24 - Release-cut reconciliation branch
+
+**Objective.** Recover the useful published-release records from
+`origin/chore/release-cut-2026-12-03` without merging its Miamakes app history or
+rolling package versions backward.
+
+**Created.** Worktree `/home/citrusworx/development/citrusworx/WebEngine-release-reconcile`
+on branch `release/reconcile-2026-12`, rebased onto `master` after `0ea93e83`
+(`chore(webengine): align Nectarine dependency and lockfile`).
+
+**Cherry-picked.**
+- `a48d50f9` - records WebEngine 0.3.2 and KiwiPress 1.0.2 as published. Conflicts in
+  `docs/README.md` and `docs/webengine/v1-progress.md` were resolved by keeping the
+  current generated/status-matrix content; `docs/kiwipress/kiwipress-status.md` now
+  states published 1.0.2 and workspace 0.5.0.
+- `24cb2278` - adds local `.env` ignore rules and example-file exceptions.
+
+**Rejected.** `f4f2728e` (Seltzer 0.12.1 docs) was aborted because it would pin
+Seltzer documentation to 0.12.1 while this tree still has `libraries/seltzer/package.json`
+at 0.11.0, and the Seltzer docs-drift test is version-pinned. The Seltzer 0.13.0 cut
+belongs on `chore/seltzer-release-prep`.
+
+**Not merged.** The release-cut branch's Miamakes commits, old `apps/kiwipress` and
+`apps/miamakes` trees, and historical package-version cuts. A direct merge produced
+173 conflicts across 794 changed files.
+
+**Validation.** The branch contains only the two cherry-picks above plus this handoff and
+a clean worktree. `yarn install --immutable` passes with the existing peer-dependency
+warnings. `@citrusworx/webengine` typecheck passes and its suite passes 58/58;
+`@citrusworx/kiwipress` passes 133/133; `@citrusworx/nectarine` typecheck passes and its
+suite passes 293/293; `node scripts/check-status.mjs --offline` passes; `git diff --check`
+is clean. Generated `tsconfig.tsbuildinfo` changes from typecheck were restored.
+
+**Next action.** Review this branch before merging. No push or publish was performed.
+The Seltzer 0.13.0 cut remains on `chore/seltzer-release-prep`.
