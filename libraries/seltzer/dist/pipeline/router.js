@@ -77,11 +77,7 @@ export function matchRoute(routes, method, path) {
 }
 export function paramsFromMatch(route, path) {
     const paramMatch = path.match(route.regex);
-    const params = {};
-    route.keys.forEach((key, index) => {
-        params[key] = decodeURIComponent(paramMatch?.[index + 1] ?? "");
-    });
-    return params;
+    return Object.fromEntries(route.keys.map((key, index) => [key, decodeURIComponent(paramMatch?.[index + 1] ?? "")]));
 }
 /**
  * Methods that would match `path`, in first-registration order.

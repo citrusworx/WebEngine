@@ -551,10 +551,30 @@ describe("CORS", () => {
         expect(anyOrigin.headers.get("access-control-allow-credentials")).toBeNull();
     });
 
-    it("throws at listen when credentials are combined with origin *", () => {
+    it("preserves CORS Vary when a response also sets Vary", async () => {
+        const app = Seltzer.init().route({
+            method: "GET",
+            path: "/",
+            handler: (): ResponseData => ({
+                headers: { Vary: "Accept-Encoding" },
+                body: { ok: true },
+            }),
+        });
+        const base = httpBase(await listen(app, { cors: { origin: "https://app.example" } }));
+        const res = await request(`${base}/`, {
+            headers: { Origin: "https://app.example" },
+        });
+        expect(res.headers.get("access-control-allow-origin")).toBe("https://app.example");
+        expect(res.headers.get("vary")).toBe("Origin, Accept-Encoding");
+    });
+
+    it("throws at listen when credentials lack a specific origin", () => {
         const app = Seltzer.init();
         expect(() => app.listen(0, { cors: { origin: "*", credentials: true } })).toThrow(
             /credentials: true cannot be combined with origin "\*"/,
+        );
+        expect(() => app.listen(0, { cors: { credentials: true } })).toThrow(
+            /credentials: true requires an explicit origin/,
         );
         expect(() => app.listen(0, { cors: { maxAge: -1 } })).toThrow(
             /maxAge must be a non-negative integer/,

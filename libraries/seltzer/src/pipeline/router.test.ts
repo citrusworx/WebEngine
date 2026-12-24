@@ -60,6 +60,28 @@ describe("matchRoute", () => {
         expect(matchRoute([compiled], "POST", "/api/waitlist")?.contract).toEqual(contract);
     });
 
+    it("uses case-sensitive method matching", () => {
+        const routes = [
+            { method: "GET", path: "/items", handler: ok("upper") },
+            { method: "get", path: "/items", handler: ok("lower") },
+        ].map(compileRoute);
+
+        expect(matchRoute(routes, "GET", "/items")?.method).toBe("GET");
+        expect(matchRoute(routes, "get", "/items")?.method).toBe("get");
+        expect(matchRoute(routes, "Get", "/items")).toBeUndefined();
+    });
+
+    it("keeps the first exact duplicate registration on a rank tie", () => {
+        const routes = [
+            { method: "GET", path: "/health", handler: ok("first") },
+            { method: "GET", path: "/health", handler: ok("second") },
+        ].map(compileRoute);
+
+        expect(matchRoute(routes, "GET", "/health")?.handler({} as never)).toEqual({
+            body: { route: "first" },
+        });
+    });
+
     it("treats a trailing slash as a different path", () => {
         const routes = [{ method: "GET", path: "/items/:id", handler: ok("param") }].map(compileRoute);
 
@@ -82,6 +104,12 @@ describe("paramsFromMatch", () => {
 
         expect(() => paramsFromMatch(route, "/items/%E0%A4")).toThrow(URIError);
         expect(() => paramsFromMatch(route, "/items/%ZZ")).toThrow(URIError);
+    });
+
+    it("uses the last captured value when a route repeats a parameter name", () => {
+        const route = compileRoute({ method: "GET", path: "/pairs/:id/:id", handler: ok("dupe") });
+
+        expect(paramsFromMatch(route, "/pairs/first/second")).toEqual({ id: "second" });
     });
 });
 

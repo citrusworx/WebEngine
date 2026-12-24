@@ -66,13 +66,13 @@ app.route({
 app.listen(3000);
 ```
 
-That is `libraries/seltzer/src/example.ts`. Package version today: **0.10.0**. Requires Node 18+.
+That is `libraries/seltzer/src/example.ts`. Package version today: **0.12.0** (npm `latest`, published 2026-12-03). The v1 hardening candidate requires Node 24+.
 
 Handlers and hooks return `ResponseData`. The runtime writes the HTTP response. `ctx.json` and `ctx.send` are gone (calling them throws). Writing `ctx.res` throws. Bare objects, arrays, and strings are not wrapped — return `{ body: ... }`. A wrong return is 500 and is logged with the route and the value.
 
 ## What it can do
 
-The sections below are the capability showcase. Every snippet matches `libraries/seltzer/src` at 0.10.0. If a pattern is not here, check [Status](./seltzer-status.md) before assuming an Express-shaped API.
+The sections below are the capability showcase. Every snippet matches `libraries/seltzer/src` at 0.12.0. If a pattern is not here, check [Status](./seltzer-status.md) before assuming an Express-shaped API.
 
 ### 1. JSON GET with `ResponseData`
 
@@ -198,7 +198,7 @@ const requireAuth: Stage = (ctx) => {
   }
 };
 
-const app = Seltzer.init().before("handle", requireAuth);
+const app = Seltzer.init({ idempotency: false }).before("idempotency", requireAuth);
 ```
 
 See [Pipeline](./seltzer-pipeline.md). `replace("validate", stage)` removes the `.required` checks. The replacement returns `undefined` to continue or `validationError(issues)` for 400 `{ error: "Validation failed", issues: [{ path, message }] }`. `path` is `(string | number)[]`. Put parsed values on `ctx.valid` (`{ body?, params?, query? }`) and leave `ctx.body` raw. Any other return is 500 and is logged. A throw is a generic 500, logged. Seltzer does not depend on Zod. `Route` and `generateRoutes` have no schema field; dispatch on `` `${method} ${path}` `` or `contract.name` inside the replacement. The Zod `safeParse` recipe is in [Pipeline](./seltzer-pipeline.md#replacement-validate) and in the package README.
@@ -292,7 +292,7 @@ app.adapter({
 
 `options` is copied onto `ctx.options`. Nothing in `listen` reads `adapter`. KiwiPress stores `baseUrl` this way for outbound WordPress calls — it does not make Seltzer speak WordPress.
 
-`app.handler(config)` is a deprecated alias of `adapter(config)`. The first call in a process emits one warning, code `SELTZER_DEP_HANDLER_CONFIG`. It will be removed in the next minor after 0.10.0.
+The deprecated `app.handler(config)` alias of `adapter(config)` was removed. Use `app.adapter(config)` to store options; `app.handler()` takes no arguments.
 
 ### 12. Node-only listen, or your own server
 
@@ -321,7 +321,7 @@ HTTP request
 | Request body | `ctx.body` (JSON parsed in `parse`). Parsed output of a replacement validator is `ctx.valid` |
 | Query string | `ctx.query` |
 | `/users/:id` | `ctx.params.id` |
-| Auth / logging | `before("handle", stage)` |
+| Auth / logging | `before("idempotency", authStage)` / `before("handle", stage)` |
 | Richer contracts | `replace("validate", …)` + `validationError()`. Zod stays an app dependency |
 | YAML APIs | `listApiOperations` + `generateRoutes` |
 | CORS | `listen(port, { cors })` |

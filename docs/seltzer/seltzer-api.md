@@ -1,6 +1,6 @@
 # Seltzer API Reference
 
-Public surface of `@citrusworx/seltzer` **0.10.0** as implemented in `libraries/seltzer/src`.
+Public surface of `@citrusworx/seltzer` **0.12.0** as implemented in `libraries/seltzer/src`.
 
 This page is the compact contract. For the mental model, start with [Request and response](./seltzer-request-response.md), [Routing](./seltzer-routing.md), [Pipeline](./seltzer-pipeline.md), [Generate routes](./seltzer-generate.md), and [Client](./seltzer-client.md).
 
@@ -11,12 +11,12 @@ Exports from the package root (`libraries/seltzer/src/index.ts`):
 - `client`, `createClient`, `resolveRequestUrl`, `HttpError`, `TimeoutError`, `AbortError`, `NetworkError`, `UrlError`
 - `generateRoutes`, `UnboundOperationsError`
 - `response`, `send`, `isResponseData`, `isExplicitResponse`, `validationError`
-- types: `Route`, `RouteContract`, `RequestContext`, `ValidatedInput`, `ValidationIssue`, `Endpoint`, `ClientCallOptions`, `HostOptions`, `QueryInput`, `ListenOptions`, `CorsOptions`, `ResponseData`, `PipelineContext`, `Stage`, `StageName`, `ApiOperation`, `ExecuteArgs`, `GenerateRoutesOptions`, `HttpMethod`, `OperationHandler`, `UnboundOperationPolicy`, `ClientConfig`, `SeltzerClient`, `IdempotencyOptions`, `IdempotencyStore`, `IdempotencyBeginResult`, `IdempotencyResponse`, `MemoryIdempotencyStoreOptions`
+- types: `Route`, `RouteContract`, `RequestContext`, `ValidatedInput`, `ValidationIssue`, `Endpoint`, `ClientCallOptions`, `ClientResponseDecoder`, `ClientResponseMeta`, `HostOptions`, `QueryInput`, `ListenOptions`, `CorsOptions`, `ResponseData`, `PipelineContext`, `Stage`, `StageName`, `ApiOperation`, `ExecuteArgs`, `GenerateRoutesOptions`, `HttpMethod`, `OperationHandler`, `UnboundOperationPolicy`, `ClientConfig`, `EndpointWithDecoder`, `SeltzerClient`, `IdempotencyOptions`, `IdempotencyScope`, `IdempotencyScopeResolver`, `IdempotencyStore`, `IdempotencyBeginResult`, `IdempotencyResponse`, `MemoryIdempotencyStoreOptions`
 - `MemoryIdempotencyStore`
 - listen defaults: `DEFAULT_LISTEN_HOST`, `DEFAULT_HEADERS_TIMEOUT_MS`, `DEFAULT_REQUEST_TIMEOUT_MS`, `DEFAULT_KEEP_ALIVE_TIMEOUT_MS`, `DEFAULT_BODY_LIMIT_BYTES`, `DEFAULT_CLIENT_TIMEOUT_MS` (`30000`, same number as the request timeout), `DEFAULT_IDEMPOTENCY_TTL_MS` (24 hours), `MAX_IDEMPOTENCY_KEY_LENGTH` (`255`)
 - `InitOptions`
 
-There are no subpath exports. `HandlerConfig` is used by `.adapter(config)` but is not re-exported from the package root. `handler(config)` is a deprecated alias of that call.
+There are no subpath exports. `HandlerConfig` is used by `.adapter(config)` but is not re-exported from the package root. The deprecated `handler(config)` alias was removed.
 
 ## `Seltzer.init`
 
@@ -26,7 +26,7 @@ static init<TLocals = unknown>(options?: InitOptions<TLocals>): Seltzer
 
 Returns `new Seltzer()`. Empty route list, default pipeline, `config === null`.
 
-`options` may set `bodyLimit`, `cors`, `logger`, `debug`, `locals`, and `idempotency`. Those apply to `listen` and to no-arg `handler()`. `credentials: true` with `origin: "*"` throws here, before any server exists. A non-integer or negative `bodyLimit` throws here when you pass it. `idempotency: false` turns the stage off. A bad `ttlMs` or `store` throws here. `host` and the three server timeouts are not `init` options. Idempotency behavior is [Pipeline](./seltzer-pipeline.md#idempotency).
+`options` may set `bodyLimit`, `cors`, `logger`, `debug`, `locals`, and `idempotency`. Those apply to `listen` and to no-arg `handler()`. `credentials: true` requires a specific `origin`; combining it with `"*"` or omitting `origin` throws here, before any server exists. A non-integer or negative `bodyLimit` throws here when you pass it. Idempotency is disabled unless an idempotency object is supplied. `idempotency: false` also turns the stage off. A bad `scope`, `ttlMs`, or `store` throws here. `host` and the three server timeouts are not `init` options. Idempotency behavior is [Pipeline](./seltzer-pipeline.md#idempotency).
 
 ```ts
 import { Seltzer } from "@citrusworx/seltzer";
@@ -41,6 +41,10 @@ route<TContext extends RequestContext = RequestContext>(route: Route<TContext>):
 ```
 
 Compiles the path (`:param` → regex) and pushes onto a private array. Returns `this`.
+Registration is append-only. If two exact routes tie on method and path rank,
+the earlier registration wins and the later route is shadowed. Method matching
+is case-sensitive and paths are not trailing-slash-normalized. Repeated route
+parameter names are allowed; the last capture wins in `ctx.params`.
 
 ```ts
 app.route({
@@ -78,16 +82,9 @@ That listener runs the same pipeline as `listen`: `parse` → `context` → `rou
 
 `handler()` does not take a config object. Storing options is `adapter(config)`.
 
-### Deprecated: `handler(config)`
+### Removed: `handler(config)`
 
-```ts
-handler(config: {
-  adapter: string;
-  options: { baseUrl?: string; headers?: Record<string, string> };
-}): this
-```
-
-This overload is deprecated. It forwards to `adapter(config)`, stores the same object, and returns the app. The first call in a process emits one `process.emitWarning` (`DeprecationWarning`, code `SELTZER_DEP_HANDLER_CONFIG`). The `init` / `listen` `logger` does not receive it. It will be removed in the next minor after 0.10.0. Editors flag the overload because the signature is marked `@deprecated`. `handler()` with no arguments does not warn.
+The deprecated `handler(config)` alias of `adapter(config)` was removed. `app.handler()` takes no arguments. Store options with `app.adapter(config)`. It was documented for removal in the next minor after 0.10.0; 0.11.0 shipped with the alias intact, so the removal landed in 0.12.0.
 
 ## `adapter`
 
@@ -98,7 +95,7 @@ adapter(config: {
 }): this
 ```
 
-Stores `config` and returns this app. `listen` and `handler()` copy `config.options` onto `ctx.options`. The `adapter` string is unused inbound. Last `adapter()` wins. This is not a request listener. KiwiPress uses it to stash a base URL. It does not mount HTTP. Released in 0.10.0. On the published 0.9.0 tarball this stash was named `handler(config)`.
+Stable v1 contract: stores `config` and returns this app. `listen` and `handler()` copy `config.options` onto `ctx.options`. The `adapter` string is unused inbound. Last `adapter()` wins. This is not a request listener. KiwiPress uses it to stash a base URL. It does not mount HTTP. Released in 0.10.0. On the published 0.9.0 tarball this stash was named `handler(config)`.
 
 ## `listen`
 
@@ -157,6 +154,7 @@ type ListenOptions<TLocals = unknown> = {
   logger?: (message: string) => void;
   /** Include stack traces in `logger` output. Off by default. Never changes the HTTP body. */
   debug?: boolean;
+  idempotency?: false | IdempotencyOptions;
 };
 
 type CorsOptions = {
@@ -172,9 +170,9 @@ CORS is **off** unless `init` or `listen` is passed `cors`. No effective `cors` 
 
 When `cors` is set, `OPTIONS` is **204** with an empty body before the pipeline, including unknown paths. Other methods still run the pipeline, with CORS headers added when the request has `Origin`.
 
-If `cors.origin` is a specific origin, it must equal that `Origin`. `"*"` sends `Access-Control-Allow-Origin: *`. Omit `origin` to reflect the request `Origin`. Default methods: `GET,POST,PUT,PATCH,DELETE,OPTIONS`. Default headers: `Content-Type`. `maxAge` sets `Access-Control-Max-Age` (seconds); omit it to leave the header off. `credentials: true` sends `Access-Control-Allow-Credentials: true` and **throws at `init` or `listen`** when that call combines it with `origin: "*"`.
+If `cors.origin` is a specific origin, it must equal that `Origin`. `"*"` sends `Access-Control-Allow-Origin: *`. Omit `origin` to reflect the request `Origin` only for non-credentialed CORS. Default methods: `GET,POST,PUT,PATCH,DELETE,OPTIONS`. Default headers: `Content-Type`. `maxAge` sets `Access-Control-Max-Age` (seconds); omit it to leave the header off. `credentials: true` sends `Access-Control-Allow-Credentials: true` and **throws at `init` or `listen`** unless `origin` is a specific allowed origin.
 
-`Vary: Origin` is set when the allow-origin value is a specific origin (configured or reflected). It is omitted when the value is `*`. A request with no `Origin`, or an origin that does not match a configured one, gets no CORS headers. The application request is not rejected with 403.
+`Vary: Origin` is set when the allow-origin value is a specific origin (configured or reflected) and is merged with a response `Vary` header. It is omitted when the value is `*`. A request with no `Origin`, or an origin that does not match a configured one, gets no CORS headers. The application request is not rejected with 403.
 
 ## `RequestContext`
 
@@ -200,6 +198,32 @@ type RequestContext<TLocals = unknown, TValid extends ValidatedInput = Validated
   options?: { baseUrl?: string; headers?: Record<string, string> };
 };
 ```
+
+## `IdempotencyOptions`
+
+```ts
+type IdempotencyScope = {
+  principalId: string;
+  tenantId?: string;
+};
+
+type IdempotencyScopeResolver = (
+  ctx: RequestContext,
+) => IdempotencyScope | undefined | Promise<IdempotencyScope | undefined>;
+
+type IdempotencyOptions = {
+  scope?: IdempotencyScopeResolver;
+  ttlMs?: number;
+  store?: IdempotencyStore;
+};
+```
+
+Supplying an idempotency object enables the builtin stage. For a POST or PATCH
+with `Idempotency-Key`, `scope` must resolve at runtime to at least a
+`principalId`; otherwise the stage returns 500
+`{ error: "Idempotency scope was not resolved" }`. Put auth / authorization in
+`before("idempotency", …)` when the scope depends on it. Public routes can
+return an explicit anonymous principal such as `{ principalId: "public" }`.
 
 ## `Route` / `RouteContract`
 
@@ -240,7 +264,7 @@ function validationError(issues: readonly ValidationIssue[]): ResponseData;
 
 `validationError` is the standard 400 for a replacement `validate` stage: `{ error: "Validation failed", issues: [{ path, message }] }`. `path` is an array of strings and numbers. The default `.required` stage does not use it. See [Pipeline](./seltzer-pipeline.md#replacement-validate).
 
-`send` writes `status` (default 200) and `headers`. Strings are `text/plain; charset=utf-8`. Objects, arrays, numbers, booleans, and `null` are JSON (`application/json`). `Buffer` / `Uint8Array` are raw bytes (`application/octet-stream`). A `Content-Type` you already set is kept. Status 204 and 304, and `{ head: true }`, send no body.
+`send` validates and writes `status` (default 200) and `headers`. Strings are `text/plain; charset=utf-8`. Objects, arrays, numbers, booleans, and `null` are JSON (`application/json`). `Buffer` / `Uint8Array` are raw bytes (`application/octet-stream`). A `Content-Type` you already set is kept. Status 204 and 304, and `{ head: true }`, send no body. Invalid status/header values or response serialization failures become a controlled 500 when they happen in the pipeline before bytes are sent.
 
 ## `generateRoutes`
 
@@ -278,12 +302,13 @@ function createClient(config?: {
   timeout?: number;
   baseUrl?: string;
   headers?: Record<string, string>;
+  decode?: ClientResponseDecoder<T>;
 }): SeltzerClient;
 
 const client: SeltzerClient;
 ```
 
-`client` is `createClient()`. The default timeout is 30s (`DEFAULT_CLIENT_TIMEOUT_MS`). `0` disables it. Per-call `options.timeout` overrides the client. There is no retry. `Idempotency-Key` is an ordinary header you set. The server stage replays POST and PATCH. This client does not. See [Client](./seltzer-client.md).
+`client` is `createClient()`. The default timeout is 30s (`DEFAULT_CLIENT_TIMEOUT_MS`). `0` disables it. Per-call `options.timeout` overrides the client. `decode` is an optional application decoder for successful parsed responses; absent a decoder, methods return `unknown`. There is no retry. `Idempotency-Key` is an ordinary header you set. The server stage replays POST and PATCH. This client does not. See [Client](./seltzer-client.md).
 
 ## `Endpoint`
 
@@ -297,9 +322,10 @@ type Endpoint = {
     headers?: Record<string, string>;
     timeout?: number;
     signal?: AbortSignal;
-    query?: QueryInput;
-    allowAbsoluteUrl?: boolean;
-  };
+      query?: QueryInput;
+      allowAbsoluteUrl?: boolean;
+      decode?: ClientResponseDecoder<unknown>;
+    };
 };
 ```
 

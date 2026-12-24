@@ -422,6 +422,8 @@ async function request(config, clientTimeout, method, endpoint, data) {
         signals.push(callerSignal);
     }
     const merged = mergeAbortSignals(signals);
+    let res;
+    let parsed;
     try {
         const init = { method, headers };
         if (body !== undefined) {
@@ -430,15 +432,11 @@ async function request(config, clientTimeout, method, endpoint, data) {
         if (merged.signal) {
             init.signal = merged.signal;
         }
-        const res = await fetch(url, init);
-        const parsed = await readParsed(res, method);
-        if (!res.ok) {
-            throw new HttpError(res.status, res.statusText, headerRecord(res.headers), parsed.body, parsed.raw);
-        }
-        return parsed.body;
+        res = await fetch(url, init);
+        parsed = await readParsed(res, method);
     }
     catch (error) {
-        if (error instanceof HttpError || error instanceof SyntaxError || error instanceof UrlError) {
+        if (error instanceof SyntaxError || error instanceof UrlError) {
             throw error;
         }
         if (callerSignal?.aborted) {
@@ -456,5 +454,18 @@ async function request(config, clientTimeout, method, endpoint, data) {
         }
         merged.cleanup();
     }
+    const responseHeaders = headerRecord(res.headers);
+    if (!res.ok) {
+        throw new HttpError(res.status, res.statusText, responseHeaders, parsed.body, parsed.raw);
+    }
+    const decode = endpoint.options?.decode ?? config.decode;
+    if (!decode) {
+        return parsed.body;
+    }
+    return decode(parsed.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: responseHeaders,
+    });
 }
 //# sourceMappingURL=client.js.map

@@ -1,4 +1,4 @@
-import { type ClientCallOptions, type Endpoint } from "../types.js";
+import { type ClientCallOptions, type ClientResponseDecoder, type Endpoint } from "../types.js";
 /**
  * Non-2xx HTTP response.
  * `body` is parsed with the same Content-Type rules as a success result.
@@ -37,7 +37,7 @@ export declare class UrlError extends Error {
     readonly code: "INVALID_URL";
     constructor(message: string);
 }
-export type ClientConfig = {
+export type ClientConfig<TResponse = unknown> = {
     /**
      * Milliseconds for every call. Default {@link DEFAULT_CLIENT_TIMEOUT_MS} (30s).
      * `0` disables. A call's `options.timeout` overrides this, including `0`.
@@ -47,14 +47,31 @@ export type ClientConfig = {
     baseUrl?: string;
     /** Sent on every call. Per-call `options.headers` override the same name. */
     headers?: Record<string, string>;
+    /**
+     * Default decoder for successful responses. It receives the built-in parsed
+     * body as `unknown`; validate and return the application type.
+     * A per-call `options.decode` overrides this decoder.
+     */
+    decode?: ClientResponseDecoder<TResponse>;
 };
-export type SeltzerClient = {
-    get(endpoint: Endpoint): Promise<unknown>;
-    head(endpoint: Endpoint): Promise<unknown>;
-    post(endpoint: Endpoint, data?: unknown): Promise<unknown>;
-    put(endpoint: Endpoint, data?: unknown): Promise<unknown>;
-    patch(endpoint: Endpoint, data?: unknown): Promise<unknown>;
-    delete(endpoint: Endpoint): Promise<unknown>;
+export type EndpointWithDecoder<T> = Endpoint & {
+    options: ClientCallOptions & {
+        decode: ClientResponseDecoder<T>;
+    };
+};
+export type SeltzerClient<TDefault = unknown> = {
+    get<T>(endpoint: EndpointWithDecoder<T>): Promise<T>;
+    get(endpoint: Endpoint): Promise<TDefault>;
+    head<T>(endpoint: EndpointWithDecoder<T>): Promise<T>;
+    head(endpoint: Endpoint): Promise<TDefault>;
+    post<T>(endpoint: EndpointWithDecoder<T>, data?: unknown): Promise<T>;
+    post(endpoint: Endpoint, data?: unknown): Promise<TDefault>;
+    put<T>(endpoint: EndpointWithDecoder<T>, data?: unknown): Promise<T>;
+    put(endpoint: Endpoint, data?: unknown): Promise<TDefault>;
+    patch<T>(endpoint: EndpointWithDecoder<T>, data?: unknown): Promise<T>;
+    patch(endpoint: Endpoint, data?: unknown): Promise<TDefault>;
+    delete<T>(endpoint: EndpointWithDecoder<T>): Promise<T>;
+    delete(endpoint: Endpoint): Promise<TDefault>;
 };
 /**
  * Build a client. There is no retry loop: a 5xx, a timeout, and a dropped
@@ -62,9 +79,9 @@ export type SeltzerClient = {
  * This client does not store or replay keys. The server stage does that for
  * POST and PATCH when you send `Idempotency-Key` in `headers`.
  */
-export declare function createClient(config?: ClientConfig): SeltzerClient;
+export declare function createClient<TResponse = unknown>(config?: ClientConfig<TResponse>): SeltzerClient<TResponse>;
 /** Default client: 30s timeout, no base URL, no extra headers, no retries. */
-export declare const client: SeltzerClient;
+export declare const client: SeltzerClient<unknown>;
 /**
  * Join `baseUrl` and `path` with one slash at the boundary.
  * A base path is kept: `/api/v1` + `users` is `/api/v1/users`.

@@ -251,6 +251,13 @@ Do **not** reimplement YAML walking in Seltzer. Nectarine owns flatten; Seltzer 
 
 WebEngine helpers `createNectarineReadRoutes` / `createNectarineWriteRoutes` / `createNectarineRoutes` call this path and always pass `execute`, so every selected operation is bound. Blackwater product JSONB catalog and waitlist GET + POST `joinWaitlist` pass a host `execute` into `createNectarineRoutes`. Health and KiwiPress content stay hand-registered.
 
+Generated routes inherit Seltzer's stabilized route policy: method strings are
+case-sensitive, trailing slashes are distinct, exact duplicate method + path
+registrations are allowed but the first matching route wins, and duplicate
+parameter names keep the last captured value in `ctx.params`. Prefer unique
+operation paths and unique parameter names in YAML so generated APIs remain
+readable.
+
 ### Plug `replace("validate")`
 
 Default `validate` is presence-only `.required` on `contract.body`. It leaves `ctx.valid` unset. Replacing the stage **turns those checks off**. The replacement is the whole validate stage. Dispatch on `ctx.route.contract.name`. Zod is an application dependency, not a Seltzer dependency; the same `safeParse` shape is [Pipeline → Replacement validate](./seltzer-pipeline.md#replacement-validate). This plug uses `validationError` and no extra package:

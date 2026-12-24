@@ -57,7 +57,7 @@ There is no `ctx.json` and no `ctx.send`. Both were removed. Calling either thro
 | `valid` | `{ body?, params?, query? }` from a replacement `validate` stage. The default stage does not set it |
 | `headers` | Lowercased string map |
 | `locals` | From `listen({ locals })` |
-| `options` | From `.adapter(config)` if set. `handler(config)` is a deprecated alias |
+| `options` | From `.adapter(config)` if set. |
 
 Pipeline-only fields on `PipelineContext`:
 
@@ -87,7 +87,7 @@ return { status: 201, headers: { "X-Created": "1" }, body: note };
 return { status: 204 }; // no body
 ```
 
-`status` defaults to `200` in `send`. Headers you set are copied through.
+`status` defaults to `200` in `send`. Status must be an integer in Node's supported HTTP status range. Header names and values are validated before bytes are sent. If status, headers, or body serialization cannot be prepared, Seltzer logs the failure and sends a controlled **500** `{ error: "Internal Server Error" }` instead of writing a partial response.
 
 | `body` | Wire | Default `Content-Type` |
 |---|---|---|
@@ -96,7 +96,7 @@ return { status: 204 }; // no body
 | object, array, number, boolean, `null` | `JSON.stringify` | `application/json` |
 | `Buffer` or `Uint8Array` | raw bytes | `application/octet-stream` |
 
-An existing `Content-Type` header (any casing) wins. Other headers and `status` are written as given. Status **204** and **304** drop the body and do not invent a content type from it. **HEAD** uses the same headers a GET would, including `Content-Length` of the encoded body, and sends no bytes.
+An existing `Content-Type` header (any casing) wins. Other headers and `status` are validated and then written. Status **204** and **304** drop the body and do not invent a content type from it. **HEAD** uses the same headers a GET would, including `Content-Length` of the encoded body, and sends no bytes.
 
 ## `response()` branding
 
@@ -121,7 +121,7 @@ An unbranded `{ body: "copy" }` from `execute` is wrapped again as `{ body: { bo
 function send(res: ServerResponse, data: ResponseData): void
 ```
 
-Applies defaults and `writeHead` + `end`. No-op if `res.headersSent`. Builtin 404/400/500 paths use the same function. `send(res, data, { head: true })` writes headers and no body.
+Applies defaults, validates status/headers, serializes the body, then `writeHead` + `end`. No-op if `res.headersSent`. Builtin 404/400/500 paths use the same function. `send(res, data, { head: true })` writes headers and no body.
 
 ## Request body (`parse`)
 
@@ -129,10 +129,10 @@ Applies defaults and `writeHead` + `end`. No-op if `res.headersSent`. Builtin 40
 |---|---|
 | GET / HEAD | skipped (`ctx.body` stays `undefined`) |
 | others, empty | `undefined` (not a JSON parse error) |
-| others, `Content-Type` includes `application/json` | `JSON.parse`; failure → 400 `{ error: "Invalid JSON body" }` |
+| others, media type is `application/json` or ends with `+json` (case-insensitive; parameters ignored) | `JSON.parse`; failure → 400 `{ error: "Invalid JSON body" }` |
 | others, any other content type, or no content type | UTF-8 string. Not 415. Not parsed as a form |
 
-`application/x-www-form-urlencoded` and multipart bodies stay strings. Parsing them into fields is a [non-goal](../../libraries/seltzer/README.md#no-form-or-multipart-parsing). The urlencoded recipe is below. `+json` types that do not contain the substring `application/json` are strings too.
+`application/x-www-form-urlencoded` and multipart bodies stay strings. Parsing them into fields is a [non-goal](../../libraries/seltzer/README.md#no-form-or-multipart-parsing). The urlencoded recipe is below. Structured `+json` types are parsed as JSON; `application/json-seq` remains raw text.
 
 The default limit is 1 MB (`1048576` bytes, `DEFAULT_BODY_LIMIT_BYTES`). `listen({ bodyLimit })` overrides it. `0` means unlimited. A `Content-Length` over the limit, or chunks whose running total passes it, is **413** `{ error: "Payload Too Large" }`. Seltzer does not keep reading that body, and the handler does not run. A single socket chunk that already exceeds the limit is rejected without parsing, which is as early as the chunk can be seen.
 
@@ -180,7 +180,7 @@ You can still `try/catch` in the handler to send a domain-specific 400 instead o
 
 ## `.adapter(config)` options on `ctx`
 
-`app.adapter(config)` stores the stash and returns the app. `app.handler()` is the request listener in [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). `handler(config)` is a deprecated alias of `adapter(config)`. It still stores the same object, warns once per process (`SELTZER_DEP_HANDLER_CONFIG`), and will be removed in the next minor after 0.10.0.
+`app.adapter(config)` stores the stash and returns the app. `app.handler()` is the request listener in [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). The deprecated `handler(config)` alias was removed; use `app.adapter(config)` to store options.
 
 ```ts
 app.adapter({

@@ -19,6 +19,7 @@
         "release-packages": "changeset publish",
         "verify:juice": "yarn workspace @citrusworx/juiceui verify",
         "verify:nectarine": "yarn workspace @citrusworx/nectarine verify",
+        "verify:seltzer": "yarn workspace @citrusworx/seltzer verify",
         "status:check": "node scripts/check-status.mjs",
         "status:fix": "node scripts/check-status.mjs --fix",
         "size:juice": "node scripts/juice-size.mjs",

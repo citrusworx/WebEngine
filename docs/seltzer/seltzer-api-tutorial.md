@@ -40,7 +40,7 @@ A single TypeScript file is enough. In this workspace you can copy into `librari
 yarn workspace @citrusworx/seltzer dev
 ```
 
-Keep Node 18+ in mind. `listen` throws outside Node.
+Keep Node 24+ in mind for the v1 hardening candidate. `listen` throws outside Node.
 
 ## Step 1: Listen with a health route
 
@@ -132,7 +132,7 @@ curl http://127.0.0.1:3000/notes
 
 ## Step 3: Create with POST — `ctx.body`
 
-The `parse` stage reads JSON when `Content-Type` includes `application/json`. Invalid JSON is 400 `{ error: "Invalid JSON body" }` and the handler never runs. An empty body is `undefined`. Other content types arrive as a UTF-8 string. Bodies over the default 1 MB limit are 413.
+The `parse` stage reads JSON when the case-insensitive media type is `application/json` or ends with `+json`. Invalid JSON is 400 `{ error: "Invalid JSON body" }` and the handler never runs. An empty body is `undefined`. Other content types arrive as a UTF-8 string. Bodies over the default 1 MB limit are 413.
 
 ```ts
 let nextId = 2;

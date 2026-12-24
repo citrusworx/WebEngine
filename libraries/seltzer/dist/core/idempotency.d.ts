@@ -21,10 +21,13 @@ export type IdempotencyResponse = {
  */
 export type IdempotencyBeginResult = {
     outcome: "started";
+    leaseToken: string;
 } | {
     outcome: "pending";
 } | {
     outcome: "mismatch";
+} | {
+    outcome: "capacity";
 } | {
     outcome: "replay";
     response: IdempotencyResponse;
@@ -34,17 +37,20 @@ export type IdempotencyBeginResult = {
  *
  * `begin` must be atomic for one key: either insert a new in-flight reservation
  * or return the record already stored. Do not await between the read and the insert.
- * The stage scopes keys as a JSON array `[method, path, idempotencyKey]`
- * (`method` uppercased, `path` without the query string).
+ * The stage scopes keys with a version marker, the resolved principal / tenant
+ * scope, method, route pattern or path, and the client supplied key. Credential
+ * strings and raw tokens must not be stored in the key.
  *
  * `complete` stores a finished 2xx/3xx/4xx response. `release` drops an in-flight
  * reservation after a 5xx or a thrown error so the client can retry.
- * Both no-op when the fingerprint does not match the reservation.
+ * Both require the opaque lease token returned from `begin({ outcome:
+ * "started" })` and no-op when the fingerprint or lease token does not match
+ * the pending reservation.
  */
 export interface IdempotencyStore {
     begin(key: string, fingerprint: string, ttlMs: number): Promise<IdempotencyBeginResult>;
-    complete(key: string, fingerprint: string, response: IdempotencyResponse): Promise<void>;
-    release(key: string, fingerprint: string): Promise<void>;
+    complete(key: string, fingerprint: string, leaseToken: string, response: IdempotencyResponse): Promise<void>;
+    release(key: string, fingerprint: string, leaseToken: string): Promise<void>;
 }
 export type MemoryIdempotencyStoreOptions = {
     /** Clock for TTL checks. Default `Date.now`. Tests pass a fake. */
@@ -54,6 +60,12 @@ export type MemoryIdempotencyStoreOptions = {
      * expired ones. Default 1024. Live records are not evicted.
      */
     cleanupThreshold?: number;
+    /** Maximum total pending plus completed records admitted. Default 10,000. */
+    maxRecords?: number;
+    /** Maximum live pending reservations admitted. Default 1,000. */
+    maxPendingRecords?: number;
+    /** Maximum stored response size in bytes. Larger responses are not replayed. Default 1 MiB. */
+    maxCachedResponseBytes?: number;
 };
 /**
  * Process-local idempotency map.
@@ -66,14 +78,22 @@ export declare class MemoryIdempotencyStore implements IdempotencyStore {
     private readonly records;
     private readonly now;
     private readonly cleanupThreshold;
+    private readonly maxRecords;
+    private readonly maxPendingRecords;
+    private readonly maxCachedResponseBytes;
+    private sweepCursor?;
     constructor(options?: MemoryIdempotencyStoreOptions);
     begin(key: string, fingerprint: string, ttlMs: number): Promise<IdempotencyBeginResult>;
-    complete(key: string, fingerprint: string, response: IdempotencyResponse): Promise<void>;
-    release(key: string, fingerprint: string): Promise<void>;
+    complete(key: string, fingerprint: string, leaseToken: string, response: IdempotencyResponse): Promise<void>;
+    release(key: string, fingerprint: string, leaseToken: string): Promise<void>;
     /** Drop one expired key. Live records stay. */
     private read;
-    /** Visit a fixed number of the oldest records and drop the expired ones. */
+    /** Visit a bounded batch, resuming across calls so live records cannot starve later entries. */
     private sweep;
+    /** Sweep all expired entries before capacity rejection. Live records stay. */
+    private sweepExpired;
+    private sweepBatch;
+    private pendingCount;
 }
 export declare function fingerprintBytes(bytes: Buffer): string;
 export declare function cloneResponse(response: IdempotencyResponse): IdempotencyResponse;

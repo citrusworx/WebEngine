@@ -1,6 +1,7 @@
 import {
     DEFAULT_CLIENT_TIMEOUT_MS,
     type ClientCallOptions,
+    type ClientResponseDecoder,
     type Endpoint,
     type QueryInput,
     type QueryValue,
@@ -85,7 +86,7 @@ export class UrlError extends Error {
     }
 }
 
-export type ClientConfig = {
+export type ClientConfig<TResponse = unknown> = {
     /**
      * Milliseconds for every call. Default {@link DEFAULT_CLIENT_TIMEOUT_MS} (30s).
      * `0` disables. A call's `options.timeout` overrides this, including `0`.
@@ -95,15 +96,33 @@ export type ClientConfig = {
     baseUrl?: string;
     /** Sent on every call. Per-call `options.headers` override the same name. */
     headers?: Record<string, string>;
+    /**
+     * Default decoder for successful responses. It receives the built-in parsed
+     * body as `unknown`; validate and return the application type.
+     * A per-call `options.decode` overrides this decoder.
+     */
+    decode?: ClientResponseDecoder<TResponse>;
 };
 
-export type SeltzerClient = {
-    get(endpoint: Endpoint): Promise<unknown>;
-    head(endpoint: Endpoint): Promise<unknown>;
-    post(endpoint: Endpoint, data?: unknown): Promise<unknown>;
-    put(endpoint: Endpoint, data?: unknown): Promise<unknown>;
-    patch(endpoint: Endpoint, data?: unknown): Promise<unknown>;
-    delete(endpoint: Endpoint): Promise<unknown>;
+export type EndpointWithDecoder<T> = Endpoint & {
+    options: ClientCallOptions & {
+        decode: ClientResponseDecoder<T>;
+    };
+};
+
+export type SeltzerClient<TDefault = unknown> = {
+    get<T>(endpoint: EndpointWithDecoder<T>): Promise<T>;
+    get(endpoint: Endpoint): Promise<TDefault>;
+    head<T>(endpoint: EndpointWithDecoder<T>): Promise<T>;
+    head(endpoint: Endpoint): Promise<TDefault>;
+    post<T>(endpoint: EndpointWithDecoder<T>, data?: unknown): Promise<T>;
+    post(endpoint: Endpoint, data?: unknown): Promise<TDefault>;
+    put<T>(endpoint: EndpointWithDecoder<T>, data?: unknown): Promise<T>;
+    put(endpoint: Endpoint, data?: unknown): Promise<TDefault>;
+    patch<T>(endpoint: EndpointWithDecoder<T>, data?: unknown): Promise<T>;
+    patch(endpoint: Endpoint, data?: unknown): Promise<TDefault>;
+    delete<T>(endpoint: EndpointWithDecoder<T>): Promise<T>;
+    delete(endpoint: Endpoint): Promise<TDefault>;
 };
 
 /**
@@ -112,7 +131,9 @@ export type SeltzerClient = {
  * This client does not store or replay keys. The server stage does that for
  * POST and PATCH when you send `Idempotency-Key` in `headers`.
  */
-export function createClient(config: ClientConfig = {}): SeltzerClient {
+export function createClient<TResponse = unknown>(
+    config: ClientConfig<TResponse> = {},
+): SeltzerClient<TResponse> {
     const clientTimeout = config.timeout === undefined ? DEFAULT_CLIENT_TIMEOUT_MS : config.timeout;
     assertTimeout(clientTimeout, "Client timeout");
 
@@ -121,13 +142,13 @@ export function createClient(config: ClientConfig = {}): SeltzerClient {
     }
 
     return {
-        get: (endpoint) => call("GET", endpoint),
-        head: (endpoint) => call("HEAD", endpoint),
-        post: (endpoint, data) => call("POST", endpoint, data),
-        put: (endpoint, data) => call("PUT", endpoint, data),
-        patch: (endpoint, data) => call("PATCH", endpoint, data),
-        delete: (endpoint) => call("DELETE", endpoint),
-    };
+        get: (endpoint: Endpoint) => call("GET", endpoint),
+        head: (endpoint: Endpoint) => call("HEAD", endpoint),
+        post: (endpoint: Endpoint, data?: unknown) => call("POST", endpoint, data),
+        put: (endpoint: Endpoint, data?: unknown) => call("PUT", endpoint, data),
+        patch: (endpoint: Endpoint, data?: unknown) => call("PATCH", endpoint, data),
+        delete: (endpoint: Endpoint) => call("DELETE", endpoint),
+    } as SeltzerClient<TResponse>;
 }
 
 /** Default client: 30s timeout, no base URL, no extra headers, no retries. */
@@ -557,6 +578,8 @@ async function request(
 
     const merged = mergeAbortSignals(signals);
 
+    let res: Response;
+    let parsed: ParsedBody;
     try {
         const init: RequestInit = { method, headers };
         if (body !== undefined) {
@@ -566,14 +589,10 @@ async function request(
             init.signal = merged.signal;
         }
 
-        const res = await fetch(url, init);
-        const parsed = await readParsed(res, method);
-        if (!res.ok) {
-            throw new HttpError(res.status, res.statusText, headerRecord(res.headers), parsed.body, parsed.raw);
-        }
-        return parsed.body;
+        res = await fetch(url, init);
+        parsed = await readParsed(res, method);
     } catch (error) {
-        if (error instanceof HttpError || error instanceof SyntaxError || error instanceof UrlError) {
+        if (error instanceof SyntaxError || error instanceof UrlError) {
             throw error;
         }
         if (callerSignal?.aborted) {
@@ -590,4 +609,19 @@ async function request(
         }
         merged.cleanup();
     }
+
+    const responseHeaders = headerRecord(res.headers);
+    if (!res.ok) {
+        throw new HttpError(res.status, res.statusText, responseHeaders, parsed.body, parsed.raw);
+    }
+
+    const decode = endpoint.options?.decode ?? config.decode;
+    if (!decode) {
+        return parsed.body;
+    }
+    return decode(parsed.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: responseHeaders,
+    });
 }

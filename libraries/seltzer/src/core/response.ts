@@ -1,4 +1,4 @@
-import type { ServerResponse } from "node:http";
+import { validateHeaderName, validateHeaderValue, type ServerResponse } from "node:http";
 
 /** Structured handler result. The runtime alone writes the HTTP response. */
 export type ResponseData = {
@@ -101,6 +101,22 @@ const TEXT_CONTENT_TYPE = "text/plain; charset=utf-8";
 const JSON_CONTENT_TYPE = "application/json";
 const BYTES_CONTENT_TYPE = "application/octet-stream";
 
+export type PreparedResponse = {
+    status: number;
+    headers: Record<string, string>;
+    payload?: string | Buffer | Uint8Array;
+};
+
+export class ResponsePreparationError extends Error {
+    readonly cause?: unknown;
+
+    constructor(message: string, cause?: unknown) {
+        super(message);
+        this.name = "ResponsePreparationError";
+        this.cause = cause;
+    }
+}
+
 /** 204 and 304 must not include a message body. */
 function statusOmitsBody(status: number): boolean {
     return status === 204 || status === 304;
@@ -145,10 +161,35 @@ function encodeBody(
 
     if (isJsonBody(body) || typeof body === "number" || typeof body === "boolean") {
         setDefaultContentType(headers, JSON_CONTENT_TYPE);
-        return JSON.stringify(body);
+        try {
+            return JSON.stringify(body);
+        } catch (error) {
+            throw new ResponsePreparationError("Response body could not be serialized.", error);
+        }
     }
 
     return String(body);
+}
+
+function resolveStatus(status: number | undefined): number {
+    const resolved = status ?? 200;
+    if (!Number.isInteger(resolved) || resolved < 100 || resolved > 999) {
+        throw new ResponsePreparationError(
+            `Response status must be an integer from 100 through 999; received ${String(status)}.`,
+        );
+    }
+    return resolved;
+}
+
+function validateHeaders(headers: Record<string, string>): void {
+    for (const [name, value] of Object.entries(headers)) {
+        try {
+            validateHeaderName(name);
+            validateHeaderValue(name, value);
+        } catch (error) {
+            throw new ResponsePreparationError(`Response header "${name}" is invalid.`, error);
+        }
+    }
 }
 
 export type SendOptions = {
@@ -159,6 +200,71 @@ export type SendOptions = {
     head?: boolean;
 };
 
+export function prepareResponse(data: ResponseData, options: SendOptions = {}): PreparedResponse {
+    const status = resolveStatus(data.status);
+    const headers = { ...(data.headers ?? {}) };
+
+    if (statusOmitsBody(status)) {
+        validateHeaders(headers);
+        return { status, headers };
+    }
+
+    const payload = encodeBody(data.body, headers);
+    if (options.head && payload !== undefined && !hasHeader(headers, "content-length")) {
+        headers["Content-Length"] = String(byteLength(payload));
+    }
+    validateHeaders(headers);
+    return { status, headers, payload: options.head ? undefined : payload };
+}
+
+function varyValues(value: number | string | string[] | undefined): string[] {
+    if (value === undefined) {
+        return [];
+    }
+    const raw = Array.isArray(value) ? value.join(",") : String(value);
+    return raw
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+}
+
+function mergeVary(existing: number | string | string[] | undefined, next: string): string {
+    const seen = new Set<string>();
+    const merged: string[] = [];
+    for (const value of [...varyValues(existing), ...varyValues(next)]) {
+        const lower = value.toLowerCase();
+        if (!seen.has(lower)) {
+            seen.add(lower);
+            merged.push(value);
+        }
+    }
+    return merged.join(", ");
+}
+
+function mergePreparedWithExistingHeaders(
+    res: ServerResponse,
+    headers: Record<string, string>,
+): Record<string, string> {
+    const varyEntry = Object.entries(headers).find(([name]) => name.toLowerCase() === "vary");
+    if (!varyEntry || !res.hasHeader("Vary")) {
+        return headers;
+    }
+
+    return {
+        ...headers,
+        [varyEntry[0]]: mergeVary(res.getHeader("Vary"), varyEntry[1]),
+    };
+}
+
+export function writePreparedResponse(res: ServerResponse, prepared: PreparedResponse): void {
+    if (res.headersSent) {
+        return;
+    }
+    const headers = mergePreparedWithExistingHeaders(res, prepared.headers);
+    res.writeHead(prepared.status, headers);
+    res.end(prepared.payload);
+}
+
 /**
  * Apply ResponseData defaults and write the HTTP response.
  * No-op if headers were already sent.
@@ -168,27 +274,5 @@ export function send(res: ServerResponse, data: ResponseData, options: SendOptio
     if (res.headersSent) {
         return;
     }
-
-    const status = data.status ?? 200;
-    const headers = { ...(data.headers ?? {}) };
-
-    if (statusOmitsBody(status)) {
-        res.writeHead(status, headers);
-        res.end();
-        return;
-    }
-
-    const payload = encodeBody(data.body, headers);
-
-    if (options.head) {
-        if (payload !== undefined && !hasHeader(headers, "content-length")) {
-            headers["Content-Length"] = String(byteLength(payload));
-        }
-        res.writeHead(status, headers);
-        res.end();
-        return;
-    }
-
-    res.writeHead(status, headers);
-    res.end(payload);
+    writePreparedResponse(res, prepareResponse(data, options));
 }

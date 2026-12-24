@@ -1487,3 +1487,27 @@ one pre-existing `YN0086` remains for the Sig.js/Juice peer resolution. Juice pa
 package's runtime or public API.
 
 **Not done.** No publish or deploy.
+## 2026-12-24 - Seltzer release branch reconciled onto master
+
+**Objective.** Remove the 41/21 divergence on `chore/seltzer-release-prep` by creating a
+clean release branch from current `master`.
+
+**Created.** `release/seltzer-v0.13` from `master` at `0ea93e83` in worktree
+`/home/citrusworx/development/citrusworx/WebEngine-seltzer-v013`. The old branch remains
+at `bd287b4c` for history and has not been rewritten.
+
+**Carried forward.** The Seltzer `0.12.0` source and release tree only: `libraries/seltzer`
+(source, committed `dist`, tests, examples), `docs/seltzer`, Seltzer-related `docs/webengine`
+references, `examples/todo-app` pins, `.github/workflows/seltzer-package.yml`, the two pending
+Seltzer `0.13.0` changesets, the root `verify:seltzer` script, `@citrusworx/seltzer` pins in
+`engines/webengine` and `packages/kiwipress`, and the lockfile entries for workspace Seltzer.
+
+**Not carried.** The branch's 13 Miamakes app commits, old app trees that `master` deleted,
+historical package-version cuts for unrelated packages, and the old workspace lockfile.
+
+**Validation.** `yarn install --immutable` passes with the existing peer warning.
+`yarn verify:seltzer` passes 194/194 tests and produces the `0.12.0` pack check.
+The new branch is based on current `master`; it has no master-only commits behind it.
+
+**Not done.** No version cut, publish, or tag. The `0.12.1` published-baseline reconciliation,
+open G3/G4/G5/G7 gates, hosted CI, and human G8 approval remain.

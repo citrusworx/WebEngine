@@ -10,6 +10,8 @@ import type { PipelineContext } from "./types.js";
 
 const REPLAY_HEADER = "Idempotent-Replayed";
 const IDEMPOTENT_METHODS = new Set(["POST", "PATCH"]);
+const FINGERPRINT_VERSION = "seltzer-idempotency-fingerprint-v2";
+const STORAGE_KEY_VERSION = "seltzer-idempotency-key-v2";
 
 /**
  * Reserve `Idempotency-Key` for POST and PATCH, or replay a stored response.
@@ -34,6 +36,13 @@ export async function idempotencyStage(ctx: PipelineContext): Promise<ResponseDa
         return;
     }
 
+    if (hasDuplicateHeader(ctx.req.rawHeaders, "idempotency-key")) {
+        return {
+            status: 400,
+            body: { error: "Duplicate Idempotency-Key headers are not allowed" },
+        };
+    }
+
     const key = headerValue(ctx.headers, "idempotency-key");
     if (key === undefined) {
         return;
@@ -45,11 +54,27 @@ export async function idempotencyStage(ctx: PipelineContext): Promise<ResponseDa
         };
     }
 
-    const fingerprint = fingerprintBytes(bodyBytes(ctx));
-    const storageKey = JSON.stringify([method, ctx.path ?? "", key]);
+    const scope = config.scope ? await config.scope(ctx) : undefined;
+    if (!isResolvedScope(scope)) {
+        return {
+            status: 500,
+            body: { error: "Idempotency scope was not resolved" },
+        };
+    }
+
+    const routePattern = ctx.route?.path;
+    const fingerprint = requestFingerprint(ctx, method, routePattern);
+    const storageKey = storageKeyFor({
+        tenantId: scope.tenantId,
+        principalId: scope.principalId,
+        method,
+        routePattern,
+        path: ctx.path ?? "",
+        key,
+    });
     const result = await config.store.begin(storageKey, fingerprint, config.ttlMs);
     if (result.outcome === "started") {
-        ctx.idempotencyClaim = { key: storageKey, fingerprint };
+        ctx.idempotencyClaim = { key: storageKey, fingerprint, leaseToken: result.leaseToken };
         return;
     }
     if (result.outcome === "pending") {
@@ -64,12 +89,19 @@ export async function idempotencyStage(ctx: PipelineContext): Promise<ResponseDa
             body: { error: "Idempotency key was used with a different request body" },
         };
     }
+    if (result.outcome === "capacity") {
+        return {
+            status: 503,
+            body: { error: "Idempotency store capacity exceeded" },
+        };
+    }
 
     return replay(result.response);
 }
 
 /**
- * Store a finished 200–499 response, or release the reservation otherwise.
+ * Store a finished 2xx/4xx response except 401, 403, and 429, or release the
+ * reservation otherwise.
  * Called from `send` so `before("send")` hooks are part of the cached result.
  * A store failure is logged. The HTTP response is still written.
  * If storing a cacheable response throws, the reservation is released.
@@ -84,14 +116,14 @@ export async function settleIdempotency(ctx: PipelineContext): Promise<void> {
 
     const data = ctx.response;
     const status = isResponseData(data) ? (data.status ?? 200) : 500;
-    const cacheable = isResponseData(data) && Number.isInteger(status) && status >= 200 && status <= 499;
+    const cacheable = isResponseData(data) && isCacheableStatus(status);
 
     try {
         if (cacheable) {
-            await config.store.complete(claim.key, claim.fingerprint, toStored(data));
+            await config.store.complete(claim.key, claim.fingerprint, claim.leaseToken, toStored(data));
             return;
         }
-        await config.store.release(claim.key, claim.fingerprint);
+        await config.store.release(claim.key, claim.fingerprint, claim.leaseToken);
     } catch (error) {
         emitLog(
             ctx,
@@ -103,7 +135,7 @@ export async function settleIdempotency(ctx: PipelineContext): Promise<void> {
             return;
         }
         try {
-            await config.store.release(claim.key, claim.fingerprint);
+            await config.store.release(claim.key, claim.fingerprint, claim.leaseToken);
         } catch {
             // The response is already decided. A stuck key expires with its TTL.
         }
@@ -125,6 +157,105 @@ function toStored(data: ResponseData): IdempotencyResponse {
         headers: data.headers,
         body: data.body,
     });
+}
+
+function isResolvedScope(value: unknown): value is { principalId: string; tenantId?: string } {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return false;
+    }
+    const scope = value as { principalId?: unknown; tenantId?: unknown };
+    if (typeof scope.principalId !== "string" || scope.principalId.length === 0) {
+        return false;
+    }
+    return scope.tenantId === undefined || (typeof scope.tenantId === "string" && scope.tenantId.length > 0);
+}
+
+function requestFingerprint(
+    ctx: PipelineContext,
+    method: string,
+    routePattern: string | undefined,
+): string {
+    return fingerprintBytes(
+        Buffer.from(
+            JSON.stringify({
+                version: FINGERPRINT_VERSION,
+                method,
+                routePattern,
+                path: ctx.path ?? "",
+                query: canonicalQuery(ctx),
+                contentType: normalizedContentType(headerValue(ctx.headers, "content-type")),
+                bodySha256: fingerprintBytes(bodyBytes(ctx)),
+            }),
+            "utf8",
+        ),
+    );
+}
+
+function storageKeyFor(input: {
+    tenantId: string | undefined;
+    principalId: string;
+    method: string;
+    routePattern: string | undefined;
+    path: string;
+    key: string;
+}): string {
+    return JSON.stringify([
+        STORAGE_KEY_VERSION,
+        "scope",
+        input.tenantId ?? null,
+        input.principalId,
+        input.method,
+        input.routePattern ?? input.path,
+        input.key,
+    ]);
+}
+
+function canonicalQuery(ctx: PipelineContext): [string, string][] {
+    const url = new URL(ctx.req.url || "/", `http://${ctx.req.headers.host ?? "localhost"}`);
+    return [...url.searchParams.entries()].sort(([leftKey, leftValue], [rightKey, rightValue]) => {
+        if (leftKey !== rightKey) {
+            return leftKey < rightKey ? -1 : 1;
+        }
+        if (leftValue === rightValue) {
+            return 0;
+        }
+        return leftValue < rightValue ? -1 : 1;
+    });
+}
+
+function normalizedContentType(value: string | undefined): string {
+    return (value ?? "").split(";")[0].trim().toLowerCase();
+}
+
+/**
+ * Auth denials and rate limits depend on state that can change inside the
+ * TTL, so a cached denial would outlive the condition that caused it.
+ */
+function isCacheableStatus(status: number): boolean {
+    if (!Number.isInteger(status) || status < 200 || status > 499) {
+        return false;
+    }
+
+    return status !== 401 && status !== 403 && status !== 429;
+}
+
+/** Two field lines would be joined into one ambiguous key by normalization. */
+function hasDuplicateHeader(rawHeaders: string[] | undefined, name: string): boolean {
+    if (!Array.isArray(rawHeaders)) {
+        return false;
+    }
+
+    let count = 0;
+    for (let index = 0; index < rawHeaders.length; index += 2) {
+        if (rawHeaders[index]?.toLowerCase() === name) {
+            count += 1;
+            if (count > 1) {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }
 
 function headerValue(headers: Record<string, string>, name: string): string | undefined {

@@ -3,7 +3,7 @@ import type { RequestListener } from "node:http";
 import { isExplicitResponse, isResponseData, response, send, type ResponseData, type SendOptions } from "./response.js";
 import { type HandlerConfig, type InitOptions, type ListenOptions, type RequestContext, type Route } from "./types.js";
 import { type Stage, type StageName } from "../pipeline/index.js";
-export type { ClientCallOptions, CorsOptions, Endpoint, HostOptions, IdempotencyOptions, InitOptions, ListenOptions, QueryInput, QueryPrimitive, QueryValue, RequestContext, Route, RouteContract, ValidatedInput, } from "./types.js";
+export type { ClientCallOptions, CorsOptions, Endpoint, HostOptions, ClientResponseDecoder, ClientResponseMeta, IdempotencyOptions, IdempotencyScope, IdempotencyScopeResolver, InitOptions, ListenOptions, QueryInput, QueryPrimitive, QueryValue, RequestContext, Route, RouteContract, ValidatedInput, } from "./types.js";
 export { DEFAULT_BODY_LIMIT_BYTES, DEFAULT_CLIENT_TIMEOUT_MS, DEFAULT_HEADERS_TIMEOUT_MS, DEFAULT_KEEP_ALIVE_TIMEOUT_MS, DEFAULT_LISTEN_HOST, DEFAULT_REQUEST_TIMEOUT_MS, } from "./types.js";
 export type { IdempotencyBeginResult, IdempotencyResponse, IdempotencyStore, MemoryIdempotencyStoreOptions, } from "./idempotency.js";
 export { DEFAULT_IDEMPOTENCY_TTL_MS, MAX_IDEMPOTENCY_KEY_LENGTH, MemoryIdempotencyStore, } from "./idempotency.js";
@@ -32,7 +32,8 @@ export declare class Seltzer {
      * and `idempotency` here when every server for this app should share them.
      * `credentials: true` with `origin: "*"` throws here, before `listen`.
      * A non-integer or negative `bodyLimit` throws here when you pass it.
-     * Idempotency is on unless `idempotency: false`. A bad `ttlMs` or `store` throws here.
+     * Idempotency is disabled unless `idempotency` is an options object. A bad
+     * `ttlMs`, `store`, or `scope` throws here.
      */
     static init<TLocals = unknown>(options?: InitOptions<TLocals>): Seltzer;
     /** Register a single object-based route. Do not model APIs as promise chains. */
@@ -52,7 +53,6 @@ export declare class Seltzer {
      * Store `{ adapter, options }` and return this app.
      * `options` is copied onto inbound `ctx.options`. `adapter` is unused inbound.
      * Last call wins. This is not a request listener.
-     * `handler(config)` is a deprecated alias of this method.
      */
     adapter(config: HandlerConfig): this;
     /**
@@ -66,15 +66,10 @@ export declare class Seltzer {
      * A `listen` override applies only to the server `listen` creates.
      * Calling `handler()` again still returns a listener from `init`.
      *
-     * Storing `{ adapter, options }` is `adapter(config)`, not this call.
+     * This method takes no arguments. Storing `{ adapter, options }` is
+     * `adapter(config)`. The deprecated `handler(config)` alias was removed.
      */
     handler(): RequestListener;
-    /**
-     * @deprecated Use `adapter(config)`. `handler(config)` forwards to `adapter`
-     * and will be removed in the next minor after 0.10.0. The first call emits
-     * one process warning, code `SELTZER_DEP_HANDLER_CONFIG`.
-     */
-    handler(config: HandlerConfig): this;
     /**
      * Bind a Node `http.Server`.
      *
