@@ -1,7 +1,7 @@
 import { genericInternalError, logInvalidReturn, routePhrase } from "../core/log.js";
 import { guardRawResponse } from "../core/raw-response.js";
 import { DEFAULT_BODY_LIMIT_BYTES } from "../core/types.js";
-import { isResponseData, send } from "../core/response.js";
+import { isResponseData, prepareResponse, ResponsePreparationError, writePreparedResponse, } from "../core/response.js";
 import { settleIdempotency } from "./idempotency.js";
 import { allowedMethods, matchRoute, paramsFromMatch } from "./router.js";
 class InvalidJsonError extends Error {
@@ -248,9 +248,32 @@ export async function sendStage(ctx) {
         logInvalidReturn(ctx, ctx.response, `${routePhrase(ctx)} send`);
         ctx.response = genericInternalError();
     }
-    await settleIdempotency(ctx);
-    send(ctx.res, ctx.response, {
+    const sendOptions = {
         head: (ctx.method ?? "").toUpperCase() === "HEAD",
-    });
+    };
+    let prepared;
+    try {
+        prepared = prepareResponse(ctx.response, sendOptions);
+    }
+    catch (error) {
+        const message = error instanceof ResponsePreparationError ? error.message : "Response could not be prepared.";
+        ctx.response = genericInternalError();
+        emitPreparationLog(ctx, message, error);
+        prepared = prepareResponse(ctx.response, sendOptions);
+    }
+    await settleIdempotency(ctx);
+    writePreparedResponse(ctx.res, prepared);
+}
+function emitPreparationLog(ctx, message, error) {
+    const cause = error instanceof ResponsePreparationError && error.cause instanceof Error
+        ? `: ${error.cause.message}`
+        : "";
+    const logger = ctx.logger ?? console.error;
+    try {
+        logger(`Seltzer: ${routePhrase(ctx)} response preparation failed: ${message}${cause}`);
+    }
+    catch {
+        // Logging must not change the controlled 500 response.
+    }
 }
 //# sourceMappingURL=stages.js.map

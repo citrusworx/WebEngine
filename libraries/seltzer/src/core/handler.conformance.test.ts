@@ -234,9 +234,12 @@ describe("app.handler()", () => {
 });
 
 describe("init options and listen overrides", () => {
-    it("throws at init for credentials with origin * and for a bad bodyLimit or maxAge", () => {
+    it("throws at init for credentialed CORS without a specific origin and for bad numeric options", () => {
         expect(() => Seltzer.init({ cors: { origin: "*", credentials: true } })).toThrow(
             /Seltzer\.init cors credentials: true cannot be combined with origin "\*"/,
+        );
+        expect(() => Seltzer.init({ cors: { credentials: true } })).toThrow(
+            /Seltzer\.init cors credentials: true requires an explicit origin/,
         );
         expect(() => Seltzer.init({ bodyLimit: -1 })).toThrow(
             /Seltzer\.init bodyLimit must be a non-negative integer/,
@@ -257,6 +260,9 @@ describe("init options and listen overrides", () => {
 
         expect(() => app.listen(0, { cors: { origin: "*", credentials: true } })).toThrow(
             /Seltzer\.listen cors credentials: true cannot be combined with origin "\*"/,
+        );
+        expect(() => app.listen(0, { cors: { credentials: true } })).toThrow(
+            /Seltzer\.listen cors credentials: true requires an explicit origin/,
         );
         expect(() => app.listen(0, { bodyLimit: -1 })).toThrow(
             /Seltzer\.listen bodyLimit must be a non-negative integer/,

@@ -4,7 +4,7 @@
     "description": "Small Node HTTP runtime: object routes, ResponseData handlers, and a named request pipeline",
     "type": "module",
     "engines": {
-        "node": ">=18"
+        "node": ">=24"
     },
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",

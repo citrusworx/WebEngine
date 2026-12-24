@@ -32,7 +32,7 @@ yarn add @citrusworx/seltzer@0.12.0
 npm install @citrusworx/seltzer@0.12.0
 ```
 
-Requires Node 18+. The package has no runtime dependencies. `client` uses global `fetch`.
+Requires Node 24+. The package has no runtime dependencies. `client` uses global `fetch`.
 
 Package version today: **0.12.0** (npm `latest`, published 2026-12-03). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
 

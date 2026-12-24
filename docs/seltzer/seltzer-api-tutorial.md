@@ -40,7 +40,7 @@ A single TypeScript file is enough. In this workspace you can copy into `librari
 yarn workspace @citrusworx/seltzer dev
 ```
 
-Keep Node 18+ in mind. `listen` throws outside Node.
+Keep Node 24+ in mind for the v1 hardening candidate. `listen` throws outside Node.
 
 ## Step 1: Listen with a health route
 

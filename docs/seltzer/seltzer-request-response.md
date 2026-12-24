@@ -87,7 +87,7 @@ return { status: 201, headers: { "X-Created": "1" }, body: note };
 return { status: 204 }; // no body
 ```
 
-`status` defaults to `200` in `send`. Headers you set are copied through.
+`status` defaults to `200` in `send`. Status must be an integer in Node's supported HTTP status range. Header names and values are validated before bytes are sent. If status, headers, or body serialization cannot be prepared, Seltzer logs the failure and sends a controlled **500** `{ error: "Internal Server Error" }` instead of writing a partial response.
 
 | `body` | Wire | Default `Content-Type` |
 |---|---|---|
@@ -96,7 +96,7 @@ return { status: 204 }; // no body
 | object, array, number, boolean, `null` | `JSON.stringify` | `application/json` |
 | `Buffer` or `Uint8Array` | raw bytes | `application/octet-stream` |
 
-An existing `Content-Type` header (any casing) wins. Other headers and `status` are written as given. Status **204** and **304** drop the body and do not invent a content type from it. **HEAD** uses the same headers a GET would, including `Content-Length` of the encoded body, and sends no bytes.
+An existing `Content-Type` header (any casing) wins. Other headers and `status` are validated and then written. Status **204** and **304** drop the body and do not invent a content type from it. **HEAD** uses the same headers a GET would, including `Content-Length` of the encoded body, and sends no bytes.
 
 ## `response()` branding
 
@@ -121,7 +121,7 @@ An unbranded `{ body: "copy" }` from `execute` is wrapped again as `{ body: { bo
 function send(res: ServerResponse, data: ResponseData): void
 ```
 
-Applies defaults and `writeHead` + `end`. No-op if `res.headersSent`. Builtin 404/400/500 paths use the same function. `send(res, data, { head: true })` writes headers and no body.
+Applies defaults, validates status/headers, serializes the body, then `writeHead` + `end`. No-op if `res.headersSent`. Builtin 404/400/500 paths use the same function. `send(res, data, { head: true })` writes headers and no body.
 
 ## Request body (`parse`)
 

@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { describe, expect, it } from "vitest";
-import { MemoryIdempotencyStore } from "../core/idempotency.js";
+import { MemoryIdempotencyStore, type IdempotencyResponse, type IdempotencyStore } from "../core/idempotency.js";
 import { compileRoute, paramsFromMatch } from "./router.js";
 import { contextStage, parseStage, validateStage } from "./stages.js";
 import type { PipelineContext } from "./types.js";
@@ -59,8 +59,10 @@ describe("v1 memory store boundaries", () => {
     it("snapshots Uint8Array bodies and does not expose stored bytes through a replay", async () => {
         const store = new MemoryIdempotencyStore();
         const value = new Uint8Array([99, 1, 2, 99]).subarray(1, 3);
-        await store.begin("key", "fingerprint", 1000);
-        await store.complete("key", "fingerprint", { status: 200, body: value });
+        const started = await store.begin("key", "fingerprint", 1000);
+        expect(started.outcome).toBe("started");
+        if (started.outcome !== "started") throw new Error("Expected started");
+        await store.complete("key", "fingerprint", started.leaseToken, { status: 200, body: value });
         value[0] = 9;
         const first = await store.begin("key", "fingerprint", 1000);
         expect(first.outcome).toBe("replay");
@@ -83,5 +85,116 @@ describe("v1 memory store boundaries", () => {
         const records = (store as unknown as { records: Map<string, unknown> }).records;
         expect(records.has("expired")).toBe(false);
         expect(records.has("live-0")).toBe(true);
+    });
+
+    it("requires lease ownership and ignores stale completion or release", async () => {
+        let now = 0;
+        const store = new MemoryIdempotencyStore({ now: () => now });
+        const first = await store.begin("key", "fp", 10);
+        expect(first.outcome).toBe("started");
+        if (first.outcome !== "started") throw new Error("Expected started");
+
+        now = 10;
+        const second = await store.begin("key", "fp", 100);
+        expect(second.outcome).toBe("started");
+        if (second.outcome !== "started") throw new Error("Expected second started");
+        expect(second.leaseToken).not.toBe(first.leaseToken);
+
+        await store.complete("key", "fp", first.leaseToken, { status: 200, body: { stale: true } });
+        let pending = await store.begin("key", "fp", 100);
+        expect(pending.outcome).toBe("pending");
+
+        await store.release("key", "fp", first.leaseToken);
+        pending = await store.begin("key", "fp", 100);
+        expect(pending.outcome).toBe("pending");
+
+        await store.complete("key", "fp", second.leaseToken, { status: 200, body: { fresh: true } });
+        const replay = await store.begin("key", "fp", 100);
+        expect(replay).toMatchObject({ outcome: "replay", response: { body: { fresh: true } } });
+    });
+
+    it("reports capacity without evicting live pending or completed records", async () => {
+        let now = 0;
+        const store = new MemoryIdempotencyStore({ now: () => now, maxRecords: 2, maxPendingRecords: 1 });
+        const pending = await store.begin("pending", "fp", 100);
+        expect(pending.outcome).toBe("started");
+        const secondPending = await store.begin("blocked-pending", "fp", 100);
+        expect(secondPending.outcome).toBe("capacity");
+
+        if (pending.outcome !== "started") throw new Error("Expected started");
+        await store.complete("pending", "fp", pending.leaseToken, { status: 200, body: { ok: 1 } });
+        const live = await store.begin("live", "fp", 100);
+        expect(live.outcome).toBe("started");
+        const full = await store.begin("full", "fp", 100);
+        expect(full.outcome).toBe("capacity");
+
+        const completedReplay = await store.begin("pending", "fp", 100);
+        expect(completedReplay).toMatchObject({ outcome: "replay", response: { body: { ok: 1 } } });
+        const stillPending = await store.begin("live", "fp", 100);
+        expect(stillPending.outcome).toBe("pending");
+
+        now = 100;
+        const afterSweep = await store.begin("after-sweep", "fp", 100);
+        expect(afterSweep.outcome).toBe("started");
+    });
+
+    it("does not store responses over maxCachedResponseBytes", async () => {
+        const store = new MemoryIdempotencyStore({ maxCachedResponseBytes: 8 });
+        const started = await store.begin("key", "fp", 1000);
+        expect(started.outcome).toBe("started");
+        if (started.outcome !== "started") throw new Error("Expected started");
+        await store.complete("key", "fp", started.leaseToken, {
+            status: 200,
+            body: "this is too large",
+        });
+        const reacquired = await store.begin("key", "fp", 1000);
+        expect(reacquired.outcome).toBe("started");
+    });
+
+    it("documents lease behavior expected from a custom store", async () => {
+        class FakeStore implements IdempotencyStore {
+            record?: { fingerprint: string; leaseToken: string; response?: IdempotencyResponse };
+            nextLease = 0;
+            async begin(key: string, fingerprint: string) {
+                void key;
+                if (!this.record) {
+                    const leaseToken = `lease-${++this.nextLease}`;
+                    this.record = { fingerprint, leaseToken };
+                    return { outcome: "started" as const, leaseToken };
+                }
+                if (this.record.fingerprint !== fingerprint) return { outcome: "mismatch" as const };
+                if (this.record.response) return { outcome: "replay" as const, response: this.record.response };
+                return { outcome: "pending" as const };
+            }
+            async complete(
+                key: string,
+                fingerprint: string,
+                leaseToken: string,
+                response: IdempotencyResponse,
+            ) {
+                void key;
+                if (this.record?.fingerprint === fingerprint && this.record.leaseToken === leaseToken) {
+                    this.record.response = response;
+                }
+            }
+            async release(key: string, fingerprint: string, leaseToken: string) {
+                void key;
+                if (this.record?.fingerprint === fingerprint && this.record.leaseToken === leaseToken) {
+                    this.record = undefined;
+                }
+            }
+        }
+
+        const store = new FakeStore();
+        const started = await store.begin("key", "fp", 1000);
+        expect(started.outcome).toBe("started");
+        if (started.outcome !== "started") throw new Error("Expected started");
+        await store.release("key", "fp", "stale");
+        expect((await store.begin("key", "fp", 1000)).outcome).toBe("pending");
+        await store.complete("key", "fp", started.leaseToken, { status: 200, body: { ok: true } });
+        expect(await store.begin("key", "fp", 1000)).toMatchObject({
+            outcome: "replay",
+            response: { body: { ok: true } },
+        });
     });
 });

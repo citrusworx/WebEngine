@@ -22,6 +22,17 @@ export type QueryValue = QueryPrimitive | readonly QueryPrimitive[];
  * Values are encoded with `URLSearchParams` (`+` for spaces).
  */
 export type QueryInput = Record<string, QueryValue>;
+export type ClientResponseMeta = {
+    status: number;
+    statusText: string;
+    headers: Readonly<Record<string, string>>;
+};
+/**
+ * Optional application decoder for successful client responses.
+ * Receives the built-in parsed body as `unknown`; validate and return the
+ * application type. Throw to reject the call.
+ */
+export type ClientResponseDecoder<T> = (body: unknown, meta: ClientResponseMeta) => T | Promise<T>;
 /**
  * Per-call options for `client` / `createClient`.
  * `timeout` overrides the client default. `0` disables the timer.
@@ -31,6 +42,11 @@ export type ClientCallOptions = HostOptions & {
     /** Merged with the timeout. Caller abort wins over the deadline. */
     signal?: AbortSignal;
     query?: QueryInput;
+    /**
+     * Decode a successful response after Seltzer's content-type parser.
+     * Non-2xx responses still throw `HttpError` with an `unknown` body.
+     */
+    decode?: ClientResponseDecoder<unknown>;
     /**
      * When true, an `http:` or `https:` `path` is fetched as-is and `baseUrl`
      * is not joined. Otherwise an absolute `path` throws `UrlError`.
@@ -88,6 +104,11 @@ export type RequestContext<TLocals = unknown, TValid extends ValidatedInput = Va
     locals: TLocals;
     options?: HostOptions;
 };
+export type IdempotencyScope = {
+    principalId: string;
+    tenantId?: string;
+};
+export type IdempotencyScopeResolver<TLocals = unknown, TValid extends ValidatedInput = ValidatedInput> = (ctx: RequestContext<TLocals, TValid>) => IdempotencyScope | undefined | Promise<IdempotencyScope | undefined>;
 /**
  * Optional contract metadata for the `validate` stage.
  * `generateRoutes` copies `ApiOperation` `resource` / `name` / `body` here.
@@ -163,6 +184,13 @@ export declare const DEFAULT_KEEP_ALIVE_TIMEOUT_MS = 5000;
  */
 export type IdempotencyOptions = {
     /**
+     * Resolve the replay scope after application auth / authorization stages.
+     * Return a stable application identity such as `{ principalId: "user-123",
+     * tenantId: "tenant-1" }`. Public routes may explicitly return an
+     * anonymous principal such as `{ principalId: "public" }`.
+     */
+    scope?: IdempotencyScopeResolver;
+    /**
      * Lifetime of an in-flight reservation and of a stored response, in milliseconds.
      * A positive integer. Default is 24 hours (`DEFAULT_IDEMPOTENCY_TTL_MS`).
      * Completing a response starts a fresh window of this length.
@@ -204,8 +232,8 @@ export type InitOptions<TLocals = unknown> = {
      */
     debug?: boolean;
     /**
-     * POST and PATCH idempotency. On by default.
-     * `false` disables the stage. An object sets `ttlMs` and `store`.
+     * POST and PATCH idempotency. Disabled unless an object is supplied.
+     * `false` also disables the stage. An object sets `scope`, `ttlMs`, and `store`.
      * `listen` overrides each inner field it passes and keeps the rest.
      */
     idempotency?: false | IdempotencyOptions;
@@ -271,9 +299,9 @@ export type ListenOptions<TLocals = unknown> = {
     debug?: boolean;
     /**
      * POST and PATCH idempotency for this server.
-     * `false` disables it. An object overrides `ttlMs` and `store` field by field;
+     * `false` disables it. An object overrides `scope`, `ttlMs`, and `store` field by field;
      * an omitted inner field keeps the `init` value. Omit the option to keep `init`.
-     * Default is on, with a 24 hour in-memory store.
+     * Default is disabled.
      */
     idempotency?: false | IdempotencyOptions;
 };

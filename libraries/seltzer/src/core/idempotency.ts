@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 /** How long a stored response and an in-flight reservation live. 24 hours. */
 export const DEFAULT_IDEMPOTENCY_TTL_MS = 86_400_000;
@@ -25,9 +25,10 @@ export type IdempotencyResponse = {
  * - `replay` — a completed response for this fingerprint is still inside its TTL.
  */
 export type IdempotencyBeginResult =
-    | { outcome: "started" }
+    | { outcome: "started"; leaseToken: string }
     | { outcome: "pending" }
     | { outcome: "mismatch" }
+    | { outcome: "capacity" }
     | { outcome: "replay"; response: IdempotencyResponse };
 
 /**
@@ -35,17 +36,25 @@ export type IdempotencyBeginResult =
  *
  * `begin` must be atomic for one key: either insert a new in-flight reservation
  * or return the record already stored. Do not await between the read and the insert.
- * The stage scopes keys as a JSON array `[method, path, idempotencyKey]`
- * (`method` uppercased, `path` without the query string).
+ * The stage scopes keys with a version marker, the resolved principal / tenant
+ * scope, method, route pattern or path, and the client supplied key. Credential
+ * strings and raw tokens must not be stored in the key.
  *
  * `complete` stores a finished 2xx/3xx/4xx response. `release` drops an in-flight
  * reservation after a 5xx or a thrown error so the client can retry.
- * Both no-op when the fingerprint does not match the reservation.
+ * Both require the opaque lease token returned from `begin({ outcome:
+ * "started" })` and no-op when the fingerprint or lease token does not match
+ * the pending reservation.
  */
 export interface IdempotencyStore {
     begin(key: string, fingerprint: string, ttlMs: number): Promise<IdempotencyBeginResult>;
-    complete(key: string, fingerprint: string, response: IdempotencyResponse): Promise<void>;
-    release(key: string, fingerprint: string): Promise<void>;
+    complete(
+        key: string,
+        fingerprint: string,
+        leaseToken: string,
+        response: IdempotencyResponse,
+    ): Promise<void>;
+    release(key: string, fingerprint: string, leaseToken: string): Promise<void>;
 }
 
 export type MemoryIdempotencyStoreOptions = {
@@ -56,17 +65,27 @@ export type MemoryIdempotencyStoreOptions = {
      * expired ones. Default 1024. Live records are not evicted.
      */
     cleanupThreshold?: number;
+    /** Maximum total pending plus completed records admitted. Default 10,000. */
+    maxRecords?: number;
+    /** Maximum live pending reservations admitted. Default 1,000. */
+    maxPendingRecords?: number;
+    /** Maximum stored response size in bytes. Larger responses are not replayed. Default 1 MiB. */
+    maxCachedResponseBytes?: number;
 };
 
 type MemoryRecord = {
     fingerprint: string;
     state: "pending" | "complete";
+    leaseToken: string;
     response?: IdempotencyResponse;
     expiresAt: number;
     ttlMs: number;
 };
 
 const CLEANUP_BATCH = 32;
+const DEFAULT_MAX_RECORDS = 10_000;
+const DEFAULT_MAX_PENDING_RECORDS = 1_000;
+const DEFAULT_MAX_CACHED_RESPONSE_BYTES = 1_048_576;
 
 /**
  * Process-local idempotency map.
@@ -79,6 +98,9 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
     private readonly records = new Map<string, MemoryRecord>();
     private readonly now: () => number;
     private readonly cleanupThreshold: number;
+    private readonly maxRecords: number;
+    private readonly maxPendingRecords: number;
+    private readonly maxCachedResponseBytes: number;
     private sweepCursor?: IterableIterator<[string, MemoryRecord]>;
 
     constructor(options: MemoryIdempotencyStoreOptions = {}) {
@@ -90,10 +112,22 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
             );
         }
         this.cleanupThreshold = threshold;
+        this.maxRecords = requireNonNegativeInteger(
+            options.maxRecords ?? DEFAULT_MAX_RECORDS,
+            "maxRecords",
+        );
+        this.maxPendingRecords = requireNonNegativeInteger(
+            options.maxPendingRecords ?? DEFAULT_MAX_PENDING_RECORDS,
+            "maxPendingRecords",
+        );
+        this.maxCachedResponseBytes = requireNonNegativeInteger(
+            options.maxCachedResponseBytes ?? DEFAULT_MAX_CACHED_RESPONSE_BYTES,
+            "maxCachedResponseBytes",
+        );
     }
 
     async begin(key: string, fingerprint: string, ttlMs: number): Promise<IdempotencyBeginResult> {
-        this.sweep();
+        this.sweepExpired();
         const current = this.read(key);
         if (current) {
             if (current.fingerprint !== fingerprint) {
@@ -106,18 +140,37 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
         }
 
         const now = this.now();
+        if (this.records.size >= this.maxRecords || this.pendingCount() >= this.maxPendingRecords) {
+            return { outcome: "capacity" };
+        }
+        const leaseToken = randomUUID();
         this.records.set(key, {
             fingerprint,
             state: "pending",
+            leaseToken,
             expiresAt: now + ttlMs,
             ttlMs,
         });
-        return { outcome: "started" };
+        return { outcome: "started", leaseToken };
     }
 
-    async complete(key: string, fingerprint: string, response: IdempotencyResponse): Promise<void> {
+    async complete(
+        key: string,
+        fingerprint: string,
+        leaseToken: string,
+        response: IdempotencyResponse,
+    ): Promise<void> {
         const current = this.read(key);
-        if (!current || current.fingerprint !== fingerprint || current.state !== "pending") {
+        if (
+            !current ||
+            current.fingerprint !== fingerprint ||
+            current.leaseToken !== leaseToken ||
+            current.state !== "pending"
+        ) {
+            return;
+        }
+        if (cachedResponseBytes(response) > this.maxCachedResponseBytes) {
+            this.records.delete(key);
             return;
         }
         current.state = "complete";
@@ -125,9 +178,14 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
         current.expiresAt = this.now() + current.ttlMs;
     }
 
-    async release(key: string, fingerprint: string): Promise<void> {
+    async release(key: string, fingerprint: string, leaseToken: string): Promise<void> {
         const current = this.read(key);
-        if (!current || current.fingerprint !== fingerprint || current.state !== "pending") {
+        if (
+            !current ||
+            current.fingerprint !== fingerprint ||
+            current.leaseToken !== leaseToken ||
+            current.state !== "pending"
+        ) {
             return;
         }
         this.records.delete(key);
@@ -151,6 +209,25 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
         if (this.records.size <= this.cleanupThreshold) {
             return;
         }
+        this.sweepBatch();
+    }
+
+    /** Sweep all expired entries before capacity rejection. Live records stay. */
+    private sweepExpired(): void {
+        this.sweep();
+        if (this.records.size < this.maxRecords && this.pendingCount() < this.maxPendingRecords) {
+            return;
+        }
+        const now = this.now();
+        for (const [key, record] of this.records) {
+            if (record.expiresAt <= now) {
+                this.records.delete(key);
+            }
+        }
+        this.sweepCursor = undefined;
+    }
+
+    private sweepBatch(): void {
         const now = this.now();
         this.sweepCursor ??= this.records.entries();
         for (let scanned = 0; scanned < CLEANUP_BATCH; scanned += 1) {
@@ -164,6 +241,16 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
                 this.records.delete(key);
             }
         }
+    }
+
+    private pendingCount(): number {
+        let count = 0;
+        for (const record of this.records.values()) {
+            if (record.state === "pending" && record.expiresAt > this.now()) {
+                count += 1;
+            }
+        }
+        return count;
     }
 }
 
@@ -190,4 +277,35 @@ function cloneBody(body: unknown): unknown {
         return structuredClone(body);
     }
     return body;
+}
+
+function requireNonNegativeInteger(value: number, name: string): number {
+    if (!Number.isInteger(value) || value < 0) {
+        throw new Error(`MemoryIdempotencyStore ${name} must be a non-negative integer.`);
+    }
+    return value;
+}
+
+function cachedResponseBytes(response: IdempotencyResponse): number {
+    let bytes = 0;
+    bytes += String(response.status).length;
+    if (response.headers) {
+        for (const [key, value] of Object.entries(response.headers)) {
+            bytes += Buffer.byteLength(key) + Buffer.byteLength(value);
+        }
+    }
+    const body = response.body;
+    if (body === undefined) {
+        return bytes;
+    }
+    if (Buffer.isBuffer(body)) {
+        return bytes + body.byteLength;
+    }
+    if (body instanceof Uint8Array) {
+        return bytes + body.byteLength;
+    }
+    if (typeof body === "string") {
+        return bytes + Buffer.byteLength(body);
+    }
+    return bytes + Buffer.byteLength(JSON.stringify(body) ?? "");
 }

@@ -22,6 +22,7 @@ import {
     DEFAULT_REQUEST_TIMEOUT_MS,
     type CorsOptions,
     type HandlerConfig,
+    type IdempotencyScopeResolver,
     type InitOptions,
     type ListenOptions,
     type RequestContext,
@@ -41,7 +42,11 @@ export type {
     CorsOptions,
     Endpoint,
     HostOptions,
+    ClientResponseDecoder,
+    ClientResponseMeta,
     IdempotencyOptions,
+    IdempotencyScope,
+    IdempotencyScopeResolver,
     InitOptions,
     ListenOptions,
     QueryInput,
@@ -160,7 +165,13 @@ function assertCors(cors: CorsOptions | undefined, site: OptionSite): void {
 
     if (cors.credentials === true && cors.origin === "*") {
         throw new Error(
-            `${site} cors credentials: true cannot be combined with origin "*". Name a specific origin, or omit origin to reflect the request Origin.`,
+            `${site} cors credentials: true cannot be combined with origin "*". Name a specific allowed origin.`,
+        );
+    }
+
+    if (cors.credentials === true && cors.origin === undefined) {
+        throw new Error(
+            `${site} cors credentials: true requires an explicit origin. Name a specific allowed origin; credentialed CORS cannot reflect arbitrary request origins.`,
         );
     }
 
@@ -181,7 +192,7 @@ function resolveBodyLimit(bodyLimit: number | undefined, site: OptionSite): numb
 }
 
 /**
- * `false` disables. An object overrides `ttlMs` and `store` one field at a time.
+ * `false` disables. An object overrides `scope`, `ttlMs` and `store` one field at a time.
  * An omitted inner field keeps the init value. Omit the whole option to keep init.
  */
 function mergeIdempotency(
@@ -197,6 +208,7 @@ function mergeIdempotency(
 
     const previous = base !== undefined && base !== false ? base : undefined;
     return {
+        scope: override.scope !== undefined ? override.scope : previous?.scope,
         ttlMs: override.ttlMs !== undefined ? override.ttlMs : previous?.ttlMs,
         store: override.store !== undefined ? override.store : previous?.store,
     };
@@ -230,6 +242,10 @@ function assertIdempotency(
         throw new Error(`${site} idempotency must be false or an options object.`);
     }
 
+    if (idempotency.scope !== undefined && typeof idempotency.scope !== "function") {
+        throw new Error(`${site} idempotency.scope must be a function.`);
+    }
+
     if (
         idempotency.ttlMs !== undefined &&
         (!Number.isInteger(idempotency.ttlMs) || idempotency.ttlMs <= 0)
@@ -260,6 +276,7 @@ function assertIdempotency(
 type ResolvedIdempotency = {
     ttlMs: number;
     store: IdempotencyStore;
+    scope?: IdempotencyScopeResolver;
 };
 
 /**
@@ -280,7 +297,7 @@ function applyCors(req: IncomingMessage, res: ServerResponse, cors: CorsOptions)
     const allowOrigin = cors.origin === "*" ? "*" : (cors.origin ?? requestOrigin);
     res.setHeader("Access-Control-Allow-Origin", allowOrigin);
     if (allowOrigin !== "*") {
-        res.setHeader("Vary", "Origin");
+        appendVary(res, "Origin");
     }
 
     res.setHeader(
@@ -299,6 +316,29 @@ function applyCors(req: IncomingMessage, res: ServerResponse, cors: CorsOptions)
     if (cors.maxAge !== undefined) {
         res.setHeader("Access-Control-Max-Age", String(cors.maxAge));
     }
+}
+
+function appendVary(res: ServerResponse, value: string): void {
+    const existing = res.getHeader("Vary");
+    const values = new Set<string>();
+    const merged: string[] = [];
+    for (const entry of [
+        ...(Array.isArray(existing) ? existing : existing === undefined ? [] : [String(existing)]),
+        value,
+    ]) {
+        for (const part of entry.split(",")) {
+            const trimmed = part.trim();
+            if (trimmed.length === 0) {
+                continue;
+            }
+            const lower = trimmed.toLowerCase();
+            if (!values.has(lower)) {
+                values.add(lower);
+                merged.push(trimmed);
+            }
+        }
+    }
+    res.setHeader("Vary", merged.join(", "));
 }
 
 export class Seltzer {
@@ -323,7 +363,8 @@ export class Seltzer {
      * and `idempotency` here when every server for this app should share them.
      * `credentials: true` with `origin: "*"` throws here, before `listen`.
      * A non-integer or negative `bodyLimit` throws here when you pass it.
-     * Idempotency is on unless `idempotency: false`. A bad `ttlMs` or `store` throws here.
+     * Idempotency is disabled unless `idempotency` is an options object. A bad
+     * `ttlMs`, `store`, or `scope` throws here.
      */
     static init<TLocals = unknown>(options: InitOptions<TLocals> = {}) {
         assertCors(options.cors, "Seltzer.init");
@@ -494,8 +535,12 @@ export class Seltzer {
         }
 
         const ttlMs = idempotency?.ttlMs ?? DEFAULT_IDEMPOTENCY_TTL_MS;
+        if (idempotency === undefined) {
+            return undefined;
+        }
         return {
             ttlMs,
+            scope: idempotency.scope,
             store: idempotency?.store ?? this.defaultIdempotencyStore(),
         };
     }

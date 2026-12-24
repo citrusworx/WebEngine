@@ -35,7 +35,7 @@ const api = createClient({
 });
 ```
 
-`client` is `createClient()` with no base URL and no extra headers. Each method returns `Promise<unknown>`.
+`client` is `createClient()` with no base URL and no extra headers. Without an application decoder, each method returns `Promise<unknown>`.
 
 `DEFAULT_CLIENT_TIMEOUT_MS` is `30000`, the same number as the server `requestTimeout` (`DEFAULT_REQUEST_TIMEOUT_MS`).
 
@@ -53,6 +53,7 @@ type Endpoint = {
     signal?: AbortSignal;
     query?: QueryInput;
     allowAbsoluteUrl?: boolean;
+    decode?: ClientResponseDecoder<T>;
   };
 };
 ```
@@ -66,6 +67,7 @@ What the client **reads**:
 - `options.signal`
 - `options.query`
 - `options.allowAbsoluteUrl`
+- `options.decode` (overrides a `createClient` decoder for this call)
 
 What the client **does not read**:
 
@@ -134,6 +136,45 @@ Invalid JSON with a JSON content type on a **successful** status throws `SyntaxE
 
 The inbound parser is close but not identical: it treats every non-JSON request body as a UTF-8 string. The client returns bytes for a response that is neither JSON nor `text/*`.
 
+### Application decoders
+
+Use `decode` when an application wants typed data. Seltzer first performs the
+content-type parsing above, then passes that `unknown` value to your decoder for
+successful responses only. The decoder must validate and return the application
+type; throwing rejects the call. Non-2xx responses still throw `HttpError` with
+an `unknown` parsed `body`.
+
+```ts
+type Health = { ok: true };
+
+const decodeHealth = (body: unknown): Health => {
+  const candidate = body as { ok?: unknown } | null;
+  if (typeof candidate === "object" && candidate !== null && candidate.ok === true) {
+    return { ok: true };
+  }
+  throw new TypeError("Expected Health");
+};
+
+const api = createClient({
+  baseUrl: "http://127.0.0.1:3000",
+  decode: decodeHealth,
+});
+
+const health = await api.get({ path: "/health", endpoint: "/health" });
+// health is Health
+
+const text = await api.get({
+  path: "/version",
+  endpoint: "/version",
+  options: {
+    decode: (body): string => {
+      if (typeof body !== "string") throw new TypeError("Expected text");
+      return body;
+    },
+  },
+});
+```
+
 ## Errors
 
 These are different classes and `code` values. A timeout is not an HTTP error: the server may still be working.
@@ -172,7 +213,7 @@ try {
 
 The default deadline is 30 seconds, covering headers and the body. `createClient({ timeout })` changes it for every call. `options.timeout` overrides that, and `0` in either place disables the timer.
 
-`options.signal` is merged with the deadline. Node's `AbortSignal.any` is used when it exists. Node 18 combines the signals by hand. The timer is cleared when the call finishes, fails, or is aborted. `unref` is used so a pending deadline does not hold the process open by itself; `clearTimeout` still runs.
+`options.signal` is merged with the deadline. Node's `AbortSignal.any` is used when it exists; a small fallback remains for portability in nonstandard hosts. The timer is cleared when the call finishes, fails, or is aborted. `unref` is used so a pending deadline does not hold the process open by itself; `clearTimeout` still runs.
 
 An already-aborted signal throws `AbortError` and does not open a connection.
 
@@ -232,7 +273,7 @@ There is no `app.client`.
 
 - Retries. That is a [non-goal](../../libraries/seltzer/README.md#no-client-retries). The caller owns retry policy
 - Client retries, and any client-side replay. POST and PATCH idempotency is the server stage. This client only forwards a header you set
-- Typed generics on the JSON result
+- Unchecked typed assertions on the JSON result. Use `decode` to validate and return a typed value
 - Multipart helpers (`FormData` is rejected)
 - Reading `Endpoint.endpoint` even when it is the absolute URL KiwiPress stores
 - TLS certificate bypass

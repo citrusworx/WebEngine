@@ -1,6 +1,6 @@
 import type { IdempotencyStore } from "../core/idempotency.js";
 import type { SeltzerLogger } from "../core/log.js";
-import type { RequestContext, Route } from "../core/types.js";
+import type { IdempotencyScopeResolver, RequestContext, Route } from "../core/types.js";
 import type { ResponseData } from "../core/response.js";
 export declare const STAGE_NAMES: readonly ["parse", "context", "route", "validate", "idempotency", "handle", "response", "send"];
 export type StageName = (typeof STAGE_NAMES)[number];
@@ -35,6 +35,7 @@ export type PipelineContext<TLocals = unknown> = RequestContext<TLocals> & {
     idempotency?: {
         ttlMs: number;
         store: IdempotencyStore;
+        scope?: IdempotencyScopeResolver;
     };
     /**
      * In-flight reservation owned by this request.
@@ -43,6 +44,7 @@ export type PipelineContext<TLocals = unknown> = RequestContext<TLocals> & {
     idempotencyClaim?: {
         key: string;
         fingerprint: string;
+        leaseToken: string;
     };
 };
 /**

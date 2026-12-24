@@ -2,7 +2,7 @@ import http from "node:http";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
     AbortError,
     HttpError,
@@ -565,6 +565,63 @@ describe("client errors, bodies, and retries", () => {
         expect(badJson).not.toBeInstanceOf(HttpError);
     });
 
+    it("decodes successful responses with client and per-call decoders", async () => {
+        type Health = { ok: true; source: string };
+        const decodeHealth = (body: unknown): Health => {
+            const candidate = body as { ok?: unknown; source?: unknown } | null;
+            if (
+                typeof candidate === "object" &&
+                candidate !== null &&
+                candidate.ok === true &&
+                typeof candidate.source === "string"
+            ) {
+                return { ok: true, source: candidate.source };
+            }
+            throw new TypeError("Expected health payload");
+        };
+        const base = await listen((req, res) => {
+            if (req.url === "/bad") {
+                res.writeHead(200, { "Content-Type": "application/json" });
+                res.end(JSON.stringify({ ok: false }));
+                return;
+            }
+            if (req.url === "/missing") {
+                res.writeHead(404, { "Content-Type": "application/json" });
+                res.end(JSON.stringify({ error: "missing" }));
+                return;
+            }
+            res.writeHead(200, { "Content-Type": "application/json", "X-Source": "server" });
+            res.end(JSON.stringify({ ok: true, source: "default" }));
+        });
+
+        const api = createClient({ baseUrl: base, timeout: 1000, decode: decodeHealth });
+        const fromClient = await api.get(endpoint("/health"));
+        expect(fromClient).toEqual({ ok: true, source: "default" });
+        expectTypeOf(fromClient).toEqualTypeOf<Health>();
+
+        const perCall = await api.get({
+            path: "/health",
+            endpoint: "/health",
+            options: {
+                decode: (body, meta): string => {
+                    expect(meta.status).toBe(200);
+                    expect(meta.headers["x-source"]).toBe("server");
+                    return decodeHealth(body).source;
+                },
+            },
+        });
+        expect(perCall).toBe("default");
+        expectTypeOf(perCall).toEqualTypeOf<string>();
+
+        const decodeError = await api.get(endpoint("/bad")).catch((err) => err);
+        expect(decodeError).toBeInstanceOf(TypeError);
+        expect(decodeError).not.toBeInstanceOf(NetworkError);
+
+        const httpError = await api.get(endpoint("/missing")).catch((err) => err);
+        expect(httpError).toBeInstanceOf(HttpError);
+        expect(httpError.body).toEqual({ error: "missing" });
+    });
+
     it("encodes request bodies and forwards Idempotency-Key once", async () => {
         const seen: Array<{ method: string; type: string; body: string; key: string }> = [];
         const base = await listen(async (req, res) => {
@@ -688,7 +745,7 @@ describe("client errors, bodies, and retries", () => {
         expect(pkg.dependencies ?? {}).toEqual({});
         expect(pkg.peerDependencies ?? {}).toEqual({});
         expect(pkg.peerDependenciesMeta ?? {}).toEqual({});
-        expect(pkg.engines?.node).toBe(">=18");
+        expect(pkg.engines?.node).toBe(">=24");
 
         const src = path.join(root, "src");
         const offenders = sourceFiles(src).filter((file) => {

@@ -2,7 +2,7 @@
 
 Small Node HTTP runtime: object routes, `ResponseData` handlers, and a named request pipeline. Built on Node’s `http` module. No Express. WebEngine and Nectarine are optional, not required. What this package will not grow is [Non-goals](#non-goals).
 
-Requires Node 18+. No runtime dependencies. The outbound client uses global `fetch` only.
+Requires Node 24+. No runtime dependencies. The outbound client uses global `fetch` only.
 
 ## Install
 
@@ -60,8 +60,12 @@ Documented version: `0.12.0`.
 | `idempotency` | init and listen option |
 | `ttlMs` | idempotency option |
 | `store` | idempotency option |
+| `scope` | idempotency option |
 | `IdempotencyStore` | export |
 | `MemoryIdempotencyStore` | export |
+| `maxRecords` | memory store option |
+| `maxPendingRecords` | memory store option |
+| `maxCachedResponseBytes` | memory store option |
 
 <!-- /seltzer-docs-drift -->
 
@@ -96,11 +100,11 @@ app.listen(3000);
 
 Handlers return `ResponseData` (`{ status?, headers?, body? }`). The runtime writes the HTTP response. There is no `ctx.json` or `ctx.send` helper; calling either throws. Writing `ctx.res` (`writeHead`, `end`, `setHeader`, assignment) throws. Bare objects, arrays, and strings are not wrapped — return `{ body: ... }`. A wrong return is **500** and is logged with the route and the returned value.
 
-`status` defaults to `200`. Objects, arrays, numbers, booleans, and `null` are JSON with `Content-Type: application/json`. Strings are `text/plain; charset=utf-8`. `Buffer` and `Uint8Array` are raw bytes with `Content-Type: application/octet-stream`. Set `headers["Content-Type"]` (any casing) to override. Status **204** and **304**, and **HEAD** requests, send no body. A thrown error is **500** `{ error: "Internal Server Error" }` with no message and no stack. The error is logged. Pass `listen(port, { debug: true })` to include the stack in that log only. `logger` defaults to `console.error`.
+`status` defaults to `200`. It must be an integer HTTP status in Node's supported range. Header names and values are validated before bytes are sent. Objects, arrays, numbers, booleans, and `null` are JSON with `Content-Type: application/json`. Strings are `text/plain; charset=utf-8`. `Buffer` and `Uint8Array` are raw bytes with `Content-Type: application/octet-stream`. Set `headers["Content-Type"]` (any casing) to override. Status **204** and **304**, and **HEAD** requests, send no body. A thrown error, invalid status/header, or response serialization failure is **500** `{ error: "Internal Server Error" }` with no message and no stack. The error is logged. Pass `listen(port, { debug: true })` to include the stack in that log only. `logger` defaults to `console.error`.
 
 `listen` returns the Node `http.Server`. The default bind is `127.0.0.1`. Pass `host: "0.0.0.0"` (or `"::"`) to accept connections from other machines. Header, request, and keep-alive timeouts default to 20s, 30s, and 5s (`0` disables that timer). `server.close()` stops accepting; idle keep-alive sockets delay the callback until `keepAliveTimeout` unless you also call `server.closeIdleConnections()`.
 
-`init` and `listen` accept `locals` (available on `ctx.locals`), `bodyLimit`, `cors`, `logger`, `debug`, and `idempotency`. A field passed to `listen` replaces the `init` value for that server. An omitted field keeps the `init` value. `cors` is replaced as a whole object, not merged field by field. `idempotency` is on unless you pass `false`. An idempotency object overrides `ttlMs` and `store` one field at a time. CORS is off unless `cors` is set. When it is set, CORS headers and an `OPTIONS` 204 preflight run before the pipeline. Request bodies default to 1 MB (`bodyLimit: 0` is unlimited). `credentials: true` with `origin: "*"` throws at `init` when you pass it there, and at `listen` when that call passes it. `host`, the port, and the three timeouts stay on `listen`. They are not `init` options.
+`init` and `listen` accept `locals` (available on `ctx.locals`), `bodyLimit`, `cors`, `logger`, `debug`, and `idempotency`. A field passed to `listen` replaces the `init` value for that server. An omitted field keeps the `init` value. `cors` is replaced as a whole object, not merged field by field. `idempotency` is off unless you pass an idempotency object. That object enables the builtin stage and overrides `scope`, `ttlMs`, and `store` one field at a time. CORS is off unless `cors` is set. When it is set, CORS headers and an `OPTIONS` 204 preflight run before the pipeline. Request bodies default to 1 MB (`bodyLimit: 0` is unlimited). `credentials: true` requires a specific `origin`; combining it with `"*"` or omitting `origin` throws at `init` when you pass it there, and at `listen` when that call passes it. `host`, the port, and the three timeouts stay on `listen`. They are not `init` options.
 
 ## Bring your own server
 
@@ -160,9 +164,9 @@ Each request runs through a named pipeline:
 | `idempotency` | POST and PATCH with `Idempotency-Key`. Replay a stored response, or reserve the key before `handle`. Other methods and requests without the header skip this stage. |
 | `handle` | Call the matched handler. Handlers must return `ResponseData`. |
 | `response` | Reject non-`ResponseData` handler results with 500 and a log line. |
-| `send` | Write the HTTP response via `send()`. Stores or releases the idempotency reservation, then writes. Cannot be replaced. |
+| `send` | Prepare and validate the wire response, store or release the idempotency reservation, then write via `send()`. Cannot be replaced. |
 
-`before(name, stage)` inserts immediately before a named builtin. `replace(name, stage)` swaps that builtin. `replace("send")` throws: the runtime is the only writer. Returning `ResponseData` from a stage skips the rest of the pipeline and jumps to `send`. Any other returned value is 500. Stages mutate the shared context in place; return `void`/`undefined` to continue.
+`before(name, stage)` inserts immediately before a named builtin. `replace(name, stage)` swaps that builtin. `replace("send")` throws: the runtime is the only writer. Returning `ResponseData` from a stage skips the rest of the pipeline and jumps to the builtin `send`; intervening hooks, including `before("send")`, do not run on that short-circuit. Any other returned value is 500. Stages mutate the shared context in place; return `void`/`undefined` to continue.
 
 ```ts
 import { Seltzer } from "@citrusworx/seltzer";
@@ -203,13 +207,11 @@ app.route({
 
 ## Idempotency
 
-**Security boundary (v1 review):** The builtin cache is not principal- or tenant-scoped and does not include query parameters in its identity. Replay skips later stages, including `before("handle")`. Register authentication and authorization before `idempotency`, not before `handle`. Disable builtin replay (`idempotency: false`) for authenticated, tenant-specific, or query-dependent writes unless you provide a replacement with an appropriately isolated identity. The process-local memory store is not a durable exactly-once guarantee.
+The `idempotency` stage is explicit opt-in. It runs after `validate` and before `handle` only when `init` or `listen` receives an idempotency object. `before("idempotency", …)` and `replace("idempotency", …)` target it like any other named stage. Put authentication / authorization in `before("idempotency", …)`, then resolve the replay scope from that authenticated context.
 
-The `idempotency` stage is on by default. It runs after `validate` and before `handle`. `before("idempotency", …)` and `replace("idempotency", …)` target it like any other named stage.
+It applies only to **POST** and **PATCH** requests that send an `Idempotency-Key` header. GET, PUT, DELETE, and requests without the header run as they always have. A key must be 1–255 characters; anything else is **400** `{ error: "Idempotency-Key must be 1-255 characters" }` and does not reserve the key. If enabled idempotency reaches the stage without a resolved scope, the response is **500** `{ error: "Idempotency scope was not resolved" }`.
 
-It applies only to **POST** and **PATCH** requests that send an `Idempotency-Key` header. GET, PUT, DELETE, and requests without the header run as they always have. The key is scoped by method + path, so the same key on `/a` and `/b`, or on POST and PATCH of the same path, does not collide. The query string is not part of the scope. A key must be 1–255 characters; anything else is **400** `{ error: "Idempotency-Key must be 1-255 characters" }` and does not reserve the key.
-
-The fingerprint is the SHA-256 of the raw body bytes (`node:crypto`). `{"a":1}` and `{"a": 1}` are different requests. `parse` keeps those bytes on the pipeline context. A replacement `parse` should set `ctx.rawBody` to the original buffer when that fingerprint matters.
+The storage key includes a schema marker, tenant ID when present, principal ID, method, route pattern when available (otherwise path), and the client `Idempotency-Key`. It does not store credential strings or raw tokens. The request fingerprint includes its own version, method, route pattern, path, a canonical query string including duplicate parameters, normalized media type, and SHA-256 of the raw body bytes (`node:crypto`). Bodies are not JSON-normalized: `{"a":1}` and `{"a": 1}` are different requests. Query parameter order does not matter.
 
 | Situation | Result |
 | --- | --- |
@@ -217,9 +219,9 @@ The fingerprint is the SHA-256 of the raw body bytes (`node:crypto`). `{"a":1}` 
 | Same key, same body, first request still in flight | **409** `{ error: "Idempotency key is already in progress" }` |
 | Same key, different body (in flight or finished) | **422** `{ error: "Idempotency key was used with a different request body" }` |
 
-Finished responses with status **200–499** are stored, including a handler **4xx**. **5xx** responses and thrown errors are not stored: the key is released so the client can retry. A validation **400** happens in `validate`, before this stage, so it does not consume the key. The reservation is completed in `send`, after `before("send")` hooks, so the cached value is the response that was written. Replay adds `Idempotent-Replayed` on the way out. That header is not part of the stored response. `Buffer` and `Uint8Array` bodies are copied and replayed as bytes.
+Finished responses with status **200–499** are stored, including a handler **4xx**, except **401**, **403**, and **429**, which release the key so a corrected credential or a later retry is not answered from a cached denial. **5xx** responses, thrown errors, invalid status/header values, and serialization failures are not stored: the key is released so the client can retry. A validation **400** happens in `validate`, before this stage, so it does not consume the key. The reservation is completed in `send` only after the response has been serialized and validated. On the normal fall-through path, `before("send")` hooks are part of the cached response; on a stage short-circuit, the pipeline jumps directly to builtin `send` and skips those hooks. Replay adds `Idempotent-Replayed` on the way out. That header is not part of the stored response. `Buffer` and `Uint8Array` bodies are copied and replayed as bytes.
 
-Records live for 24 hours (`DEFAULT_IDEMPOTENCY_TTL_MS`). Completing a response starts a fresh window. The in-flight lock uses the same TTL, so a request that never finishes does not hold the key forever. The default store is `MemoryIdempotencyStore`, one per app: a `Map` with lazy expiry and a bounded scan of expired entries. It does not schedule a timer, so cached responses do not keep the process alive. Postgres or Redis can replace it. `begin` must be atomic for a key.
+Records live for 24 hours (`DEFAULT_IDEMPOTENCY_TTL_MS`). Completing a response starts a fresh window. The in-flight lock uses the same TTL, so a request that never finishes does not hold the key forever. The default store is `MemoryIdempotencyStore`, one per app: a `Map` with lazy expiry and bounded admission controls (`maxRecords: 10000`, `maxPendingRecords: 1000`, `maxCachedResponseBytes: 1048576`). It sweeps expired records before capacity rejection, never evicts live pending reservations, and never silently evicts live completed records. Capacity is **503** `{ error: "Idempotency store capacity exceeded" }`. Responses larger than the cached-response limit are not stored or replayed. The store does not schedule a timer, so cached responses do not keep the process alive. Postgres or Redis can replace it. `begin` must be atomic for a key.
 
 ```ts
 import { Seltzer, MemoryIdempotencyStore, type IdempotencyStore } from "@citrusworx/seltzer";
@@ -227,7 +229,11 @@ import { Seltzer, MemoryIdempotencyStore, type IdempotencyStore } from "@citrusw
 const store: IdempotencyStore = new MemoryIdempotencyStore();
 
 const app = Seltzer.init({
-    idempotency: { ttlMs: 60_000, store },
+    idempotency: {
+        scope: (ctx) => ({ principalId: ctx.headers.authorization ?? "public" }),
+        ttlMs: 60_000,
+        store,
+    },
 });
 
 // This server turns the stage off. app.handler() still uses init.
@@ -239,17 +245,18 @@ app.listen(3000, { idempotency: false });
 ```ts
 interface IdempotencyStore {
     begin(key: string, fingerprint: string, ttlMs: number): Promise<
-        | { outcome: "started" }
+        | { outcome: "started"; leaseToken: string }
         | { outcome: "pending" }
         | { outcome: "mismatch" }
+        | { outcome: "capacity" }
         | { outcome: "replay"; response: { status: number; headers?: Record<string, string>; body?: unknown } }
     >;
-    complete(key: string, fingerprint: string, response: { status: number; headers?: Record<string, string>; body?: unknown }): Promise<void>;
-    release(key: string, fingerprint: string): Promise<void>;
+    complete(key: string, fingerprint: string, leaseToken: string, response: { status: number; headers?: Record<string, string>; body?: unknown }): Promise<void>;
+    release(key: string, fingerprint: string, leaseToken: string): Promise<void>;
 }
 ```
 
-`begin` either inserts the in-flight reservation or returns the record already stored. Do not await between the read and the insert. The storage key is `JSON.stringify([method, path, idempotencyKey])` with the method uppercased. `complete` stores a finished response. `release` drops an in-flight reservation. Both no-op when the fingerprint does not match. If `complete` throws, the error is logged and the reservation is released; the HTTP response is still sent.
+`begin` either inserts the in-flight reservation or returns the record already stored. Do not await between the read and the insert. `complete` stores a finished response. `release` drops an in-flight reservation. Both must verify the fingerprint and lease token, and stale completion / release after expiry must not affect a newer reservation. If `complete` throws, the error is logged and the reservation is released; the HTTP response is still sent.
 
 The outbound client does not retry and does not replay. Put `Idempotency-Key` on the request yourself when you call again.
 
@@ -304,7 +311,7 @@ app.route({
 
 ## Outbound HTTP `client`
 
-`client` is a small global-`fetch` wrapper. It does not retry, and it does not load `undici`. `createClient({ timeout, baseUrl, headers })` builds another client; `client` is `createClient()` with a 30s timeout (`DEFAULT_CLIENT_TIMEOUT_MS`, the same number as the server `requestTimeout`). `options.timeout` overrides that per call. `0` disables the timer.
+`client` is a small global-`fetch` wrapper. It does not retry, and it does not load `undici`. `createClient({ timeout, baseUrl, headers, decode })` builds another client; `client` is `createClient()` with a 30s timeout (`DEFAULT_CLIENT_TIMEOUT_MS`, the same number as the server `requestTimeout`). `options.timeout` overrides that per call. `0` disables the timer. Without `decode`, client methods return `unknown`; with `decode`, Seltzer parses by content type first, then calls your application decoder for successful responses only.
 
 ```ts
 import { client, createClient, HttpError, TimeoutError, AbortError, NetworkError } from "@citrusworx/seltzer";
@@ -327,10 +334,29 @@ const api = createClient({ baseUrl: "http://127.0.0.1:3000/api/v1", timeout: 5_0
 await api.get({ path: "users", endpoint: "users" });
 ```
 
+```ts
+type User = { id: string };
+
+const users = createClient({
+    baseUrl: "http://127.0.0.1:3000/api/v1",
+    decode: (body): User[] => {
+        if (!Array.isArray(body)) throw new TypeError("Expected users array");
+        return body.map((item) => {
+            const candidate = item as { id?: unknown } | null;
+            if (typeof candidate !== "object" || candidate === null || typeof candidate.id !== "string") {
+                throw new TypeError("Expected user id");
+            }
+            return { id: candidate.id };
+        });
+    },
+});
+```
+
 - URL join keeps one slash at the boundary and keeps a base path (`/api/v1` + `users` → `/api/v1/users`).
 - An absolute `path` throws `UrlError` unless `options.allowAbsoluteUrl` is set.
 - `options.query` is encoded (`null` / `undefined` omitted, arrays repeat the key).
 - Non-2xx throws `HttpError` (`status`, `headers`, parsed `body`).
+- `decode` runs only for successful responses and should validate before returning typed data. Decoder errors propagate to the caller.
 - A deadline throws `TimeoutError`. The caller's `signal` throws `AbortError` (it wins if both fire). A dropped connection throws `NetworkError`.
 - JSON (`application/json` and `+json`) is parsed. `text/*` is a string. Anything else is a `Uint8Array`. No Content-Type sniffs JSON, then a string. `204`, `205`, and `HEAD` are `undefined`.
 - Objects are sent as JSON, strings as text, `Uint8Array` / `Buffer` as bytes.
@@ -398,6 +424,7 @@ for (const route of generateRoutes(operations, {
 - Handlers read `ctx.params` / `ctx.query` / `ctx.body`, call host `execute`, and return `ResponseData`.
 - `execute` may return a payload (`{ body }`), `response({ status?, headers?, body? })` to send as-is, or `null`/`undefined` (default 404). Unbranded `{ body }` / `{}` objects are treated as payloads.
 - Static-prefix paths (`/catalog/:catalog`, `/slug/:slug`) register before `:id`. `matchRoute` also prefers the most specific match, so `/items/new` wins over `/items/:id` regardless of registration order.
+- Route registration is append-only. Exact duplicate method + path registrations are allowed; the first wins and later duplicates are shadowed. Method matching is case-sensitive, trailing slashes are distinct, and repeated parameter names keep the last captured value in `ctx.params`.
 
 - `handlers[name]` binds that operation. `execute` binds every selected name the map does not set. A name with neither throws `UnboundOperationsError` at `generateRoutes` time (`name method path`, one per line). `unbound: "notImplemented"` registers those routes as 501 `{ error: "Not Implemented" }` instead. `filter` drops operations before that check. A named handler wins over `execute`.
 

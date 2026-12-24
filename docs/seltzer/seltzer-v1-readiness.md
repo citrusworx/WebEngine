@@ -15,7 +15,7 @@ The original checkout is outside this session's writable roots.
 | G3: public API | BLOCKED | Freeze documented APIs, type exports, error classes and compatibility fixtures. Decide typed client, adapter stability, route registration policy and extension hooks. |
 | G4: HTTP failure semantics | BLOCKED | Verify malformed request target, oversized/chunked body, client disconnect, status/header validation, serialization failure, body suppression, CORS preflight and response completion. |
 | G5: host lifecycle | OPEN | Document receiving vs handler deadlines, graceful drain, cancellation and host-owned TLS. Test Node support floor and CI matrix. |
-| G6: WebEngine consumers | OPEN | Validate Nectarine generated reads/writes, Corner Slice checkout and KiwiPress adapter against candidate tarball; no cross-package changes implied. |
+| G6: WebEngine consumers | PASS locally (scoped) | The approved scope is Nectarine-generated reads and writes. The installed candidate passed on Node 24.24.0; see evidence below. Corner Slice checkout and KiwiPress adapter compatibility were not verified in this scope. |
 | G7: package and CI | Partial | Typecheck and build passed with installed TS 6.0.2, Vitest 4.1.4 and Node 24.11.1; npm pack dry-run passed. Workflow now watches docs/consumer inputs. Immutable install and green CI still required. |
 | G8: release approval | BLOCKED | Record stable/emerging/non-goal classifications, semver and migration; green gates and explicit scoped version-cut authorization. Publish requires separate authorization. |
 
@@ -41,41 +41,44 @@ package build passed. Subsequent WSL 2 verification completed successfully: base
 
 ## Stop-the-release decisions (recommended defaults)
 
-1. **Idempotency policy:** make the builtin opt-in with explicit application or
-   route configuration; require a verified principal/tenant scope for authenticated
-   writes. Retain response replay only inside that scope. Query, media type, and
-   route semantics must be represented in canonical request identity. Auth and
-   authorization must precede replay. Neither credential strings nor raw tokens
-   should become stored keys. Until then, disable builtin replay for private or
-   tenant-sensitive writes. Test denial, tenant isolation, revoked authorization,
-   query mismatch, header duplication and replay without handler invocation.
-2. **Reservation ownership:** introduce opaque lease tokens on successful atomic
-   `begin` and require tokens for `complete`/`release` so an expired owner cannot
-   settle a later reservation with the same fingerprint. Test overlapping expiry,
-   concurrent acquisition, stale success and stale failure for both memory and
-   custom-store contract. Decide bounded memory admission (no eviction of live
-   reservations), durable store responsibilities, and TTL policy. This is an
-   intentional pre-v1 breaking change to the Emerging custom-store interface.
-3. **Wire response settlement:** validate status and headers, serialize before
-   cache completion, and cache immutable wire-equivalent data. Ensure failure
-   before bytes are sent is a controlled 500, not a replay of a response that
-   never succeeded; document transport failure vs side effects. Verify send hook
-   semantics: pipeline short-circuit jumps directly to builtin send, unlike the
-   current broad wording about all before-send hooks.
-4. **CORS:** require an explicit allowed origin for credentialed CORS (currently an
-   omitted origin reflects the request), preserve `Vary`, and specify disallowed
-   origins and OPTIONS handling. Test allowed/disallowed/no Origin, credentials,
-   preflight, downstream header merging. Document that CORS is not auth.
+1. **Idempotency policy:** H2 implemented app/listen-level opt-in only. Enabled
+   replay requires a resolved `{ principalId, tenantId? }` scope; auth and
+   authorization should run in `before("idempotency", …)`. Storage keys include
+   a version marker, tenant/principal scope, method, route pattern or path, and
+   client key without credential strings or raw tokens. Request fingerprints now
+   include a version marker, method, route pattern, path, canonical duplicate-aware
+   query, normalized content type, and SHA-256 of raw body bytes.
+2. **Reservation ownership:** H2 introduced opaque lease tokens on successful
+   atomic `begin`; `complete`/`release` require the token so stale owners cannot
+   settle newer reservations. `MemoryIdempotencyStore` now has bounded admission
+   (`maxRecords`, `maxPendingRecords`, `maxCachedResponseBytes`), sweeps expired
+   entries before capacity rejection, reports capacity, and does not evict live
+   pending or completed records. This is an intentional pre-v1 breaking change to
+   the Emerging custom-store interface.
+3. **Wire response settlement:** H3 validates response status and headers and
+   serializes the body before idempotency completion. Failures before bytes are
+   sent become a controlled 500 and release idempotency reservations instead of
+   caching a response that never succeeded. Pipeline short-circuit semantics are
+   documented: short-circuit jumps directly to builtin `send` and skips
+   intervening hooks, including `before("send")`.
+4. **CORS:** H3 requires an explicit configured origin for credentialed CORS,
+   preserves `Vary: Origin` alongside response `Vary`, and keeps disallowed or
+   missing origins as "no CORS headers" rather than authentication failures.
+   CORS remains transport policy, not auth.
 5. **Client:** retain `unknown` as a safe default. Prefer an optional application
    decoder/parser returning inferred typed data, not an unchecked assertion
    presented as validation. Keep deadline and abort distinctions and no retries.
-6. **Node policy:** either prove the declared Node >=18 runtime surface on every
-   supported major via packed consumer smoke tests or explicitly raise the floor
-   before 1.0. Verify dev tooling separately from runtime compatibility.
-7. **Adapter and route contracts:** stabilize `adapter` only after KiwiPress
-   compatibility and options ownership are clear; reject or explicitly document
-   ambiguous route registration, method casing, duplicate params and trailing
-   slash behavior. Keep Nectarine's compiler out of Seltzer.
+6. **Node policy:** H4 raises Seltzer's runtime floor to Node >=24 for v1
+   hardening. Node 18 and 20 are outside their security windows by this v1
+   candidate date, while local verification and package tooling evidence are on
+   Node 24. Seltzer has no runtime dependencies, so the engine floor is the
+   primary consumer compatibility change. Verify packed consumers on Node 24
+   before RC.
+7. **Adapter and route contracts:** H4 documents `adapter()` as the stable
+   options stash and records current route policy as the v1 contract:
+   append-only registration, first exact duplicate wins, case-sensitive method
+   matching, distinct trailing slashes, and last capture wins for duplicate
+   parameter names. Keep Nectarine's compiler out of Seltzer.
 
 ## Release scope recommendation
 
@@ -98,6 +101,23 @@ stability and whether any experimental APIs are excluded from that guarantee.
 - H7: inspect full monorepo changeset plan; explicit approval for version cut;
   rebuild and verify; separately authorize npm publication and update pins only
   after registry availability is verified.
+
+### G6 evidence: packed Nectarine consumer
+
+On Node 24.24.0, `bash libraries/seltzer/test/packed-nectarine.sh` passed all
+eight HTTP cases. Run it from the repository root after installing workspace
+dependencies. It needs npm access for consumer dependencies and loopback HTTP.
+It builds and packs the workspace artifacts, installs them in a disposable npm
+project, and verifies that WebEngine and the listener resolve the same installed
+Seltzer package. The candidate still carries version `0.12.0`; the test does not
+use the published Seltzer package.
+
+WebEngine's public read/write helpers loaded the existing Nectarine YAML fixture.
+The test covered a collection GET, a percent-decoded lookup, a missing-row 404,
+POST validation (400 without a query), and successful POST, PUT, PATCH and
+DELETE. It checked the response bodies and the compiled SQL and bound parameters
+passed to a stub query adapter. This does not establish live database or driver
+compatibility, and the packed smoke check has not been run in hosted CI.
 
 Run from the repository root on an unrestricted development host:
 

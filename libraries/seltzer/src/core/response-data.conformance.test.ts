@@ -484,6 +484,44 @@ describe("strict ResponseData", () => {
         expect(logs.join("\n")).toMatch(/GET \/secret hook "handle" returned object \{ ok: true \}/);
     });
 
+    it("returns controlled 500 for invalid wire status, headers, and serialization", async () => {
+        const logs: string[] = [];
+        const circular: Record<string, unknown> = {};
+        circular.self = circular;
+        const app = Seltzer.init()
+            .route({
+                method: "GET",
+                path: "/bad-status",
+                handler: (): ResponseData => ({ status: 99, body: { nope: true } }),
+            })
+            .route({
+                method: "GET",
+                path: "/bad-header",
+                handler: (): ResponseData => ({
+                    headers: { "Bad Header": "nope" },
+                    body: { nope: true },
+                }),
+            })
+            .route({
+                method: "GET",
+                path: "/circular",
+                handler: (): ResponseData => ({ body: circular }),
+            });
+
+        const base = await listen(app, { logger: (message) => logs.push(message) });
+        for (const path of ["/bad-status", "/bad-header", "/circular"]) {
+            const res = await request(`${base}${path}`);
+            expect(res.status, path).toBe(500);
+            expect(res.json).toEqual({ error: "Internal Server Error" });
+            expect(res.text).not.toContain("nope");
+        }
+        const output = logs.join("\n");
+        expect(output).toContain("response preparation failed");
+        expect(output).toContain("GET /bad-status");
+        expect(output).toContain("GET /bad-header");
+        expect(output).toContain("GET /circular");
+    });
+
     it("logs a thrown handler error without putting the message or stack on the body", async () => {
         const logs: string[] = [];
         const app = Seltzer.init().route({
