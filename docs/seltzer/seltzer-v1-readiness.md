@@ -10,20 +10,20 @@ The original checkout is outside this session's writable roots.
 | Gate | State | Evidence / exit requirement |
 | --- | --- | --- |
 | G0: baseline and scope | Partial | Audited source, docs, existing release checklist and package workflow. Snapshot at committed baseline. Original checkout dirty state and latest registry metadata are not independently verified. |
-| G1: request correctness | Partial | H1 fixes own-property validation, query/parameter special names, case-insensitive exact JSON / structured `+json` matching. Ten new direct regression cases were red, then green. Run the whole HTTP suite on a network-enabled host. |
-| G2: replay safety | BLOCKED | H1 fixes byte aliasing and cleanup starvation; identity and lease ownership still need decisions below. No claim of exactly-once delivery. |
-| G3: public API | BLOCKED | Freeze documented APIs, type exports, error classes and compatibility fixtures. Decide typed client, adapter stability, route registration policy and extension hooks. |
-| G4: HTTP failure semantics | BLOCKED | Verify malformed request target, oversized/chunked body, client disconnect, status/header validation, serialization failure, body suppression, CORS preflight and response completion. |
+| G1: request correctness | PASS on Node 24.24.0 | H1 fixes own-property validation, query/parameter special names, and case-insensitive exact JSON / structured `+json` matching, and the full HTTP suite runs green on WSL 2 with loopback available. Evidence is limited to this host. |
+| G2: replay safety | PASS locally (scoped) | Opt-in replay with a resolved principal/tenant scope, versioned canonical fingerprints and scoped storage keys, opaque lease tokens required by `complete`/`release`, and bounded admission with a capacity outcome (503). Cached replay excludes 401/403/429, and duplicate `Idempotency-Key` header lines are rejected before any reservation. No exactly-once claim. Exit requirement: durable store responsibilities stay with the host. |
+| G3: public API | Partial | Client response decoders and the route/adapter v1 contract are documented. Still open: freeze type exports and error classes, and add compatibility fixtures for the Emerging surfaces. |
+| G4: HTTP failure semantics | Partial | Response status/header validation, serialize-before-settlement, body suppression, and CORS preflight/credential rules are covered. Still open: malformed request target, oversized or chunked body, client disconnect, and response completion under abort. |
 | G5: host lifecycle | OPEN | Document receiving vs handler deadlines, graceful drain, cancellation and host-owned TLS. Test Node support floor and CI matrix. |
 | G6: WebEngine consumers | PASS locally (scoped) | The approved scope is Nectarine-generated reads and writes. The installed candidate passed on Node 24.24.0; see evidence below. Corner Slice checkout and KiwiPress adapter compatibility were not verified in this scope. |
-| G7: package and CI | Partial | Typecheck and build passed with installed TS 6.0.2, Vitest 4.1.4 and Node 24.11.1; npm pack dry-run passed. Workflow now watches docs/consumer inputs. Immutable install and green CI still required. |
+| G7: package and CI | Partial | Immutable install, typecheck, build, 194 tests, and `npm pack --dry-run` passed on Node 24.24.0 in WSL 2. Still required: the same result in CI on the supported runtime, plus the dependency and license audit. |
 | G8: release approval | BLOCKED | Record stable/emerging/non-goal classifications, semver and migration; green gates and explicit scoped version-cut authorization. Publish requires separate authorization. |
 
 Baseline full suite: 165 tests, 58 passed, 107 failed, 3 unhandled errors; HTTP
 connections were denied by the Windows sandbox (`EACCES` on loopback). This is
 not evidence of 107 independent product regressions. After H1, targeted offline
 suite: 6 files, 38 passed (including 10 new regressions). Both TS checks and
-package build passed. Subsequent WSL 2 verification completed successfully: baseline 165/165 tests across 17 suites; H1 candidate 175/175 tests across 18 suites. Typecheck, build, and package verification passed.
+package build passed. Subsequent WSL 2 verification completed successfully: baseline 165/165 tests across 17 suites; H1 candidate 175/175 tests across 18 suites. Typecheck, build, and package verification passed. The H2 candidate runs 194/194 tests across 18 suites on Node 24.24.0, with immutable install, typecheck, build, and pack check passing.
 
 ## H1 changes and compatibility
 
@@ -38,6 +38,27 @@ package build passed. Subsequent WSL 2 verification completed successfully: base
   calls instead of repeatedly inspecting only the first 32 live records.
 - Auth documentation warns about replay before `handle`. This is guidance, not a
   runtime fix for authenticated replay. CI filters include docs-drift inputs.
+
+## H2 changes and compatibility
+
+- Builtin replay is opt-in. `Seltzer.init()` alone no longer reserves or replays
+  POST/PATCH; enable it with an `idempotency` object whose `scope` resolves
+  `{ principalId, tenantId? }`. An unresolved scope is a controlled 500.
+- `IdempotencyStore.begin` returns an opaque lease token; `complete` and
+  `release` require it and no-op on a stale token. `begin` may return
+  `capacity`, which the pipeline maps to 503.
+- `MemoryIdempotencyStore` admits a bounded number of records, live pending
+  reservations, and cached response bytes. Expired entries are swept before
+  capacity rejection; live records are never evicted.
+- Cached replay excludes 401, 403, and 429 so a corrected credential or later
+  retry is not answered from a stored denial. Duplicate `Idempotency-Key` header
+  lines are rejected with 400 before any reservation.
+- Storage keys and request fingerprints carry version markers, so an upgrade can
+  invalidate stored entries deliberately instead of colliding with them.
+- TTL policy: an in-flight reservation expires `ttlMs` after `begin`; a completed
+  response starts a fresh window of the same length. This is intentional and is
+  documented in the package README.
+- Migration is recorded in `.changeset/seltzer-v1-idempotency-hardening.md`.
 
 ## Stop-the-release decisions (recommended defaults)
 
