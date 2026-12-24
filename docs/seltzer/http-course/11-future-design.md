@@ -56,13 +56,13 @@ client.get({
 });
 ```
 
-The deadline covers headers and the body. Caller abort and the deadline are merged (`AbortSignal.any` when it exists, otherwise a Node 18 combine). If the caller signal aborts, the error is `AbortError` even when the timer also fires. `TimeoutError`, `AbortError`, and `NetworkError` are not `HttpError`. The timer is cleared when the call ends. Cancelling the wait does not guarantee a remote write was cancelled.
+The deadline covers headers and the body. Caller abort and the deadline are merged (`AbortSignal.any` when it exists, with a small fallback for nonstandard hosts). If the caller signal aborts, the error is `AbortError` even when the timer also fires. `TimeoutError`, `AbortError`, and `NetworkError` are not `HttpError`. The timer is cleared when the call ends. Cancelling the wait does not guarantee a remote write was cancelled.
 
 The client does not retry. That is a [non-goal](../../../libraries/seltzer/README.md#no-client-retries): the caller owns retry policy. POST and PATCH idempotency is the server `idempotency` stage. `options.headers` can send `Idempotency-Key`. This client does not retry or replay.
 
 **URL policy:** `baseUrl = http://host/api/v1` and `path = users` is `/api/v1/users`, not `/users`. `new URL(path, baseUrl)` is not the join, because a leading slash would drop the base path. Boundary slashes collapse. A trailing slash on the relative path stays. `options.query` is encoded; `null` and `undefined` are omitted; arrays repeat the key. An absolute `path` throws `UrlError` unless `allowAbsoluteUrl` is set. The path is not re-encoded.
 
-**Tests:** `libraries/seltzer/src/core/client/client.conformance.test.ts` covers delayed headers, a delayed body, caller abort, an already-aborted signal, the Node 18 combine, timer cleanup, HTTP 404 as `HttpError`, prefix joining, and a single attempt on 503, timeout, and connection failure.
+**Tests:** `libraries/seltzer/src/core/client/client.conformance.test.ts` covers delayed headers, a delayed body, caller abort, an already-aborted signal, fallback signal merging, timer cleanup, HTTP 404 as `HttpError`, prefix joining, and a single attempt on 503, timeout, and connection failure.
 
 ## C. Proposed: a richer validation contract
 

@@ -1,4 +1,4 @@
-import type { ServerResponse } from "node:http";
+import { type ServerResponse } from "node:http";
 /** Structured handler result. The runtime alone writes the HTTP response. */
 export type ResponseData = {
     status?: number;
@@ -18,6 +18,15 @@ export declare function isResponseData(value: unknown): value is ResponseData;
 export declare function response(data: ResponseData): ResponseData;
 /** True when `value` was produced by {@link response}. */
 export declare function isExplicitResponse(value: unknown): value is ResponseData;
+export type PreparedResponse = {
+    status: number;
+    headers: Record<string, string>;
+    payload?: string | Buffer | Uint8Array;
+};
+export declare class ResponsePreparationError extends Error {
+    readonly cause?: unknown;
+    constructor(message: string, cause?: unknown);
+}
 export type SendOptions = {
     /**
      * Write the headers a GET would send, including `Content-Length` of the
@@ -25,6 +34,8 @@ export type SendOptions = {
      */
     head?: boolean;
 };
+export declare function prepareResponse(data: ResponseData, options?: SendOptions): PreparedResponse;
+export declare function writePreparedResponse(res: ServerResponse, prepared: PreparedResponse): void;
 /**
  * Apply ResponseData defaults and write the HTTP response.
  * No-op if headers were already sent.

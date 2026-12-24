@@ -84,7 +84,7 @@ const requireAuth: Stage = (ctx) => {
   }
 };
 
-const app = Seltzer.init().before("handle", requireAuth);
+const app = Seltzer.init({ idempotency: false }).before("idempotency", requireAuth);
 ```
 
 ## Text response

@@ -14,7 +14,8 @@ import type { PipelineContext } from "./types.js";
  */
 export declare function idempotencyStage(ctx: PipelineContext): Promise<ResponseData | void>;
 /**
- * Store a finished 200–499 response, or release the reservation otherwise.
+ * Store a finished 2xx/4xx response except 401, 403, and 429, or release the
+ * reservation otherwise.
  * Called from `send` so `before("send")` hooks are part of the cached result.
  * A store failure is logged. The HTTP response is still written.
  * If storing a cacheable response throws, the reservation is released.

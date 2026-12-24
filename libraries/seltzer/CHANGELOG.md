@@ -1,18 +1,61 @@
 # @citrusworx/seltzer
 
-## 0.11.0
-
-### Minor Changes
-
-- changeset overdue
-- 3d9489f: Add a builtin `idempotency` pipeline stage for POST and PATCH requests that send `Idempotency-Key`. A matching replay returns the stored response with `Idempotent-Replayed: true`. The same key in flight is 409. A different body is 422. Status 200–499 is cached. 5xx and thrown errors release the key. Disable with `init({ idempotency: false })`, or pass `{ ttlMs, store }` to customize. `IdempotencyStore` is the swap point. The client still does not retry.
-
 ## Unreleased
 
 ### Minor Changes
 
-- Builtin `idempotency` pipeline stage between `validate` and `handle`. POST and PATCH requests that send `Idempotency-Key` store a SHA-256 of the raw body and, once `send` runs, the final `ResponseData`. A replay with the same key and body returns that response plus `Idempotent-Replayed: true` and does not run the handler again. The same key while the first request is in flight is **409**. The same key with a different body is **422**, including while the first request is still in flight. Status **200–499** is cached (handler 4xx included). **5xx** and thrown errors release the key so the client can retry. GET, PUT, DELETE, and requests without the header are unchanged. A 400 from `parse` or `validate` does not consume the key. Keys are scoped by method + path (not the query string) and must be 1–255 characters.
-- Default store is in-memory (`MemoryIdempotencyStore`) with a 24 hour TTL (`DEFAULT_IDEMPOTENCY_TTL_MS`). Expiry is lazy, plus a bounded scan. No timer is scheduled. `IdempotencyStore` (`begin`, `complete`, `release`) is the swap point for another database. `init({ idempotency: false })` disables the stage. `init({ idempotency: { ttlMs, store } })` customizes it. `listen` overrides `ttlMs` and `store` field by field. The outbound client still does not retry or replay.
+- **Breaking (pre-v1 Emerging idempotency APIs):** builtin idempotency is now
+  explicit opt-in, requires a resolved replay scope, uses canonical request
+  fingerprinting, separates scoped storage keys from fingerprints, and adds
+  opaque lease tokens to `IdempotencyStore.complete` / `release`.
+- Cached replay excludes `401`, `403`, and `429` responses, and duplicate
+  `Idempotency-Key` header lines are rejected before any reservation.
+- `MemoryIdempotencyStore` now has bounded admission controls and returns a
+  capacity outcome that the pipeline maps to 503. Oversized cached responses are
+  not stored or replayed.
+- Response settlement now validates status and headers and serializes the body
+  before idempotency completion. Invalid wire responses become a controlled 500
+  and are not replayed. Credentialed CORS now requires a specific configured
+  origin, and CORS `Vary: Origin` is preserved with response `Vary` headers.
+- The outbound client now accepts application response decoders through
+  `createClient({ decode })` and per-call `options.decode`. Methods still return
+  `unknown` unless a decoder validates and returns a typed value.
+- Route and adapter behavior is now documented as a v1 contract: route
+  registration is append-only, exact duplicate method/path routes are shadowed
+  by the first match, method matching is case-sensitive, trailing slashes are
+  distinct, duplicate parameter names keep the last capture, and `adapter()`
+  remains the stable options stash.
+- The v1 hardening candidate raises the runtime floor to Node 24+. Seltzer has
+  no runtime dependencies, and local verification is on Node 24.
+
+### Migrating
+
+- Enable replay with `idempotency: { scope: (ctx) => ({ principalId, tenantId }),
+  ttlMs?, store? }`; default `Seltzer.init()` no longer replays.
+- Update custom `IdempotencyStore` implementations so `begin` returns
+  `{ outcome: "started", leaseToken }`, `complete` and `release` verify that
+  token, and capacity can be reported as `{ outcome: "capacity" }`.
+- Configure credentialed CORS with a specific origin:
+  `cors: { origin: "https://app.example", credentials: true }`.
+- Run Seltzer v1 candidates on Node 24 or newer.
+
+## 0.12.0
+
+### Minor Changes
+
+- 8bba824: **Breaking:** remove the deprecated `app.handler(config)` alias. `app.handler()` now takes no arguments and returns the Node request listener; passing a config is a type error and no longer stores options on `ctx.options`. Migrate `app.handler({ adapter, options })` to `app.adapter({ adapter, options })`. No-arg `app.handler()` and `app.adapter(config)` are unchanged, and `handleRequest` stays private.
+
+  This is a breaking public-API removal, so it ships as a minor under the 0.x rule. The alias was documented for removal in the next minor after 0.10.0 (0.11.0), but 0.11.0 shipped with it intact; the removal lands in the following minor.
+
+### Migrating
+
+- **Breaking:** `app.handler(config)` was removed. Replace `app.handler({ adapter, options })` with `app.adapter({ adapter, options })`. No-arg `app.handler()` is the Node request listener and is unchanged; `handleRequest` stays private. On the published 0.11.0 tarball the alias still exists as a deprecated overload.
+
+## 0.11.0
+
+### Minor Changes
+
+- 3d9489f: Add a builtin `idempotency` pipeline stage for POST and PATCH requests that send `Idempotency-Key`. A matching replay returns the stored response with `Idempotent-Replayed: true`. The same key in flight is 409. A different body is 422. Status 200–499 is cached. 5xx and thrown errors release the key. Disable with `init({ idempotency: false })`, or pass `{ ttlMs, store }` to customize. `IdempotencyStore` is the swap point. The client still does not retry.
 
 ## 0.10.0
 

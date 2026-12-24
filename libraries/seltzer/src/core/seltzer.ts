@@ -22,6 +22,7 @@ import {
     DEFAULT_REQUEST_TIMEOUT_MS,
     type CorsOptions,
     type HandlerConfig,
+    type IdempotencyScopeResolver,
     type InitOptions,
     type ListenOptions,
     type RequestContext,
@@ -41,7 +42,11 @@ export type {
     CorsOptions,
     Endpoint,
     HostOptions,
+    ClientResponseDecoder,
+    ClientResponseMeta,
     IdempotencyOptions,
+    IdempotencyScope,
+    IdempotencyScopeResolver,
     InitOptions,
     ListenOptions,
     QueryInput,
@@ -160,7 +165,13 @@ function assertCors(cors: CorsOptions | undefined, site: OptionSite): void {
 
     if (cors.credentials === true && cors.origin === "*") {
         throw new Error(
-            `${site} cors credentials: true cannot be combined with origin "*". Name a specific origin, or omit origin to reflect the request Origin.`,
+            `${site} cors credentials: true cannot be combined with origin "*". Name a specific allowed origin.`,
+        );
+    }
+
+    if (cors.credentials === true && cors.origin === undefined) {
+        throw new Error(
+            `${site} cors credentials: true requires an explicit origin. Name a specific allowed origin; credentialed CORS cannot reflect arbitrary request origins.`,
         );
     }
 
@@ -181,7 +192,7 @@ function resolveBodyLimit(bodyLimit: number | undefined, site: OptionSite): numb
 }
 
 /**
- * `false` disables. An object overrides `ttlMs` and `store` one field at a time.
+ * `false` disables. An object overrides `scope`, `ttlMs` and `store` one field at a time.
  * An omitted inner field keeps the init value. Omit the whole option to keep init.
  */
 function mergeIdempotency(
@@ -197,6 +208,7 @@ function mergeIdempotency(
 
     const previous = base !== undefined && base !== false ? base : undefined;
     return {
+        scope: override.scope !== undefined ? override.scope : previous?.scope,
         ttlMs: override.ttlMs !== undefined ? override.ttlMs : previous?.ttlMs,
         store: override.store !== undefined ? override.store : previous?.store,
     };
@@ -230,6 +242,10 @@ function assertIdempotency(
         throw new Error(`${site} idempotency must be false or an options object.`);
     }
 
+    if (idempotency.scope !== undefined && typeof idempotency.scope !== "function") {
+        throw new Error(`${site} idempotency.scope must be a function.`);
+    }
+
     if (
         idempotency.ttlMs !== undefined &&
         (!Number.isInteger(idempotency.ttlMs) || idempotency.ttlMs <= 0)
@@ -260,34 +276,8 @@ function assertIdempotency(
 type ResolvedIdempotency = {
     ttlMs: number;
     store: IdempotencyStore;
+    scope?: IdempotencyScopeResolver;
 };
-
-const HANDLER_CONFIG_DEPRECATION =
-    "app.handler(config) is deprecated. Use app.adapter(config). This alias will be removed in the next minor after 0.10.0.";
-
-/** Once per process. Further `handler(config)` calls stay silent. */
-let handlerConfigDeprecationEmitted = false;
-
-/**
- * `handler(config)` is a deprecated alias of `adapter(config)`.
- * The warning is `process.emitWarning` with code `SELTZER_DEP_HANDLER_CONFIG`
- * and type `DeprecationWarning`. It is not sent to the `init` / `listen` logger.
- * Node prints it to stderr unless a `warning` listener is attached, or
- * deprecation warnings are disabled (`--no-deprecation`).
- */
-function warnHandlerConfigDeprecated(): void {
-    if (handlerConfigDeprecationEmitted) {
-        return;
-    }
-    handlerConfigDeprecationEmitted = true;
-    if (typeof process === "undefined" || typeof process.emitWarning !== "function") {
-        return;
-    }
-    process.emitWarning(HANDLER_CONFIG_DEPRECATION, {
-        type: "DeprecationWarning",
-        code: "SELTZER_DEP_HANDLER_CONFIG",
-    });
-}
 
 /**
  * CORS headers are applied only when `cors` was passed to `init` or `listen`.
@@ -307,7 +297,7 @@ function applyCors(req: IncomingMessage, res: ServerResponse, cors: CorsOptions)
     const allowOrigin = cors.origin === "*" ? "*" : (cors.origin ?? requestOrigin);
     res.setHeader("Access-Control-Allow-Origin", allowOrigin);
     if (allowOrigin !== "*") {
-        res.setHeader("Vary", "Origin");
+        appendVary(res, "Origin");
     }
 
     res.setHeader(
@@ -326,6 +316,29 @@ function applyCors(req: IncomingMessage, res: ServerResponse, cors: CorsOptions)
     if (cors.maxAge !== undefined) {
         res.setHeader("Access-Control-Max-Age", String(cors.maxAge));
     }
+}
+
+function appendVary(res: ServerResponse, value: string): void {
+    const existing = res.getHeader("Vary");
+    const values = new Set<string>();
+    const merged: string[] = [];
+    for (const entry of [
+        ...(Array.isArray(existing) ? existing : existing === undefined ? [] : [String(existing)]),
+        value,
+    ]) {
+        for (const part of entry.split(",")) {
+            const trimmed = part.trim();
+            if (trimmed.length === 0) {
+                continue;
+            }
+            const lower = trimmed.toLowerCase();
+            if (!values.has(lower)) {
+                values.add(lower);
+                merged.push(trimmed);
+            }
+        }
+    }
+    res.setHeader("Vary", merged.join(", "));
 }
 
 export class Seltzer {
@@ -350,7 +363,8 @@ export class Seltzer {
      * and `idempotency` here when every server for this app should share them.
      * `credentials: true` with `origin: "*"` throws here, before `listen`.
      * A non-integer or negative `bodyLimit` throws here when you pass it.
-     * Idempotency is on unless `idempotency: false`. A bad `ttlMs` or `store` throws here.
+     * Idempotency is disabled unless `idempotency` is an options object. A bad
+     * `ttlMs`, `store`, or `scope` throws here.
      */
     static init<TLocals = unknown>(options: InitOptions<TLocals> = {}) {
         assertCors(options.cors, "Seltzer.init");
@@ -400,7 +414,6 @@ export class Seltzer {
      * Store `{ adapter, options }` and return this app.
      * `options` is copied onto inbound `ctx.options`. `adapter` is unused inbound.
      * Last call wins. This is not a request listener.
-     * `handler(config)` is a deprecated alias of this method.
      */
     adapter(config: HandlerConfig): this {
         this.config = config;
@@ -418,21 +431,10 @@ export class Seltzer {
      * A `listen` override applies only to the server `listen` creates.
      * Calling `handler()` again still returns a listener from `init`.
      *
-     * Storing `{ adapter, options }` is `adapter(config)`, not this call.
+     * This method takes no arguments. Storing `{ adapter, options }` is
+     * `adapter(config)`. The deprecated `handler(config)` alias was removed.
      */
-    handler(): RequestListener;
-    /**
-     * @deprecated Use `adapter(config)`. `handler(config)` forwards to `adapter`
-     * and will be removed in the next minor after 0.10.0. The first call emits
-     * one process warning, code `SELTZER_DEP_HANDLER_CONFIG`.
-     */
-    handler(config: HandlerConfig): this;
-    handler(config?: HandlerConfig): this | RequestListener {
-        if (config !== undefined) {
-            warnHandlerConfigDeprecated();
-            return this.adapter(config);
-        }
-
+    handler(): RequestListener {
         if (typeof process === "undefined" || !process.versions?.node) {
             throw new Error("Seltzer.handler requires a Node.js runtime.");
         }
@@ -533,8 +535,12 @@ export class Seltzer {
         }
 
         const ttlMs = idempotency?.ttlMs ?? DEFAULT_IDEMPOTENCY_TTL_MS;
+        if (idempotency === undefined) {
+            return undefined;
+        }
         return {
             ttlMs,
+            scope: idempotency.scope,
             store: idempotency?.store ?? this.defaultIdempotencyStore(),
         };
     }

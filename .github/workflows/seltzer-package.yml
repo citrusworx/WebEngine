@@ -1,0 +1,104 @@
+# Seltzer package gate: reproducible install, verify, and a changeset release
+# check. Mirrors the Nectarine Package workflow. Path filters keep unrelated
+# package PRs from running this job.
+name: Seltzer Package
+
+on:
+  pull_request:
+    paths:
+      - "libraries/seltzer/**"
+      - "docs/seltzer/**"
+      - "docs/webengine/library-release-gates.md"
+      - "docs/webengine/v1-progress.md"
+      - "docs/webengine/make-a-web-app.md"
+      - "docs/webengine/todo-course/00-setup.md"
+      - "examples/todo-app/**"
+      - "package.json"
+      - "yarn.lock"
+      - ".yarnrc.yml"
+      - ".github/workflows/seltzer-package.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - "libraries/seltzer/**"
+      - "docs/seltzer/**"
+      - "docs/webengine/library-release-gates.md"
+      - "docs/webengine/v1-progress.md"
+      - "docs/webengine/make-a-web-app.md"
+      - "docs/webengine/todo-course/00-setup.md"
+      - "examples/todo-app/**"
+      - "package.json"
+      - "yarn.lock"
+      - ".yarnrc.yml"
+      - ".github/workflows/seltzer-package.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # `yarn changeset status --since` compares against the PR base, not master.
+      - name: Fetch PR base for changesets
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags origin "${{ github.base_ref }}"
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.13.0 --activate
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Verify Seltzer package
+        run: yarn verify:seltzer
+
+      # A release-relevant change (manifest, committed dist/, or src/ excluding
+      # tests/fixtures) must carry a changeset. Docs-only and test-only PRs are
+      # exempt; `verify` still runs for any `libraries/seltzer/**` hit.
+      #
+      # `version-packages` PRs are also exempt: they bump versions and DELETE the
+      # consumed changesets, so `changeset status` necessarily reports "packages
+      # changed but no changesets found". Detecting a deleted .changeset/*.md is
+      # the signal. Adding an empty changeset to force green would be wrong: it
+      # would be consumed by the next version run for no reason.
+      - name: Check changeset status
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE="origin/${{ github.base_ref }}"
+          CHANGED="$(git diff --name-only "$BASE"...HEAD)"
+          echo "$CHANGED"
+          CONSUMED="$(
+            echo "$CHANGED" | grep -E '^\.changeset/[^/]+\.md$' \
+              | while read -r f; do git diff --name-status "$BASE"...HEAD -- "$f"; done \
+              | grep -E '^D' || true
+          )"
+          if [ -n "$CONSUMED" ]; then
+            echo "Version-cut PR (changesets consumed); skipping changeset status:"
+            echo "$CONSUMED"
+            exit 0
+          fi
+          RELEASE_CHANGED="$(
+            echo "$CHANGED" | grep -E '^libraries/seltzer/(package\.json|dist/|src/)' \
+              | grep -Ev '/(__fixtures__|__tests__)/|\.(test|spec)\.[^/]+$' \
+              || true
+          )"
+          if [ -n "$RELEASE_CHANGED" ]; then
+            echo "Release-relevant Seltzer paths changed:"
+            echo "$RELEASE_CHANGED"
+            yarn changeset status --since="$BASE"
+          else
+            echo "Skipping changeset status; no release-relevant Seltzer sources changed."
+          fi

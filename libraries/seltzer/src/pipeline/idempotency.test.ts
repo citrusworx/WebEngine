@@ -8,6 +8,7 @@ import {
 } from "../core/seltzer.js";
 
 const servers: http.Server[] = [];
+const publicIdempotency = () => ({ scope: () => ({ principalId: "public" }) });
 
 afterEach(async () => {
     await Promise.all(
@@ -75,8 +76,48 @@ function call(
     });
 }
 
-function post(url: string, key: string | undefined, body: string) {
-    return call(url, "POST", body, key, { "content-type": "application/json" });
+function post(
+    url: string,
+    key: string | undefined,
+    body: string,
+    headers: Record<string, string> = {},
+) {
+    return call(url, "POST", body, key, { "content-type": "application/json", ...headers });
+}
+
+async function postWithDuplicateKeyHeader(
+    url: string,
+    keys: string[],
+    body: string,
+): Promise<{ status: number; text: string }> {
+    const target = new URL(url);
+    return new Promise((resolve, reject) => {
+        const req = http.request(
+            {
+                hostname: target.hostname,
+                port: target.port,
+                path: `${target.pathname}${target.search}`,
+                method: "POST",
+                headers: {
+                    "content-type": "application/json",
+                    "content-length": Buffer.byteLength(body),
+                    "idempotency-key": keys,
+                },
+            },
+            (res) => {
+                const chunks: Buffer[] = [];
+                res.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+                res.on("end", () =>
+                    resolve({
+                        status: res.statusCode ?? 0,
+                        text: Buffer.concat(chunks).toString("utf8"),
+                    }),
+                );
+            },
+        );
+        req.on("error", reject);
+        req.end(body);
+    });
 }
 
 async function waitFor(predicate: () => boolean): Promise<void> {
@@ -90,9 +131,197 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 }
 
 describe("idempotency stage", () => {
+    it("does not replay by default; explicit idempotency opt-in replays", async () => {
+        let calls = 0;
+        const defaultApp = Seltzer.init().route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { n: ++calls } }),
+        });
+        const defaultBase = await listen(defaultApp);
+
+        expect((await post(`${defaultBase}/items`, "key-1", "{}")).json).toEqual({ n: 1 });
+        const defaultSecond = await post(`${defaultBase}/items`, "key-1", "{}");
+        expect(defaultSecond.headers.get("idempotent-replayed")).toBeNull();
+        expect(defaultSecond.json).toEqual({ n: 2 });
+
+        calls = 0;
+        const enabledApp = Seltzer.init({ idempotency: publicIdempotency() }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { n: ++calls } }),
+        });
+        const enabledBase = await listen(enabledApp);
+        expect((await post(`${enabledBase}/items`, "key-1", "{}")).json).toEqual({ n: 1 });
+        const replay = await post(`${enabledBase}/items`, "key-1", "{}");
+        expect(replay.headers.get("idempotent-replayed")).toBe("true");
+        expect(replay.json).toEqual({ n: 1 });
+        expect(calls).toBe(1);
+    });
+
+    it("keeps listen idempotency overrides scoped to that listener snapshot", async () => {
+        const store = new MemoryIdempotencyStore();
+        const app = Seltzer.init({
+            idempotency: { scope: () => ({ principalId: "init" }), store },
+        }).route({
+            method: "POST",
+            path: "/items",
+            handler: (ctx): ResponseData => ({ body: { principal: ctx.headers.authorization } }),
+        });
+        const initBase = await listen(app);
+        const listenBase = await listen(app, {
+            idempotency: { scope: () => ({ principalId: "listen" }) },
+        });
+
+        await post(`${initBase}/items`, "key-1", "{}", { authorization: "init" });
+        await post(`${listenBase}/items`, "key-1", "{}", { authorization: "listen" });
+        const initReplay = await post(`${initBase}/items`, "key-1", "{}", { authorization: "changed" });
+        const listenReplay = await post(`${listenBase}/items`, "key-1", "{}", { authorization: "changed" });
+
+        expect(initReplay.headers.get("idempotent-replayed")).toBe("true");
+        expect(initReplay.json).toEqual({ principal: "init" });
+        expect(listenReplay.headers.get("idempotent-replayed")).toBe("true");
+        expect(listenReplay.json).toEqual({ principal: "listen" });
+    });
+
+    it("isolates replay by principal and tenant scope", async () => {
+        let calls = 0;
+        const app = Seltzer.init({
+            idempotency: {
+                scope: (ctx) => ({
+                    principalId: ctx.headers.authorization ?? "public",
+                    tenantId: ctx.headers["x-tenant"],
+                }),
+            },
+        }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { n: ++calls } }),
+        });
+        const base = await listen(app);
+
+        const a1 = await post(`${base}/items`, "key-1", "{}", {
+            authorization: "user-a",
+            "x-tenant": "tenant-a",
+        });
+        const b = await post(`${base}/items`, "key-1", "{}", {
+            authorization: "user-b",
+            "x-tenant": "tenant-a",
+        });
+        const tenantB = await post(`${base}/items`, "key-1", "{}", {
+            authorization: "user-a",
+            "x-tenant": "tenant-b",
+        });
+        const a2 = await post(`${base}/items`, "key-1", "{}", {
+            authorization: "user-a",
+            "x-tenant": "tenant-a",
+        });
+
+        expect(a1.json).toEqual({ n: 1 });
+        expect(b.headers.get("idempotent-replayed")).toBeNull();
+        expect(b.json).toEqual({ n: 2 });
+        expect(tenantB.headers.get("idempotent-replayed")).toBeNull();
+        expect(tenantB.json).toEqual({ n: 3 });
+        expect(a2.headers.get("idempotent-replayed")).toBe("true");
+        expect(a2.json).toEqual({ n: 1 });
+        expect(calls).toBe(3);
+    });
+
+    it("runs auth before replay and returns a controlled error when scope is unresolved", async () => {
+        let authStageCalls = 0;
+        let handlerCalls = 0;
+        const app = Seltzer.init({
+            idempotency: { scope: (ctx) => ({ principalId: ctx.headers.authorization ?? "" }) },
+        })
+            .before("idempotency", (ctx) => {
+                authStageCalls += 1;
+                if (!ctx.headers.authorization) {
+                    return { status: 401, body: { error: "Unauthorized" } };
+                }
+            })
+            .route({
+                method: "POST",
+                path: "/items",
+                handler: (): ResponseData => ({ body: { n: ++handlerCalls } }),
+            });
+        const base = await listen(app);
+
+        const unauthorized = await post(`${base}/items`, "key-1", "{}");
+        const first = await post(`${base}/items`, "key-1", "{}", { authorization: "user-a" });
+        const replay = await post(`${base}/items`, "key-1", "{}", { authorization: "user-a" });
+
+        expect(unauthorized.status).toBe(401);
+        expect(first.json).toEqual({ n: 1 });
+        expect(replay.headers.get("idempotent-replayed")).toBe("true");
+        expect(handlerCalls).toBe(1);
+        expect(authStageCalls).toBe(3);
+
+        const misconfigured = Seltzer.init({ idempotency: {} }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { unreachable: true } }),
+        });
+        const misconfiguredBase = await listen(misconfigured);
+        const missing = await post(`${misconfiguredBase}/items`, "key-1", "{}");
+        expect(missing.status).toBe(500);
+        expect(missing.json).toEqual({ error: "Idempotency scope was not resolved" });
+    });
+
+    it("uses canonical request fingerprints for query, raw body, and content type", async () => {
+        let calls = 0;
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { n: ++calls } }),
+        });
+        const base = await listen(app);
+
+        await post(`${base}/items?b=2&a=1`, "ordered", "{}");
+        const reordered = await post(`${base}/items?a=1&b=2`, "ordered", "{}");
+        expect(reordered.headers.get("idempotent-replayed")).toBe("true");
+
+        await post(`${base}/items?a=2&a=1`, "dupes", "{}");
+        const dupes = await post(`${base}/items?a=1&a=2`, "dupes", "{}");
+        expect(dupes.headers.get("idempotent-replayed")).toBe("true");
+
+        await post(`${base}/items?q=1`, "query", "{}");
+        const differentQuery = await post(`${base}/items?q=2`, "query", "{}");
+        expect(differentQuery.status).toBe(422);
+
+        await call(`${base}/items`, "POST", '{"a":1}', "raw-json", {
+            "content-type": "application/json",
+        });
+        const differentBytes = await call(`${base}/items`, "POST", '{"a": 1}', "raw-json", {
+            "content-type": "application/json",
+        });
+        expect(differentBytes.status).toBe(422);
+
+        await call(`${base}/items`, "POST", "{}", "content-type", {
+            "content-type": "Application/JSON; Charset=UTF-8",
+        });
+        const normalized = await call(`${base}/items`, "POST", "{}", "content-type", {
+            "content-type": "application/json",
+        });
+        expect(normalized.headers.get("idempotent-replayed")).toBe("true");
+    });
+
+    it("maps memory store capacity rejection to 503", async () => {
+        const app = Seltzer.init({
+            idempotency: { ...publicIdempotency(), store: new MemoryIdempotencyStore({ maxRecords: 0 }) },
+        }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { unreachable: true } }),
+        });
+        const base = await listen(app);
+        const res = await post(`${base}/items`, "key-1", "{}");
+        expect(res.status).toBe(503);
+        expect(res.json).toEqual({ error: "Idempotency store capacity exceeded" });
+    });
+
     it("replays the same POST body once and sets Idempotent-Replayed", async () => {
         let calls = 0;
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             handler: (): ResponseData => {
@@ -128,7 +357,7 @@ describe("idempotency stage", () => {
         const gate = new Promise<void>((resolve) => {
             release = resolve;
         });
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             handler: async (): Promise<ResponseData> => {
@@ -168,7 +397,7 @@ describe("idempotency stage", () => {
         const gate = new Promise<void>((resolve) => {
             release = resolve;
         });
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             handler: async (): Promise<ResponseData> => {
@@ -208,7 +437,7 @@ describe("idempotency stage", () => {
 
     it("ignores GET, PUT, and DELETE even when they carry a key", async () => {
         const calls: string[] = [];
-        const app = Seltzer.init();
+        const app = Seltzer.init({ idempotency: publicIdempotency() });
         for (const method of ["GET", "PUT", "DELETE"] as const) {
             app.route({
                 method,
@@ -248,7 +477,7 @@ describe("idempotency stage", () => {
 
     it("ignores POST and PATCH requests that omit the header", async () => {
         let calls = 0;
-        const app = Seltzer.init()
+        const app = Seltzer.init({ idempotency: publicIdempotency() })
             .route({
                 method: "POST",
                 path: "/items",
@@ -282,7 +511,7 @@ describe("idempotency stage", () => {
 
     it("does not collide across paths, methods, or the query string", async () => {
         const calls: string[] = [];
-        const app = Seltzer.init()
+        const app = Seltzer.init({ idempotency: publicIdempotency() })
             .route({
                 method: "POST",
                 path: "/a",
@@ -323,8 +552,11 @@ describe("idempotency stage", () => {
         expect(pathA.headers.get("idempotent-replayed")).toBeNull();
         expect(pathB.headers.get("idempotent-replayed")).toBeNull();
         expect(patch.headers.get("idempotent-replayed")).toBeNull();
-        expect(query.headers.get("idempotent-replayed")).toBe("true");
-        expect(query.json).toEqual({ at: "a" });
+        expect(query.status).toBe(422);
+        expect(query.headers.get("idempotent-replayed")).toBeNull();
+        expect(query.json).toEqual({
+            error: "Idempotency key was used with a different request body",
+        });
         expect(calls).toEqual(["POST /a", "POST /b", "PATCH /a"]);
     });
 
@@ -332,7 +564,7 @@ describe("idempotency stage", () => {
         let now = 1_000;
         let calls = 0;
         const store = new MemoryIdempotencyStore({ now: () => now });
-        const app = Seltzer.init({ idempotency: { ttlMs: 50, store } }).route({
+        const app = Seltzer.init({ idempotency: { ...publicIdempotency(), ttlMs: 50, store } }).route({
             method: "POST",
             path: "/items",
             handler: (): ResponseData => {
@@ -360,7 +592,7 @@ describe("idempotency stage", () => {
         const lines: string[] = [];
         let mode: "status" | "throw" | "ok" = "status";
         let calls = 0;
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             handler: (): ResponseData => {
@@ -400,9 +632,43 @@ describe("idempotency stage", () => {
         expect(calls).toBe(4);
     });
 
+    it("does not cache a response that cannot be serialized before bytes are sent", async () => {
+        const lines: string[] = [];
+        let mode: "bad" | "ok" = "bad";
+        let calls = 0;
+        const circular: Record<string, unknown> = {};
+        circular.self = circular;
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => {
+                calls += 1;
+                if (mode === "bad") {
+                    return { body: circular };
+                }
+                return { body: { ok: true, calls } };
+            },
+        });
+        const base = await listen(app, { logger: (line) => lines.push(line) });
+
+        const failed = await post(`${base}/items`, "key-1", "{}");
+        expect(failed.status).toBe(500);
+        expect(failed.json).toEqual({ error: "Internal Server Error" });
+        expect(lines.join("\n")).toContain("response preparation failed");
+
+        mode = "ok";
+        const recovered = await post(`${base}/items`, "key-1", "{}");
+        const replay = await post(`${base}/items`, "key-1", "{}");
+        expect(recovered.status).toBe(200);
+        expect(recovered.headers.get("idempotent-replayed")).toBeNull();
+        expect(replay.headers.get("idempotent-replayed")).toBe("true");
+        expect(replay.json).toEqual(recovered.json);
+        expect(calls).toBe(2);
+    });
+
     it("caches a 4xx from the handler and skips it on replay", async () => {
         let calls = 0;
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             handler: (): ResponseData => {
@@ -422,9 +688,64 @@ describe("idempotency stage", () => {
         expect(calls).toBe(1);
     });
 
+    it("rejects duplicate Idempotency-Key header lines before reserving", async () => {
+        let calls = 0;
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ body: { n: ++calls } }),
+        });
+        const base = await listen(app);
+
+        const duplicate = await postWithDuplicateKeyHeader(
+            `${base}/items`,
+            ["one", "two"],
+            "{}",
+        );
+        expect(duplicate.status).toBe(400);
+        expect(JSON.parse(duplicate.text)).toEqual({
+            error: "Duplicate Idempotency-Key headers are not allowed",
+        });
+        expect(calls).toBe(0);
+
+        const normal = await post(`${base}/items`, "one", "{}");
+        expect(normal.status).toBe(200);
+        expect(normal.headers.get("idempotent-replayed")).toBeNull();
+        expect(normal.json).toEqual({ n: 1 });
+    });
+
+    it("does not cache 401, 403, or 429 responses", async () => {
+        let calls = 0;
+        let status = 401;
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
+            method: "POST",
+            path: "/items",
+            handler: (): ResponseData => ({ status, body: { n: ++calls } }),
+        });
+        const base = await listen(app);
+
+        for (const denied of [401, 403, 429]) {
+            status = denied;
+            const first = await post(`${base}/items`, "key-1", "{}");
+            const second = await post(`${base}/items`, "key-1", "{}");
+            expect(first.status).toBe(denied);
+            expect(second.status).toBe(denied);
+            expect(second.headers.get("idempotent-replayed")).toBeNull();
+        }
+        expect(calls).toBe(6);
+
+        status = 201;
+        const ok = await post(`${base}/items`, "key-1", "{}");
+        const replay = await post(`${base}/items`, "key-1", "{}");
+        expect(ok.status).toBe(201);
+        expect(ok.headers.get("idempotent-replayed")).toBeNull();
+        expect(replay.headers.get("idempotent-replayed")).toBe("true");
+        expect(calls).toBe(7);
+    });
+
     it("does not reserve a key when validate rejects the body", async () => {
         let calls = 0;
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             contract: { body: { email: "string.required" } },
@@ -448,7 +769,7 @@ describe("idempotency stage", () => {
 
     it("returns 400 for an empty or overlong key and does not run the handler", async () => {
         let calls = 0;
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/items",
             handler: (): ResponseData => {
@@ -506,7 +827,7 @@ describe("idempotency stage", () => {
         let now = 0;
         let calls = 0;
         const store = new MemoryIdempotencyStore({ now: () => now });
-        const app = Seltzer.init({ idempotency: { store, ttlMs: 10 } }).route({
+        const app = Seltzer.init({ idempotency: { ...publicIdempotency(), store, ttlMs: 10 } }).route({
             method: "POST",
             path: "/items",
             handler: (): ResponseData => {
@@ -534,7 +855,7 @@ describe("idempotency stage", () => {
                 return { body: { n: enabledCalls } };
             },
         });
-        const enabled = await listen(disabled, { idempotency: { ttlMs: 1_000 } });
+        const enabled = await listen(disabled, { idempotency: { ...publicIdempotency(), ttlMs: 1_000 } });
         await post(`${enabled}/items`, "key-1", "{}");
         const replay = await post(`${enabled}/items`, "key-1", "{}");
         expect(replay.headers.get("idempotent-replayed")).toBe("true");
@@ -549,15 +870,15 @@ describe("idempotency stage", () => {
                 keys.push(key);
                 return inner.begin(key, fingerprint, ttlMs);
             },
-            complete(key, fingerprint, response) {
-                return inner.complete(key, fingerprint, response);
+            complete(key, fingerprint, leaseToken, response) {
+                return inner.complete(key, fingerprint, leaseToken, response);
             },
-            release(key, fingerprint) {
-                return inner.release(key, fingerprint);
+            release(key, fingerprint, leaseToken) {
+                return inner.release(key, fingerprint, leaseToken);
             },
         };
         let calls = 0;
-        const app = Seltzer.init({ idempotency: { store } }).route({
+        const app = Seltzer.init({ idempotency: { ...publicIdempotency(), store } }).route({
             method: "PATCH",
             path: "/items/:id",
             handler: (): ResponseData => {
@@ -579,13 +900,23 @@ describe("idempotency stage", () => {
         expect(second.headers.get("idempotent-replayed")).toBe("true");
         expect(second.json).toEqual({ n: 1 });
         expect(calls).toBe(1);
-        expect(keys[0]).toBe(JSON.stringify(["PATCH", "/items/7", "abc"]));
+        expect(keys[0]).toBe(
+            JSON.stringify([
+                "seltzer-idempotency-key-v2",
+                "scope",
+                null,
+                "public",
+                "PATCH",
+                "/items/:id",
+                "abc",
+            ]),
+        );
     });
 
     it("replays a Buffer body byte for byte", async () => {
         let calls = 0;
         const payload = Buffer.from([1, 2, 3, 255]);
-        const app = Seltzer.init().route({
+        const app = Seltzer.init({ idempotency: publicIdempotency() }).route({
             method: "POST",
             path: "/bytes",
             handler: (): ResponseData => {
@@ -622,7 +953,7 @@ describe("idempotency stage", () => {
         let left = 0;
         let right = 0;
         const make = (tick: () => number) =>
-            Seltzer.init().route({
+            Seltzer.init({ idempotency: publicIdempotency() }).route({
                 method: "POST",
                 path: "/items",
                 handler: (): ResponseData => {

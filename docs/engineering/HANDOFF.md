@@ -1488,38 +1488,41 @@ package's runtime or public API.
 
 **Not done.** No publish or deploy.
 
-## 2026-12-24 - Release-cut reconciliation branch
+## 2026-12-24 - Release-cut reconciliation merged to master
 
 **Objective.** Recover the useful published-release records from
 `origin/chore/release-cut-2026-12-03` without merging its Miamakes app history or
 rolling package versions backward.
 
-**Created.** Worktree `/home/citrusworx/development/citrusworx/WebEngine-release-reconcile`
-on branch `release/reconcile-2026-12`, rebased onto `master` after `0ea93e83`
-(`chore(webengine): align Nectarine dependency and lockfile`).
+**Merged.** `release/reconcile-2026-12` was fast-forwarded into `master`. It records
+WebEngine 0.3.2 and KiwiPress 1.0.2 as published, adds local `.env` ignore rules, and
+keeps the generated docs status matrix current. The release-cut branch's Miamakes commits,
+old app trees and historical package-version cuts were not imported.
 
-**Cherry-picked.**
-- `a48d50f9` - records WebEngine 0.3.2 and KiwiPress 1.0.2 as published. Conflicts in
-  `docs/README.md` and `docs/webengine/v1-progress.md` were resolved by keeping the
-  current generated/status-matrix content; `docs/kiwipress/kiwipress-status.md` now
-  states published 1.0.2 and workspace 0.5.0.
-- `24cb2278` - adds local `.env` ignore rules and example-file exceptions.
+**Validation from branch.** `yarn install --immutable`, WebEngine typecheck/tests,
+KiwiPress tests, Nectarine typecheck/tests, `node scripts/check-status.mjs --offline`,
+and `git diff --check` passed before merge.
 
-**Rejected.** `f4f2728e` (Seltzer 0.12.1 docs) was aborted because it would pin
-Seltzer documentation to 0.12.1 while this tree still has `libraries/seltzer/package.json`
-at 0.11.0, and the Seltzer docs-drift test is version-pinned. The Seltzer 0.13.0 cut
-belongs on `chore/seltzer-release-prep`.
+## 2026-12-24 - Seltzer release branch reconciled and merged to master
 
-**Not merged.** The release-cut branch's Miamakes commits, old `apps/kiwipress` and
-`apps/miamakes` trees, and historical package-version cuts. A direct merge produced
-173 conflicts across 794 changed files.
+**Objective.** Remove the 41/21 divergence on `chore/seltzer-release-prep` by carrying the
+Seltzer release tree onto current `master`.
 
-**Validation.** The branch contains only the two cherry-picks above plus this handoff and
-a clean worktree. `yarn install --immutable` passes with the existing peer-dependency
-warnings. `@citrusworx/webengine` typecheck passes and its suite passes 58/58;
-`@citrusworx/kiwipress` passes 133/133; `@citrusworx/nectarine` typecheck passes and its
-suite passes 293/293; `node scripts/check-status.mjs --offline` passes; `git diff --check`
-is clean. Generated `tsconfig.tsbuildinfo` changes from typecheck were restored.
+**Merged.** `release/seltzer-v0.13` was merged into `master` after `release/reconcile-2026-12`.
+The old `chore/seltzer-release-prep` branch remains only as historical context until branch
+cleanup; it is superseded by the merged release tree.
 
-**Next action.** Review this branch before merging. No push or publish was performed.
-The Seltzer 0.13.0 cut remains on `chore/seltzer-release-prep`.
+**Carried forward.** The Seltzer `0.12.0` source and release tree only: `libraries/seltzer`
+(source, committed `dist`, tests, examples), `docs/seltzer`, Seltzer-related `docs/webengine`
+references, `examples/todo-app` pins, `.github/workflows/seltzer-package.yml`, the two pending
+Seltzer `0.13.0` changesets, the root `verify:seltzer` script, `@citrusworx/seltzer` pins in
+`engines/webengine` and `packages/kiwipress`, and the lockfile entries for workspace Seltzer.
+
+**Not carried.** The branch's 13 Miamakes app commits, old app trees that `master` deleted,
+historical package-version cuts for unrelated packages, and the old workspace lockfile.
+
+**Validation from branch.** `yarn install --immutable` passed with the existing peer warning.
+`yarn verify:seltzer` passed 194/194 tests and produced the `0.12.0` pack check.
+
+**Not done.** No version cut, publish, or tag. The `0.12.1` published-baseline reconciliation,
+open G3/G4/G5/G7 gates, hosted CI, and human G8 approval remain.

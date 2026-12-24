@@ -109,11 +109,9 @@ export function matchRoute(
 
 export function paramsFromMatch(route: CompiledRoute, path: string): Record<string, string> {
     const paramMatch = path.match(route.regex);
-    const params: Record<string, string> = {};
-    route.keys.forEach((key, index) => {
-        params[key] = decodeURIComponent(paramMatch?.[index + 1] ?? "");
-    });
-    return params;
+    return Object.fromEntries(
+        route.keys.map((key, index) => [key, decodeURIComponent(paramMatch?.[index + 1] ?? "")]),
+    );
 }
 
 /**

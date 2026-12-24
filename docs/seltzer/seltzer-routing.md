@@ -29,9 +29,9 @@ app.route({
 });
 ```
 
-`.route` compiles, pushes, and returns `this`. There is no `.get` / `.post` sugar. `method` and `path` are plain strings. `"get"` will not match Node’s `"GET"`.
+`.route` compiles, pushes, and returns `this`. There is no `.get` / `.post` sugar. `method` and `path` are plain strings. Matching is case-sensitive: `"get"` will not match Node’s `"GET"`.
 
-`ctx.params` values are `decodeURIComponent`d. `/notes/%31` on `/notes/:id` yields `{ id: "1" }`. `/notes/hello%20world` yields `{ id: "hello world" }`. A malformed sequence such as `/notes/%E0%A4` or `/notes/%ZZ` is **400** `{ error: "Malformed path parameter" }`. The handler does not run, and the process keeps serving. Decoding happens after the path matches, so a bad percent-encoding on a path that matches nothing is still 404.
+`ctx.params` values are `decodeURIComponent`d. `/notes/%31` on `/notes/:id` yields `{ id: "1" }`. `/notes/hello%20world` yields `{ id: "hello world" }`. If a route repeats the same parameter name, the last captured value wins because `ctx.params` is a string record: `/pairs/:id/:id` with `/pairs/first/second` yields `{ id: "second" }`. Prefer unique parameter names for readability. A malformed sequence such as `/notes/%E0%A4` or `/notes/%ZZ` is **400** `{ error: "Malformed path parameter" }`. The handler does not run, and the process keeps serving. Decoding happens after the path matches, so a bad percent-encoding on a path that matches nothing is still 404.
 
 ## Pathname details
 
@@ -71,6 +71,8 @@ app.route({
 ## Duplicate exact routes
 
 Two identical `GET /health` registrations: rank ties, so **earlier** registration wins. Seltzer does not warn. The second is dead code.
+
+This is the stabilized pre-v1 route registration policy: route registration is append-only, exact duplicates are allowed but shadowed by the first matching route, and Seltzer does not normalize method casing or trailing slashes.
 
 ## Method mismatch is a 405
 
