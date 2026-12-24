@@ -1431,3 +1431,42 @@ therefore still cache NXDOMAIN. Chrome may also have cached the earlier fallback
 Recommended next step: wait for DO authoritative sync/negative-cache expiry, then retry `www` ACME or
 restart Traefik if needed. For local Chrome, clear host cache/socket pools or browse directly to
 `https://citrusworx.com/` until `www` fully resolves.
+
+## 2026-12-24 - Restore reproducible Nectarine dependency graph
+
+**Objective.** Fix the first release-blocking finding from the repository-state review: the current
+tree could not pass `yarn install --immutable`.
+
+**Cause.** `packages/kiwipress/package.json` already declared `@citrusworx/nectarine` `^0.9.0`, but
+`yarn.lock` still recorded `npm:^0.6.0` for that workspace. `engines/webengine/package.json` also
+still declared `^0.6.0`, despite the 2026-12-23 handoff recording that both dependents were bumped.
+The installed root `node_modules/@citrusworx/nectarine` was therefore `0.6.0`, not the workspace
+`0.9.0`.
+
+**Changed.** `engines/webengine/package.json` now declares `@citrusworx/nectarine` `^0.9.0`.
+`yarn.lock` was regenerated with Yarn 4.13.0. The workspace descriptor now resolves
+`npm:^0.9.0` to `@citrusworx/nectarine@workspace:libraries/nectarine`, and
+`node_modules/@citrusworx/nectarine` is a symlink to the workspace package at version `0.9.0`.
+
+**Preservation.** The pre-existing uncommitted `yarn.lock` and its diff were copied outside the
+repository before regeneration to `WebEngine-yarn.lock.pre-dependency-fix` and its `.patch` under
+`C:\Users\Stink\AppData\Local\Temp\opencode\`.
+
+**Validation.** `yarn install --immutable` exits 0 with only the existing peer-dependency warnings.
+`yarn workspace @citrusworx/webengine typecheck` passes; its suite passes 58/58. `yarn workspace
+@citrusworx/kiwipress test` passes 133/133 against workspace Nectarine 0.9.0; a direct
+`tsc -p packages/kiwipress/tsconfig.json --noEmit` passes. No source or test files changed.
+
+**Changeset.** Added `.changeset/webengine-nectarine-0-9-0.md` as a patch release note for
+`@citrusworx/webengine`, so the dependency update rides with the next changesets cut.
+
+**Release caveat.** `engines/webengine/package.json` is `0.3.0` while npm and tag
+`@citrusworx/webengine@0.3.2` exist, and the 0.3.2 source differs. Running `changeset version`
+from this tree would produce `0.3.1`, behind the published version. Reconcile the engine baseline
+before applying the changeset; the changeset itself is not the release decision.
+
+**Not done.** No commit, publish or deploy. The status gate, Seltzer docs-drift test and
+engineering status templates remain open findings.
+
+**Next action.** Refresh `docs/status.json` for Juice/Sig.js 2.0.0 and rerun
+`node scripts/check-status.mjs`, then fix the Seltzer README/version drift.
