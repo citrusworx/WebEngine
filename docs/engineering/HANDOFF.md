@@ -1609,5 +1609,6 @@ Process note: `yarn changeset version --help` unexpectedly executed the version
 step. All generated version/changelog/changeset deletions were restored with
 `git restore`; docs-drift passed afterward. No publish occurred.
 
-Next: commit and push `release/seltzer-v0.13-readiness` as a PR, run the Node 24/26
-workflow, and resolve the release-train baselines before any cut.
+Readiness branch `release/seltzer-v0.13-readiness` was committed and pushed
+(`0d4374a8`); open the PR at https://github.com/citrusworx/WebEngine/pull/new/release/seltzer-v0.13-readiness
+to run the Node 24/26 workflow. Resolve the release-train baselines before any cut.
