@@ -1,6 +1,6 @@
 # KiwiPress Status
 
-Published baseline: `@citrusworx/kiwipress` **1.0.2** (1.0.1 was broken by a Nectarine `^0.7.0` range that was never published). Workspace source: **0.5.0**. The matrix covers library source in `packages/kiwipress/src`.
+Published baseline: `@citrusworx/kiwipress` **1.0.2** (1.0.1 was broken by a Nectarine `^0.7.0` range that was never published). Workspace source: **1.0.2** plus pending 1.0.3 patch changesets. The matrix covers library source in `packages/kiwipress/src`.
 
 The goal is the same as Juice / Sig / Seltzer maturity writing: what is ready, what is usable but evolving, what is dashboard chrome.
 

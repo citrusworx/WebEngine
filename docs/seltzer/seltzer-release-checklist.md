@@ -53,15 +53,14 @@ Sig in [library-release-gates.md](../webengine/library-release-gates.md#2--sig--
 - **Migrate:** replace `app.handler({ adapter, options })` with `app.adapter({ adapter, options })`. No-arg `app.handler()` and `app.adapter(config)` are unchanged; `handleRequest` stays private.
 - See [CHANGELOG.md `## 0.12.0`](../../libraries/seltzer/CHANGELOG.md) and the [Seltzer README](../../libraries/seltzer/README.md#bring-your-own-server).
 
-## Release-train hold (2026-12-25)
+## Release-train reconciliation (2026-12-25)
 
-The approved `0.13.0` minor cannot be cut through the normal monorepo
-`version-packages` path yet. `yarn changeset status` includes WebEngine and
-KiwiPress patch bumps, and a trial cut generated WebEngine 0.3.1 and KiwiPress
-0.5.1 while npm latest is 0.3.2 and 1.0.2. Workspace Nectarine is 0.9.0 while
-npm latest is 0.8.0. The trial was reverted before publish; no version cut is
-present. Reconcile those baselines, or approve a documented Seltzer-only release
-exception, before cutting.
+The baseline regression is fixed: WebEngine records 0.3.2 and KiwiPress
+records 1.0.2, matching npm latest. Pending changesets now plan WebEngine
+**0.3.3**, KiwiPress **1.0.3**, and Seltzer **0.13.0**. Nectarine **0.9.0** remains unpublished (npm latest **0.8.0**);
+publish it before its dependents or include it explicitly in the release plan.
+Do not run `version-packages` or `release-packages` until that path and the
+cut/publish approvals are settled.
 
 ## Verify before cutting
 
