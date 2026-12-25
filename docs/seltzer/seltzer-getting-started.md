@@ -1,10 +1,10 @@
 # Getting Started With Seltzer
 
-This is the best starting point if you want to use Seltzer the way the library works in **0.12.0** in the workspace source tree (npm `latest` is **0.12.1**, a docs-only patch over the published 0.12.x line that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`).
+This is the best starting point if you want to use Seltzer the way the library works in **0.13.0** in the workspace source tree (npm `latest` is **0.12.1**, a docs-only patch over the published 0.12.x line that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`).
 
 After this page, the [JSON API tutorial](./seltzer-api-tutorial.md) is the guided build — health, collection, JSON POST, `/notes/:id`, a generated Nectarine-shaped route, and `client.*` — analogous to [Juice’s page tutorial](../juice/juice-page-tutorial.md).
 
-Build against the API in `libraries/seltzer/src` at 0.12.0, not the 0.2.0 `ctx.json` story.
+Build against the API in `libraries/seltzer/src` at 0.13.0, not the 0.2.0 `ctx.json` story.
 
 ## What Seltzer is
 
@@ -27,14 +27,14 @@ It is not Express. There is no `app.use` (that chain is a [non-goal](../../libra
 ## Install
 
 ```bash
-yarn add @citrusworx/seltzer@0.12.0
+yarn add @citrusworx/seltzer@0.13.0
 # or
-npm install @citrusworx/seltzer@0.12.0
+npm install @citrusworx/seltzer@0.13.0
 ```
 
 Requires Node 24+ in the source tree. The package has no runtime dependencies. `client` uses global `fetch`. Published npm 0.12.1 still declares `engines.node >=18`; the Node 24+ floor ships in the next minor cut (`0.13.0`).
 
-Package version today: **0.12.0** in the source tree (unpublished v1 hardening candidate; npm `latest` is **0.12.1**, published 2026-12-04). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
+Package version today: **0.13.0** in the source tree (unpublished v1 hardening candidate; npm `latest` is **0.12.1**, published 2026-12-04). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
 
 ## Hello World
 

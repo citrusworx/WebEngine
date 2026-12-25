@@ -1,5 +1,14 @@
 # @citrusworx/kiwipress
 
+## 1.0.3
+
+### Patch Changes
+
+- 7860813: Align the workspace dependency on `@citrusworx/nectarine` to `^0.9.0` and record the unreleased KiwiPress fixes: unique temporary-file persistence with cleanup, `Users.delete(id, { reassign })`, case-insensitive auth header replacement in `WPAuth`, transactional PostgreSQL snapshot replacement with retry, and stricter gateway validation.
+- Updated dependencies [dac29ad]
+- Updated dependencies [dac29ad]
+  - @citrusworx/seltzer@0.13.0
+
 ## 1.0.2
 
 ### Patch Changes

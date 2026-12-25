@@ -1,5 +1,14 @@
 # @citrusworx/webengine
 
+## 0.3.3
+
+### Patch Changes
+
+- dd7722b: Align the Nectarine dependency with the workspace `^0.9.0` range and refresh the lockfile so immutable installs resolve the workspace package consistently.
+- Updated dependencies [dac29ad]
+- Updated dependencies [dac29ad]
+  - @citrusworx/seltzer@0.13.0
+
 ## 0.3.2
 
 ### Patch Changes
