@@ -27,7 +27,7 @@ differs from both published tarballs: it removes the alias, requires Node
 | G5: host lifecycle | PASS locally; hosted CI pending | `libraries/seltzer/README.md` documents receiving vs handler deadlines, graceful drain, cancellation, and the host-owned TLS recipe. `src/core/lifecycle.conformance.test.ts` verifies the Node `>=24` manifest floor, no runtime dependencies, receiving deadlines returning 408 for partial headers/body while an in-flight slow handler returns 200, and graceful drain with `server.close()` + `closeIdleConnections()`. `.github/workflows/seltzer-package.yml` now runs the matrix on Node 24 and 26; local verification passed on Node 24.24.0 and 26.15.1. A green hosted CI run is still unverified because this work is uncommitted and was not pushed. |
 | G6: WebEngine consumers | PASS locally (scoped) | The approved scope is Nectarine-generated reads and writes. `bash libraries/seltzer/test/packed-nectarine.sh` passed all 9 Node tests on Node 24.24.0 after the H1–H5 changes. Corner Slice checkout and KiwiPress adapter compatibility were not verified in this scope. |
 | G7: package and CI | Partial | `yarn install --immutable` passes (only the existing peer-dependency warning). `yarn verify:seltzer` passes typecheck, build, 208/208 tests across 22 suites, and `npm pack --dry-run` on Node 24.24.0 and Node 26.15.1. Dependency and license audit: Seltzer has no runtime dependencies; direct devDependencies are `@types/node` (MIT), `ts-node` (MIT), `typescript` (Apache-2.0), and `vitest` (MIT). `libraries/seltzer/LICENSE` is MIT and the package manifest declares `"license": "MIT"`; the pack check includes the license file. Hosted CI on Node 24/26 remains unverified until the readiness branch runs. |
-| G8: release approval | BLOCKED (release train) | Policy decisions approved 2026-12-25: stable/emerging/non-goal matrix, `0.13.0` minor with migration notes, Node `>=24`, MIT license, host-owned TLS, and document-only 0.12.1 reconciliation. The cut is held because the monorepo release train is not publishable: workspace Nectarine is 0.9.0 while npm latest is 0.8.0; WebEngine is 0.3.0 while npm latest is 0.3.2; KiwiPress is 0.5.0 while npm latest is 1.0.2. Reconcile those baselines or explicitly approve a documented Seltzer-only cut. Publish requires separate authorization. |
+| G8: release approval | BLOCKED (Nectarine publication and cut approval) | Policy decisions approved 2026-12-25: stable/emerging/non-goal matrix, `0.13.0` minor with migration notes, Node `>=24`, MIT license, host-owned TLS, and document-only 0.12.1 reconciliation. Release-train baselines are reconciled in this branch: WebEngine is restored to published 0.3.2 and KiwiPress to published 1.0.2; pending changesets plan 0.3.3 and 1.0.3. Nectarine 0.9.0 remains unpublished (npm latest 0.8.0) and must be published before its dependents or included explicitly in the release plan. The version cut and publish require separate authorization. |
 
 ## Approved decisions and release-train hold (2026-12-25)
 
@@ -46,11 +46,11 @@ The maintainer approved these release decisions on 2026-12-25:
 | Package | Workspace manifest | npm latest | Consequence |
 |---|---:|---:|---|
 | `@citrusworx/seltzer` | 0.12.0 | 0.12.1 | Candidate `0.13.0` is the intended minor. |
-| `@citrusworx/nectarine` | 0.9.0 | 0.8.0 | Workspace WebEngine/KiwiPress depend on an unpublished Nectarine. |
-| `@citrusworx/webengine` | 0.3.0 | 0.3.2 | A normal cut would produce 0.3.1, behind npm. |
-| `@citrusworx/kiwipress` | 0.5.0 | 1.0.2 | A normal cut would produce 0.5.1, behind npm. |
+| `@citrusworx/nectarine` | 0.9.0 | 0.8.0 | Release candidate; publish before WebEngine/KiwiPress or include explicitly in the plan. |
+| `@citrusworx/webengine` | 0.3.2 | 0.3.2 | Pending patch changeset plans 0.3.3. |
+| `@citrusworx/kiwipress` | 1.0.2 | 1.0.2 | Pending patch changeset plans 1.0.3. |
 
-Do not run `yarn version-packages` or `yarn release-packages` until this table is reconciled or a Seltzer-only release exception is documented and approved.
+The baseline regression is fixed in this branch. `yarn changeset status` now plans Seltzer minor, WebEngine patch, and KiwiPress patch. Nectarine 0.9.0 has no pending changeset because its 0.9.0 cut was already prepared; confirm the publication path before cutting. Do not run `yarn version-packages` or `yarn release-packages` until that path and explicit cut approval are settled.
 
 
 ## Baseline and validation history
