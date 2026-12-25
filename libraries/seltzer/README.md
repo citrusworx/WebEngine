@@ -2,7 +2,7 @@
 
 Small Node HTTP runtime: object routes, `ResponseData` handlers, and a named request pipeline. Built on Node’s `http` module. No Express. WebEngine and Nectarine are optional, not required. What this package will not grow is [Non-goals](#non-goals).
 
-Requires Node 24+. No runtime dependencies. The outbound client uses global `fetch` only.
+Requires Node 24+ in this source tree. No runtime dependencies. The outbound client uses global `fetch` only. npm `latest` is `0.12.1`, a docs-only patch over the published 0.12.x line that still declares `engines.node >=18` and keeps the deprecated `handler(config)` alias.
 
 ## Install
 
@@ -11,6 +11,8 @@ npm install @citrusworx/seltzer@0.12.0
 ```
 
 Documented version: `0.12.0`.
+
+This README describes the source tree (`0.12.0` manifest plus pending `0.13.0` minor changesets). npm `latest` is **0.12.1** (published 2026-12-04), a docs-only patch that still carries the deprecated `handler(config)` alias and `engines.node >=18`; the source-tree alias removal and Node 24+ floor ship in the next cut.
 
 ## Names this README checks
 
@@ -102,7 +104,7 @@ Handlers return `ResponseData` (`{ status?, headers?, body? }`). The runtime wri
 
 `status` defaults to `200`. It must be an integer HTTP status in Node's supported range. Header names and values are validated before bytes are sent. Objects, arrays, numbers, booleans, and `null` are JSON with `Content-Type: application/json`. Strings are `text/plain; charset=utf-8`. `Buffer` and `Uint8Array` are raw bytes with `Content-Type: application/octet-stream`. Set `headers["Content-Type"]` (any casing) to override. Status **204** and **304**, and **HEAD** requests, send no body. A thrown error, invalid status/header, or response serialization failure is **500** `{ error: "Internal Server Error" }` with no message and no stack. The error is logged. Pass `listen(port, { debug: true })` to include the stack in that log only. `logger` defaults to `console.error`.
 
-`listen` returns the Node `http.Server`. The default bind is `127.0.0.1`. Pass `host: "0.0.0.0"` (or `"::"`) to accept connections from other machines. Header, request, and keep-alive timeouts default to 20s, 30s, and 5s (`0` disables that timer). `server.close()` stops accepting; idle keep-alive sockets delay the callback until `keepAliveTimeout` unless you also call `server.closeIdleConnections()`.
+`listen` returns the Node `http.Server`. The default bind is `127.0.0.1`. Pass `host: "0.0.0.0"` (or `"::"`) to accept connections from other machines. Header, request, and keep-alive timeouts default to 20s, 30s, and 5s (`0` disables that timer). `headersTimeout` bounds receiving complete headers; `requestTimeout` bounds receiving the whole request including the body; neither caps how long a handler runs after the body is read. Node checks these timers on `server.connectionsCheckingInterval` (default 30s), so a stalled client receives Node's `408 Request Timeout` on the next check. See [Host lifecycle, deadlines, and TLS](#host-lifecycle-deadlines-and-tls).
 
 `init` and `listen` accept `locals` (available on `ctx.locals`), `bodyLimit`, `cors`, `logger`, `debug`, and `idempotency`. A field passed to `listen` replaces the `init` value for that server. An omitted field keeps the `init` value. `cors` is replaced as a whole object, not merged field by field. `idempotency` is off unless you pass an idempotency object. That object enables the builtin stage and overrides `scope`, `ttlMs`, and `store` one field at a time. CORS is off unless `cors` is set. When it is set, CORS headers and an `OPTIONS` 204 preflight run before the pipeline. Request bodies default to 1 MB (`bodyLimit: 0` is unlimited). `credentials: true` requires a specific `origin`; combining it with `"*"` or omitting `origin` throws at `init` when you pass it there, and at `listen` when that call passes it. `host`, the port, and the three timeouts stay on `listen`. They are not `init` options.
 
@@ -139,11 +141,20 @@ server.listen(443, "127.0.0.1");
 
 The same listener works on `http.createServer(app.handler())`. It runs the same pipeline as `listen` (`parse` → `context` → `route` → `validate` → `idempotency` → `handle` → `response` → `send`), including the body limit, CORS / `OPTIONS` 204, `logger`, `debug`, idempotency, and strict `ResponseData` checks. Routes registered after `handler()` still run. The listener reads `bodyLimit`, `cors`, `logger`, `debug`, `locals`, and `idempotency` from `init`. It does not read a later `listen` override, and it does not set timeouts.
 
+`handleRequest` stays private. There is no method that accepts an already-built `http.Server`. Pass the listener into `http.createServer` or `https.createServer` instead.
+
 A host-owned server owns its timeouts. Seltzer does not change them. Copy the defaults above when you want the same 20s / 30s / 5s timers `listen` applies. `0` disables that timer on `listen`; on your server, assign `0` yourself. `server.close()` is also yours.
+
+## Host lifecycle, deadlines, and TLS
+
+- **Receiving deadlines vs handler deadlines.** `headersTimeout`, `requestTimeout`, and `keepAliveTimeout` are Node HTTP server timers. `headersTimeout` limits receiving complete request headers; `requestTimeout` limits receiving the entire request including the body; `keepAliveTimeout` limits an idle keep-alive socket between requests. Node evaluates them on `server.connectionsCheckingInterval` (default 30,000 ms), so an incomplete request receives Node's `408 Request Timeout` on the next check. Once the request body has been read, Seltzer has no handler execution timeout: a handler may run longer than `requestTimeout` and still return its response. Put any handler deadline in the handler or host.
+- **Graceful drain.** On Node 24, `server.close(callback)` stops accepting new connections, closes connections that are idle at that moment, and waits for in-flight requests. A connection that becomes idle after `close()` (for example, the response to the last in-flight request) can keep the callback waiting until it closes; call `server.closeIdleConnections()` once active work finishes to release it. `server.closeAllConnections()` forces every connection closed. The host owns signal handling and shutdown ordering.
+- **Cancellation.** If a client disconnects while `parse` is reading the body, the pipeline stops quietly: no server error log and no 500. If a handler is already running when the client disconnects, Seltzer does not cancel the handler; it runs to completion. With idempotency enabled, the completed response is stored before the wire write so a retry can replay it. Writing is skipped when the socket is already destroyed. Cooperative cancellation inside a handler is up to the application.
+- **TLS.** `listen` serves plain HTTP only. TLS is host-owned: pass `app.handler()` to `https.createServer(tlsOptions, app.handler())` and assign the three server timeouts yourself (see the recipe above). Seltzer does not read certificates or TLS options.
 
 `app.adapter(config)` stores `{ adapter, options }` and returns the app. `options` is copied onto `ctx.options`. `adapter` is unused inbound. Last call wins. That call is not a request listener. KiwiPress uses it to stash a base URL. It does not mount HTTP.
 
-`app.handler(config)` was **removed**. It was a deprecated alias of `adapter(config)`, documented for removal in the next minor after 0.10.0; 0.11.0 still shipped it, and it was removed in 0.12.0. Use `app.adapter(config)` to store `{ adapter, options }`. `app.handler()` takes no arguments and returns the request listener.
+`app.handler(config)` was **removed from this source tree** for the next minor cut (`0.13.0`). It was a deprecated alias of `adapter(config)`, documented for removal in the next minor after 0.10.0; 0.11.0, 0.12.0, and published 0.12.1 still shipped it, so removal lands in the next minor. Use `app.adapter(config)` to store `{ adapter, options }`; that works on both published 0.12.1 and this source tree. `app.handler()` takes no arguments and returns the request listener.
 
 `handleRequest` stays private. There is no method that accepts an already-built `http.Server`. Pass the listener into `http.createServer` or `https.createServer` instead.
 

@@ -14,6 +14,7 @@ import {
     createRouteStage,
     handleStage,
     parseStage,
+    RequestAbortedError,
     responseStage,
     sendStage,
     validateStage,
@@ -91,6 +92,9 @@ export class Pipeline {
                     }
                 }
             } catch (error) {
+                if (error instanceof RequestAbortedError) {
+                    return;
+                }
                 logThrown(ctx, entry.user ? `hook "${entry.name}"` : `stage "${entry.name}"`, error);
                 ctx.response = genericInternalError();
                 skipToSend = true;

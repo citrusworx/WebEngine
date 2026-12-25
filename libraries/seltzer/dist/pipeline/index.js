@@ -2,7 +2,7 @@ import { genericInternalError, invalidReturnResponse, logInvalidReturn, logThrow
 import { guardRawResponse } from "../core/raw-response.js";
 import { isResponseData } from "../core/response.js";
 import { idempotencyStage } from "./idempotency.js";
-import { contextStage, createRouteStage, handleStage, parseStage, responseStage, sendStage, validateStage, } from "./stages.js";
+import { contextStage, createRouteStage, handleStage, parseStage, RequestAbortedError, responseStage, sendStage, validateStage, } from "./stages.js";
 export { STAGE_NAMES } from "./types.js";
 export { compileRoute, comparePathRank, matchRoute, rankPath } from "./router.js";
 export class Pipeline {
@@ -60,6 +60,9 @@ export class Pipeline {
                 }
             }
             catch (error) {
+                if (error instanceof RequestAbortedError) {
+                    return;
+                }
                 logThrown(ctx, entry.user ? `hook "${entry.name}"` : `stage "${entry.name}"`, error);
                 ctx.response = genericInternalError();
                 skipToSend = true;

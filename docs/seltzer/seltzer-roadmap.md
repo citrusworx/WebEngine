@@ -4,7 +4,7 @@
 
 Seltzer is no longer an essay about pipelines, and it is no longer the 0.2.0 exact-path `ctx.json` listener.
 
-It is a shipped 0.12.0 runtime with three visible layers:
+It is a shipped 0.12.0 runtime in the workspace source tree (published npm `latest` is **0.12.1**, a docs-only patch over the published 0.12.x line that keeps the deprecated `handler(config)` alias and declares `engines.node >=18`) with three visible layers:
 
 - `Seltzer.init` / `.route` / `.before` / `.replace` / `.handler` / `.listen` in `seltzer.ts`
 - a named pipeline (`parse` → `send`) plus `ResponseData` / `send` / `generateRoutes`
@@ -21,7 +21,7 @@ HTTPS listen, `app.use`, form and multipart parsing, and client retries are [non
 
 0.9.0 is the honest label for the HTTP core. Packaging 0.8.1 did not add runtime behavior. 0.9.0 did: loopback `listen`, timeouts, the HTTP surface, strict `ResponseData`, `ctx.valid`, unbound `generateRoutes`, and the fetch client.
 
-These docs describe the 0.12.0 runtime on `master` (npm `latest`, published 2026-12-03). 0.9.0 remains the HTTP-core cut. 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore`. The 0.12.0 cut removes the deprecated `handler(config)` alias. For worked proposals with acceptance criteria, see the HTTP course's [future-design lesson](./http-course/11-future-design.md). Those proposals are exercises, not committed release plans.
+These docs describe the 0.12.0 runtime on `master` in the source tree (npm `latest` is **0.12.1**, published 2026-12-04, a docs-only patch that still carries the deprecated alias and declares `engines.node >=18`). 0.9.0 remains the HTTP-core cut. 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore`. The source tree removes the deprecated `handler(config)` alias for the next minor (`0.13.0`). For worked proposals with acceptance criteria, see the HTTP course's [future-design lesson](./http-course/11-future-design.md). Those proposals are exercises, not committed release plans.
 
 ---
 

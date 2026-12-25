@@ -1526,3 +1526,89 @@ historical package-version cuts for unrelated packages, and the old workspace lo
 
 **Not done.** No version cut, publish, or tag. The `0.12.1` published-baseline reconciliation,
 open G3/G4/G5/G7 gates, hosted CI, and human G8 approval remain.
+
+## 2026-12-25 - Seltzer v1 readiness gates and published 0.12.1 reconciliation
+
+**Objective.** Close the locally verifiable Seltzer v1 release gates (G0, G3, G4, G5,
+G7 local evidence) and reconcile the workspace tree with the published npm `0.12.1`
+tarball without cutting or publishing `0.13.0`.
+
+**Changed.**
+
+- **Source hardening:** added `libraries/seltzer/src/pipeline/request-target.ts` and
+  routed request parsing and idempotency query canonicalization through it. Malformed
+  request targets now return `400 {"error":"Malformed request target"}` before routing,
+  and origin-form parsing uses a fixed origin so `Host` cannot affect routing.
+  `stages.ts` / `pipeline/index.ts` treat client body-read aborts as a silent
+  `RequestAbortedError`; `core/response.ts` skips wire writes when the response is
+  destroyed or ended, preserving idempotency caching/replay after aborts.
+- **Tests:** added `src/core/http-failure.conformance.test.ts` (5 tests),
+  `src/core/lifecycle.conformance.test.ts` (3 tests),
+  `src/core/public-api.conformance.test.ts` (4 tests), and
+  `src/core/public-api.types.test.ts` (2 tests; included in `tsconfig.types.json`).
+  The full Seltzer suite is now 208 tests across 22 files.
+- **Docs:** updated `libraries/seltzer/README.md` with lifecycle/deadline/drain/
+  cancellation/TLS guidance and the published/source version split. Updated
+  `docs/seltzer/seltzer-v1-readiness.md`, `docs/seltzer/seltzer-release-checklist.md`,
+  and the Seltzer docs / WebEngine release docs to record that npm latest `0.12.1`
+  is a docs-only patch retaining `handler(config)` and `engines.node >=18`, while the
+  workspace source (manifest `0.12.0` plus pending minor changesets) removes the alias
+  and requires Node 24+ for the next cut.
+- **Version reconciliation:** set `PUBLISHED_VERSION = "0.12.1"` in
+  `libraries/seltzer/src/docs-drift.test.ts`; updated standalone consumer pins in
+  `examples/todo-app/package.json`, `examples/todo-app/README.md`,
+  `docs/webengine/todo-course/00-setup.md`,
+  `docs/webengine/make-a-web-app.md`, and
+  `libraries/seltzer/examples/hello-world/README.md`; regenerated
+  `examples/todo-app/package-lock.json` with `npm install --package-lock-only` against
+  the real npm `0.12.1` tarball integrity. Source-tree docs statements remain pinned
+  to manifest `0.12.0`.
+- **CI:** `.github/workflows/seltzer-package.yml` now runs the Seltzer package gate on
+  Node 24 (minimum supported runtime) and Node 26 (current LTS).
+
+**Validation.** `yarn install --immutable` passed (existing peer-dependency warning
+only). `yarn verify:seltzer` passed typecheck, build, 208/208 tests across 22 suites,
+and the `0.12.0` `npm pack --dry-run` check on both Node 24.24.0 and Node 26.15.1
+(Node 26 downloaded to `/tmp/node26` for the local check). `bash
+libraries/seltzer/test/packed-nectarine.sh` passed 9/9 on Node 24.24.0.
+`node scripts/check-status.mjs --offline` passed; `yarn changeset status` shows the
+expected pending Seltzer minor and WebEngine/KiwiPress patch bumps (plus pre-existing
+Juiceapp/juiceui mismatch warnings); `git diff --check` passed. `yarn workspace
+@citrusworx/seltzer typecheck` passed after fixing the type test to avoid executing
+live client calls.
+
+**Dependency and license audit.** Seltzer has no runtime dependencies. Direct
+devDependencies are `@types/node` (MIT), `ts-node` (MIT), `typescript` (Apache-2.0),
+and `vitest` (MIT). Finding: `libraries/seltzer/package.json` has no `license` field
+and the repository has no `LICENSE` file, so the package ships no license declaration.
+No license was added without explicit human approval.
+
+**Not done / remaining.** No commit, push, version cut, tag, publish, deploy, or
+provisioning was performed. G7 remains partial pending hosted CI (needs commit/push)
+and a human license decision. G8 remains blocked on stable/emerging/non-goal
+classification, semver/migration approval for `0.13.0`, Node `>=24` floor
+confirmation, host-owned TLS policy, published/source 0.12.1 reconciliation
+(`gitHead 96a387bc` is not in this checkout), and separate version-cut and publish
+approvals.
+
+
+### Decision record (2026-12-25)
+
+Approved: MIT license (`libraries/seltzer/LICENSE`, package field), Node >=24 floor,
+current Stable/Emerging/Draft/Non-goal matrix, 0.13.0 minor with existing migration
+notes, host-owned TLS non-goal, and document-only 0.12.1 reconciliation.
+
+Release-train hold: do not run `version-packages` yet. Workspace Nectarine 0.9.0 is
+unpublished (npm 0.8.0); WebEngine manifest 0.3.0 is behind npm 0.3.2; KiwiPress
+manifest 0.5.0 is behind npm 1.0.2. A trial `changeset version` generated Seltzer
+0.13.0, WebEngine 0.3.1, and KiwiPress 0.5.1; it was reverted before publish. No
+version cut remains. Reconcile the release train or approve a documented
+Seltzer-only cut.
+
+Process note: `yarn changeset version --help` unexpectedly executed the version
+step. All generated version/changelog/changeset deletions were restored with
+`git restore`; docs-drift passed afterward. No publish occurred.
+
+Readiness branch `release/seltzer-v0.13-readiness` was committed and pushed
+(`0d4374a8`); open the PR at https://github.com/citrusworx/WebEngine/pull/new/release/seltzer-v0.13-readiness
+to run the Node 24/26 workflow. Resolve the release-train baselines before any cut.

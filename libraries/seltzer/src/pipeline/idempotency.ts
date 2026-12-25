@@ -6,6 +6,7 @@ import {
     type IdempotencyResponse,
 } from "../core/idempotency.js";
 import { isResponseData, type ResponseData } from "../core/response.js";
+import { parseRequestTarget } from "./request-target.js";
 import type { PipelineContext } from "./types.js";
 
 const REPLAY_HEADER = "Idempotent-Replayed";
@@ -211,8 +212,12 @@ function storageKeyFor(input: {
 }
 
 function canonicalQuery(ctx: PipelineContext): [string, string][] {
-    const url = new URL(ctx.req.url || "/", `http://${ctx.req.headers.host ?? "localhost"}`);
-    return [...url.searchParams.entries()].sort(([leftKey, leftValue], [rightKey, rightValue]) => {
+    const target = parseRequestTarget(ctx.req.url);
+    if (!target) {
+        return [];
+    }
+
+    return [...target.queryEntries].sort(([leftKey, leftValue], [rightKey, rightValue]) => {
         if (leftKey !== rightKey) {
             return leftKey < rightKey ? -1 : 1;
         }

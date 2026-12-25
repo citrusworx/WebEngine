@@ -1,6 +1,7 @@
 import { emitLog, routePhrase } from "../core/log.js";
 import { cloneResponse, fingerprintBytes, MAX_IDEMPOTENCY_KEY_LENGTH, } from "../core/idempotency.js";
 import { isResponseData } from "../core/response.js";
+import { parseRequestTarget } from "./request-target.js";
 const REPLAY_HEADER = "Idempotent-Replayed";
 const IDEMPOTENT_METHODS = new Set(["POST", "PATCH"]);
 const FINGERPRINT_VERSION = "seltzer-idempotency-fingerprint-v2";
@@ -169,8 +170,11 @@ function storageKeyFor(input) {
     ]);
 }
 function canonicalQuery(ctx) {
-    const url = new URL(ctx.req.url || "/", `http://${ctx.req.headers.host ?? "localhost"}`);
-    return [...url.searchParams.entries()].sort(([leftKey, leftValue], [rightKey, rightValue]) => {
+    const target = parseRequestTarget(ctx.req.url);
+    if (!target) {
+        return [];
+    }
+    return [...target.queryEntries].sort(([leftKey, leftValue], [rightKey, rightValue]) => {
         if (leftKey !== rightKey) {
             return leftKey < rightKey ? -1 : 1;
         }
