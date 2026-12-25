@@ -36,6 +36,11 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Minimum supported runtime (`engines.node >=24`) and current LTS.
+        node-version: [24, 26]
 
     steps:
       - name: Checkout
@@ -56,7 +61,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           cache: yarn
 
       - name: Install dependencies

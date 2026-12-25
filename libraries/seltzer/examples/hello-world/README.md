@@ -10,7 +10,7 @@ compiler or a `"type": "module"` setting.
 ```bash
 mkdir hello-seltzer && cd hello-seltzer
 npm init -y
-npm install @citrusworx/seltzer@0.12.0
+npm install @citrusworx/seltzer@0.12.1
 # copy server.mjs into this folder
 node server.mjs
 ```
@@ -36,7 +36,9 @@ More: [Seltzer README](../../README.md) ·
 [Getting started](../../../../docs/seltzer/seltzer-getting-started.md) ·
 [Release checklist](../../../../docs/seltzer/seltzer-release-checklist.md).
 
-> **Note (0.12.0):** the deprecated `app.handler(config)` alias is removed in
-> this release. Store options with `app.adapter(config)`;
-> `app.handler()` (no arguments) is the request listener. See the
+> **Note (published 0.12.1):** the published tarball still carries the
+> deprecated `handler(config)` alias and declares `engines.node >=18`. Store
+> options with `app.adapter(config)`; `app.handler()` (no arguments) is the
+> request listener. The source tree removes the alias and raises the floor to
+> Node 24+ for the next minor cut (`0.13.0`). See the
 > [migration note](../../CHANGELOG.md).

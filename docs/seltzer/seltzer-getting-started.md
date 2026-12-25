@@ -1,6 +1,6 @@
 # Getting Started With Seltzer
 
-This is the best starting point if you want to use Seltzer the way the library works in **0.12.0**.
+This is the best starting point if you want to use Seltzer the way the library works in **0.12.0** in the workspace source tree (npm `latest` is **0.12.1**, a docs-only patch over the published 0.12.x line that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`).
 
 After this page, the [JSON API tutorial](./seltzer-api-tutorial.md) is the guided build — health, collection, JSON POST, `/notes/:id`, a generated Nectarine-shaped route, and `client.*` — analogous to [Juice’s page tutorial](../juice/juice-page-tutorial.md).
 
@@ -16,7 +16,7 @@ It gives you:
 - `.route({ method, path, handler, contract? })` — object route, static or `:param`
 - `.before(name, stage)` / `.replace(name, stage)` — named pipeline
 - `.adapter(config)` — stash options copied onto `ctx.options`. This is not a request listener. Released in 0.10.0 (0.9.0 called this `handler(config)`)
-- `.handler()` — Node `(req, res) => void` listener for a host-owned `http.Server` or `https.Server`. Same pipeline as `listen`. Released in 0.10.0. The deprecated `handler(config)` alias was removed; use `adapter(config)` to store options
+- `.handler()` — Node `(req, res) => void` listener for a host-owned `http.Server` or `https.Server`. Same pipeline as `listen`. Released in 0.10.0. The deprecated `handler(config)` alias is removed in this source tree (published 0.12.1 still carries it); use `adapter(config)` to store options
 - `.listen(port, options?)` — `http.createServer(app.handler())` on `127.0.0.1` (pass `host` for any other interface), plus timeout defaults. CORS/`OPTIONS` only when `cors` is set on `init` or `listen`. A field passed to `listen` replaces the `init` value for that server. Returns `http.Server`
 - `ResponseData` — `{ status?, headers?, body? }`; the runtime `send`s
 - `generateRoutes(operations, { execute })` — `ApiOperation[]` → `Route[]`
@@ -32,9 +32,9 @@ yarn add @citrusworx/seltzer@0.12.0
 npm install @citrusworx/seltzer@0.12.0
 ```
 
-Requires Node 24+. The package has no runtime dependencies. `client` uses global `fetch`.
+Requires Node 24+ in the source tree. The package has no runtime dependencies. `client` uses global `fetch`. Published npm 0.12.1 still declares `engines.node >=18`; the Node 24+ floor ships in the next minor cut (`0.13.0`).
 
-Package version today: **0.12.0** (npm `latest`, published 2026-12-03). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
+Package version today: **0.12.0** in the source tree (unpublished v1 hardening candidate; npm `latest` is **0.12.1**, published 2026-12-04). No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
 
 ## Hello World
 
@@ -63,7 +63,7 @@ app.listen(3000, { host: "0.0.0.0" });
 
 Timeouts are on: 20s for headers, 30s for the whole request, 5s for idle keep-alive. Override with `headersTimeout`, `requestTimeout`, and `keepAliveTimeout` (`0` disables that timer). `server.close()` stops accepting new connections.
 
-To mount Seltzer on a server you created, including TLS, use `app.handler()` and set those three timeout constants yourself. `listen` does not speak HTTPS. The recipe is [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). `app.adapter({ adapter, options })` only stores `ctx.options`. The deprecated `app.handler(config)` alias was removed; use `app.adapter(config)` to store options.
+To mount Seltzer on a server you created, including TLS, use `app.handler()` and set those three timeout constants yourself. `listen` does not speak HTTPS. The recipe is [Bring your own server](../../libraries/seltzer/README.md#bring-your-own-server). `app.adapter({ adapter, options })` only stores `ctx.options`. The deprecated `app.handler(config)` alias is removed in this source tree (published 0.12.1 still carries it); use `app.adapter(config)` to store options.
 
 In this workspace:
 

@@ -257,7 +257,7 @@ function mergePreparedWithExistingHeaders(
 }
 
 export function writePreparedResponse(res: ServerResponse, prepared: PreparedResponse): void {
-    if (res.headersSent) {
+    if (res.headersSent || res.destroyed || res.writableEnded) {
         return;
     }
     const headers = mergePreparedWithExistingHeaders(res, prepared.headers);

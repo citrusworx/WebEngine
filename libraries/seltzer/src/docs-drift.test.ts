@@ -7,12 +7,15 @@ const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(packageRoot, "..", "..");
 
 /**
- * The tarball currently on npm. It equals `package.json` once a release is
- * published, and differs only between `version-packages` (cut) and the publish
- * step. Bump it, and every consumer install pin, in the same commit that
- * publishes the next version.
+ * The tarball currently on npm (`npm view @citrusworx/seltzer version`). It
+ * normally equals `package.json` once a release is published, and differs
+ * between a `version-packages` cut and the publish step. It can also differ
+ * when a published patch lands ahead of the workspace manifest: npm 0.12.1 is
+ * a docs-only patch while the workspace manifest stays 0.12.0 with pending
+ * 0.13.0 changesets. Bump it, and every consumer install pin, in the same
+ * commit that records the published version.
  */
-const PUBLISHED_VERSION = "0.12.0";
+const PUBLISHED_VERSION = "0.12.1";
 
 function read(path: string): string {
     return readFileSync(path, "utf8");

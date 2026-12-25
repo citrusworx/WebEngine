@@ -2,7 +2,7 @@
 
 [Course](./README.md)
 
-Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The workspace manifest is **0.12.0** (npm `latest`, published 2026-12-03); 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 added the builtin `idempotency` stage. This page records source ownership so a future editor can update a lesson when behavior changes. It does not infer readiness from an npm version alone. An older note on this page cited merge `d25673e` at 0.8.1.
+Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The workspace manifest is **0.12.0** (unpublished hardening candidate; npm `latest` is **0.12.1**, published 2026-12-04, a docs-only patch that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`); 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 added the builtin `idempotency` stage. This page records source ownership so a future editor can update a lesson when behavior changes. It does not infer readiness from an npm version alone. An older note on this page cited merge `d25673e` at 0.8.1.
 
 ## Implementation map
 
@@ -21,7 +21,7 @@ Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The wo
 
 `Seltzer.listen` in `core/seltzer.ts` is the only listener. The hello-world `src/core/server/server.ts` was removed. The course raw server is a teaching example, not a second runtime entrypoint.
 
-`.adapter(config)` stores configuration and exposes options on the context. Its adapter name does not automatically choose a database or execute a route. The course does not invent additional semantics for it. The deprecated `handler(config)` alias was removed; use `adapter(config)`. `app.handler()` is a different call: a Node request listener for a host-owned server. The course lessons still use `listen`.
+`.adapter(config)` stores configuration and exposes options on the context. Its adapter name does not automatically choose a database or execute a route. The course does not invent additional semantics for it. The deprecated `handler(config)` alias is removed in this source tree for the next minor (`0.13.0`); published 0.12.1 still retains it. Use `adapter(config)`. `app.handler()` is a different call: a Node request listener for a host-owned server. The course lessons still use `listen`.
 
 ## Capability boundaries
 
@@ -33,7 +33,7 @@ Baseline: Seltzer **0.9.0** HTTP core (npm tarball published 2026-10-21). The wo
 | Named `before` / `replace` stages | Universal response finalization, `after` / removal APIs |
 | Structured responses and buffered bytes | Explicit streaming and backpressure (**Not yet**, not a non-goal). No WebSocket API |
 | CORS headers and OPTIONS shortcut | Authentication and CSRF policy |
-| Node HTTP listener on `127.0.0.1` with timeouts, returned to the host. No-arg `app.handler()` mounts the same pipeline on a host server | Native TLS inside `listen` is a non-goal (terminate at a proxy, or `https.createServer(tlsOptions, app.handler())`). Integrated drain deadline is still open |
+| Node HTTP listener on `127.0.0.1` with timeouts, returned to the host. No-arg `app.handler()` mounts the same pipeline on a host server | Native TLS inside `listen` is a non-goal (terminate at a proxy, or `https.createServer(tlsOptions, app.handler())`). App-level drain uses Node `server.close()` and `server.closeIdleConnections()`; Seltzer has no integrated handler deadline |
 | Fetch client: slash-safe join, 30s deadline, abort, `HttpError` | Client retries are a non-goal. Server-side idempotency storage is planned |
 | Operation-list route generation | Actual data execution and persistence |
 

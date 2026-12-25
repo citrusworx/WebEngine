@@ -10,6 +10,7 @@ import {
     writePreparedResponse,
 } from "../core/response.js";
 import { settleIdempotency } from "./idempotency.js";
+import { parseRequestTarget } from "./request-target.js";
 import type { CompiledRoute } from "./router.js";
 import { allowedMethods, matchRoute, paramsFromMatch } from "./router.js";
 import type { PipelineContext, Stage } from "./types.js";
@@ -26,6 +27,34 @@ class PayloadTooLargeError extends Error {
         super("Payload Too Large");
         this.name = "PayloadTooLargeError";
     }
+}
+
+/**
+ * Internal control signal: the client disconnected while the request body was
+ * being read. The pipeline stops without logging a server error or writing.
+ */
+export class RequestAbortedError extends Error {
+    constructor() {
+        super("Request aborted");
+        this.name = "RequestAbortedError";
+    }
+}
+
+function isAbortedRequestError(req: IncomingMessage, error: unknown): boolean {
+    const aborted = (req as IncomingMessage & { aborted?: boolean }).aborted === true;
+    if (aborted) {
+        return true;
+    }
+
+    const code =
+        typeof error === "object" && error !== null && "code" in error
+            ? (error as { code?: unknown }).code
+            : undefined;
+    if (code === "ECONNRESET") {
+        return true;
+    }
+
+    return req.destroyed && error instanceof Error && error.message === "aborted";
 }
 
 function declaredContentLength(req: IncomingMessage): number | undefined {
@@ -114,11 +143,6 @@ function normalizeHeaders(headers: IncomingMessage["headers"]): Record<string, s
     return result;
 }
 
-function queryFromUrl(url: URL): Record<string, string> {
-    // Own data properties, including __proto__; repeated keys remain last-wins.
-    return Object.fromEntries(url.searchParams);
-}
-
 /**
  * Read the request body.
  * Invalid JSON is 400. A body over `bodyLimit` is 413 and is not read further.
@@ -146,17 +170,29 @@ export async function parseStage(ctx: PipelineContext): Promise<ResponseData | v
             return { status: 400, body: { error: "Invalid JSON body" } };
         }
 
+        if (isAbortedRequestError(ctx.req, error)) {
+            throw new RequestAbortedError();
+        }
+
         throw error;
     }
 }
 
-/** Normalize method, path, query, and headers onto ctx. */
-export function contextStage(ctx: PipelineContext): void {
-    const url = new URL(ctx.req.url || "/", `http://${ctx.req.headers.host ?? "localhost"}`);
+/**
+ * Normalize method, path, query, and headers onto ctx.
+ * A request target the URL parser cannot read is 400 and stops the pipeline.
+ */
+export function contextStage(ctx: PipelineContext): ResponseData | void {
     ctx.method = ctx.req.method ?? "GET";
-    ctx.path = url.pathname;
-    ctx.query = queryFromUrl(url);
     ctx.headers = normalizeHeaders(ctx.req.headers);
+
+    const target = parseRequestTarget(ctx.req.url);
+    if (!target) {
+        return { status: 400, body: { error: "Malformed request target" } };
+    }
+
+    ctx.path = target.path;
+    ctx.query = target.query;
 }
 
 export function createRouteStage(getRoutes: () => CompiledRoute[]): Stage {
