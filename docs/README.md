@@ -16,7 +16,7 @@ detail lives in each package's own docs folder; this table is generated, not edi
 | `libraries/juice` | `@citrusworx/juiceui` | 1.0.2 | Stable core; forms and navigation Emerging | [site](https://juice.kiwiengine.org) | [docs](./juice/README.md) |
 | `libraries/sig` | `@citrusworx/sigjs` | 1.1.2 | Stable | [site](https://sigjs.kiwiengine.org) | [docs](./sigjs/README.md) |
 | `libraries/seltzer` | `@citrusworx/seltzer` | 0.12.1 | Stable core; client Emerging | [site](https://seltzer.kiwiengine.org) | [docs](./seltzer/README.md) |
-| `libraries/nectarine` | `@citrusworx/nectarine` | 0.8.0 | Hostable alpha | [site](https://nectarine.kiwiengine.org) | [docs](./nectarine/README.md) |
+| `libraries/nectarine` | `@citrusworx/nectarine` | 0.9.0 | Hostable alpha | [site](https://nectarine.kiwiengine.org) | [docs](./nectarine/README.md) |
 | `libraries/grapevine` | `@citrusworx/grapevine` | 0.4.0 | Active development | [site](https://grapevine.kiwiengine.org) | [docs](./grapevine/README.md) |
 | `libraries/types` | `@citrusworx/types` | 0.2.0 | Stable core types | — | [docs](./types/README.md) |
 | `libraries/dns` | `@citrusworx/dns` | 0.1.0 | Early implementation | — | [docs](./dns/README.md) |

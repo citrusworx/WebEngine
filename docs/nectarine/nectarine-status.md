@@ -4,19 +4,19 @@ What an outside reader can rely on. Capability claims in this file were checked 
 
 ## Current published version: 0.8.0
 
-**Release candidate:** 0.9.0 (workspace manifest).
+**Published:** 0.9.0 (npm latest and workspace manifest).
 
 | | |
 |---|---|
 | npm `@citrusworx/nectarine` | **0.8.0** (published 2026-12-03; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0) |
-| Workspace `libraries/nectarine/package.json` | **0.9.0** (release candidate) |
+| Workspace `libraries/nectarine/package.json` | **0.9.0** (published) |
 | Maturity | **Hostable alpha** |
 
 Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named DML/DDL, migrate, and query Postgres without embedding SQL. It does not mean a finished ORM, joins, or a stable 1.0 API.
 
-The workspace manifest is **0.9.0** as a release candidate; npm `latest` is **0.8.0**. The 0.4.0 publish did not commit its bump, and the 0.5.0 publish skipped the changelog entry; both are now reconstructed in `libraries/nectarine/CHANGELOG.md`. Do not publish 0.4.0 again.
+The workspace manifest and npm `latest` are **0.9.0**. The 0.4.0 publish did not commit its bump, and the 0.5.0 publish skipped the changelog entry; both are now reconstructed in `libraries/nectarine/CHANGELOG.md`. Do not publish 0.4.0 again.
 
-**npm 0.8.0 is published (2026-12-03).** The workspace manifest records the **0.9.0** candidate. Maturity is still **hostable alpha**. The pending Changesets below were never consumed; treat them as history, not a backlog:
+**npm 0.8.0 was published (2026-12-03); npm 0.9.0 is now the published release.** The workspace manifest records **0.9.0**. Maturity is still **hostable alpha**. The pending Changesets below were never consumed; treat them as history, not a backlog:
 
 - minor: `nectarine-on-conflict.md` (INSERT `onConflict`, in git and in the npm 0.5.0 tarball)
 - minor: `nectarine-compiler-ops.md` (COUNT / EXISTS / JSONB `@>` / `?` / `->>`, already inside the 0.4.0 tarball, never consumed)

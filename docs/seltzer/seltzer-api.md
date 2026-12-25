@@ -1,6 +1,6 @@
 # Seltzer API Reference
 
-Public surface of `@citrusworx/seltzer` **0.12.0** as implemented in `libraries/seltzer/src`.
+Public surface of `@citrusworx/seltzer` **0.13.0** as implemented in `libraries/seltzer/src`.
 
 Version note: this page describes the workspace source tree (`0.12.0` manifest plus pending `0.13.0` minor changesets). npm `latest` is **0.12.1** (published 2026-12-04), a docs-only patch over the published 0.12.x line that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`. The source-tree alias removal and Node 24+ floor ship in the next minor cut (`0.13.0`).
 

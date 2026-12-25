@@ -38,7 +38,7 @@
     {
       "workspace": "libraries/nectarine",
       "name": "@citrusworx/nectarine",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "maturity": "Hostable alpha",
       "site": "https://nectarine.kiwiengine.org",
       "docs": "docs/nectarine"

@@ -1,10 +1,9 @@
 # Seltzer v1 readiness — Gate 0 / hardening batches H1–H5
 
-Date: 2026-12-25. Baseline: `9287f6d6` on `master` (after reconciling the
-release branches into the main monorepo). Source manifest remains 0.12.0;
-pending Seltzer minor changesets target the next cut (`0.13.0`), which is not
-approved or performed. No version cut, merge, tag, deploy, or publish was
-performed for this update.
+Date: 2026-12-25. Baseline: `9287f6d6` on `master`, with the release-train
+reconciliation merged as `35b23e3a`. Source manifest is 0.13.0; the 2026-12-25
+cut consumed the pending Seltzer minor changesets. No tag, deploy, or publish
+was performed for this update.
 
 Published npm `latest` is **0.12.1** (published 2026-12-04), verified from the
 registry and packed tarball on 2026-12-25. It is a docs-only patch over
@@ -19,15 +18,15 @@ differs from both published tarballs: it removes the alias, requires Node
 
 | Gate | State | Evidence / exit requirement |
 | --- | --- | --- |
-| G0: baseline and scope | PASS | Audited source, docs, release checklist, package workflow, registry metadata, and packed 0.12.1 tarball on 2026-12-25. Baseline is `9287f6d6` on `master`; source manifest is 0.12.0; candidate is 0.13.0; published `latest` is 0.12.1. Source/published divergence is recorded in the docs and release checklist. |
+| G0: baseline and scope | PASS | Audited source, docs, release checklist, package workflow, registry metadata, and packed 0.12.1 tarball on 2026-12-25. Baseline is `9287f6d6` on `master`; source manifest is 0.13.0; the 0.13.0 cut is prepared; published `latest` is 0.12.1. Source/published divergence is recorded in the docs and release checklist. |
 | G1: request correctness | PASS on Node 24.24.0 and 26.15.1 | H1 fixes own-property validation, query/parameter special names, and case-insensitive exact JSON / structured `+json` matching. The full Seltzer suite runs green on WSL 2 with loopback available. Evidence is limited to this host. |
 | G2: replay safety | PASS locally (scoped) | Opt-in replay with a resolved principal/tenant scope, versioned canonical fingerprints and scoped storage keys, opaque lease tokens required by `complete`/`release`, and bounded admission with a capacity outcome (503). Cached replay excludes 401/403/429, and duplicate `Idempotency-Key` header lines are rejected before any reservation. No exactly-once claim. Exit requirement: durable store responsibilities stay with the host. |
 | G3: public API | PASS on Node 24.24.0 and 26.15.1 | Client response decoders and the route/adapter v1 contract are documented. `src/core/public-api.types.test.ts` freezes the public request/route/option/response/client/idempotency/pipeline type imports and every public error class through `tsconfig.types.json`. `src/core/public-api.conformance.test.ts` freezes the exact runtime root export set, constant values, error classes/codes/fields, outbound client surface and error mapping, and compatibility fixtures for the Emerging `MemoryIdempotencyStore` / `init({ idempotency })` / `.adapter()` / `.replace("validate")` / `generateRoutes` surfaces. |
 | G4: HTTP failure semantics | PASS on Node 24.24.0 and 26.15.1 | Response status/header validation, serialize-before-settlement, body suppression, and CORS preflight/credential rules are covered. `src/core/http-failure.conformance.test.ts` covers malformed request targets (400, fixed origin, `Host` ignored for routing, doubled-slash parsing), chunked body over-limit (413) and exact-limit (200), silent client disconnect mid-body while the server survives, disconnect during an in-flight idempotent handler with cached replay, and skipping a wire write after abort while still caching the response for retry without a duplicate handler call. |
 | G5: host lifecycle | PASS locally; hosted CI pending | `libraries/seltzer/README.md` documents receiving vs handler deadlines, graceful drain, cancellation, and the host-owned TLS recipe. `src/core/lifecycle.conformance.test.ts` verifies the Node `>=24` manifest floor, no runtime dependencies, receiving deadlines returning 408 for partial headers/body while an in-flight slow handler returns 200, and graceful drain with `server.close()` + `closeIdleConnections()`. `.github/workflows/seltzer-package.yml` now runs the matrix on Node 24 and 26; local verification passed on Node 24.24.0 and 26.15.1. A green hosted CI run is still unverified because this work is uncommitted and was not pushed. |
 | G6: WebEngine consumers | PASS locally (scoped) | The approved scope is Nectarine-generated reads and writes. `bash libraries/seltzer/test/packed-nectarine.sh` passed all 9 Node tests on Node 24.24.0 after the H1–H5 changes. Corner Slice checkout and KiwiPress adapter compatibility were not verified in this scope. |
-| G7: package and CI | Partial | `yarn install --immutable` passes (only the existing peer-dependency warning). `yarn verify:seltzer` passes typecheck, build, 208/208 tests across 22 suites, and `npm pack --dry-run` on Node 24.24.0 and Node 26.15.1. Dependency and license audit: Seltzer has no runtime dependencies; direct devDependencies are `@types/node` (MIT), `ts-node` (MIT), `typescript` (Apache-2.0), and `vitest` (MIT). `libraries/seltzer/LICENSE` is MIT and the package manifest declares `"license": "MIT"`; the pack check includes the license file. Hosted CI on Node 24/26 remains unverified until the readiness branch runs. |
-| G8: release approval | BLOCKED (Nectarine publication and cut approval) | Policy decisions approved 2026-12-25: stable/emerging/non-goal matrix, `0.13.0` minor with migration notes, Node `>=24`, MIT license, host-owned TLS, and document-only 0.12.1 reconciliation. Release-train baselines are reconciled in this branch: WebEngine is restored to published 0.3.2 and KiwiPress to published 1.0.2; pending changesets plan 0.3.3 and 1.0.3. Nectarine 0.9.0 remains unpublished (npm latest 0.8.0) and must be published before its dependents or included explicitly in the release plan. The version cut and publish require separate authorization. |
+| G7: package and CI | PASS | `yarn install --immutable` passes (only the existing peer-dependency warning). `yarn verify:seltzer` passes typecheck, build, 208/208 tests across 22 suites, and `npm pack --dry-run` on Node 24.24.0 and Node 26.15.1. Dependency and license audit: Seltzer has no runtime dependencies; direct devDependencies are `@types/node` (MIT), `ts-node` (MIT), `typescript` (Apache-2.0), and `vitest` (MIT). `libraries/seltzer/LICENSE` is MIT and the package manifest declares `"license": "MIT"`; the pack check includes the license file. Hosted CI run 51851826018 on merge commit `2fad9283` passed `verify (24)` and `verify (26)`. |
+| G8: release approval | BLOCKED (publish approval) | Policy decisions approved 2026-12-25: stable/emerging/non-goal matrix, `0.13.0` minor with migration notes, Node `>=24`, MIT license, host-owned TLS, and document-only 0.12.1 reconciliation. Nectarine 0.9.0 is published (npm latest 0.9.0). The 2026-12-25 cut produced WebEngine 0.3.3, KiwiPress 1.0.3, and Seltzer 0.13.0 from the published baselines. Publishing those three versions requires separate authorization. |
 
 ## Approved decisions and release-train hold (2026-12-25)
 
@@ -39,18 +38,18 @@ The maintainer approved these release decisions on 2026-12-25:
 - **Semver:** `0.13.0` is a minor release. It includes the alias removal, Node floor, idempotency store contract changes, and credentialed CORS behavior with the existing migration notes.
 - **TLS:** native HTTPS `listen` remains a non-goal. Hosts mount `app.handler()` on `https.createServer`.
 - **Published 0.12.1:** document-only reconciliation. The source changes ship in `0.13.0`; no corrective 0.12.2 is planned.
-- **Release train:** hold the cut until Nectarine, WebEngine, and KiwiPress baselines are reconciled. A trial `version-packages` step generated Seltzer 0.13.0, WebEngine 0.3.1, and KiwiPress 0.5.1; the latter two are behind npm latest. That trial was reverted before publish, and no version cut is present in the tree.
+- **Release train:** Nectarine 0.9.0 is published and the WebEngine/KiwiPress baselines are reconciled. The 2026-12-25 cut produced Seltzer 0.13.0, WebEngine 0.3.3, and KiwiPress 1.0.3. Publish is pending explicit authorization.
 
 ### Release-train evidence
 
 | Package | Workspace manifest | npm latest | Consequence |
 |---|---:|---:|---|
-| `@citrusworx/seltzer` | 0.12.0 | 0.12.1 | Candidate `0.13.0` is the intended minor. |
-| `@citrusworx/nectarine` | 0.9.0 | 0.8.0 | Release candidate; publish before WebEngine/KiwiPress or include explicitly in the plan. |
-| `@citrusworx/webengine` | 0.3.2 | 0.3.2 | Pending patch changeset plans 0.3.3. |
-| `@citrusworx/kiwipress` | 1.0.2 | 1.0.2 | Pending patch changeset plans 1.0.3. |
+| `@citrusworx/seltzer` | 0.13.0 | 0.12.1 | 0.13.0 cut prepared; publish pending. |
+| `@citrusworx/nectarine` | 0.9.0 | 0.9.0 | Published 0.9.0. |
+| `@citrusworx/webengine` | 0.3.3 | 0.3.2 | 0.3.3 cut prepared; publish pending. |
+| `@citrusworx/kiwipress` | 1.0.3 | 1.0.2 | 1.0.3 cut prepared; publish pending. |
 
-The baseline regression is fixed in this branch. `yarn changeset status` now plans Seltzer minor, WebEngine patch, and KiwiPress patch. Nectarine 0.9.0 has no pending changeset because its 0.9.0 cut was already prepared; confirm the publication path before cutting. Do not run `yarn version-packages` or `yarn release-packages` until that path and explicit cut approval are settled.
+The 2026-12-25 cut consumed every pending changeset. Publish Seltzer 0.13.0, WebEngine 0.3.3, and KiwiPress 1.0.3 only under separate authorization.
 
 
 ## Baseline and validation history
@@ -137,7 +136,7 @@ all H1/H2/H3/H4/H5 conformance and type-freeze tests added in this pass.
   version `0.12.1`. Standalone consumer pins and `examples/todo-app` (including
   its regenerated `package-lock.json` with the real 0.12.1 integrity) point at
   the published tarball. Source-tree documentation statements remain pinned to
-  manifest `0.12.0`; published statements and release labels point at `0.12.1`.
+  manifest `0.13.0`; published statements and release labels point at `0.12.1`.
   The docs distinguish source-tree removal of `handler(config)` and the Node
   `>=24` floor from the published 0.12.1 tarball, which still has the alias and
   `engines.node >=18`.
@@ -213,7 +212,7 @@ nine Node tests after the H1–H5 changes. Run it from the repository root after
 installing workspace dependencies. It needs npm access for consumer dependencies
 and loopback HTTP. It builds and packs the workspace artifacts, installs them in
 a disposable npm project, and verifies that WebEngine and the listener resolve
-the same installed Seltzer package. The candidate still carries version `0.12.0`;
+the same installed Seltzer package. The candidate carried version `0.12.0` when the packed check ran;
 the test does not use the published Seltzer package.
 
 WebEngine's public read/write helpers loaded the existing Nectarine YAML fixture.
@@ -226,9 +225,9 @@ compatibility, and the packed smoke check has not been run in hosted CI.
 ### Remaining unverified items
 
 - **Hosted CI:** local verification passed on Node 24.24.0 and 26.15.1. The readiness branch `release/seltzer-v0.13-readiness` must run the Node 24/26 workflow; results are pending until the PR is opened.
-- **Release-train reconciliation:** Nectarine 0.9.0 publication/reconciliation and the WebEngine/KiwiPress published baselines are unresolved. The Seltzer cut is held.
+- **Release train:** Nectarine 0.9.0 is published; WebEngine 0.3.3, KiwiPress 1.0.3, and Seltzer 0.13.0 are cut but unpublished.
 - **Publish provenance:** `gitHead 96a387bc` for npm 0.12.1 is not in this checkout. It is documented, not rewritten.
-- **Version cut and publish:** no version cut remains and no publish command has been run. The trial `changeset version` execution was reverted; do not run it again until the release-train blocker is cleared.
+- **Publish:** no publish command has been run for the cut versions. Publish requires separate authorization.
 
 Run from the repository root on an unrestricted development host:
 
@@ -238,4 +237,4 @@ yarn verify:seltzer
 yarn changeset status
 ```
 
-Do not cut versions or publish until the gates are closed.
+Do not publish until the cut is reviewed and explicitly authorized.

@@ -1,43 +1,24 @@
 # @citrusworx/seltzer
 
-## Unreleased
+## 0.13.0
 
 ### Minor Changes
 
-- **Breaking (pre-v1 Emerging idempotency APIs):** builtin idempotency is now
-  explicit opt-in, requires a resolved replay scope, uses canonical request
-  fingerprinting, separates scoped storage keys from fingerprints, and adds
-  opaque lease tokens to `IdempotencyStore.complete` / `release`.
-- Cached replay excludes `401`, `403`, and `429` responses, and duplicate
-  `Idempotency-Key` header lines are rejected before any reservation.
-- `MemoryIdempotencyStore` now has bounded admission controls and returns a
-  capacity outcome that the pipeline maps to 503. Oversized cached responses are
-  not stored or replayed.
-- Response settlement now validates status and headers and serializes the body
-  before idempotency completion. Invalid wire responses become a controlled 500
-  and are not replayed. Credentialed CORS now requires a specific configured
-  origin, and CORS `Vary: Origin` is preserved with response `Vary` headers.
-- The outbound client now accepts application response decoders through
-  `createClient({ decode })` and per-call `options.decode`. Methods still return
-  `unknown` unless a decoder validates and returns a typed value.
-- Route and adapter behavior is now documented as a v1 contract: route
-  registration is append-only, exact duplicate method/path routes are shadowed
-  by the first match, method matching is case-sensitive, trailing slashes are
-  distinct, duplicate parameter names keep the last capture, and `adapter()`
-  remains the stable options stash.
-- The v1 hardening candidate raises the runtime floor to Node 24+. Seltzer has
-  no runtime dependencies, and local verification is on Node 24.
+- dac29ad: Breaking pre-v1 idempotency hardening: builtin replay is now explicit opt-in and requires a resolved replay scope, request fingerprints include canonical method/route/path/query/content-type/raw-body identity, and scoped storage keys separate policy identity from request fingerprints. The Emerging `IdempotencyStore` contract now returns an opaque lease token from `begin({ outcome: "started" })`, requires that token for `complete` and `release`, and may return a `capacity` outcome. `MemoryIdempotencyStore` adds bounded admission controls for total records, pending records, and cached response bytes.
 
-### Migrating
+  Cached replay excludes `401`, `403`, and `429` responses, and duplicate `Idempotency-Key` header lines are rejected before any reservation.
 
-- Enable replay with `idempotency: { scope: (ctx) => ({ principalId, tenantId }),
-  ttlMs?, store? }`; default `Seltzer.init()` no longer replays.
-- Update custom `IdempotencyStore` implementations so `begin` returns
-  `{ outcome: "started", leaseToken }`, `complete` and `release` verify that
-  token, and capacity can be reported as `{ outcome: "capacity" }`.
-- Configure credentialed CORS with a specific origin:
-  `cors: { origin: "https://app.example", credentials: true }`.
-- Run Seltzer v1 candidates on Node 24 or newer.
+  Response settlement now validates status and headers and serializes the body before idempotency completion. Invalid wire responses become a controlled 500 and are not replayed. Credentialed CORS now requires a specific configured origin, and CORS `Vary: Origin` is preserved with response `Vary` headers.
+
+  The outbound client now accepts application response decoders through `createClient({ decode })` and per-call `options.decode`. Methods still return `unknown` unless a decoder validates and returns a typed value.
+
+  Route and adapter behavior is now documented as a v1 contract: route registration is append-only, exact duplicate method/path routes are shadowed by the first match, method matching is case-sensitive, trailing slashes are distinct, duplicate parameter names keep the last capture, and `adapter()` remains the stable options stash.
+
+  The runtime floor is raised to Node 24+. Seltzer has no runtime dependencies, and local verification is on Node 24.
+
+  Migration: enable replay with `idempotency: { scope: (ctx) => ({ principalId, tenantId }), ttlMs?, store? }`; `Seltzer.init()` alone no longer replays POST/PATCH requests. Update custom stores so stale completion or release cannot affect newer reservations and so capacity can be reported without evicting live pending or completed records. Configure credentialed CORS with a specific origin: `cors: { origin: "https://app.example", credentials: true }`. Run Seltzer v1 candidates on Node 24 or newer.
+
+- dac29ad: Harden required-field presence checks, query and route parameter records, and JSON media type recognition. Fix mutable typed-array replay snapshots and ensure bounded idempotency cleanup reaches expired entries behind live entries. The parser now recognizes case-insensitive `application/json` and `+json` media types and no longer treats merely prefixed types as JSON. Review applications that previously expected `+json` bodies as raw text.
 
 ## 0.12.0
 

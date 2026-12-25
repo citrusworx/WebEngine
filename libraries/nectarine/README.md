@@ -2,7 +2,7 @@
 
 Compiler and adapter utilities for CitrusWorx data and query tooling.
 
-**Versions:** npm **0.8.0** is published (2026-12-03). This workspace manifest is the **0.9.0** release candidate. Maturity is still **hostable alpha**. See `docs/nectarine/nectarine-status.md`.
+**Versions:** npm **0.9.0** is published. This workspace manifest is **0.9.0**. Maturity is still **hostable alpha**. See `docs/nectarine/nectarine-status.md`.
 
 ## Published surface
 

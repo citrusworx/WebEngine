@@ -7,10 +7,10 @@ Requires Node 24+ in this source tree. No runtime dependencies. The outbound cli
 ## Install
 
 ```bash
-npm install @citrusworx/seltzer@0.12.0
+npm install @citrusworx/seltzer@0.13.0
 ```
 
-Documented version: `0.12.0`.
+Documented version: `0.13.0`.
 
 This README describes the source tree (`0.12.0` manifest plus pending `0.13.0` minor changesets). npm `latest` is **0.12.1** (published 2026-12-04), a docs-only patch that still carries the deprecated `handler(config)` alias and `engines.node >=18`; the source-tree alias removal and Node 24+ floor ship in the next cut.
 
