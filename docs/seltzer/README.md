@@ -66,7 +66,7 @@ app.route({
 app.listen(3000);
 ```
 
-That is `libraries/seltzer/src/example.ts`. Package version today: **1.0.0** in the source tree (v1 stability cut, not yet published; npm `latest` is **0.13.0**, published 2026-12-25). The 1.0.0 cut keeps the Node 24+ requirement and the removed `handler(config)` alias from 0.13.0, and freezes the Stable rows for 1.x; see [v1 contract freeze](./seltzer-v1-readiness.md).
+That is `libraries/seltzer/src/example.ts`. Package version today: **1.0.0** (npm `latest`, published 2026-12-26, `gitHead` `f13b1fc8`). 1.0.0 keeps the Node 24+ requirement and the removed `handler(config)` alias from 0.13.0, and freezes the Stable rows for 1.x; see [v1 contract freeze](./seltzer-v1-readiness.md).
 
 Handlers and hooks return `ResponseData`. The runtime writes the HTTP response. `ctx.json` and `ctx.send` are gone (calling them throws). Writing `ctx.res` throws. Bare objects, arrays, and strings are not wrapped — return `{ body: ... }`. A wrong return is 500 and is logged with the route and the value.
 

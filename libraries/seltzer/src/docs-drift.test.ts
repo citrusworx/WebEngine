@@ -9,13 +9,11 @@ const repoRoot = join(packageRoot, "..", "..");
 /**
  * The tarball currently on npm (`npm view @citrusworx/seltzer version`). It
  * normally equals `package.json` once a release is published, and differs
- * between a `version-packages` cut and the publish step. It can also differ
- * when a published patch lands ahead of the workspace manifest: npm 0.12.1 is
- * a docs-only patch while the workspace manifest stays 0.12.0 with pending
- * 0.13.0 changesets. Bump it, and every consumer install pin, in the same
- * commit that records the published version.
+ * between a `version-packages` cut and the publish step. 1.0.0 was cut and
+ * published on 2026-12-26, so the two now match. Bump it, and every consumer
+ * install pin, in the same commit that records the published version.
  */
-const PUBLISHED_VERSION = "0.13.0";
+const PUBLISHED_VERSION = "1.0.0";
 
 function read(path: string): string {
     return readFileSync(path, "utf8");

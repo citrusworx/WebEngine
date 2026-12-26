@@ -19,7 +19,7 @@ node --version
 node docs/seltzer/http-course/examples/hello.mjs
 ```
 
-The verification environment uses Node **24.11.1**. The 1.0.0 cut declares Node `>=24`; use Node 24 to match the course's major version.
+The verification environment uses Node **24.11.1**. The published 1.0.0 requires Node `>=24`; use Node 24 to match the course's major version.
 
 For a standalone folder outside the monorepo:
 

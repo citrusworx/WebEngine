@@ -1,6 +1,6 @@
 # Getting Started With Seltzer
 
-This is the best starting point if you want to use Seltzer the way the library works in **1.0.0** in the workspace source tree (the v1 stability cut, not yet published; npm `latest` is **0.13.0**, published 2026-12-25, the published release that removes the alias and requires Node 24+).
+This is the best starting point if you want to use Seltzer the way the library works in the published **1.0.0** release (npm `latest`, published 2026-12-26, `gitHead` `f13b1fc8`; removes the alias and requires Node 24+).
 
 After this page, the [JSON API tutorial](./seltzer-api-tutorial.md) is the guided build — health, collection, JSON POST, `/notes/:id`, a generated Nectarine-shaped route, and `client.*` — analogous to [Juice’s page tutorial](../juice/juice-page-tutorial.md).
 
@@ -32,9 +32,9 @@ yarn add @citrusworx/seltzer@1.0.0
 npm install @citrusworx/seltzer@1.0.0
 ```
 
-Requires Node 24+ in the source tree. The package has no runtime dependencies. `client` uses global `fetch`. Published npm 0.13.0 requires Node 24+.
+Requires Node 24+. The package has no runtime dependencies. `client` uses global `fetch`. Published 1.0.0 requires Node 24+.
 
-Package version today: **1.0.0** in the source tree (v1 stability cut, not yet published; npm `latest` is **0.13.0**, published 2026-12-25). The 1.0.0 cut is a stability declaration with no API change from 0.13.0; the Stable rows are frozen for 1.x while Emerging rows remain outside the promise. No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
+Package version today: **1.0.0** (npm `latest`, published 2026-12-26, `gitHead` `f13b1fc8`). 1.0.0 is a stability declaration with no API change from 0.13.0; the Stable rows are frozen for 1.x while Emerging rows remain outside the promise. No-arg `app.handler()` and `app.adapter(config)` shipped in 0.10.0; the builtin `idempotency` stage and `MemoryIdempotencyStore` shipped in 0.11.0. The hardened client (slash-safe join, 30s timeout, no `undici`) shipped in 0.9.0.
 
 ## Hello World
 
