@@ -1,7 +1,7 @@
 {
   "$comment": "Single source of truth for published versions and maturity labels. Sites read this at build time; CI compares it to the npm registry. Do not hand-edit versions without running scripts/check-status.mjs.",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-25",
   "packages": [
     {
       "workspace": "engines/webengine",
@@ -14,7 +14,7 @@
     {
       "workspace": "libraries/juice",
       "name": "@citrusworx/juiceui",
-      "version": "1.0.2",
+      "version": "2.0.0",
       "maturity": "Stable core; forms and navigation Emerging",
       "site": "https://juice.kiwiengine.org",
       "docs": "docs/juice"
@@ -22,7 +22,7 @@
     {
       "workspace": "libraries/sig",
       "name": "@citrusworx/sigjs",
-      "version": "1.1.2",
+      "version": "2.0.0",
       "maturity": "Stable",
       "site": "https://sigjs.kiwiengine.org",
       "docs": "docs/sigjs"
