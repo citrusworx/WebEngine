@@ -16,7 +16,7 @@ Three labels distinguish what you can use from what you can design:
 - **Application code:** code we write around existing APIs; it is not a built-in feature.
 - **Proposed:** a design exercise, not a callable API, release commitment, or delivery prediction.
 
-The baseline for the lessons is the 0.9.0 HTTP core. The current package is `@citrusworx/seltzer@0.13.0` in the workspace manifest (npm `latest` is **0.12.1**, published 2026-12-04, a docs-only patch that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`); 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 added the builtin `idempotency` stage. [The source map](./source-map.md) identifies the implementation behind the lessons. Examples use the public package entrypoint.
+The baseline for the lessons is the 0.9.0 HTTP core. The current package is `@citrusworx/seltzer@0.13.0` in the workspace manifest (npm `latest` is **0.13.0**, published 2026-12-25, the published release that removes the alias and requires Node 24+); 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`, and 0.11.0 added the builtin `idempotency` stage. [The source map](./source-map.md) identifies the implementation behind the lessons. Examples use the public package entrypoint.
 
 ## Course route
 

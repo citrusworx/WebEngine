@@ -2,7 +2,7 @@
 
 Public surface of `@citrusworx/seltzer` **0.13.0** as implemented in `libraries/seltzer/src`.
 
-Version note: this page describes the workspace source tree (`0.12.0` manifest plus pending `0.13.0` minor changesets). npm `latest` is **0.12.1** (published 2026-12-04), a docs-only patch over the published 0.12.x line that still carries the deprecated `handler(config)` alias and declares `engines.node >=18`. The source-tree alias removal and Node 24+ floor ship in the next minor cut (`0.13.0`).
+Version note: this page describes the published `0.13.0` surface (npm `latest` and the workspace manifest match). The release removes the alias and requires Node 24+.
 
 This page is the compact contract. For the mental model, start with [Request and response](./seltzer-request-response.md), [Routing](./seltzer-routing.md), [Pipeline](./seltzer-pipeline.md), [Generate routes](./seltzer-generate.md), and [Client](./seltzer-client.md).
 
@@ -18,7 +18,7 @@ Exports from the package root (`libraries/seltzer/src/index.ts`):
 - listen defaults: `DEFAULT_LISTEN_HOST`, `DEFAULT_HEADERS_TIMEOUT_MS`, `DEFAULT_REQUEST_TIMEOUT_MS`, `DEFAULT_KEEP_ALIVE_TIMEOUT_MS`, `DEFAULT_BODY_LIMIT_BYTES`, `DEFAULT_CLIENT_TIMEOUT_MS` (`30000`, same number as the request timeout), `DEFAULT_IDEMPOTENCY_TTL_MS` (24 hours), `MAX_IDEMPOTENCY_KEY_LENGTH` (`255`)
 - `InitOptions`
 
-There are no subpath exports. `HandlerConfig` is used by `.adapter(config)` but is not re-exported from the package root. The deprecated `handler(config)` alias is removed in this source tree (published 0.12.1 still carries it).
+There are no subpath exports. `HandlerConfig` is used by `.adapter(config)` but is not re-exported from the package root. The deprecated `handler(config)` alias was removed in 0.13.0.
 
 ## `Seltzer.init`
 
@@ -86,7 +86,7 @@ That listener runs the same pipeline as `listen`: `parse` → `context` → `rou
 
 ### Removed: `handler(config)`
 
-The deprecated `handler(config)` alias of `adapter(config)` is removed in this source tree for the next minor cut (`0.13.0`). `app.handler()` takes no arguments. Store options with `app.adapter(config)`, which works on both published 0.12.1 and this source tree. The alias was documented for removal in the next minor after 0.10.0; 0.11.0, 0.12.0, and published 0.12.1 still shipped it, so removal lands in the next minor.
+The deprecated `handler(config)` alias of `adapter(config)` was removed in 0.13.0. `app.handler()` takes no arguments. Store options with `app.adapter(config)`. The alias was documented for removal in the next minor after 0.10.0; 0.11.0 and 0.12.0 shipped it, and 0.13.0 removes it.
 
 ## `adapter`
 

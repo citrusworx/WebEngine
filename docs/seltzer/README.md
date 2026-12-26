@@ -66,7 +66,7 @@ app.route({
 app.listen(3000);
 ```
 
-That is `libraries/seltzer/src/example.ts`. Package version today: **0.13.0** in the source tree (unpublished v1 hardening candidate; npm `latest` is **0.12.1**, published 2026-12-04). The source candidate requires Node 24+ and removes the deprecated `handler(config)` alias; published 0.12.1 still declares `engines.node >=18` and retains the alias.
+That is `libraries/seltzer/src/example.ts`. Package version today: **0.13.0** in the source tree (published release; npm `latest` is **0.13.0**, published 2026-12-25). The source candidate requires Node 24+ and removes the deprecated `handler(config)` alias; 0.13.0 requires Node 24+ and removes the alias.
 
 Handlers and hooks return `ResponseData`. The runtime writes the HTTP response. `ctx.json` and `ctx.send` are gone (calling them throws). Writing `ctx.res` throws. Bare objects, arrays, and strings are not wrapped — return `{ body: ... }`. A wrong return is 500 and is logged with the route and the value.
 
@@ -292,7 +292,7 @@ app.adapter({
 
 `options` is copied onto `ctx.options`. Nothing in `listen` reads `adapter`. KiwiPress stores `baseUrl` this way for outbound WordPress calls — it does not make Seltzer speak WordPress.
 
-The deprecated `app.handler(config)` alias of `adapter(config)` is removed in this source tree for the next minor (`0.13.0`); published 0.12.1 still retains it. Use `app.adapter(config)` to store options (safe on both); `app.handler()` takes no arguments.
+The deprecated `app.handler(config)` alias of `adapter(config)` is removed in 0.13.0. Use `app.adapter(config)` to store options (safe on both); `app.handler()` takes no arguments.
 
 ### 12. Node-only listen, or your own server
 
