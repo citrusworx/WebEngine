@@ -10,7 +10,7 @@ It exists so a mostly static page can move a few values without adopting a UI fr
 npm install @citrusworx/sigjs
 ```
 
-This installs npm **1.1.2** (published 2026-11-03, `gitHead` `e4c4a0fc`). The workspace copy is **1.1.2**. **1.1.1** (published the same day from `850e91bb`) binds 31 runtimes and does not name sheet. **1.1.0** was never published. `yarn add` and `pnpm add` work the same way. `^1.0.0` stays on the 1.x line. `^0.7.0` does not install 1.0.0.
+This installs npm **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). The workspace copy is **2.0.0**. 2.0.0 tracks Juice 2.0: the optional Juice peer widens to `>=0.9.1 <3`, and the JSX property filter no longer special-cases `data-`/`aria-` prefixes. The runtime change is behavior-preserving; no call site has to move. **1.1.2** (published 2026-11-03 from `e4c4a0fc`) binds 32 runtimes, including sheet. **1.1.0** was never published. `yarn add` and `pnpm add` work the same way. `^2.0.0` stays on the 2.x line. `^1.0.0` does not install 2.0.0.
 
 ## Quick start
 
@@ -83,9 +83,9 @@ Juice styles the elements Sig creates. Attributes such as `stack` and `card` are
 import { bind } from "@citrusworx/sigjs/juice";
 ```
 
-`bind` in npm **1.1.2** follows 32 Juice runtime names, through sheet. **1.1.1** follows 31, through keyboard-avoider, and does not bind sheet. **1.0.0** follows 28, through table. Icon button, avatar, and table need `@citrusworx/juiceui` **0.9.3** or newer. Pressable and touchable row need **0.9.4**. Keyboard avoider needs **0.9.5**. Sheet needs **0.9.6** and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **0.9.2** loads the adapter and throws if you bind any of those seven. **0.9.6** binds all 32. **1.0.0** binds the same 32. Start functions, state shapes, and `juice:change` detail are unchanged from **0.9.6**. npm `@citrusworx/juiceui` latest is **1.0.0**. Workspace `libraries/juice/package.json` is still **0.9.7**.
+`bind` in npm **2.0.0** keeps the 32 Juice runtime names from **1.1.2**, through sheet. **1.1.1** follows 31, through keyboard-avoider, and does not bind sheet. **1.0.0** follows 28, through table. Icon button, avatar, and table need `@citrusworx/juiceui` **0.9.3** or newer. Pressable and touchable row need **0.9.4**. Keyboard avoider needs **0.9.5**. Sheet needs **0.9.6** and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **0.9.2** loads the adapter and throws if you bind any of those seven. **0.9.6** binds all 32. **1.0.0** binds the same 32. Start functions, state shapes, and `juice:change` detail are unchanged from **0.9.6**. npm `@citrusworx/juiceui` latest is **2.0.0**. Workspace `libraries/juice/package.json` matches **2.0.0**.
 
-The optional peer in this package is `@citrusworx/juiceui` `>=0.9.1 <2`. Published npm through **1.1.2** still declares `>=0.9.1 <1`. The version field stays **1.1.2**.
+The optional peer in this package is `@citrusworx/juiceui` `>=0.9.1 <3`. Published `@citrusworx/sigjs@2.0.0` declares `>=0.9.1 <3`; **1.1.2** declared `>=0.9.1 <1`. The version field stays **2.0.0**.
 
 **0.9.1** cannot load the adapter at all. The table is in [Sig.js + Juice](../../docs/sigjs/sig-juice-integration.md#runtime-binding).
 

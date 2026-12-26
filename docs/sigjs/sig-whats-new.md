@@ -1,8 +1,12 @@
-# What's new in 1.0
+# What's new in 1.0 and 2.0
 
 `@citrusworx/sigjs@1.0.0` was published on 2026-10-29 (`gitHead` `4ef7b2e7`). It freezes the **0.7.2** API. The published `dist/` is the same as 0.7.2 except `package.json` and the README. No export was added, removed, or renamed.
 
 The default branch matches that tarball. There is no master-only public API.
+
+## What 2.0 changes
+
+`@citrusworx/sigjs@2.0.0` was published on 2026-12-12 (`gitHead` `ff632c3e`). It tracks Juice 2.0. The optional `@citrusworx/juiceui` peer widens from `>=0.9.1 <2` to `>=0.9.1 <3`, and the JSX property filter drops the redundant `data-`/`aria-` prefix checks. Hyphenated keys were already routed through `setAttribute`, so the runtime change is behavior-preserving. No export was added, removed, or renamed; no call site has to move. `^1.0.0` does not install 2.0.0; use `^2.0.0`.
 
 ## What 1.0 changes
 
@@ -17,7 +21,7 @@ The default branch matches that tarball. There is no master-only public API.
 
 The written policy is [Semver](./release-checklist.md#semver). How to move off 0.x is [Migrating from 0.x](./sig-migrating.md).
 
-That Juice peer row is the **1.0.0** range. Published npm through **1.1.2** still declares `>=0.9.1 <1`. The workspace peer is `>=0.9.1 <2` and stays optional. The version field stays **1.1.2**. `bind` is unchanged and covers `@citrusworx/juiceui` **1.0.0**.
+That Juice peer row is the **1.0.0** range. **1.1.2** declared `>=0.9.1 <1`. The current **2.0.0** declares `>=0.9.1 <3` and stays optional. `bind` is unchanged and covers `@citrusworx/juiceui` **2.0.0**.
 
 ## What you already have if you are on 0.7.2
 

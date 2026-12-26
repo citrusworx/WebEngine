@@ -8,7 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@citrusworx/sigjs": "^1.0.0"
+    "@citrusworx/sigjs": "^2.0.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

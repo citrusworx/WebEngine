@@ -4,7 +4,7 @@ Sig.js updates the DOM a node at a time. Signals hold values. Effects and JSX ge
 
 Use it when a page is mostly static and only a few values change: a counter, a form field, a list, a route. It is not a component framework. It does not ship widgets, server rendering, or a form library.
 
-**1.0.0** is the stable release (npm, 2026-10-29). The public API is the **0.7.2** API with no additions. `Signal.set` always notifies, including when the value is unchanged. `bindList` stays experimental.
+**2.0.0** is the current publish (npm, 2026-12-12, `gitHead` `ff632c3e`). It tracks Juice 2.0 and widens the optional Juice peer to `>=0.9.1 <3`; no public export changed. **1.0.0** was the stable release (npm, 2026-10-29). The public API is the **0.7.2** API with no additions. `Signal.set` always notifies, including when the value is unchanged. `bindList` stays experimental.
 
 ## Start here
 
@@ -12,8 +12,8 @@ Use it when a page is mostly static and only a few values change: a counter, a f
 |---|---|
 | [Getting started](./sig-getting-started.md) | Install, JSX, first page, Juice, WebEngine |
 | [Page tutorial](./sig-page-tutorial.md) | One Juice page: tally, disclosure, queue, form, route |
-| [What's new in 1.0](./sig-whats-new.md) | What the stable release freezes |
-| [Migrating from 0.x](./sig-migrating.md) | Breaks from 0.2 through 0.7.2 |
+| [What's new in 1.0 and 2.0](./sig-whats-new.md) | What the stable line freezes, and what 2.0 changes |
+| [Migrating from 0.x and 1.x](./sig-migrating.md) | Breaks from 0.2 through 1.x, and the 2.0 step |
 
 ## Concepts
 
@@ -49,7 +49,7 @@ Use it when a page is mostly static and only a few values change: a counter, a f
 
 | Page | What it covers |
 |---|---|
-| [Sig.js + Juice](./sig-juice-integration.md) | Attributes, and `bind` against Juice 0.9.1 through 1.0.0 |
+| [Sig.js + Juice](./sig-juice-integration.md) | Attributes, and `bind` against Juice 0.9.1 through 2.0.0 |
 | [Juice](../juice/README.md) | Layout and themes |
 | [WebEngine](../webengine/webengine-getting-started.md) | Why the engine does not bootstrap Sig |
 
@@ -90,8 +90,8 @@ Component functions run once per mount. They build DOM. They are not render func
 
 ## Status
 
-Workspace `@citrusworx/sigjs` is **1.1.2**. npm `latest` is **1.1.2** (published 2026-11-03, `gitHead` `e4c4a0fc`). **1.1.0** was never published. Core reactivity, the JSX factory, `mount`, and `SigRouter` match the **1.0.0** cut. `bindList` and `ListItem` are experimental.
+Workspace `@citrusworx/sigjs` is **2.0.0**. npm `latest` is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). **1.1.0** was never published. Core reactivity, the JSX factory, `mount`, and `SigRouter` match the **1.0.0** cut. `bindList` and `ListItem` are experimental.
 
-The optional Juice adapter in npm **1.1.2** binds 32 runtime names, through sheet. **1.1.1** binds 31 and does not name sheet. **1.0.0** binds 28. Sheet binds on `@citrusworx/juiceui` **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. See [Status](./sig-status.md) for the matrix.
+The optional Juice adapter in npm **2.0.0** keeps the 32-name surface from **1.1.2**, through sheet. **1.1.1** binds 31 and does not name sheet. **1.0.0** binds 28. Sheet binds on `@citrusworx/juiceui` **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. See [Status](./sig-status.md) for the matrix.
 
 Sibling libraries: [Juice](../juice/README.md), [Nectarine](../nectarine/README.md), [Seltzer](../seltzer/README.md), [Grapevine](../grapevine/README.md).

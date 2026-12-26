@@ -59,7 +59,7 @@ The split — Juice for structure, Sig for behavior — is the product story. Th
 
 ### 6. The Juice runtime hookup is done
 
-`@citrusworx/sigjs/juice` exports `bind(host, runtime?)`. It returns `{ state, dispose }`. npm **1.1.2** names 32 `JuiceRuntimeName` values, through sheet. Sheet binds on `@citrusworx/juiceui` **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **1.1.1** names 31, through keyboard-avoider, and does not bind sheet. Published **1.0.0** names 28, including icon button, avatar, and table.
+`@citrusworx/sigjs/juice` exports `bind(host, runtime?)`. It returns `{ state, dispose }`. npm **2.0.0** keeps the 32 `JuiceRuntimeName` values from **1.1.2**, through sheet. Sheet binds on `@citrusworx/juiceui` **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **1.1.1** names 31, through keyboard-avoider, and does not bind sheet. Published **1.0.0** names 28, including icon button, avatar, and table.
 
 `state.set` writes back for switch, checkbox, disclosure, modal, and icon button (`pressed`, `[toggle]` hosts only). A refused icon-button write leaves the signal on the host. Pressable, touchable-row, keyboard-avoider, sheet, avatar, and table are read-only. Pressable’s opt-in `juice:longpress` is a separate event; `bind` follows `juice:change`. Keyboard-avoider does dispatch `juice:change` with `{ open, inset }`. Sheet does dispatch `juice:change` from `[sheet-overlay]` with `{ open, detent, dragging, modal }`. The first observation is silent.
 
@@ -67,7 +67,7 @@ The split — Juice for structure, Sig for behavior — is the product story. Th
 
 Juice 0.9.1 does not load this module. Juice 0.9.2 loads it and throws if you bind any of the seven newer names. Icon button, avatar, and table shipped in juiceui 0.9.3. Pressable and touchable row shipped in 0.9.4. Keyboard avoider shipped in 0.9.5, which binds 31 and throws on sheet. Sheet shipped in 0.9.6, which is the first published Juice that can bind all 32.
 
-The workspace optional peer is `>=0.9.1 <2`. Published npm through **1.1.2** still declares `>=0.9.1 <1`. `bind` covers `@citrusworx/juiceui` **1.0.0** with the same thirty-two names as **0.9.6**. The checked table is [Sig.js + Juice](./sig-juice-integration.md#runtime-binding). Juice’s own event table is [juice:change](../juice/juice-runtime-behavior.md#juicechange). The subpath shipped in 0.4.0.
+The workspace optional peer is `>=0.9.1 <3`. Published `@citrusworx/sigjs@2.0.0` declares `>=0.9.1 <3`; **1.1.2** declared `>=0.9.1 <1`. `bind` covers `@citrusworx/juiceui` **2.0.0** with the same thirty-two names as **0.9.6**. The checked table is [Sig.js + Juice](./sig-juice-integration.md#runtime-binding). Juice’s own event table is [juice:change](../juice/juice-runtime-behavior.md#juicechange). The subpath shipped in 0.4.0.
 
 Juice works without that module. The main Sig entry does not import Juice.
 
@@ -239,6 +239,6 @@ The next stage is refinement:
 - lists are decided: `bindList` for keyed rows, `replaceChildren` for a rewrite, no `<For>` / `<Show>`
 - keep the static-first promise
 - keep param matching boring (exact wins, first registered pattern, `"*"` last)
-- the public surface is in [API surface](./api-surface.md). `bindList` stays experimental. **1.0.0** froze that core surface (published 2026-10-29). npm `latest` is **1.1.2** (published 2026-11-03), which binds all 32 Juice runtimes including sheet. **1.1.1** binds 31 and does not name sheet.
+- the public surface is in [API surface](./api-surface.md). `bindList` stays experimental. **1.0.0** froze that core surface (published 2026-10-29). npm `latest` is **2.0.0** (published 2026-12-12), which keeps the 32-name Juice adapter from **1.1.2**. **1.1.1** binds 31 and does not name sheet.
 
 That is a strong place to be. The docs stay with [Status](./sig-status.md), [API surface](./api-surface.md), and the APIs in `libraries/sig/src`.
