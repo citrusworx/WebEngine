@@ -1,5 +1,13 @@
 # @citrusworx/kiwipress
 
+## 1.0.4
+
+### Patch Changes
+
+- Update the `@citrusworx/seltzer` dependency to `^1.0.0` for the Seltzer 1.0 stability declaration. No KiwiPress API changes.
+- Updated dependencies
+  - @citrusworx/seltzer@1.0.0
+
 ## 1.0.3
 
 ### Patch Changes

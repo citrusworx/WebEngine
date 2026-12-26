@@ -1,12 +1,12 @@
 # KiwiPress Status
 
-Published baseline: `@citrusworx/kiwipress` **1.0.2** (1.0.1 was broken by a Nectarine `^0.7.0` range that was never published). Workspace source: **1.0.2** plus pending 1.0.3 patch changesets. The matrix covers library source in `packages/kiwipress/src`.
+Published baseline: `@citrusworx/kiwipress` **1.0.2** (1.0.1 was broken by a Nectarine `^0.7.0` range that was never published). Workspace source: **1.0.4** — the 2026-12-26 coordinated cut updates the Seltzer dependency to `^1.0.0` and is pending publication; the never-published 1.0.3 cut is superseded. The matrix covers library source in `packages/kiwipress/src`.
 
 The goal is the same as Juice / Sig / Seltzer maturity writing: what is ready, what is usable but evolving, what is dashboard chrome.
 
 Related: [Roadmap](./kiwipress-roadmap.md), [API](./kiwipress-api.md), [Tutorial](./kiwipress-tutorial.md).
 
-Older changelog entries name Seltzer 0.8.1. The dependency range is now `@citrusworx/seltzer@^0.9.0`. Treat **source**, not the changelog prose, as the feature list.
+Older changelog entries name Seltzer 0.8.1. The dependency range is now `@citrusworx/seltzer@^1.0.0`. Treat **source**, not the changelog prose, as the feature list.
 
 ## Maturity levels
 

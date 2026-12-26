@@ -4,7 +4,7 @@
 
 Seltzer is no longer an essay about pipelines, and it is no longer the 0.2.0 exact-path `ctx.json` listener.
 
-It is a shipped 0.13.0 runtime in the workspace source tree (published npm `latest` is **0.13.0**, the published release that removes the alias and requires Node 24+) with three visible layers:
+It is a shipped 1.0.0 runtime in the workspace source tree (the v1 stability cut, not yet published; published npm `latest` is **0.13.0**, published 2026-12-25, the published release that removes the alias and requires Node 24+), with three visible layers:
 
 - `Seltzer.init` / `.route` / `.before` / `.replace` / `.handler` / `.listen` in `seltzer.ts`
 - a named pipeline (`parse` → `send`) plus `ResponseData` / `send` / `generateRoutes`
@@ -19,11 +19,11 @@ The weakest areas that are still open:
 
 HTTPS listen, `app.use`, form and multipart parsing, and client retries are [non-goals](../../libraries/seltzer/README.md#non-goals). Plain HTTP host bind, timeouts, and the outbound deadline already shipped. Streaming responses and WebSockets are **Not yet**.
 
-The planned 1.0.0 release freezes the current **Stable** matrix rows as the 1.x compatibility promise. The Emerging rows above stay outside that promise and may change in a minor release; see the [v1 contract freeze](./seltzer-v1-readiness.md).
+The 1.0.0 cut freezes the current **Stable** matrix rows as the 1.x compatibility promise. The Emerging rows above stay outside that promise and may change in a minor release; see the [v1 contract freeze](./seltzer-v1-readiness.md).
 
 0.9.0 is the honest label for the HTTP core. Packaging 0.8.1 did not add runtime behavior. 0.9.0 did: loopback `listen`, timeouts, the HTTP surface, strict `ResponseData`, `ctx.valid`, unbound `generateRoutes`, and the fetch client.
 
-These docs describe the 0.13.0 runtime on `master` in the source tree (npm `latest` is **0.13.0**, published 2026-12-25, the published release that removes the alias and requires Node 24+). 0.9.0 remains the HTTP-core cut. 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore`. The 0.13.0 release removes the deprecated `handler(config)` alias. For worked proposals with acceptance criteria, see the HTTP course's [future-design lesson](./http-course/11-future-design.md). Those proposals are exercises, not committed release plans.
+These docs describe the 1.0.0 runtime on `master` in the source tree (the v1 stability cut, not yet published; npm `latest` is **0.13.0**, published 2026-12-25, the published release that removes the alias and requires Node 24+). 0.9.0 remains the HTTP-core cut. 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage and `MemoryIdempotencyStore`. The 0.13.0 release removed the deprecated `handler(config)` alias. For worked proposals with acceptance criteria, see the HTTP course's [future-design lesson](./http-course/11-future-design.md). Those proposals are exercises, not committed release plans.
 
 ---
 
@@ -79,7 +79,7 @@ If Seltzer is viewed as an HTTP platform, its current maturity looks roughly lik
 - Pipeline / params / parse / `ResponseData`: strong
 - `generateRoutes`: useful and still evolving with hosts
 - Client: global `fetch`, 30s deadline, no retries, no `undici`
-- Docs as product surface: this set, locked to 0.13.0 source
+- Docs as product surface: this set, locked to 1.0.0 source
 - Production-hardened framework (quotas, OpenAPI): not the goal yet. HTTPS listen is a non-goal, not a later milestone
 
 In practical terms:
@@ -162,4 +162,4 @@ It now has:
 
 The next stage is refinement around contracts — not reinventing Seltzer from scratch, and not adding HTTPS listen. Host bind, the three server timeouts, and the outbound deadline are already in source.
 
-Until those land, the product docs stay with [Status](./seltzer-status.md) and the APIs in `libraries/seltzer/src` at 0.13.0.
+Until those land, the product docs stay with [Status](./seltzer-status.md) and the APIs in `libraries/seltzer/src` at 1.0.0.

@@ -7,12 +7,12 @@ Requires Node 24+. No runtime dependencies. The outbound client uses global `fet
 ## Install
 
 ```bash
-npm install @citrusworx/seltzer@0.13.0
+npm install @citrusworx/seltzer@1.0.0
 ```
 
-Documented version: `0.13.0`.
+Documented version: `1.0.0`.
 
-This README describes the published `0.13.0` source tree.
+This README describes the `1.0.0` source tree (the v1 stability cut, not yet published). Published npm `latest` remains `0.13.0`.
 
 ## Names this README checks
 
