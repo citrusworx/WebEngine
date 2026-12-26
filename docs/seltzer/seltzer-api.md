@@ -1,8 +1,8 @@
 # Seltzer API Reference
 
-Public surface of `@citrusworx/seltzer` **0.13.0** as implemented in `libraries/seltzer/src`.
+Public surface of `@citrusworx/seltzer` **1.0.0** as implemented in `libraries/seltzer/src`.
 
-Version note: this page describes the published `0.13.0` surface (npm `latest` and the workspace manifest match). The release removes the alias and requires Node 24+.
+Version note: this page describes the `1.0.0` source-tree surface (the v1 stability cut, not yet published; npm `latest` is `0.13.0`, published 2026-12-25). The 1.0.0 cut is a stability declaration with no API break from 0.13.0, which removed the alias and requires Node 24+.
 
 This page is the compact contract. For the mental model, start with [Request and response](./seltzer-request-response.md), [Routing](./seltzer-routing.md), [Pipeline](./seltzer-pipeline.md), [Generate routes](./seltzer-generate.md), and [Client](./seltzer-client.md).
 

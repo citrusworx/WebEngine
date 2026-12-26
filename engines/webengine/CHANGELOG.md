@@ -1,5 +1,13 @@
 # @citrusworx/webengine
 
+## 0.3.4
+
+### Patch Changes
+
+- Update the `@citrusworx/seltzer` dependency to `^1.0.0` for the Seltzer 1.0 stability declaration. No WebEngine API changes.
+- Updated dependencies
+  - @citrusworx/seltzer@1.0.0
+
 ## 0.3.3
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @citrusworx/seltzer
 
+## 1.0.0
+
+### Major Changes
+
+- Seltzer 1.0.0 is a stability declaration, not a new API break. The Stable HTTP core, routing, parsing, response, generate-routes, CORS, and no-arg handler contracts documented at 0.13.0 are frozen for 1.x. Existing 0.13.0 consumers on Node 24+ can upgrade without code changes. The Emerging client, server idempotency, replacement `validate`, and `adapter()` surfaces remain outside the 1.x compatibility promise. Node `>=24`, the MIT license, zero runtime dependencies, and the existing non-goals (including host-owned TLS) are unchanged. The 0.13.0 migration notes still apply.
+
 ## 0.13.0
 
 ### Minor Changes
