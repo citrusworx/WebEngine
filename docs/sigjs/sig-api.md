@@ -1,6 +1,6 @@
 # API reference
 
-Every public export of `@citrusworx/sigjs` **1.1.2**. npm `latest` is **1.1.2** (published 2026-11-03, `gitHead` `e4c4a0fc`). **1.1.2** binds all thirty-two Juice runtimes, including `sheet`. Sheet binds on juiceui **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **1.1.1** (published 2026-11-03, `gitHead` `850e91bb`) names thirty-one, through keyboard-avoider, and does not bind sheet. **1.0.0** names twenty-eight, through `table`. The classification (stable, experimental, internal) is [API surface](./api-surface.md).
+Every public export of `@citrusworx/sigjs` **2.0.0**. npm `latest` is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). 2.0.0 tracks Juice 2.0 and keeps every public export; the Juice peer is `>=0.9.1 <3`. **1.1.2** (published 2026-11-03, `gitHead` `e4c4a0fc`) introduced the thirty-two Juice names, including `sheet`. Sheet binds on juiceui **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **1.1.1** (published 2026-11-03, `gitHead` `850e91bb`) names thirty-one, through keyboard-avoider, and does not bind sheet. **1.0.0** names twenty-eight, through `table`. The classification (stable, experimental, internal) is [API surface](./api-surface.md).
 
 ## Entry points
 
@@ -1044,7 +1044,7 @@ notes.dispose();
 
 ### Notes
 
-- The main entry does not import Juice. This module does. The peer is optional: `@citrusworx/juiceui` `>=0.9.1 <2`. Published npm through **1.1.2** still declares `>=0.9.1 <1`. `bind` covers `@citrusworx/juiceui` **1.0.0**. Start functions, state shapes, and `juice:change` detail match **0.9.6**.
+- The main entry does not import Juice. This module does. The peer is optional: `@citrusworx/juiceui` `>=0.9.1 <3`. Published `@citrusworx/sigjs@2.0.0` declares `>=0.9.1 <3`; **1.1.2** declared `>=0.9.1 <1`. `bind` covers `@citrusworx/juiceui` **2.0.0**. Start functions, state shapes, and `juice:change` detail match **0.9.6**.
 - Importing this module against Juice **0.9.1** throws. The named import `startDisclosureRuntime` is missing. **0.9.2** loads and binds 25 names. Icon button, avatar, and table need **0.9.3**. Pressable and touchable row need **0.9.4**. Keyboard avoider needs **0.9.5**, which binds 31. Sheet needs **0.9.6**, which binds all 32. On **0.9.5** sheet throws. The table is [Runtime binding](./sig-juice-integration.md#runtime-binding).
 - Omit `runtime` to infer from the host. The first matcher in source order wins. `[icon-button]` wins over `[pressable]`. `[pressable]` wins over `[touchable-row]`.
 - `getState()` of `null` throws `Sig juice bind: <runtime> getState() returned null for this host.`
@@ -1145,7 +1145,7 @@ type JuiceRuntimeName =
   | "sheet";
 ```
 
-Thirty-two names in npm **1.1.2**. **1.1.1** stops at `"keyboard-avoider"` (thirty-one) and does not name `"sheet"`. Published 1.0.0 stops at `"table"`. Icon button, avatar, and table shipped in juiceui 0.9.3. Pressable and touchable row shipped in 0.9.4. Keyboard avoider shipped in 0.9.5. Sheet shipped in 0.9.6. On 0.9.5, binding `"sheet"` in **1.1.2** throws because `startSheetRuntime` is missing. `juice:change` for sheet comes from `[sheet-overlay]`.
+Thirty-two names in npm **2.0.0** (unchanged from **1.1.2**). **1.1.1** stops at `"keyboard-avoider"` (thirty-one) and does not name `"sheet"`. Published 1.0.0 stops at `"table"`. Icon button, avatar, and table shipped in juiceui 0.9.3. Pressable and touchable row shipped in 0.9.4. Keyboard avoider shipped in 0.9.5. Sheet shipped in 0.9.6. On 0.9.5, binding `"sheet"` in **1.1.2** or **2.0.0** throws because `startSheetRuntime` is missing. `juice:change` for sheet comes from `[sheet-overlay]`.
 
 Adding a name later would be a minor. Renaming one is a major. Inference attributes and which Juice versions can bind each name are in [Runtime binding](./sig-juice-integration.md#runtime-binding).
 

@@ -9,7 +9,7 @@ Shows `Signal`, function children, function props, `batch`, and `SigRouter` (exa
 This is the path for an outside consumer. The example depends on the published package, not a monorepo `file:` link.
 
 ```bash
-npm install @citrusworx/sigjs@^1.0.0
+npm install @citrusworx/sigjs@^2.0.0
 npm install -D vite typescript
 ```
 
@@ -27,7 +27,7 @@ Confirm the registry version with `npm view @citrusworx/sigjs version` if a newe
 
 ## From this repo
 
-This folder is its own npm project (not a Yarn workspace). `package.json` pins `@citrusworx/sigjs` to `^1.0.0`. That range resolves on npm (`latest` **1.0.0**, published 2026-10-29). The workspace package is **1.0.0**. The committed `package-lock.json` records **1.0.0**, and `npm ci` installs that release. Use the `file:../..` override below to run the workspace copy instead of npm.
+This folder is its own npm project (not a Yarn workspace). `package.json` pins `@citrusworx/sigjs` to `^2.0.0`. That range resolves on npm (`latest` **2.0.0**, published 2026-12-12). The workspace package is **2.0.0**. The committed `package-lock.json` records **2.0.0**, and `npm ci` installs that release. Use the `file:../..` override below to run the workspace copy instead of npm.
 
 ```bash
 cd libraries/sig/examples/counter

@@ -1,8 +1,12 @@
-# Migrating from 0.x
+# Migrating from 0.x and 1.x
 
 1.0.0 is the 0.7.2 API under semver. Most breaks happened earlier, while 0.x still shipped breaks as minors. This page lists them from the published tarballs.
 
-If you are on **0.7.2**, change the range to `^1.0.0`. No call site has to move. If you are on **0.7.0** or **0.7.1**, read the Juice section before you bind icon button, avatar, or table.
+## 1.x to 2.0.0
+
+No call-site change. 2.0.0 tracks Juice 2.0: the optional `@citrusworx/juiceui` peer widens to `>=0.9.1 <3`, and the JSX property filter drops the redundant `data-`/`aria-` prefix checks. `Signal`, effects, JSX, `bindList`, `SigRouter`, and `bind` keep their shapes. `^1.0.0` does not install 2.0.0; use `^2.0.0`.
+
+If you are on **0.7.2**, change the range to `^1.0.0`; move to `^2.0.0` when you track Juice 2.0. No call site has to move in either step. If you are on **0.7.0** or **0.7.1**, read the Juice section before you bind icon button, avatar, or table.
 
 | From | To 1.0.0 |
 |---|---|
@@ -17,7 +21,7 @@ If you are on **0.7.2**, change the range to `^1.0.0`. No call site has to move.
 
 ## 0.7.2 to 1.0.0
 
-No public change. `Signal.set` still always notifies. `bindList` stays experimental. The peer on those two tarballs is `@citrusworx/juiceui` `>=0.9.1 <1`. Published npm through **1.1.2** still declares that range. The workspace peer is `>=0.9.1 <2`.
+No public change. `Signal.set` still always notifies. `bindList` stays experimental. The peer on 0.7.2 and 1.0.0 was `@citrusworx/juiceui` `>=0.9.1 <1`. **1.1.2** declared that range; **2.0.0** declares `>=0.9.1 <3`. The workspace peer is `>=0.9.1 <3`.
 
 ## 0.7.1
 
@@ -43,7 +47,7 @@ This is the cleanup that 1.0 keeps.
 
 ## 0.4.0 and the Juice adapter
 
-0.4.0 added `@citrusworx/sigjs/juice` and `bind`. The main entry still does not import Juice. The peer on that tarball was `^0.9.1`. 0.7.0 widened the written range to `>=0.9.1 <1`, which is the published range through **1.1.2**. The workspace peer is `>=0.9.1 <2`.
+0.4.0 added `@citrusworx/sigjs/juice` and `bind`. The main entry still does not import Juice. The peer on that tarball was `^0.9.1`. 0.7.0 widened the written range to `>=0.9.1 <1`, which was published through **1.1.2**. **2.0.0** widened it to `>=0.9.1 <3`. The workspace peer is `>=0.9.1 <3`.
 
 Icon button, avatar, and table were not in 0.4.0, 0.6.0, 0.7.0, or 0.7.1. They arrived in 0.7.2.
 
