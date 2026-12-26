@@ -30,7 +30,7 @@
     {
       "workspace": "libraries/seltzer",
       "name": "@citrusworx/seltzer",
-      "version": "0.12.1",
+      "version": "0.13.0",
       "maturity": "Stable core; client Emerging",
       "site": "https://seltzer.kiwiengine.org",
       "docs": "docs/seltzer"

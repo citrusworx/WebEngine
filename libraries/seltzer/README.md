@@ -2,7 +2,7 @@
 
 Small Node HTTP runtime: object routes, `ResponseData` handlers, and a named request pipeline. Built on Node’s `http` module. No Express. WebEngine and Nectarine are optional, not required. What this package will not grow is [Non-goals](#non-goals).
 
-Requires Node 24+ in this source tree. No runtime dependencies. The outbound client uses global `fetch` only. npm `latest` is `0.12.1`, a docs-only patch over the published 0.12.x line that still declares `engines.node >=18` and keeps the deprecated `handler(config)` alias.
+Requires Node 24+. No runtime dependencies. The outbound client uses global `fetch` only. npm `latest` is `0.13.0`; the tarball removes the deprecated `handler(config)` alias and includes the MIT `LICENSE`.
 
 ## Install
 
@@ -12,7 +12,7 @@ npm install @citrusworx/seltzer@0.13.0
 
 Documented version: `0.13.0`.
 
-This README describes the source tree (`0.12.0` manifest plus pending `0.13.0` minor changesets). npm `latest` is **0.12.1** (published 2026-12-04), a docs-only patch that still carries the deprecated `handler(config)` alias and `engines.node >=18`; the source-tree alias removal and Node 24+ floor ship in the next cut.
+This README describes the published `0.13.0` source tree.
 
 ## Names this README checks
 
@@ -154,7 +154,7 @@ A host-owned server owns its timeouts. Seltzer does not change them. Copy the de
 
 `app.adapter(config)` stores `{ adapter, options }` and returns the app. `options` is copied onto `ctx.options`. `adapter` is unused inbound. Last call wins. That call is not a request listener. KiwiPress uses it to stash a base URL. It does not mount HTTP.
 
-`app.handler(config)` was **removed from this source tree** for the next minor cut (`0.13.0`). It was a deprecated alias of `adapter(config)`, documented for removal in the next minor after 0.10.0; 0.11.0, 0.12.0, and published 0.12.1 still shipped it, so removal lands in the next minor. Use `app.adapter(config)` to store `{ adapter, options }`; that works on both published 0.12.1 and this source tree. `app.handler()` takes no arguments and returns the request listener.
+`app.handler(config)` was **removed in 0.13.0**. It was a deprecated alias of `adapter(config)`, documented for removal in the next minor after 0.10.0; 0.11.0 and 0.12.0 shipped it. Use `app.adapter(config)` to store `{ adapter, options }`. `app.handler()` takes no arguments and returns the request listener.
 
 `handleRequest` stays private. There is no method that accepts an already-built `http.Server`. Pass the listener into `http.createServer` or `https.createServer` instead.
 

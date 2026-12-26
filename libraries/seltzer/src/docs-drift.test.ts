@@ -15,7 +15,7 @@ const repoRoot = join(packageRoot, "..", "..");
  * 0.13.0 changesets. Bump it, and every consumer install pin, in the same
  * commit that records the published version.
  */
-const PUBLISHED_VERSION = "0.12.1";
+const PUBLISHED_VERSION = "0.13.0";
 
 function read(path: string): string {
     return readFileSync(path, "utf8");

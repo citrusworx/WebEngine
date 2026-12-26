@@ -106,7 +106,7 @@ See [WebEngine](../webengine/README.md) and [Nectarine kernel contract](../weben
 
 ## KiwiPress
 
-KiwiPress is a WordPress REST **client**. It calls `Seltzer.init().adapter({ adapter: "node:http", options: { baseUrl, headers } })` to store origin and auth headers. The deprecated `handler(config)` alias is removed in this source tree for the next minor (`0.13.0`); published 0.12.1 still carries it. Use `adapter(config)`.
+KiwiPress is a WordPress REST **client**. It calls `Seltzer.init().adapter({ adapter: "node:http", options: { baseUrl, headers } })` to store origin and auth headers. The deprecated `handler(config)` alias is removed in 0.13.0. Use `adapter(config)`.
 
 Seltzer `client` does not bypass TLS and does not depend on `undici`. KiwiPress keeps that behavior in its own `requestWordPress` helper, including an `allowSelfSigned` flag that Seltzer's types no longer declare. Do not document KiwiPress as “Seltzer serving WordPress.” It is Seltzer types plus a separate request path.
 
