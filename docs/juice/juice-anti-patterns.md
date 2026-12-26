@@ -89,7 +89,7 @@ Icon sizing is now first-class (`iconSize`, with `width` / `height` as the custo
 
 `plan.scss` selects `plan-header`, `plan-price`, `plan-amount`, and `plan-features`. `card.scss` selects `card-header`, `card-body`, and `card-actions`. Bare `header`, `price`, and `amount` are not selectors.
 
-Selectors in 1.0.0:
+Selectors in 1.0.0 and 2.0.0:
 
 ```html
 <div card="pricing">

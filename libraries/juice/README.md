@@ -4,6 +4,8 @@
 
 Juice is an attribute-first styling library for CitrusWorx apps. Structure lives in markup (`stack`, `row`, `gap`, `card`), and themes own identity. The package ships the compiled stylesheet and a small JS entry so an app can import shared tokens, styles, and the optional runtimes from one place.
 
+The current npm publish is `2.0.0` (2026-12-12, `gitHead` `ff632c3e`). 2.0.0 removes every `data-*` runtime attribute; see [Juice 2.0 attribute renames](../../docs/juice/juice-2.0-attribute-renames.md). It also starts `[font]` autolinking on import and moves the optional font and pair-shorthand stylesheets into `styles/fonts` and `styles/utilities/pairs`.
+
 ```html
 <body theme="aquaflux">
   <section card stack gap="1" padding="1rem">
@@ -84,7 +86,7 @@ The top-level JS entry is small. Thirty-two runtimes stay Emerging.
 
 Navigation through field (twenty-five) shipped in `@citrusworx/juiceui@0.9.2`. Icon button, avatar, and table shipped in 0.9.3. Pressable and touchable row shipped in 0.9.4. Keyboard avoider shipped in 0.9.5. Sheet is the thirty-second and shipped in 0.9.6.
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. The CDN pin below is the published 1.0.0 tarball and includes that stack.
+The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. The CDN pin below is the published 2.0.0 tarball and includes that stack.
 
 The full index, including how to choose between similar components, is [Runtime behavior](../../docs/juice/juice-runtime-behavior.md#components).
 
@@ -203,14 +205,14 @@ Select, input, and textarea publish through native `input` and `change`. They st
 
 The contract covers all thirty-two runtimes. `juice:change` and `JUICE_CHANGE_EVENT` shipped in 0.9.3. Pressable and touchable row dispatch that contract from 0.9.4. Keyboard avoider dispatches it from 0.9.5. Sheet dispatches it. It shipped in 0.9.6.
 
-npm `@citrusworx/sigjs` **1.0.0** and **0.7.2** `bind` names twenty-eight runtimes, through `table`. npm and master `@citrusworx/sigjs` **1.1.2** name thirty-two, through sheet. `sheet` is a `JuiceRuntimeName` on that tree. `@citrusworx/juiceui@0.9.6` publishes `startSheetRuntime`. It binds on **0.9.6** or newer. On **0.9.5** it throws. **1.1.1** names thirty-one, through keyboard-avoider, and does not bind sheet.
+npm `@citrusworx/sigjs` **1.0.0** and **0.7.2** `bind` names twenty-eight runtimes, through `table`. npm and master `@citrusworx/sigjs` **2.0.0** name thirty-two, through sheet; **1.1.2** introduced that full set. `sheet` is a `JuiceRuntimeName` on that tree. `@citrusworx/juiceui@0.9.6` publishes `startSheetRuntime`. It binds on **0.9.6** or newer. On **0.9.5** it throws. **1.1.1** names thirty-one, through keyboard-avoider, and does not bind sheet.
 
 - `icon-button`, `avatar`, and `table` are `JuiceRuntimeName` values on npm **1.0.0** and on the workspace tree.
 - Pressable, touchable row, and keyboard avoider are `JuiceRuntimeName` values on npm **1.1.1** and **1.1.2**, and are not names on npm **1.0.0**. Sheet is a name on **1.1.2** and is not a name on **1.1.1** or **1.0.0**.
 - `@citrusworx/sigjs@0.7.0` and `@citrusworx/sigjs@0.7.1` stop at twenty-five names, through `textarea`.
 - Binding `icon-button`, `avatar`, or `table` against `@citrusworx/juiceui@0.9.1` or `@citrusworx/juiceui@0.9.2` throws. Those cuts do not export their start functions. The three exports shipped in 0.9.3. Pressable and touchable row shipped in 0.9.4. Keyboard avoider shipped in 0.9.5. Sheet shipped in 0.9.6. Binding sheet on **0.9.5** throws.
 
-Juice works without Sig. The optional adapter is `@citrusworx/sigjs/juice` only. Published npm `@citrusworx/sigjs@1.1.2` declares an optional peer `@citrusworx/juiceui` `>=0.9.1 <1`. The workspace peer is `>=0.9.1 <2`.
+Juice works without Sig. The optional adapter is `@citrusworx/sigjs/juice` only. Published npm `@citrusworx/sigjs@2.0.0` declares an optional peer `@citrusworx/juiceui` `>=0.9.1 <3`; the workspace peer matches.
 
 See [`juice:change`](../../docs/juice/juice-runtime-behavior.md#juicechange) and [Sig.js + Juice](../../docs/sigjs/sig-juice-integration.md#runtime-binding).
 
@@ -410,15 +412,15 @@ If you are hosting Juice assets yourself, the main built files are:
 
 Load core plus at least one theme CSS file when using `theme="..."` on the root element.
 
-There is no first-party Juice CDN. Those `dist/` files are on npm, so jsDelivr and unpkg serve them (verified for `@citrusworx/juiceui@1.0.0`):
+There is no first-party Juice CDN. Those `dist/` files are on npm, so jsDelivr and unpkg serve them (verified for `@citrusworx/juiceui@2.0.0`):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/themes/kiwipress.css" />
-<script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@2.0.0/dist/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@2.0.0/dist/themes/kiwipress.css" />
+<script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@2.0.0/dist/index.js"></script>
 ```
 
-The JS module is optional. Pin a version. You can also copy the same files out of `node_modules/@citrusworx/juiceui/dist/` next to a plain HTML page. unpkg uses the same paths under `https://unpkg.com/@citrusworx/juiceui@1.0.0/`.
+The JS module is optional. Pin a version. You can also copy the same files out of `node_modules/@citrusworx/juiceui/dist/` next to a plain HTML page. unpkg uses the same paths under `https://unpkg.com/@citrusworx/juiceui@2.0.0/`.
 
 ### What the build contains
 

@@ -1,8 +1,10 @@
-# Juice 1.0
+# Juice 1.0 (historical)
 
-`@citrusworx/juiceui@1.0.0` is the published npm release (published 2026-11-17, `gitHead` `bd5b25f8`). Workspace `libraries/juice/package.json` is still **0.9.7**. This page records what that release includes. It does not promote an area. Emerging stays Emerging. Stable rows on the [maturity matrix](./juice-maturity-matrix.md) stay the rows that were already Stable. The Beta line is the history that led here: the styling system, theme contract, and motion catalog were documented and gated before this publish. The shared overlay stack shipped in 0.9.7. Sheet, the thirty-second Emerging runtime, shipped in 0.9.6. Keyboard avoider and the `nav[fixed]` footer fix shipped in 0.9.5. Pressable and touchable row shipped in 0.9.4. Icon button, avatar, table, skeleton, list, safe area, the `--juice-badge-*` roles, and `juice:change` / `getState()` shipped in 0.9.3. 0.9.2 shipped disclosure, spinner, select, input, textarea, field, and motion core on top of the 0.9.1 stack. 0.9.0 shipped eighteen Emerging runtimes, navigation through progress.
+> **Historical.** 1.0.0 is no longer the current publish. `@citrusworx/juiceui@2.0.0` is current (2026-12-12); see [Maturity](./juice-maturity-matrix.md) and [Juice 2.0 attribute renames](./juice-2.0-attribute-renames.md). This page records the 1.0.0 release.
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
+`@citrusworx/juiceui@1.0.0` was the published npm release (2026-11-17, `gitHead` `bd5b25f8`). The workspace manifest was **0.9.7** at that time. This page records what 1.0.0 included. It did not promote an area. Emerging stayed Emerging. Stable rows on the [maturity matrix](./juice-maturity-matrix.md) stayed the rows that were already Stable. The Beta line is the history that led to 1.0.0: the styling system, theme contract, and motion catalog were documented and gated before that publish.
+
+At the 1.0.0 cut, the shared overlay stack shipped in **0.9.7**. Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
 
 Disclosure, spinner, select, input, textarea, field, and motion core shipped in 0.9.2. `juice:change` and `getState()` shipped in 0.9.3.
 
@@ -38,7 +40,7 @@ The base layout shipped in npm 0.9.2. Core `--juice-badge-*` roles shipped in 0.
 
 It is not one of those thirty-two runtimes. See [Badge](./juice-badge.md).
 
-Safe area (`[safe-area]`) is CSS-only inset chrome shipped in 0.9.3, and is not one of those thirty-two runtimes. See [Safe Area](./juice-safe-area.md). 1.0.0 is the current public cut (published 2026-11-17, `gitHead` `bd5b25f8`). Workspace `libraries/juice/package.json` is still **0.9.7**.
+Safe area (`[safe-area]`) is CSS-only inset chrome shipped in 0.9.3, and is not one of those thirty-two runtimes. See [Safe Area](./juice-safe-area.md). At that time, 1.0.0 was the current public cut (2026-11-17, `gitHead` `bd5b25f8`), and the workspace manifest was **0.9.7**.
 
 See [juice-roadmap.md](./juice-roadmap.md).
 

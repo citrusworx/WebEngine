@@ -2,9 +2,11 @@
 
 ## Current Position
 
-`@citrusworx/juiceui@1.0.0` is the live npm cut (published 2026-11-17, `gitHead` `bd5b25f8`). It is not a promotion of Emerging areas to Stable.
+`@citrusworx/juiceui@2.0.0` is the live npm cut (published 2026-12-12, `gitHead` `ff632c3e`). It is not a promotion of Emerging areas to Stable.
 
-**1.0.0 is the published cut.** The shared overlay stack shipped in 0.9.7. Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`).
+**2.0.0** is a major for the runtime-state attribute rename: every `data-*` attribute is gone (`data-motion-state` → `motion-state`, `data-value` → `option-value`, `data-step` → `step-value`, `data-sort-value` → `sort-value`, `data-nav-toggle-icon` → `nav-toggle-icon`). See [Juice 2.0 attribute renames](./juice-2.0-attribute-renames.md). It also starts `[font]` autolinking on import, moves fonts and the `x-… y-…` pair shorthands into opt-in stylesheet entries, and drives responsive spacing from `--juice-spacing-scale`.
+
+**2.0.0 is the published cut.** The shared overlay stack shipped in 0.9.7. Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`).
 
 **0.9.6** shipped sheet, the thirty-second Emerging runtime. `startSheetRuntime` is in that published package. It stays Emerging. npm `@citrusworx/sigjs` **1.1.2** `bind()` names all thirty-two runtimes, including sheet. Sheet binds on `@citrusworx/juiceui` **0.9.6** or newer and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`. **1.1.1** names thirty-one, through keyboard-avoider, and does not bind sheet. **1.0.0** names twenty-eight, through `table`.
 
@@ -111,7 +113,7 @@ Consumed Juice changesets (the 0.6.0 lane):
 
 Juice is a CSS-first, attribute-driven styling and composition system. It is no longer a layout-utility kit, and it is not a finished component framework.
 
-The visible layers today (npm 1.0.0). The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). It is in that tarball:
+The visible layers today (npm 2.0.0). The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). It is in that tarball:
 
 * layout and spacing primitives
 * token-driven color, font, and gradient systems. Motion is token-driven (`--juice-motion-*`, the shared helper, overlay enter/exit, and the P0/P1 catalog reading those tokens). That motion core shipped in `@citrusworx/juiceui@0.9.2`. The 0.9.1 tarball still has motion wave 1 as the earlier attribute catalog, not this token-driven core
@@ -631,7 +633,7 @@ Safe area chrome shipped in 0.9.3 (CSS-only, not a runtime).
 * **Old P2 — Formalize the theme contract.** [Theme Contract](./juice-theme-contract.md) is the canonical checklist. `libraries/juice/src/juice.theme-contract.test.ts` fails verify if a shipped library theme drops a required `--juice-*` bind. Slice C is vacant.
 * **Old P3 — Typography / icon polish.** Icon contract, typography contract, and author type attrs beating theme defaults are in. See [Icons](./juice-icons.md) and [Typography Contract](./juice-typography-contract.md).
 * **Old P4 — Publish the pending Juice stack.** `@citrusworx/juiceui@0.9.0` was an earlier public npm cut (switch / slider / checkbox / radio / breadcrumb / progress). `@citrusworx/juiceui@0.9.1` shipped pagination and the ten retro library themes.
-* `@citrusworx/juiceui@1.0.0` is live on npm (published 2026-11-17, `gitHead` `bd5b25f8`). The shared overlay stack shipped in 0.9.7. Sheet shipped in 0.9.6. `@citrusworx/juiceui@0.9.2` shipped disclosure, spinner, select, input, textarea, field, and motion core. `juice:change` / `getState()` shipped in 0.9.3.
+* `@citrusworx/juiceui@2.0.0` is live on npm (published 2026-12-12, `gitHead` `ff632c3e`). The shared overlay stack shipped in 0.9.7. Sheet shipped in 0.9.6. `@citrusworx/juiceui@0.9.2` shipped disclosure, spinner, select, input, textarea, field, and motion core. `juice:change` / `getState()` shipped in 0.9.3.
 * Do not invent a next version number; the next cut happens when new Juice changesets exist.
 * **Sig hookup.** `juice:change` and `getState()` shipped in 0.9.3 and cover thirty-two runtimes in npm 1.0.0. Sheet, the thirty-second, dispatches that contract. It shipped in 0.9.6.
 * Pressable is the twenty-ninth. Touchable row is the thirtieth.
@@ -1001,7 +1003,7 @@ Do not invent a next version number. The next cut happens when new Juice changes
 
 **0.9.1** shipped pagination A→B→C and the ten retro library themes. Pagination is the nineteenth Emerging auto-enhance runtime. It stays Emerging.
 
-**1.0.0 is the live npm cut** (published 2026-11-17, `gitHead` `bd5b25f8`). The shared overlay stack shipped in 0.9.7. npm latest is **1.0.0**. Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. Sheet shipped in 0.9.6. Keyboard avoider and the `nav[fixed]` footer fix shipped in 0.9.5. Pressable and touchable row shipped in 0.9.4. Icon button, avatar, table, skeleton, list, safe area, the `--juice-badge-*` roles, and `juice:change` / `getState()` shipped in 0.9.3.
+**2.0.0 is the live npm cut** (published 2026-12-12, `gitHead` `ff632c3e`). The shared overlay stack shipped in 0.9.7. npm latest is **2.0.0**. Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. The dismiss reason is `'cascade'`. A cascaded dialog skips focus restore. A non-modal sheet suspends the modal trap under it. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging. Sheet shipped in 0.9.6. Keyboard avoider and the `nav[fixed]` footer fix shipped in 0.9.5. Pressable and touchable row shipped in 0.9.4. Icon button, avatar, table, skeleton, list, safe area, the `--juice-badge-*` roles, and `juice:change` / `getState()` shipped in 0.9.3.
 
 **0.9.2** shipped disclosure, spinner, select, input, textarea, field, and motion core. Disclosure A→B→C, spinner A→B→C, select A→B→C, input A→B→C, textarea A→B→C, and field A→B→C shipped in 0.9.2.
 
@@ -1037,7 +1039,7 @@ List chrome and docs shipped in 0.9.3 (CSS-only, not a runtime). Badge `--juice-
 
 Safe area chrome shipped in 0.9.3 (CSS-only, not a runtime). Table A→B→C shipped in 0.9.3 (chrome, runtime, and docs; the twenty-eighth Emerging auto-enhance runtime).
 
-The next stage is refinement after the published 1.0.0 cut. Do not invent the next version number:
+The next stage is refinement after the published 2.0.0 cut. Do not invent the next version number:
 
 * remaining surface depth utilities are done (`shadowTone`, `overlay`, `variant`); structural `card="…"` recipes can stay later
 * the Sig hookup is done (`juice:change` + `getState()` for all thirty-two runtimes, optional `@citrusworx/sigjs/juice` `bind` for thirty-two names on npm **1.1.2**, through sheet, thirty-one names on **1.1.1**, through keyboard-avoider, and twenty-eight names on **1.0.0**, through `table`. Sheet binds on juiceui **0.9.6** and throws on **0.9.5**. `juice:change` for sheet comes from `[sheet-overlay]`). Icon-button writes back on a `[toggle]` host.
