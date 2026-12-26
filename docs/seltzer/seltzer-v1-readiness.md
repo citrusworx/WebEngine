@@ -22,9 +22,9 @@ at the cut commit. Historical 0.12.x reconciliation remains in
 | G2: replay safety | PASS locally (scoped) | Opt-in replay with a resolved principal/tenant scope, versioned canonical fingerprints and scoped storage keys, opaque lease tokens required by `complete`/`release`, and bounded admission with a capacity outcome (503). Cached replay excludes 401/403/429, and duplicate `Idempotency-Key` header lines are rejected before any reservation. No exactly-once claim. Exit requirement: durable store responsibilities stay with the host. |
 | G3: public API | PASS on Node 24.24.0 and 26.15.1 | Client response decoders and the route/adapter v1 contract are documented. `src/core/public-api.types.test.ts` freezes the public request/route/option/response/client/idempotency/pipeline type imports and every public error class through `tsconfig.types.json`. `src/core/public-api.conformance.test.ts` freezes the exact runtime root export set, constant values, error classes/codes/fields, outbound client surface and error mapping, and compatibility fixtures for the Emerging `MemoryIdempotencyStore` / `init({ idempotency })` / `.adapter()` / `.replace("validate")` / `generateRoutes` surfaces. |
 | G4: HTTP failure semantics | PASS on Node 24.24.0 and 26.15.1 | Response status/header validation, serialize-before-settlement, body suppression, and CORS preflight/credential rules are covered. `src/core/http-failure.conformance.test.ts` covers malformed request targets (400, fixed origin, `Host` ignored for routing, doubled-slash parsing), chunked body over-limit (413) and exact-limit (200), silent client disconnect mid-body while the server survives, disconnect during an in-flight idempotent handler with cached replay, and skipping a wire write after abort while still caching the response for retry without a duplicate handler call. |
-| G5: host lifecycle | PASS locally; hosted CI pending | `libraries/seltzer/README.md` documents receiving vs handler deadlines, graceful drain, cancellation, and the host-owned TLS recipe. `src/core/lifecycle.conformance.test.ts` verifies the Node `>=24` manifest floor, no runtime dependencies, receiving deadlines returning 408 for partial headers/body while an in-flight slow handler returns 200, and graceful drain with `server.close()` + `closeIdleConnections()`. `.github/workflows/seltzer-package.yml` now runs the matrix on Node 24 and 26; local verification passed on Node 24.24.0 and 26.15.1. A green hosted CI run is still unverified because this work is uncommitted and was not pushed. |
-| G6: WebEngine consumers | PASS locally (scoped) | The approved scope is Nectarine-generated reads and writes. `bash libraries/seltzer/test/packed-nectarine.sh` passed all 9 Node tests on Node 24.24.0 after the H1–H5 changes. Corner Slice checkout and KiwiPress adapter compatibility were not verified in this scope. |
-| G7: package and CI | PASS | `yarn install --immutable` passes (only the existing peer-dependency warning). `yarn verify:seltzer` passes typecheck, build, 208/208 tests across 22 suites, and `npm pack --dry-run` on Node 24.24.0 and Node 26.15.1. Dependency and license audit: Seltzer has no runtime dependencies; direct devDependencies are `@types/node` (MIT), `ts-node` (MIT), `typescript` (Apache-2.0), and `vitest` (MIT). `libraries/seltzer/LICENSE` is MIT and the package manifest declares `"license": "MIT"`; the pack check includes the license file. Hosted CI run 51851826018 on merge commit `2fad9283` passed `verify (24)` and `verify (26)`. |
+| G5: host lifecycle | PASS | `libraries/seltzer/README.md` documents receiving vs handler deadlines, graceful drain, cancellation, and the host-owned TLS recipe. `src/core/lifecycle.conformance.test.ts` verifies the Node `>=24` manifest floor, no runtime dependencies, receiving deadlines returning 408 for partial headers/body while an in-flight slow handler returns 200, and graceful drain with `server.close()` + `closeIdleConnections()`. `.github/workflows/seltzer-package.yml` runs the matrix on Node 24 and 26; local verification passed on Node 24.24.0 and 26.15.1. Hosted CI run 51851826018 on merge commit `2fad9283` passed `verify (24)` and `verify (26)`; the post-publish merge run 51884884786 on `240ccdda` also passed both jobs. |
+| G6: WebEngine consumers | PASS locally (scoped) | The approved scope is Nectarine-generated reads and writes. `bash libraries/seltzer/test/packed-nectarine.sh` passed all 9 Node tests on Node 24.24.0 after the H1–H5 changes. Corner Slice checkout and KiwiPress adapter compatibility were not verified in this scope. For v1, this local packed-Nectarine run is the accepted consumer evidence; it is not a hosted CI job. |
+| G7: package and CI | PASS | `yarn install --immutable` passes (only the existing peer-dependency warning). `yarn verify:seltzer` passes typecheck, build, 208/208 tests across 22 suites, and `npm pack --dry-run` on Node 24.24.0 and Node 26.15.1. Dependency and license audit: Seltzer has no runtime dependencies; direct devDependencies are `@types/node` (MIT), `ts-node` (MIT), `typescript` (Apache-2.0), and `vitest` (MIT). `libraries/seltzer/LICENSE` is MIT and the package manifest declares `"license": "MIT"`; the pack check includes the license file. Hosted CI run 51851826018 on merge commit `2fad9283` passed `verify (24)` and `verify (26)`; the post-publish merge run 51884884786 on `240ccdda` also passed both jobs after the lockfile correction. |
 | G8: release approval | PASS (Seltzer released) | Policy decisions approved 2026-12-25: stable/emerging/non-goal matrix, `0.13.0` minor with migration notes, Node `>=24`, MIT license, host-owned TLS, and document-only 0.12.1 reconciliation. Nectarine 0.9.0 and Seltzer 0.13.0 are published. WebEngine 0.3.3 and KiwiPress 1.0.3 were cut from the same train but remain unpublished. |
 
 ## Approved decisions and release-train hold (2026-12-25)
@@ -50,6 +50,20 @@ The maintainer approved these release decisions on 2026-12-25:
 
 The 2026-12-25 cut consumed every pending changeset. Seltzer 0.13.0 is published; WebEngine 0.3.3 and KiwiPress 1.0.3 remain unpublished.
 
+## v1 contract freeze (planned 1.0.0, approved 2026-12-25)
+
+The maintainer approved the Seltzer 1.0 policy on 2026-12-25:
+
+- **Release scope:** Seltzer `1.0.0` is a stability declaration, not a new API break. It freezes the current **Stable** rows in [seltzer-status.md](./seltzer-status.md) for the 1.x line. No public API is removed, renamed, or changed in the 1.0.0 cut.
+- **1.x compatibility promise:** a breaking change to a documented Stable export requires a major release (`2.0.0`). Additive public APIs are minor releases; fixes and docs/tooling changes are patches.
+- **Excluded from the promise:** the four **Emerging** matrix rows stay outside the 1.x compatibility promise and may change in a minor release: `Server idempotency`, `Replacement validate`, `client.* + HttpError`, and `app.adapter()`. Draft, Not yet, and Non-goal rows remain outside the promise as well.
+- **Unchanged policy:** Node `>=24`, MIT license, zero runtime dependencies, host-owned TLS (native HTTPS `listen` remains a non-goal), and the other non-goals remain unchanged.
+- **Packed Nectarine consumer gate:** the local `packed-nectarine.sh` run on Node 24 is accepted as the v1 evidence. It stays a local pre-publish gate and is not added to hosted CI; this limitation is recorded below.
+- **Release train:** the coordinated cut is Seltzer `1.0.0` with WebEngine `0.3.4` and KiwiPress `1.0.4`; the never-published `0.3.3`/`1.0.3` cuts are superseded. Publication still requires separate authorization.
+
+### Planned 1.0.0 release notes
+
+Seltzer 1.0.0 is a stability declaration, not a new API break. The Stable HTTP core, routing, parsing, response, generate-routes, CORS, and no-arg handler contracts documented at 0.13.0 are frozen for 1.x. Existing 0.13.0 consumers on Node 24+ can upgrade without code changes. The Emerging client, server idempotency, replacement `validate`, and `adapter()` surfaces remain outside the 1.x compatibility promise. Node `>=24`, the MIT license, zero runtime dependencies, and the existing non-goals (including host-owned TLS) are unchanged. The 0.13.0 migration notes still apply.
 
 ## Baseline and validation history
 
@@ -186,6 +200,7 @@ parsers, schema engine, client retries, sessions or templating. Streaming and
 WebSockets can remain later capabilities; neither is required to make the
 bounded HTTP runtime v1. A release must specify which APIs receive semver
 stability and whether any experimental APIs are excluded from that guarantee.
+The [v1 contract freeze](#v1-contract-freeze-planned-100-approved-2026-12-25) records those decisions for 1.0.0.
 
 ## Execution sequence
 
@@ -215,21 +230,30 @@ The test covered a collection GET, a percent-decoded lookup, a missing-row 404,
 POST validation (400 without a query), and successful POST, PUT, PATCH and
 DELETE. It checked the response bodies and the compiled SQL and bound parameters
 passed to a stub query adapter. This does not establish live database or driver
-compatibility, and the packed smoke check has not been run in hosted CI.
+compatibility. The packed smoke check has not been run in hosted CI; the
+approved v1 decision accepts this local run as the consumer gate evidence.
+
+Hosted CI for the earlier cut gap is resolved: the readiness merge run
+51851826018 passed on `2fad9283`, the cut merge `60f63f6d` failed at
+`yarn install --immutable` because `yarn.lock` still carried Seltzer `^0.12.0`
+for WebEngine and KiwiPress, and the post-publish merge run 51884884786 on
+`240ccdda` passed `verify (24)` and `verify (26)` after the lockfile correction.
 
 ### Remaining unverified items
 
-- **Hosted CI:** the readiness merge run 51851826018 passed for Node 24 and 26. The cut merge `60f63f6d` failed at `yarn install --immutable` because `yarn.lock` still carried Seltzer `^0.12.0` for WebEngine/KiwiPress; the lockfile correction is in the post-publish reconciliation and must pass the next PR run.
+- **Packed Nectarine gate is local-only:** accepted as v1 consumer evidence; it needs npm access and loopback HTTP and is not a hosted CI job.
+- **Consumer scope:** Corner Slice checkout and KiwiPress adapter compatibility were not verified; G6 covers Nectarine-generated reads and writes only.
 - **Release train:** Nectarine 0.9.0 and Seltzer 0.13.0 are published; WebEngine 0.3.3 and KiwiPress 1.0.3 remain unpublished.
 - **Publish provenance:** npm 0.13.0's `gitHead` is `35b23e3a`, one commit before the version-cut commit `03d56e0b`. The tarball contents match, but the provenance pointer does not name the cut commit.
-- **Publish:** Seltzer 0.13.0 is published. WebEngine 0.3.3 and KiwiPress 1.0.3 remain unpublished.
 
 Run from the repository root on an unrestricted development host:
 
 ```powershell
 yarn install --immutable
 yarn verify:seltzer
+bash libraries/seltzer/test/packed-nectarine.sh
 yarn changeset status
 ```
 
 Seltzer 0.13.0 is published; the dependent patch releases remain unpublished.
+The next planned release is the coordinated 1.0.0 train described above.

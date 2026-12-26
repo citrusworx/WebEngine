@@ -35,15 +35,30 @@ The workspace tree differs from both published tarballs:
 | Semver policy written | met | Below. |
 | License and package metadata | met | `libraries/seltzer/LICENSE` is MIT and `package.json` declares `"license": "MIT"`. `npm pack --dry-run` includes the license file. |
 
-## Semver policy (0.x)
+## Semver policy (0.x history and post-1.0)
 
-Seltzer is pre-1.0. The rule is the repo-wide 0.x convention, also recorded for
-Sig in [library-release-gates.md](../webengine/library-release-gates.md#2--sig--citrusworxsigjs):
+### 0.x history (through 0.13.0)
+
+Seltzer was pre-1.0 through 0.13.0. The rule was the repo-wide 0.x convention,
+also recorded for Sig in
+[library-release-gates.md](../webengine/library-release-gates.md#2--sig--citrusworxsigjs):
 
 - **Breaking change to a documented stable export → `minor`** (e.g. 0.11.0 → 0.12.0). Removing a deprecated API is breaking even when a removal window was announced.
 - **A new public API or an additive feature → `minor`** (e.g. the 0.11.0 `idempotency` stage).
 - **A bug fix, or a docs/tooling-only change → `patch`**.
-- Under `^0.11.0`, npm installs `>=0.11.0 <0.12.0`, so **0.12.0 is not picked up automatically**. Consumers that need the breaking release must bump the range explicitly and follow the migration note.
+- Under `^0.11.0`, npm installs `>=0.11.0 <0.12.0`, so **0.12.0 is not picked up automatically**. Consumers that need a breaking 0.x release must bump the range explicitly and follow the migration note.
+
+### 1.x and later (from 1.0.0)
+
+The planned 1.0.0 release is a stability declaration, not a new API break. See
+the [v1 contract freeze](./seltzer-v1-readiness.md) for the approved decisions.
+
+- **Breaking change to a documented Stable export → `major`** (`1.0.0` → `2.0.0`). The Stable rows in [seltzer-status.md](./seltzer-status.md) are the compatibility promise.
+- **New public API or additive feature → `minor`** (`1.0.0` → `1.1.0`).
+- **Bug fix, or docs/tooling-only change → `patch`** (`1.0.0` → `1.0.1`).
+- **Emerging APIs are excluded from the 1.x compatibility promise:** `Server idempotency`, `Replacement validate`, `client.* + HttpError`, and `app.adapter()` may change in a minor release. Draft, Not yet, and Non-goal rows are outside the promise as well.
+- Under `^1.0.0`, npm installs `>=1.0.0 <2.0.0`: fixes and additive minors arrive automatically, and majors require an explicit range update.
+- Node `>=24`, the MIT license, zero runtime dependencies, and the existing non-goals (including host-owned TLS) remain unchanged.
 - Every change ships through a **changeset**; never hand-edit `package.json` `version`. `version-packages` bumps the manifest and dependent ranges, `release-packages` publishes. Both are explicit, authorized steps.
 
 ## Alias removal and migration (0.13.0)
@@ -74,6 +89,10 @@ yarn changeset status
 tarball (`dist/`, `README.md`, `CHANGELOG.md`, `package.json`) without
 re-running `prepack`. The committed `dist/` must match `src/` — verify builds
 it first, so a stale `dist/` fails the artifact check or the consumer tests.
+Before publishing a v1 candidate, also run
+`bash libraries/seltzer/test/packed-nectarine.sh` on Node 24. It is the accepted
+local consumer gate for v1 (it needs npm access and loopback HTTP) and is not a
+hosted CI job.
 
 ### Version cut procedure
 
