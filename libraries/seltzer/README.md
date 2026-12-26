@@ -2,7 +2,7 @@
 
 Small Node HTTP runtime: object routes, `ResponseData` handlers, and a named request pipeline. Built on Node’s `http` module. No Express. WebEngine and Nectarine are optional, not required. What this package will not grow is [Non-goals](#non-goals).
 
-Requires Node 24+. No runtime dependencies. The outbound client uses global `fetch` only. npm `latest` is `0.13.0`; the tarball removes the deprecated `handler(config)` alias and includes the MIT `LICENSE`.
+Requires Node 24+. No runtime dependencies. The outbound client uses global `fetch` only. npm `latest` is `1.0.0` (published 2026-12-26, `gitHead` `f13b1fc8`); the tarball removes the deprecated `handler(config)` alias and includes the MIT `LICENSE`.
 
 ## Install
 
@@ -12,7 +12,7 @@ npm install @citrusworx/seltzer@1.0.0
 
 Documented version: `1.0.0`.
 
-This README describes the `1.0.0` source tree (the v1 stability cut, not yet published). Published npm `latest` remains `0.13.0`.
+This README describes the published `1.0.0` source tree (npm `latest`, published 2026-12-26).
 
 ## Names this README checks
 
