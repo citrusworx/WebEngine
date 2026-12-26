@@ -233,7 +233,7 @@ This model keeps Juice structured and themes swappable.
 - Authors learn one vocabulary; theme variation does not require relearning component shapes.
 - Juice stays opinionated about layout, spacing, and naming. It stays unopinionated about color, type, and surface tone.
 
-## Card and hero selectors in 1.0.0
+## Card and hero selectors in 1.0.0 and 2.0.0
 
 `card.scss` selects `card="compact"`, `card="feature"`, `card="interactive"`, `card="split"`, `card="cta"`, and `card="pricing"`. It also selects `card-size`, `card-padding`, `card-flow`, `card-large`, and `card-small`. `card="large"`, `card="muted"`, `card="hero"`, `card="promo"`, `card="dashboard"`, and `card="aqua-hero"` are not selectors. A hero band is `[hero]` in `hero.scss`. `[card-large]` and `[card-small]` are the legacy width shorthands in `card.scss`. The file comment says to prefer `card-size`.
 

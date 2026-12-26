@@ -1,6 +1,6 @@
 # Juice Motion
 
-Motion core shipped in `@citrusworx/juiceui@0.9.2`. The `[motion]` attribute catalog and `motion-state` are **Frozen** for 1.0. The JS helpers, their five types, and the `--juice-motion-*` tokens stay **Emerging**. The 0.9.1 tarball still has the earlier attribute catalog. Token timing, the shared helper, and overlay enter/exit shipped in 0.9.2. The 1.0 split is the [public contract](./juice-public-contract.md#motion).
+Motion core shipped in `@citrusworx/juiceui@0.9.2`. The `[motion]` attribute catalog and `motion-state` are **Frozen** for 1.0 and carried into 2.0; the 2.0 rename is `data-motion-state` → `motion-state`. The JS helpers, their five types, and the `--juice-motion-*` tokens stay **Emerging**. The 0.9.1 tarball still has the earlier attribute catalog. Token timing, the shared helper, and overlay enter/exit shipped in 0.9.2. The 1.0 split is the [public contract](./juice-public-contract.md#motion).
 
 ## Canonical attribute: `motion`
 
@@ -218,7 +218,7 @@ An in-flight exit stays the open surface until that commit. A new open cancels t
 
 ### Events and focus during exit
 
-For modal, drawer, sheet, and popover, the surface stays open until `hidden` is set. While that layer is still the top of the open order, its focus trap and Escape still apply during exit. A second Escape does not start a second exit. When the close restores focus, that restore runs after `hidden` is set. A `'cascade'` close of a popover, menu, or dialog does not restore the opener. The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). See [Nesting and Escape](./juice-runtime-behavior.md#nesting-and-escape).
+For modal, drawer, sheet, and popover, the surface stays open until `hidden` is set. While that layer is still the top of the open order, its focus trap and Escape still apply during exit. A second Escape does not start a second exit. When the close restores focus, that restore runs after `hidden` is set. A `'cascade'` close of a popover, menu, or dialog does not restore the opener. The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). See [Nesting and Escape](./juice-runtime-behavior.md#nesting-and-escape).
 
 Toast has no focus trap. Escape dismisses the most recently shown visible toast when no stack layer and no tooltip is open. `hidden` is set after the exit finishes. Showing a toast that is exiting cancels the exit and leaves it open.
 

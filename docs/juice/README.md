@@ -12,6 +12,10 @@ The current model is:
 
 Juice is strongest when you treat it as a shared structural language, not as a class utility clone and not as a heavyweight component runtime.
 
+## Current release
+
+`@citrusworx/juiceui@2.0.0` is the published npm cut (2026-12-12, `gitHead` `ff632c3e`); the workspace manifest matches. 2.0.0 is a major that removes every `data-*` runtime attribute — see [Juice 2.0 attribute renames](./juice-2.0-attribute-renames.md) — starts `[font="…"]` autolinking on import, moves the font imports into the opt-in `@citrusworx/juiceui/styles/fonts` entry, moves the `x-… y-…` pair shorthands into `@citrusworx/juiceui/styles/utilities/pairs` with x=horizontal / y=vertical semantics, and drives responsive spacing from `--juice-spacing-scale`. Stability classifications are unchanged; 2.0.0 promotes nothing.
+
 ## Core ideas
 
 - Attribute-first composition instead of utility-class soup
@@ -131,7 +135,7 @@ Start with the course if you want a curriculum. The pages after it stay the look
 
 #### Overlays
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
+The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). Last-opened-wins Escape and outside pointer cover modal, drawer, sheet, popover, menu, and combobox. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
 
 - [Modal Runtime](./juice-modal-runtime.md)
 - [Drawer Runtime](./juice-drawer-runtime.md)
@@ -186,7 +190,7 @@ The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (publishe
 ### Practice and roadmap
 
 - [Best Practices](./juice-best-practices.md)
-- [Roadmap](./juice-roadmap.md) (`@citrusworx/juiceui@1.0.0` live on npm, published 2026-11-17, `gitHead` `bd5b25f8`. The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0**.)
+- [Roadmap](./juice-roadmap.md) (`@citrusworx/juiceui@2.0.0` live on npm, published 2026-12-12, `gitHead` `ff632c3e`. The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0**.)
 
 ## Status
 

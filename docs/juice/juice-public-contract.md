@@ -1,14 +1,14 @@
 # Juice public contract
 
-Classification of the `@citrusworx/juiceui` public surface for 1.0. This page records what is **Frozen**, what is **Emerging**, and what is **not contract**. It does not change runtime, CSS, themes, or package exports.
+Classification of the `@citrusworx/juiceui` public surface for 1.0, carried into 2.0 with the runtime-state renames listed in [Juice 2.0 attribute renames](./juice-2.0-attribute-renames.md). 2.0.0 keeps every other class. This page records what is **Frozen**, what is **Emerging**, and what is **not contract**. It does not change runtime, CSS, themes, or package exports.
 
-The published package checked for this page is npm `@citrusworx/juiceui@1.0.0` (published 2026-11-17, `gitHead` `bd5b25f8`). Its `package.json` matches `libraries/juice/package.json` except `version`, which is still `0.9.7` in the workspace. The earlier audit baseline was master `7f24f46f` and npm `@citrusworx/juiceui@0.9.7` (published 2026-11-03, `gitHead` `403cbdb9`). Behavior stays on the pages linked below. The machine check for required theme binds is `requiredJuiceBinds()` in `libraries/juice/src/juice.theme-contract.ts`, exercised by `juice.theme-contract.test.ts`. The Frozen surface guard is `libraries/juice/src/juice.public-contract.test.ts`.
+The published package checked for this page is npm `@citrusworx/juiceui@2.0.0` (published 2026-12-12, `gitHead` `ff632c3e`). Its `package.json` matches `libraries/juice/package.json` except `version`, which matches `2.0.0` in the workspace. The earlier audit baseline was master `7f24f46f` and npm `@citrusworx/juiceui@0.9.7` (published 2026-11-03, `gitHead` `403cbdb9`). Behavior stays on the pages linked below. The machine check for required theme binds is `requiredJuiceBinds()` in `libraries/juice/src/juice.theme-contract.ts`, exercised by `juice.theme-contract.test.ts`. The Frozen surface guard is `libraries/juice/src/juice.public-contract.test.ts`.
 
 ## How to read the classes
 
-| Class | Meaning for 1.0 |
+| Class | Meaning for 1.0 and 2.0 |
 | --- | --- |
-| Frozen | The name or shape is part of the 1.0 contract. A minor does not remove or rename it. Token *values* stay with the theme or with the core default, as the linked page already says. |
+| Frozen | The name or shape is part of the 1.0/2.0 contract. A minor does not remove or rename it. Token *values* stay with the theme or with the core default, as the linked page already says. |
 | Emerging | Public. A minor may change it. |
 | Not contract | Present in the package or the docs, and not a promise. Internal modules live here too. |
 
@@ -297,7 +297,7 @@ Fourteen themes ship. Both spellings are Frozen:
 
 `package.json` `exports` for `./themes/*.css` and `./styles/themes/*` are Frozen too. Both wildcards map at the CSS condition to `./dist/themes/*.css`. The wildcard also matches a path that has no theme file. `@citrusworx/juiceui/themes/index.css` is one of those: the pattern resolves toward `dist/themes/index.css`, and that CSS file is not one of the fourteen themes. `dist/themes/index.d.ts` is a different file. It is `export {}`, and the comment in it says theme metadata for JS consumers is not part of the Beta public API. `./styles` points its `types` condition at that file and its default condition at `dist/index.css`.
 
-`.` and `./styles` are Frozen style entries. `./styles` is core CSS only, as [Juice Beta](./juice-beta.md) says. It no longer imports third-party font stylesheets: `./styles/fonts` is an additive entry that carries the Google and Typekit imports, and `./styles/utilities/pairs` is an additive entry for the undocumented `x-… y-…` shorthands. Neither is Frozen.
+`.` and `./styles` are Frozen style entries. `./styles` is core CSS only, as the historical [Juice Beta note](./juice-beta.md) says. It no longer imports third-party font stylesheets: `./styles/fonts` is an additive entry that carries the Google and Typekit imports, and `./styles/utilities/pairs` is an additive entry for the undocumented `x-… y-…` shorthands. Neither is Frozen.
 
 Export keys that are `null` and block `_draft` are Frozen as a block: `./themes/_draft`, `./themes/_draft/*`, `./themes/_draft/*.css`, `./styles/themes/_draft`, `./styles/themes/_draft/*`. Blush (`src/themes/_draft/blush/`) is Post-v1. It is YAML-only, unpublished, and not a reference theme.
 
@@ -322,7 +322,7 @@ These six are Emerging. They have no component page of their own. File comments 
 | `search-panel` | Centered search panel, input row, result list | `[search-panel]`, `[search-panel-header]`, `[search-input-group]`, `[search-results]`, `[search-result]` |
 | `workflow` | Three-column step row. The connector's `::after` is the character `→` | `[workflow]`, `[workflow-step]`, `[workflow-step-marker]`, `[workflow-connector]` |
 
-These additional selectors are in the same SCSS and in `@citrusworx/juiceui@1.0.0` `dist/index.css`. They are Emerging with that folder or component. They are not Frozen host hooks. `architecture-overview`, `dev-categories`, `dev-install`, and `dev-resources` are not selectors in that CSS or in this source.
+These additional selectors are in the same SCSS and in `@citrusworx/juiceui@2.0.0` `dist/index.css`. They are Emerging with that folder or component. They are not Frozen host hooks. `architecture-overview`, `dev-categories`, `dev-install`, and `dev-resources` are not selectors in that CSS or in this source.
 
 | Source | Emerging selectors |
 | --- | --- |

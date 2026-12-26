@@ -4,7 +4,7 @@ A tooltip is a hover and focus tip rooted at `[tooltip-root]`.
 
 Emerging. Shipped in `@citrusworx/juiceui@0.9.2`.
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). Tooltip stays off that stack. See [Nesting and Escape](./juice-runtime-behavior.md#nesting-and-escape).
+The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). Tooltip stays off that stack. See [Nesting and Escape](./juice-runtime-behavior.md#nesting-and-escape).
 
 Importing `@citrusworx/juiceui` enhances valid markup through [Automatic behavior](./juice-runtime-behavior.md#automatic-behavior).
 

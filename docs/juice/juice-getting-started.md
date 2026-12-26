@@ -31,23 +31,23 @@ Monorepo contributors already have the workspace package linked — you do not a
 
 ## Plain HTML / CDN (no bundler)
 
-The published files live in `dist/` (`index.css`, `themes/<id>.css`, `index.js`). There is no first-party Juice CDN, but those files are on npm, so jsDelivr and unpkg serve them. Verified against `@citrusworx/juiceui@1.0.0`.
+The published files live in `dist/` (`index.css`, `themes/<id>.css`, `index.js`). There is no first-party Juice CDN, but those files are on npm, so jsDelivr and unpkg serve them. Verified against `@citrusworx/juiceui@2.0.0`.
 
-The shared overlay stack shipped in **0.9.7**. npm latest is **1.0.0** (published 2026-11-17, `gitHead` `bd5b25f8`). The pin below is that published tarball. It includes last-opened-wins Escape and outside pointer for modal, drawer, sheet, popover, menu, and combobox, the `'cascade'` dismiss reason, skipped focus restore on a cascaded dialog, and a non-modal sheet suspending the modal trap. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
+The shared overlay stack shipped in **0.9.7**. npm latest is **2.0.0** (published 2026-12-12, `gitHead` `ff632c3e`). The pin below is that published tarball. It includes last-opened-wins Escape and outside pointer for modal, drawer, sheet, popover, menu, and combobox, the `'cascade'` dismiss reason, skipped focus restore on a cascaded dialog, and a non-modal sheet suspending the modal trap. Tooltip and toast stay off that stack. All thirty-two Emerging runtimes stay Emerging.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/themes/kiwipress.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@2.0.0/dist/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@2.0.0/dist/themes/kiwipress.css" />
 
 <body theme="kiwipress">
   <!-- markup -->
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@1.0.0/dist/index.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@citrusworx/juiceui@2.0.0/dist/index.js"></script>
 </body>
 ```
 
 The JS `<script>` is optional. Loading it auto-enhances Emerging runtimes. Core CSS plus a theme is enough for CSS-first composition. Pin a version — do not rely on a floating `@latest` for production.
 
-unpkg uses the same paths under `https://unpkg.com/@citrusworx/juiceui@1.0.0/`.
+unpkg uses the same paths under `https://unpkg.com/@citrusworx/juiceui@2.0.0/`.
 
 If you prefer not to hit a CDN, copy the same files from `node_modules/@citrusworx/juiceui/dist/` (or `libraries/juice/dist/` in this repo) next to your HTML. See the [course first look](./course/00-first-look.md) standalone path.
 
@@ -57,7 +57,7 @@ If you prefer not to hit a CDN, copy the same files from `node_modules/@citruswo
 import "@citrusworx/juiceui/styles";
 ```
 
-That gives you the shared structural and attribute-driven styling layer.
+That gives you the shared structural and attribute-driven styling layer. 2.0.0 moved the Google/Typekit `@import` rules out of `./styles`; add `@citrusworx/juiceui/styles/fonts` only when you need those imports. `[font="…"]` values now autolink on import. The `x-… y-…` pair shorthands moved to `@citrusworx/juiceui/styles/utilities/pairs`. If you are upgrading from 1.x, update `data-*` markup and selectors per [Juice 2.0 attribute renames](./juice-2.0-attribute-renames.md).
 
 ## Add a theme
 
