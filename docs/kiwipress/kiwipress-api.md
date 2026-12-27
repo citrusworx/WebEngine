@@ -1,6 +1,6 @@
 # KiwiPress API Reference
 
-Public surface of `@citrusworx/kiwipress` **0.4.3** as exported from `packages/kiwipress/src/index.ts`.
+Public surface of `@citrusworx/kiwipress` **1.0.4** as exported from `packages/kiwipress/src/index.ts`.
 
 This page is the compact contract. Mental model: [README](./README.md). Behavior: the topic pages.
 

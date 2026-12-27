@@ -2,7 +2,7 @@
 
 ## Current position
 
-KiwiPress is no longer “a README and three topic pages.” The **library** at 0.4.3 is a real WordPress client, a real transfer, and a real in-process CMS with file / Postgres persistence.
+KiwiPress is no longer “a README and three topic pages.” The **library** at 1.0.4 is a real WordPress client, a real transfer, and a real in-process CMS with file / Postgres persistence.
 
 The strongest part today is the WordPress domain spine plus `WPSync` → `NectarineStore`. The next strongest is native collections and file persistence.
 

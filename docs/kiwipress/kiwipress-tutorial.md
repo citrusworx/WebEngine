@@ -1,6 +1,6 @@
 # KiwiPress Tutorial — Connect, Transfer, Persist
 
-This tutorial walks through the product path in `@citrusworx/kiwipress` **0.4.3**.
+This tutorial walks through the product path in `@citrusworx/kiwipress` **1.0.4**.
 
 The goal is to show how the library should be composed in real Node code:
 
@@ -37,7 +37,7 @@ A single TypeScript file is enough. In this workspace you can copy into `package
 
 You need:
 
-- Node 18+
+- Node 24+ (the Seltzer 1.x dependency requires it)
 - either a reachable WordPress REST base **or** willingness to use the nectarine-only appendix
 - write credentials only if you create a smoke post (the read/transfer path can use a public site)
 

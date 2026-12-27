@@ -26,7 +26,7 @@ yarn add @citrusworx/grapevine
 
 The package bins `grape` (`dist/bin/cli.js`). In the monorepo you can also run the workspace build and call `grape` from `node_modules/.bin`. `npx grape` works after install.
 
-Package version today: **0.2.1**.
+Package version today: **0.4.0** (published 2026-11-04, `gitHead` `efdfc869`).
 
 Node 20+ and a DigitalOcean personal access token are required for `apply` and live `status`. `validate` needs neither a token nor network to DigitalOcean.
 

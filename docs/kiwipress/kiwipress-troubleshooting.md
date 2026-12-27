@@ -1,6 +1,6 @@
 # KiwiPress Troubleshooting
 
-Usual failures against `packages/kiwipress/src` at **0.4.3**.
+Usual failures against `packages/kiwipress/src` at **1.0.4**.
 
 Related: [Anti-patterns](./kiwipress-anti-patterns.md), [Auth](./kiwipress-auth.md), [Gateway](./kiwipress-gateway.md).
 
@@ -60,7 +60,7 @@ Nectarine returned `undefined`. KiwiPress throws. Check SQL / credentials. Remem
 
 ## `Unable to encode WordPress credentials`
 
-No `Buffer` and no `btoa`. Unexpected in Node 18+.
+No `Buffer` and no `btoa`. Unexpected in Node 24+.
 
 ## Self-signed fetch fails
 

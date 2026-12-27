@@ -67,7 +67,7 @@ const result = await applyGrapeConfig(config);
 console.log(result.droplets, result.warnings);
 ```
 
-Package version today: **0.2.2**. The binary is `grape` (`dist/bin/cli.js`). Commands include `validate`, `plan`, `apply`, `destroy`, `status`, `init`, `catalog`, `offerings`, and `telemetry`. There is no `grape gui`.
+Package version today: **0.4.0** (published 2026-11-04, `gitHead` `efdfc869`). The binary is `grape` (`dist/bin/cli.js`). Commands include `validate`, `plan`, `apply`, `destroy`, `status`, `init`, `catalog`, `offerings`, and `telemetry`. There is no `grape gui`.
 
 ## What it can do
 
@@ -348,7 +348,7 @@ Practical DigitalOcean notes also live under [infrastructure/digitalocean](./inf
 
 ## Status
 
-**Active development** (`@citrusworx/grapevine` 0.2.2), DigitalOcean-only. The apply engine, CLI, catalog, and DO HTTP helpers are real. A second cloud is not implemented. The catalog shape is the extension point. There is no GUI in this package.
+**Active development** (`@citrusworx/grapevine` 0.4.0), DigitalOcean-only. The apply engine, CLI, catalog, and DO HTTP helpers are real. A second cloud is not implemented. The catalog shape is the extension point. There is no GUI in this package.
 
 Active development here means the DigitalOcean create path is real and documented, not that the API is frozen or that other clouds are waiting behind a flag. See [Status](./grapevine-status.md) for the area-by-area matrix and [Roadmap](./grapevine-roadmap.md) for what is worth building next.
 
