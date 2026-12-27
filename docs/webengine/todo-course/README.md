@@ -2,7 +2,7 @@
 
 Build a small full-stack ToDo app from an empty folder. You install the published packages, then wire Nectarine, Seltzer, Sig.js, and Juice yourself.
 
-WebEngine is the name of the stack and of a class. `@citrusworx/webengine` 0.2.1 exports that class and nothing else. `init`, `buildApplication`, and `deployApplication` do not boot this app. This course does not call them. The host turns Nectarine YAML into Seltzer routes with `listApiOperations`, `CCompiler`, and `generateRoutes`.
+WebEngine is the name of the stack and of a class. `@citrusworx/webengine` 0.3.4 exports the `WebEngine` class plus kernel and Nectarine route helpers. This course keeps the explicit host in `api/src/routes.ts`; it does not call `init`, `buildApplication`, `deployApplication`, or `createNectarineRoutes`. The host turns Nectarine YAML into Seltzer routes with `listApiOperations`, `CCompiler`, and `generateRoutes`.
 
 The running project is [`examples/todo-app`](../../../examples/todo-app). Every fenced code block in these lessons is copied from that folder. If a lesson and a file disagree, the file is what runs. You can also type the same files into a directory you created with `npm init`. The layout is the same either way.
 
@@ -41,16 +41,16 @@ You do not need a checkout of this repository to build the app. The checkout is 
 
 ## Published packages
 
-Versions below are what `examples/todo-app/package.json` installs from the npm registry. The other packages are exact pins. `@citrusworx/sigjs` is `^1.0.0`, the stable 1.0 line (`>=1.0.0 <2.0.0`). A clean install resolves **1.0.0**. That release is the **0.7.2** API.
+Versions below are what `examples/todo-app/package.json` installs from the npm registry. The other packages are exact pins. `@citrusworx/sigjs` is `^2.0.0`, the stable 2.x line (`>=2.0.0 <3.0.0`). A clean install resolves **2.0.0**. 2.0.0 tracks Juice 2.0 and keeps the 1.x public API.
 
 | Package | Version | Role in this app |
 |---|---|---|
-| `@citrusworx/nectarine` | 0.5.0 | YAML schema, queries, API. Postgres through `@citrusworx/nectarine/adapters/pg`. `pg` is a peer, so the app depends on it directly |
-| `@citrusworx/webengine` | 0.2.1 | The `WebEngine` class only. It does not register routes |
-| `@citrusworx/seltzer` | 0.10.1 | HTTP server, routing, `ResponseData`, `generateRoutes` |
-| `@citrusworx/sigjs` | ^1.0.0 | `jsx()`, `Signal`, `effect`, `memo`, `bindList`, `mount` |
-| `@citrusworx/juiceui` | 0.9.2 | Attribute CSS and the Tide theme (`@citrusworx/juiceui/styles/themes/tide`) |
-| `@citrusworx/grapevine` | 0.2.2 | DigitalOcean config. The CLI file is `dist/bin/cli.js` |
+| `@citrusworx/nectarine` | 0.9.0 | YAML schema, queries, API. Postgres through `@citrusworx/nectarine/adapters/pg`. `pg` is a peer, so the app depends on it directly |
+| `@citrusworx/webengine` | 0.3.4 | The `WebEngine` class plus kernel and route helpers. This app uses only the class |
+| `@citrusworx/seltzer` | 1.0.0 | HTTP server, routing, `ResponseData`, `generateRoutes` |
+| `@citrusworx/sigjs` | ^2.0.0 | `jsx()`, `Signal`, `effect`, `memo`, `bindList`, `mount` |
+| `@citrusworx/juiceui` | 2.0.0 | Attribute CSS and the Tide theme (`@citrusworx/juiceui/styles/themes/tide`) |
+| `@citrusworx/grapevine` | 0.4.0 | DigitalOcean config. The CLI file is `dist/bin/cli.js` |
 | `pg` | 8.23.0 | Driver the Nectarine Postgres adapter imports |
 
 Dev dependencies, also pinned: `vite` 8.0.8, `typescript` 5.9.3, `tsx` 4.22.3, `@types/node` 25.6.0, `@types/pg` 8.23.1.
@@ -63,7 +63,7 @@ These published packages were inspected and this app does not import them:
 | `@citrusworx/dns` | 0.1.0 | Registrar client. This course does not buy a domain |
 | `@citrusworx/stenzil` | 0.1.0 | A separate compiler. The pages are Sig and Juice |
 | `@citrusworx/sugar` | 0.2.1 | No `exports` map. Not a runtime for this app |
-| `@citrusworx/kiwipress` | 0.4.3 | A CMS library. Its `package.json` has no `bin` |
+| `@citrusworx/kiwipress` | 1.0.4 | A CMS library. Its `package.json` has no `bin` |
 
 ## What you will run
 
@@ -95,14 +95,14 @@ The finished page is a centered Tide card: near-black page, Inter, one lagoon ac
 Checked against the published tarballs above. Lessons work around these or mark them coming soon.
 
 1. **PATCH writes null for a column you do not send**, when that key is in the update field list and Seltzer has not already rejected the body. The compiler emits `SET` for every field. The host binds a missing key as `null`. `title` and `done` are `.required`, so omitting them is **400** before SQL runs. `notes` is not required, so a PATCH without `notes` stores SQL `NULL`. The client always sends `title`, `notes`, and `done`. An explicit `null` on INSERT also skips the column `DEFAULT`, which is why create sends `done: false`.
-2. **UPDATE and DELETE ignore `returning`.** `@citrusworx/nectarine` 0.5.0 compiles `returning` on INSERT only. A PATCH or DELETE with rows affected comes back as `{ ok: true, rowCount: 1 }` at status 200, because the host shapes `pg`'s `rowCount` and `generateRoutes` wraps a payload as `{ body }` at 200. POST is different: the insert lists `returning: '*'` and the response is the saved row, still at 200. `response({ status: 201, body })` exists in Seltzer. This app does not call it.
+2. **UPDATE and DELETE do not request `returning` here.** `@citrusworx/nectarine` 0.9.0 supports `returning` on UPDATE and DELETE, but this app's queries do not add the key. A PATCH or DELETE with rows affected comes back as `{ ok: true, rowCount: 1 }` at status 200, because the host shapes `pg`'s `rowCount` and `generateRoutes` wraps a payload as `{ body }` at 200. POST is different: the insert lists `returning: '*'` and the response is the saved row, still at 200. `response({ status: 201, body })` exists in Seltzer. This app does not call it.
 3. **Sig has no `<Show>` or `when`.** Empty and edit states flip the `hidden` attribute from an `effect`, or from `hidden={() => ...}`.
-4. **Seltzer does not serve static files.** Nothing in the 0.10.1 package reads a directory. Vite serves the front end in dev and builds `web/dist` for production. The droplet runs the API. The static site is a separate App Platform app.
-5. **There is no kiwi CLI in the packages this course installs.** `@citrusworx/kiwipress` 0.4.3 has no `bin`. npm scripts start and build the app. `grape` is the CLI that ships, and it manages DigitalOcean resources.
+4. **Seltzer does not serve static files.** Nothing in the 1.0.0 package reads a directory. Vite serves the front end in dev and builds `web/dist` for production. The droplet runs the API. The static site is a separate App Platform app.
+5. **There is no kiwi CLI in the packages this course installs.** `@citrusworx/kiwipress` 1.0.4 has no `bin`. npm scripts start and build the app. `grape` is the CLI that ships, and it manages DigitalOcean resources.
 6. **Juice `[gap]` is numeric.** `gap="1"` and `gap="2"` are real selectors (`1rem`, `2rem`). Names such as `comfortable` exist for padding, not for gap.
-7. **`@citrusworx/webengine` 0.2.1 exports `WebEngine` only.** `createNectarineRoutes` is not in the package. Lesson 02 is the host code that used to live in that helper.
+7. **This course keeps the host explicit.** `@citrusworx/webengine` 0.3.4 also exports `createNectarineRoutes` and the kernel helpers. Lesson 02 builds the four host jobs directly so the pieces stay visible.
 8. **The `grape` bin npm links is silent.** `dist/bin/cli.js` runs only when `import.meta.url` is the same path as `process.argv[1]`. npm's `.bin/grape` symlink fails that check, prints nothing, and exits 0. The npm scripts call `node ./node_modules/@citrusworx/grapevine/dist/bin/cli.js` instead.
-9. **Grapevine 0.2.2 has no Spaces, no certificate resource, no CDN endpoint, and no `resources.databases`.** Those keys are stripped. `grape validate` still says valid and counts only the keys it knows. `networking.cdn: true` is accepted and not applied. There is no `stack` and no `connection_env`. The static site in this file is `resources.apps[].spec.static_sites`, which apply forwards to App Platform. Apply does not upload `web/dist` and does not install Node on the droplet. The inner App Platform keys are not checked by the Zod schema.
+9. **Grapevine 0.4.0 supports more than this sample uses.** `resources.databases`, `resources.spaces`, `resources.certificates`, `resources.cdn`, and `stack` are in the schema. This file uses tags, droplets, a firewall, a domain, and an App Platform static site. Unknown keys are still stripped, and `grape validate` counts only the keys it kept. Apply does not upload `web/dist` or install Node on the droplet. The inner App Platform keys are not checked by the Zod schema.
 
 More limits found while building the app:
 

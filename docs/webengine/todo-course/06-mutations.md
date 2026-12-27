@@ -115,7 +115,7 @@ POST can skip the "keep a copy, hope the id matches" step because `returning` pu
 
 **PATCH nulls.** Sending the whole todo is the workaround. A future partial update would have to omit columns from the `SET` clause, not bind them as null. The published compiler does not do that.
 
-**PATCH and DELETE acks.** Status 200 and `{ ok, rowCount }` are what this host returns when `rows` is empty and `rowCount` is positive. INSERT avoids that by listing `returning`. UPDATE and DELETE cannot, in 0.5.0.
+**PATCH and DELETE acks.** Status 200 and `{ ok, rowCount }` are what this host returns when `rows` is empty and `rowCount` is positive. INSERT avoids that by listing `returning`. Nectarine 0.9.0 supports `returning` on UPDATE and DELETE, but this app does not request it.
 
 ## Next
 

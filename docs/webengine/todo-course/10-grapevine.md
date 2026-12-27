@@ -2,7 +2,7 @@
 
 [Previous](./09-production.md) · [Course](./README.md) · [Next](./11-capstone.md)
 
-**Goal:** validate a DigitalOcean config for a droplet and an App Platform static site, using the CLI that `@citrusworx/grapevine` 0.2.2 actually ships. Do not apply it unless the names are yours.
+**Goal:** validate a DigitalOcean config for a droplet and an App Platform static site, using the CLI that `@citrusworx/grapevine` 0.4.0 actually ships. Do not apply it unless the names are yours.
 
 ## What you'll build
 
@@ -12,9 +12,9 @@ You will run validate, plan, and status against `grape.config.yaml`. Apply is de
 
 ### 1. The file matches the published schema
 
-`@citrusworx/grapevine` 0.2.2 accepts these resource kinds: `tags`, `ssh_keys`, `vpcs`, `droplets`, `firewalls`, `domains`, `load_balancers`, `alert_policies`, and `apps`. The package ships blueprints `01` through `04` under `node_modules/@citrusworx/grapevine/examples/blueprints/`. Blueprint 04 is a tag, an SSH key, a VPC, a droplet, and a firewall. There is no Spaces blueprint in that tarball.
+`@citrusworx/grapevine` 0.4.0 accepts the resource kinds in its schema, including `resources.databases`, `resources.spaces`, `resources.certificates`, `resources.cdn`, and a `stack` section. This sample uses tags, droplets, a firewall, a domain, and an App Platform app. The package ships blueprints `01` through `04` plus KiwiPress packs under `node_modules/@citrusworx/grapevine/examples/blueprints/`; `grape init --list` enumerates them.
 
-`resources.databases`, `spaces`, `certificates`, and a CDN endpoint are not in the schema. Zod strips unknown keys. `grape validate` still says valid and counts only the keys it kept. Putting a Space in this file would not create a Space. `networking.cdn` is a boolean the applier does not read. There is no `stack` section and no `connection_env`.
+The sample does not declare databases, Spaces, certificates, or CDN endpoints. Those resources exist in 0.4.0's schema. Zod strips unknown keys, and `grape validate` counts only the keys it kept. The legacy `networking.cdn` boolean is deprecated and not applied; declare `resources.cdn` instead. The sample also omits the `stack` section.
 
 The static site is `resources.apps[].spec.static_sites`. Apply forwards that spec to App Platform. The inner keys are not checked by the Zod schema.
 
@@ -22,7 +22,7 @@ The whole file:
 
 ```yaml
 # ToDo course — droplet for the Seltzer API, App Platform static site for
-# the Vite build. Shape matches the resources in @citrusworx/grapevine 0.2.2
+# the Vite build. Shape matches the resources in @citrusworx/grapevine 0.4.0
 # (see examples/blueprints/04-full-web-stack.yaml in that package) plus an
 # `apps` entry. That package's resource list is tags, ssh_keys, vpcs,
 # droplets, firewalls, domains, load_balancers, alert_policies, and apps.
@@ -171,7 +171,7 @@ Apply would not:
 
 App Platform, if the GitHub repo and the token are real, clones that repo and runs `build_command` itself. That is App Platform, not an upload from this laptop. The droplet still needs the API process installed by you.
 
-**Coming soon:** a database resource and an upload step that installs this API. They are not in 0.2.2. A config that names `resources.databases` and still validates is a silent drop, not a managed Postgres.
+**Not in this sample:** `resources.databases` and `stack` exist in 0.4.0 but are not used here. There is still no step that uploads `web/dist` or installs this API on the droplet.
 
 ## Checkpoint
 

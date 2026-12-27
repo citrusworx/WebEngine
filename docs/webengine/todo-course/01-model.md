@@ -44,7 +44,8 @@ The model name is `Todo`. The table name is `todos`. The Nectarine resource name
 ```yaml
 # INSERT omits id. SERIAL fills it. `returning: '*'` is compiled, so POST
 # comes back as the saved row.
-# UPDATE and DELETE ignore `returning` in @citrusworx/nectarine 0.5.0.
+# UPDATE and DELETE support `returning` in @citrusworx/nectarine 0.9.0;
+# this app does not request it.
 # Every column in the update field list is bound. A missing key becomes NULL.
 # The client sends title, notes, and done together.
 todo:
@@ -84,7 +85,7 @@ todo:
 
 The compiler turns this into SQL with `$1`, `$2`, … placeholders. You do not write the SQL string.
 
-`createTodo` lists `returning: '*'`, so a successful insert comes back as the row, including `id` and `created_at`. `updateTodo` and `deleteTodo` do not get a `RETURNING` clause even if you add the key. Lesson 02 shows what the host does with an empty `rows` array.
+`createTodo` lists `returning: '*'`, so a successful insert comes back as the row, including `id` and `created_at`. `updateTodo` and `deleteTodo` do not add the key, so they keep the ack shape. Nectarine 0.9.0 would emit `RETURNING` if the query asked for it; lesson 02 shows what the host does with an empty `rows` array.
 
 The update lists `title`, `notes`, and `done`. A missing key is bound as `NULL`. That is gap 1, and it is the compiler's `SET` list plus the host binder.
 
@@ -150,8 +151,8 @@ POST does not require `id`. The column is `SERIAL`.
 ```yaml
 # ToDo — Nectarine root config.
 # Code reads this file. Secrets stay in env; this file names the keys.
-# `engine: WebEngine` is a label. @citrusworx/webengine 0.2.1 does not
-# read this file or register routes.
+# `engine: WebEngine` is a label. The app reads this file and registers
+# routes; it does not use WebEngine's kernel helpers.
 
 version: "0.1"
 app: todo
@@ -201,7 +202,7 @@ Nectarine's compiler (`CCompiler`) owns SQL. `loadNectarineConfig` reads the roo
 
 **No UUID default.** `gen_random_uuid()` is an unsupported `DEFAULT`. `SERIAL` is the published server-side id. The browser does not send one.
 
-**UPDATE and DELETE drop `returning`.** Adding the key to those queries does not change the SQL. POST is the query that can return a row.
+**UPDATE and DELETE can return rows in 0.9.0.** This app does not add the key, so POST remains the query that returns a row here.
 
 ## Next
 

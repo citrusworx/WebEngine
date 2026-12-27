@@ -37,7 +37,7 @@ From the app folder:
 node scripts/webengine-exports.mjs
 ```
 
-The line you should see is `WebEngine`. `createNectarineRoutes` is not in `@citrusworx/webengine` 0.2.1. The class methods do not read `nectarine.config.yaml`.
+The line you should see is `WebEngine`. `@citrusworx/webengine` 0.3.4 also exports `createNectarineRoutes`; this lesson builds the host explicitly. The `WebEngine` class itself does not read `nectarine.config.yaml`.
 
 ### 2. Connect and migrate
 
@@ -74,7 +74,7 @@ export async function connectTodoDatabase(nectarine: NectarineConfig): Promise<P
 
 ### 3. Generate the routes
 
-`api/src/routes.ts` is the host that 0.2.1 does not ship. Read it as four jobs: health, bind values, compile, register.
+`api/src/routes.ts` is the host this lesson builds explicitly; 0.3.4 also ships `createNectarineRoutes`. Read it as four jobs: health, bind values, compile, register.
 
 ```ts
 import type { PgSql } from "@citrusworx/nectarine/adapters/pg";
@@ -240,7 +240,7 @@ function bindsFor(
 
 /**
  * Object routes. Todo CRUD comes from schemas/todo/todoAPI.yml.
- * `@citrusworx/webengine` 0.2.1 exports `WebEngine` and no route helper.
+ * `@citrusworx/webengine` 0.3.4 exports route helpers too; this app builds the host explicitly.
  * This function is the host: list the operations, compile the named query,
  * bind parameters, and hand the array to `generateRoutes`.
  */
@@ -292,7 +292,7 @@ export function createRoutes(nectarine: NectarineConfig, adapter: PgSql): Route[
 
 `listApiOperations("todo", loaded.api)` flattens `todoAPI.yml`. Omit nothing and you get GET, POST, PATCH, and DELETE, because those are the verbs in the API file.
 
-`generateRoutes` copies each operation's `body` onto `Route.contract` and calls `execute`. A returned object or array becomes `{ body }` at status 200. `null` becomes 404. The host never writes `ctx.json`. Seltzer 0.10.1 does not have that method.
+`generateRoutes` copies each operation's `body` onto `Route.contract` and calls `execute`. A returned object or array becomes `{ body }` at status 200. `null` becomes 404. The host never writes `ctx.json`. Seltzer 1.0.0 does not have that method.
 
 Reads and deletes bind path segments only. A list path has no segment, so the parameter list is empty, which matches `SELECT * FROM todos` with no `$1`.
 
