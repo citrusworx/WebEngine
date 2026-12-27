@@ -15,6 +15,17 @@ A library is “ready to release” when an outside developer can:
 
 **Kernel scaffolding starts when Juice + Sig + Seltzer + Nectarine clear their gates.** Grapevine clears its own infra gate in parallel (optional for kernel v0; required before promising deploy).
 
+## Post-publish docs sync (every package)
+
+After npm shows the published version:
+
+1. Update `docs/status.json`, then run `node scripts/check-status.mjs --fix`.
+2. Update the package README and every current-version statement in that package's docs.
+3. Update consumer pins and regenerate standalone lockfiles (`examples/todo-app`, library examples).
+4. Record the publish date, `gitHead`, and hosted CI result in the release checklist or release note.
+5. Mark superseded cuts and historical audits explicitly.
+6. Run `node scripts/check-status.mjs` and the package verify script before merging.
+
 ## Shared bar (every package)
 
 Nectarine’s own status label is **hostable alpha** at published **0.9.0** ([nectarine-status.md](../nectarine/nectarine-status.md)). These boxes stay open: they apply to every package. Sig’s own record of this list is in section 2. That record does not tick these boxes, and it does not audit Juice or Seltzer.

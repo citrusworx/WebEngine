@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkDocsVersions } from "./docs-versions.mjs";
 import {
   applyMatrix,
   loadStatus,
@@ -15,8 +18,10 @@ const OFFLINE = args.has("--offline");
 if (args.has("--help") || args.has("-h")) {
   console.log(`Usage: node scripts/check-status.mjs [--fix] [--offline]
 
-  (no flags)  Verify docs/status.json against the npm registry and check that
-              the docs/README.md matrix matches. Exits 1 on any mismatch.
+  (no flags)  Verify docs/status.json against the npm registry, check that
+              the docs/README.md matrix matches, and check package-doc
+              current-version statements against status.json. Exits 1 on any
+              mismatch.
   --fix       Rewrite the docs/README.md matrix from docs/status.json.
   --offline   Skip the registry check (README sync only).`);
   process.exit(0);
@@ -45,6 +50,7 @@ async function publishedVersion(name) {
   throw new Error(`registry lookup failed for ${name}: ${lastError?.message ?? lastError}`);
 }
 
+const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const status = loadStatus();
 const failures = [];
 const notes = [];
@@ -64,6 +70,13 @@ if (!OFFLINE) {
   }
 } else {
   notes.push("registry check skipped (--offline)");
+}
+
+const docsFailures = checkDocsVersions(status, repoRoot);
+if (docsFailures.length > 0) {
+  failures.push(...docsFailures);
+} else {
+  notes.push("package docs current-version statements match docs/status.json");
 }
 
 const readme = readFileSync(readmePath, "utf8");

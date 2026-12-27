@@ -159,10 +159,10 @@ the integrity is real. Never point the lockfile at an unpublished version.
 consumes every changeset and bumps the manifests, so Changesets reports "packages
 changed but no changesets found". This is not a regression — do not add an empty
 changeset to force it green. `.github/workflows/seltzer-package.yml` exempts
-version-cut PRs by detecting the deleted `.changeset/*.md` files; the check still
-applies to every normal source PR. The 2026-12-26 cut exposed that this exemption
-misses a single-commit cut: the PR run failed only `Check changeset status`,
-while the post-merge master run passed. `yarn verify:seltzer` and
+version-cut PRs by detecting deleted `.changeset/*.md` files, or a changed
+Seltzer manifest version together with a changed `CHANGELOG.md`; the check still
+applies to every normal source PR. The 2026-12-26 cut exposed the single-commit
+gap, and the manifest/changelog signal covers it. `yarn verify:seltzer` and
 `yarn install --immutable` remain the green gates.
 
 Full procedure for the next cut:
