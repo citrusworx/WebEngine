@@ -2,7 +2,7 @@
 
 Standalone WordPress REST client and Nectarine-shaped CMS.
 
-`@citrusworx/kiwipress` **0.4.3** hides WordPress query-string quirks behind domain objects (`Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments`), then **transfers** that content into a Nectarine-shaped store you persist with a JSON file or Nectarine's Postgres adapter.
+`@citrusworx/kiwipress` **1.0.4** hides WordPress query-string quirks behind domain objects (`Posts`, `Pages`, `Users`, `Categories`, `Tags`, `Comments`), then **transfers** that content into a Nectarine-shaped store you persist with a JSON file or Nectarine's Postgres adapter.
 
 WordPress Headless is how many people start. It is not required. Greenfield apps can run `mode: "nectarine"` only.
 
@@ -75,7 +75,7 @@ Seltzer should not become a WordPress runtime. Nectarine should not become a CMS
 import { KiwiPress, Posts, createFilePersistence } from "@citrusworx/kiwipress";
 ```
 
-Package version today: **0.4.3**. Depends on `@citrusworx/seltzer@^0.9.0` and `@citrusworx/nectarine@^0.4.0`. Requires Node 18+ for the WordPress client and persistence helpers (`fs`, `fetch`, optional `pg` / `undici`).
+Package version today: **1.0.4**. Depends on `@citrusworx/seltzer@^1.0.0` and `@citrusworx/nectarine@^0.9.0`. Requires Node 24+ because the Seltzer 1.x dependency requires it; the client and persistence helpers use `fs`, `fetch`, and optional `pg` / `undici`.
 
 WordPress client:
 
@@ -332,7 +332,7 @@ There is no `docs/kiwipress/course/`. A progressive course would retell the tuto
 
 ## Status
 
-**0.4.3** (`@citrusworx/kiwipress`). WordPress read/write for Posts, Pages, and Users is the strongest path. Native CMS is real (in-memory by default; JSON file and Nectarine Postgres when you pass `persistence`). The inbound gateway and dashboard Content page are usable and **early** — the gateway still speaks a pre-`ResponseData` Seltzer shape.
+**1.0.4** (`@citrusworx/kiwipress`). WordPress read/write for Posts, Pages, and Users is the strongest path. Native CMS is real (in-memory by default; JSON file and Nectarine Postgres when you pass `persistence`). The inbound gateway and dashboard Content page are usable and **early** — the gateway returns `ResponseData` through a local JSON helper.
 
 Shipped:
 
@@ -376,7 +376,7 @@ Course hub: [Make A Web App With WebEngine](../webengine/make-a-web-app.md) — 
 
 ## Source of truth
 
-- Package: `packages/kiwipress/package.json` (0.4.3)
+- Package: `packages/kiwipress/package.json` (1.0.4)
 - Entry: `packages/kiwipress/src/index.ts`
 - Core: `packages/kiwipress/src/core/`
 - Facade: `packages/kiwipress/src/cms/KiwiPress.ts`

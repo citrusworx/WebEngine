@@ -130,7 +130,7 @@ Nectarine’s own status label is **hostable alpha** at published **0.9.0** ([ne
 - [ ] Generated private keys never print key material (paths only)
 - [ ] `kiwi --grape` is documented as shell-out to `grape` when present on `PATH`
 
-**Release label:** **0.3+ DO provisioner**; multi-cloud out of scope until a second `providers/` adapter exists.
+**Release label:** **0.4+ DO provisioner**; multi-cloud out of scope until a second `providers/` adapter exists.
 
 ---
 

@@ -33,7 +33,7 @@ There is no root `apps/kiwipress/package.json`.
 - Home, How it works, Developers, Get KiwiPress, Contact, Login
 - Wizard steps (Welcome → Blueprints → Configure → Database → Domain → Payment → Provisioning → Live → Scale). Provisioning calls `POST /provision/plan` then `POST /provision/apply` and polls `GET /provision/:id`. Live and Projects can confirm and `POST /provision/destroy`. The browser never sends `DO_TOKEN`.
 - Dashboard pages: Projects, Blueprints, Billing, Activity, Settings, Account — copy + empty placeholders. Posts, Pages, Types, and `/app/c/:slug` are live against the gateway.
-- Sidebar brand “KiwiPress Cloud” and `v0.0.1` — UI chrome, not `@citrusworx/kiwipress` 0.4.3
+- Sidebar brand “KiwiPress Cloud” and `v0.0.1` — UI chrome, not `@citrusworx/kiwipress` 1.0.4
 - Vite also proxies `/wp-json` to `https://wp.local.citrusworx.test` for local WP; that is app config, not a library default
 - `front/src/tools/wysiwyg/` is a spec + editor experiment, not a shipped CMS
 

@@ -1,6 +1,6 @@
 # Getting Started With KiwiPress
 
-This is the usable product path for `@citrusworx/kiwipress` **0.4.3** — a **standalone library**, not a WebEngine module.
+This is the usable product path for `@citrusworx/kiwipress` **1.0.4** — a **standalone library**, not a WebEngine module.
 
 There are two honest first paths:
 
@@ -15,7 +15,7 @@ The destination CMS path (transfer + persist + native read) is the [tutorial](./
 yarn add @citrusworx/kiwipress
 ```
 
-Peers come along: `@citrusworx/seltzer@^0.9.0` and `@citrusworx/nectarine@^0.4.0`.
+Peers come along: `@citrusworx/seltzer@^1.0.0` and `@citrusworx/nectarine@^0.9.0`.
 
 In this monorepo:
 
