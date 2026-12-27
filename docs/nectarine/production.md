@@ -2,7 +2,7 @@
 
 What is **production-ready today** for deploying Blackwater Sound’s backend with Nectarine and Seltzer.
 
-npm `@citrusworx/nectarine@0.4.0` is published. This repo’s `libraries/nectarine/package.json` is **0.4.0**. Git may be ahead of that tarball: INSERT `onConflict` compiles here and is not in the 0.4.0 pack. Pending Changesets make the next publish **0.5.0**. Blackwater in this monorepo depends on the workspace package, so it sees `onConflict` before that publish. Maturity label: **hostable alpha**. See [status](./nectarine-status.md).
+npm `@citrusworx/nectarine@0.9.0` is published (2026-12-25). This repo’s `libraries/nectarine/package.json` is **0.9.0**. The published tarball includes INSERT `onConflict`, UPDATE/DELETE `RETURNING`, JSON binds, managed transactions, diagnostics, and the resource runtime. Blackwater in this monorepo depends on the workspace package. Maturity label: **hostable alpha**. See [status](./nectarine-status.md).
 
 ## Ready today
 
@@ -101,6 +101,6 @@ Blackwater (`apps/blackwatersound/back`) loads config, connects, migrates, seeds
 `returning` compile the same way INSERT does. Joins, `GROUP BY`, and `LIMIT`
 remain follow-ups.
 
-npm **0.4.0** is already published. Do not publish it again. The next intentional publish is **0.5.0** after `yarn version-packages` consumes the pending Nectarine changesets (see [Release checklist](./release-checklist.md)). There is no npm-token CI job. Commit the version bump before publishing — the 0.4.0 publish skipped that commit.
+npm **0.9.0** is the current publish. Do not republish 0.4.0, 0.5.0, or 0.8.0. The next intentional publish follows the changeset plan (see [Release checklist](./release-checklist.md)). There is no npm-token CI job. Commit the version bump before publishing — the 0.4.0 publish skipped that commit.
 
 See also: [Nectarine ↔ WebEngine kernel contract](../webengine/nectarine-kernel-contract.md).
