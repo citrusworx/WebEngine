@@ -6,6 +6,8 @@ What an outside reader can rely on. Capability claims in this file were checked 
 
 **Published:** 0.9.0 (npm latest and workspace manifest; 2026-12-25).
 
+**Hosted CI:** `Nectarine Package` run [52057242665](https://github.com/citrusworx/WebEngine/actions/runs/52057242665) on `master` passed `yarn install --immutable` and `yarn verify:nectarine` (293/293) on 2026-12-27.
+
 | | |
 |---|---|
 | npm `@citrusworx/nectarine` | **0.9.0** (published 2026-12-25; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.8.0) |
