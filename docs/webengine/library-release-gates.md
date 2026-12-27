@@ -133,13 +133,13 @@ Nectarine’s own status label is **hostable alpha** at published **0.9.0** ([ne
 
 **Ready when:** (see [grapevine-roadmap.md](../grapevine/grapevine-roadmap.md))
 
-- [ ] Schema `provider` is DigitalOcean-only; other clouds are rejected
-- [ ] `grape validate` / `plan` / `apply` / `destroy` / `status` / `init` match the README; dry-run does not bill by accident
-- [ ] Apply order and same-apply name maps are documented; create vs update / idempotency gaps are labeled honestly
-- [ ] Blueprint examples (`01`–`04`) smoke in a real or recorded fixture path
-- [ ] Schema fields that do not provision are marked **not implemented** (no fake product surface)
-- [ ] Generated private keys never print key material (paths only)
-- [ ] `kiwi --grape` is documented as shell-out to `grape` when present on `PATH`
+- [x] Schema `provider` is DigitalOcean-only; other clouds are rejected (`config/schema.ts` uses the literal `digitalocean`; `schema.test.ts` rejects `aws`)
+- [x] `grape validate` / `plan` / `apply` / `destroy` / `status` / `init` match the README; `bin/cli.test.ts` covers each command, and `plan` / `apply --dry-run` are asserted to make no DigitalOcean call
+- [x] Apply order and same-apply name maps are documented in the README and status page; create-vs-update, state, and drift gaps are labeled honestly
+- [x] Blueprint examples (`01`–`04`) load and plan without DigitalOcean; `numbered-blueprints.test.ts` covers all four with placeholder substitution
+- [x] Schema fields that do not provision are marked in [What is accepted but not applied](../grapevine/grapevine-status.md#what-is-accepted-but-not-applied)
+- [x] Generated private keys never print key material: `apply.test.ts` asserts the JSON result omits the private key and reports only `private_key_path`
+- [x] `kiwi --grape` is documented as a shell-out to `grape` when present on `PATH` ([README](../../libraries/grapevine/README.md), [API](../grapevine/grapevine-api.md))
 
 **Release label:** **0.4+ DO provisioner**; multi-cloud out of scope until a second `providers/` adapter exists.
 

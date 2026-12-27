@@ -1,6 +1,19 @@
 # @citrusworx/grapevine
 
-## 0.3.0
+## 0.4.0
+
+Published 2026-11-04 (`gitHead` `efdfc869`). 0.3.0 was cut but never published; the 0.4.0 tarball includes the 0.3.0 entries below.
+
+### Minor Changes
+
+- Make apply idempotent for SSH keys, VPCs, droplets, and firewalls: unique-name adopt with duplicate-match warnings, while create stays the default.
+- Add `resources.spaces`, `resources.cdn`, and `resources.certificates` with unique-name adopt on apply. CDN entries are removed before certificates and Spaces; Let's Encrypt polling is limited to same-apply CDN references.
+
+### Patch Changes
+
+- Keep the `grape` binary executable in the published package.
+
+## 0.3.0 (cut; never published)
 
 ### Minor Changes
 
