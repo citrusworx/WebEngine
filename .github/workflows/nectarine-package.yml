@@ -3,6 +3,8 @@
 name: Nectarine Package
 
 on:
+  # Manual run for the master-CI gate after an infrastructure or lockfile fix.
+  workflow_dispatch:
   pull_request:
     paths:
       - "libraries/nectarine/**"
