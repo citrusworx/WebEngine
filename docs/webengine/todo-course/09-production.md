@@ -93,7 +93,7 @@ Leave `CORS_ORIGIN` unset only when the browser and the API share an origin (the
 
 ### 4. What you do not get
 
-There is no command that builds both and uploads them. The packages this course installs do not include a kiwi CLI. `@citrusworx/kiwipress` 0.4.3 has no `bin`. The two npm scripts are the build.
+There is no command that builds both and uploads them. The packages this course installs do not include a kiwi CLI. `@citrusworx/kiwipress` 1.0.4 has no `bin`. The two npm scripts are the build.
 
 The API process needs `PG_*` in its environment when `.env.example` is not the database you want. On a laptop, the example file matches the compose file. On a droplet, export the database values and do not rely on the example password. Lesson 10's Grapevine file does not create a managed database and does not copy `PG_*` onto the droplet.
 
@@ -115,7 +115,7 @@ Nectarine still reads env at process start. The config file names the keys. The 
 
 ## Gap
 
-**Static files.** A Seltzer static adapter is not in 0.10.1. Do not add a third-party static server inside the API for this course. Two processes is the honest shape: API on the droplet, files on an App Platform static site.
+**Static files.** A Seltzer static adapter is not in 1.0.0. Do not add a third-party static server inside the API for this course. Two processes is the honest shape: API on the droplet, files on an App Platform static site.
 
 **No kiwi build.** Use the npm scripts in `package.json`.
 

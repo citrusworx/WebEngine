@@ -2,7 +2,7 @@
 
 Living %-based scorecard toward a honest WebEngine v1. Recompute from [library-release-gates.md](./library-release-gates.md), package manifests, status docs, and npm. Prefer conservative scores when gate checkboxes are still open or docs/version drift exists. Do not invent green checkboxes.
 
-**As-of:** scoreboard last fully re-verified 2026-10-21; later rows record published Seltzer 1.0.0, Juice 2.0.0, and Sig 2.0.0. Recompute from [library-release-gates.md](./library-release-gates.md) before citing percentages.
+**As-of:** 2026-12-26. Current publishes: Juice 2.0.0, Sig 2.0.0, Seltzer 1.0.0, Nectarine 0.9.0, Grapevine 0.4.0, Types 0.2.0, WebEngine 0.3.4. Recompute from [library-release-gates.md](./library-release-gates.md) before citing percentages.
 
 ## Weights (stable)
 
@@ -26,9 +26,9 @@ Living %-based scorecard toward a honest WebEngine v1. Recompute from [library-r
 | Seltzer | 100% | npm `@citrusworx/seltzer@1.0.0` (2026-12-26) is the current publish and the workspace manifest matches. The 1.0.0 tarball removes the deprecated `handler(config)` alias, requires Node `>=24`, and includes the MIT `LICENSE`. Gates **8/8**. 1.0.0 is a stability declaration with no API change from 0.13.0 and freezes the Stable rows for 1.x; Emerging rows remain outside the promise. 0.10.0 added no-arg `app.handler()` and `app.adapter(config)`; 0.11.0 added the builtin `idempotency` stage. `handleRequest` stays private. Client stays Emerging. |
 | Nectarine | ~84% | npm `@citrusworx/nectarine@0.9.0` (published 2026-12-25, `gitHead` `35b23e3a`) and the workspace manifest match. 0.9.0 adds managed Postgres transactions, diagnostics/`inspect()`, connection factories, the resource runtime, `runMigrations` callbacks, `applySeeds`, and strict declarative-key validation. Gates **7/8** — the master-CI box stays open because the last Nectarine Package run (`60f63f6d`) failed at install before the lockfile fix and no post-fix run has occurred. Local `verify:nectarine` passed 293/293 across 24 files. Maturity remains hostable alpha. |
 | Grapevine | ~85% | npm + workspace `@citrusworx/grapevine@0.4.0` (published 2026-11-04, `gitHead` `efdfc869`). DigitalOcean catalog / offerings / telemetry, stack apply, managed databases, and blueprints are in source. Gates still **0/7**; no gate audit has been run. The repo is missing a 0.4.0 changelog entry. |
-| Shared | ~45% | `@citrusworx/types@0.2.0` npm = workspace. Shared bar **0/6**. No changes in range. The Juice 0.9.2 publish without a repo version bump is a fresh Shared-bar miss (changeset + changelog, no surprise versions). |
-| Kernel | ~52% | `@citrusworx/webengine@0.3.4` (npm matches, published 2026-12-26, `gitHead` `f13b1fc8`). Since `dc904633`: `generate-routes.recipe.test.ts` (productAPI fixture) and `api-operation-assignability.ts` exercise the Nectarine `listApiOperations` -> Seltzer `generateRoutes` join, which is real evidence toward kernel-gate item 2, but the gate is not marked in this snapshot. PaaS lifecycle methods still silent `Promise.resolve()`. [README.md](./README.md) now describes the local kernel and keeps the infrastructure stubs explicit. Held. |
-| **Overall** | **~79%** | Weighted 79.32. Sig **100%** after npm **2.0.0** (2026-12-12). The 2026-10-21 pass was 78.90: Seltzer ~74% -> 100%, Sig then held at ~97%. |
+| Shared | ~45% | `@citrusworx/types@0.2.0` npm = workspace. Shared bar **0/6**. No Type changes in this pass. |
+| Kernel | ~52% | `@citrusworx/webengine@0.3.4` (npm matches, published 2026-12-26, `gitHead` `f13b1fc8`). 0.3.4 exports the `WebEngine` class plus kernel and Nectarine route helpers. The `generateRoutes` recipe and the operation-assignability test exercise the join, but the kernel gate is not marked. PaaS lifecycle methods still resolve silently. [README.md](./README.md) describes the local kernel and keeps the infrastructure stubs explicit. Held. |
+| **Overall** | **~79%** | Weighted 79.32. Sig **100%** at npm **2.0.0**. Juice 2.0.0, Seltzer 1.0.0, Nectarine 0.9.0, and Grapevine 0.4.0 are published. Grapevine's gates remain unaudited and Nectarine's master-CI box is open. |
 
 ### Weighted check
 
@@ -78,7 +78,7 @@ Living %-based scorecard toward a honest WebEngine v1. Recompute from [library-r
 
 ## Biggest blocker left to v1
 
-Juice's release gates are now **7/7** (ticked 2026-11-16 after a green `yarn workspace @citrusworx/juiceui verify` and the docs / package-entrypoint / maturity-matrix checks the boxes rest on). Seltzer (8/8 at published **1.0.0**) and Sig are fully ticked and Nectarine is one box away, so the library-side blocker for the kernel-scaffolding gate (Juice + Sig + Seltzer + Nectarine) is cleared; the remaining blocker is the kernel lifecycle stubs themselves. On Seltzer: `handleRequest` stays private, no-arg `app.handler()` shipped in 0.10.0, `app.adapter(config)` is the options stash, and `handler(config)` was removed in 0.13.0. Next steps: keep the Juice 2.0 `data-*` migration linked from the current docs; tick the Nectarine master-CI box (cite run 37223531237) and refresh its 0.4.0 gate prose; fix the kernel README drift. Kernel lifecycle stubs (24 weight at ~52%) remain the largest single score gap before kernel scaffolding.
+Juice is **7/7**, Sig **8/8**, Seltzer **8/8**, Nectarine **7/8**, and Grapevine **0/7**. The library-side blocker for the kernel-scaffolding gate (Juice + Sig + Seltzer + Nectarine) is cleared; the remaining blocker is the kernel lifecycle stubs. Next steps: run `Nectarine Package` on master after the lockfile fix and tick its CI box; audit Grapevine's seven gates and reconstruct its missing 0.4.0 changelog entry; keep the Juice 2.0 `data-*` migration linked; fix the kernel README drift. Kernel lifecycle stubs (24 weight at ~52%) remain the largest single score gap before kernel scaffolding.
 
 ## Method notes
 

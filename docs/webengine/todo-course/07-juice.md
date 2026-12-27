@@ -12,7 +12,7 @@ The attributes on `body`, `App`, the form, and the row. Plus `web/src/todo.css`,
 
 ### 1. Theme
 
-Tide ships in `@citrusworx/juiceui` 0.9.2. The CSS entry is `@citrusworx/juiceui/styles/themes/tide`. It is the dark product theme: Inter, a near-black page, one lagoon accent. Citrusmint is a light marketing theme. KiwiPress is a light product theme with a rounded face. Tide is the one this page uses.
+Tide ships in `@citrusworx/juiceui` 2.0.0. The CSS entry is `@citrusworx/juiceui/styles/themes/tide`. It is the dark product theme: Inter, a near-black page, one lagoon accent. Citrusmint is a light marketing theme. KiwiPress is a light product theme with a rounded face. Tide is the one this page uses.
 
 `body` in `web/index.html`:
 
@@ -89,7 +89,7 @@ The primary button:
         <button data-primary type="submit" btn="flat">Add todo</button>
 ```
 
-`btn="flat"` is one of the button values Juice ships (`flat`, `outline`, `text`, `3d`, `metallic`). `data-primary` is not a Juice attribute. It is the hook that flattens Tide's gradient down to `--tide-accent`. Edit and Delete stay `btn="outline"`. Tide's generic button rule is a lagoon gradient, and in 0.9.2 that rule lands at the same specificity as `[btn]` after the theme file. `btn="outline"` is not quiet until `todo.css` clears the gradient.
+`btn="flat"` is one of the button values Juice ships (`flat`, `outline`, `text`, `3d`, `metallic`). `data-primary` is not a Juice attribute. It is the hook that flattens Tide's gradient down to `--tide-accent`. Edit and Delete stay `btn="outline"`. Tide's generic button rule is a lagoon gradient, and in 2.0.0 that rule lands at the same specificity as `[btn]` after the theme file. `btn="outline"` is not quiet until `todo.css` clears the gradient.
 
 The row is a divider, not a nested panel. The checkbox is Juice's `[checkbox]` host, so the box is `1.25rem` with Tide's check color. The title and the actions use `data-inline` so they stay on one line. `row` with `space="between"` and `gap="0.75"` is the cluster. `[row]` becomes a column at `max-width: 768px`. `data-inline` opts this cluster out in `todo.css`. `ul[stack]` removes list bullets.
 

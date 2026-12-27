@@ -29,7 +29,7 @@
 </html>
 ```
 
-`theme="tide"` is a Juice attribute on `body`. The stylesheet that paints it is imported from `main.tsx`, not linked here. Vite injects the CSS. Tide ships in `@citrusworx/juiceui` 0.9.2: Inter, a near-black page, one lagoon accent. Lesson 07 is where that choice is used.
+`theme="tide"` is a Juice attribute on `body`. The stylesheet that paints it is imported from `main.tsx`, not linked here. Vite injects the CSS. Tide ships in `@citrusworx/juiceui` 2.0.0: Inter, a near-black page, one lagoon accent. Lesson 07 is where that choice is used.
 
 Seltzer is not serving this file. Vite is.
 

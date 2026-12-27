@@ -14,7 +14,7 @@ If the JSON has `title` and `done` but no `notes`, validation passes (`notes` is
 
 The six paths are `GET /api/health`, `GET /api/todos`, `GET /api/todos/:id`, `POST /api/todos`, `PATCH /api/todos/:id`, and `DELETE /api/todos/:id`. Health is the hand-written route. The other five are the operations in `todoAPI.yml`. There is no `PUT`.
 
-`createNectarineRoutes` is not one of them. `@citrusworx/webengine` 0.2.1 exports `WebEngine`. `listApiOperations` plus `generateRoutes` is the host in `api/src/routes.ts`.
+`@citrusworx/webengine` 0.3.4 also exports `createNectarineRoutes`, but this course keeps the explicit host. `listApiOperations` plus `generateRoutes` is the host in `api/src/routes.ts`.
 
 ## Lesson 03
 
@@ -58,7 +58,7 @@ You need both because they run in different places: one at build time in the fro
 
 A valid plan lists one tag (`todo`), one SSH key (`todo`), one VPC (`todo`), droplet `todo-api-01`, firewall `todo-api`, and App Platform app `todo-web`. That is 6 resources.
 
-It does not list a managed database, a Space, a certificate, or a CDN host. Those kinds are not in `@citrusworx/grapevine` 0.2.2. Unknown keys would have been stripped, and the count would still have said valid.
+It does not list a managed database, a Space, a certificate, or a CDN host. Grapevine 0.4.0 supports those resource kinds, but this sample does not declare them. Unknown keys are still stripped, and the count only includes the keys it kept.
 
 `status` without `DO_TOKEN` does not mean the account is empty. It prints `DO_TOKEN is not set` and `Live account skipped (token not set).`
 
