@@ -2,9 +2,9 @@
 
 Use this before publishing `@citrusworx/nectarine`.
 
-**npm `0.4.0` is already published** (2026-09-15). Workspace `libraries/nectarine/package.json` is **0.4.0** so it matches. That bump was missing from git after publish. Do not publish 0.4.0 again.
+**npm `0.9.0` is the current published release** (2026-12-25). Workspace `libraries/nectarine/package.json` matches **0.9.0**. Do not republish 0.4.0, 0.5.0, or 0.8.0.
 
-Git is ahead of the 0.4.0 tarball. Pending Changesets stay in place on purpose. The highest bump is minor (INSERT `onConflict`, plus an unconsumed COUNT/EXISTS/JSONB note that already shipped in 0.4.0) with patches alongside. The next intentional `yarn version-packages` from this **0.4.0** baseline is **0.5.0**. Do not run `yarn version-packages` in an unrelated PR. It versions every package that has a pending changeset.
+Git matches the 0.9.0 tarball. Historical reconstructed changelog entries for 0.4.0, 0.5.0, and 0.8.0 remain. Do not run `yarn version-packages` in an unrelated PR; it versions every package that has a pending changeset.
 
 **Never publish a version that git does not record.** Commit the `package.json` and `CHANGELOG.md` bump before `npm publish`. Publishing 0.4.0 without that commit is why this manifest had to be restored by hand.
 
@@ -48,9 +48,9 @@ That must pass before publishing. It typechecks, rebuilds `dist/` (`prepack` run
    yarn version-packages
    ```
 
-   That is `changeset version`. From the restored **0.4.0** manifest it will:
+   That is `changeset version`. From the current **0.9.0** manifest it will:
 
-   - bump `@citrusworx/nectarine` **0.4.0 → 0.5.0** (highest pending bump is minor)
+   - bump `@citrusworx/nectarine` according to the highest pending bump in `.changeset/` (inspect the plan; do not assume 0.5.0)
    - write `libraries/nectarine/CHANGELOG.md` (the unconsumed 0.4.0 COUNT/EXISTS/JSONB note will appear here)
    - also version **every other package with a pending changeset**
    - patch internal dependents (`updateInternalDependencies`)

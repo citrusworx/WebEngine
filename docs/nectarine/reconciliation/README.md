@@ -5,6 +5,8 @@
 **Corner Slice Phase 2A:** paused.
 **Package versions:** not bumped. **Nothing published or deployed.** No Git history modified.
 
+> **Historical record.** This folder audits the 0.6.0 → 0.8.0 reconciliation. Current npm publish is `@citrusworx/nectarine@0.9.0` (2026-12-25); do not read the version claims below as current status.
+
 ---
 
 ## The finding, in one paragraph

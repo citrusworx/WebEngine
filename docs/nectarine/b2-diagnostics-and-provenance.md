@@ -1,6 +1,8 @@
 # B2 — Diagnostics, `inspect()`, coded adapter errors and the provenance gate
 
-**Status:** implemented, validated, not published.
+> **Historical record.** B2 shipped in `@citrusworx/nectarine@0.9.0` (published 2026-12-25). The "not published" status below is the pre-release audit state.
+
+**Status:** implemented and validated; shipped in `@citrusworx/nectarine@0.9.0` (published 2026-12-25).
 **Scope:** B2 of the unified roadmap (`reconciliation/05-architecture-contracts.md` §10), plus
 `verify:release-provenance`, which the Gate 0 review moved here from B1
 (`reconciliation/06-gate-0-human-review.md` §5.1).

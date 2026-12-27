@@ -1,5 +1,7 @@
 # MiaMakes gap audit
 
+> **Historical audit (npm 0.5.0).** Current npm publish is `@citrusworx/nectarine@0.9.0`. The 0.5.0 findings below are preserved as the audit record; do not read them as current package behavior.
+
 MiaMakes (`apps/miamakes`) is Nectarine’s non-Blackwater golden host: Seltzer HTTP, `@citrusworx/nectarine` on Postgres, Sig.js and Juice on the front. This audit uses that host as the test bench for what Nectarine still lacks or makes awkward. No library code changed with this document.
 
 Audited tree: `origin/master` at `21a5773f` (merged PRs **#241**, **#244**, **#245**, plus the unpublished compiler commit `6fac3e46` from **#243**). Published npm is **`@citrusworx/nectarine@0.5.0`** (2026-10-04). #243 is in git and is not in that tarball.

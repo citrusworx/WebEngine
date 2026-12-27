@@ -2,13 +2,13 @@
 
 What an outside reader can rely on. Capability claims in this file were checked against `libraries/nectarine/src`, its tests, and the published npm tarball. If another doc disagrees, this page wins.
 
-## Current published version: 0.8.0
+## Current published version: 0.9.0
 
-**Published:** 0.9.0 (npm latest and workspace manifest).
+**Published:** 0.9.0 (npm latest and workspace manifest; 2026-12-25).
 
 | | |
 |---|---|
-| npm `@citrusworx/nectarine` | **0.8.0** (published 2026-12-03; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0) |
+| npm `@citrusworx/nectarine` | **0.9.0** (published 2026-12-25; also 0.0.2, 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.8.0) |
 | Workspace `libraries/nectarine/package.json` | **0.9.0** (published) |
 | Maturity | **Hostable alpha** |
 
@@ -16,7 +16,7 @@ Hostable alpha means a WebEngine or Blackwater host can load YAML, compile named
 
 The workspace manifest and npm `latest` are **0.9.0**. The 0.4.0 publish did not commit its bump, and the 0.5.0 publish skipped the changelog entry; both are now reconstructed in `libraries/nectarine/CHANGELOG.md`. Do not publish 0.4.0 again.
 
-**npm 0.8.0 was published (2026-12-03); npm 0.9.0 is now the published release.** The workspace manifest records **0.9.0**. Maturity is still **hostable alpha**. The pending Changesets below were never consumed; treat them as history, not a backlog:
+**npm 0.9.0 is the published release (2026-12-25); 0.8.0 was published 2026-12-03.** The workspace manifest records **0.9.0**. Maturity is still **hostable alpha**. The pending Changesets below were never consumed; treat them as history, not a backlog:
 
 - minor: `nectarine-on-conflict.md` (INSERT `onConflict`, in git and in the npm 0.5.0 tarball)
 - minor: `nectarine-compiler-ops.md` (COUNT / EXISTS / JSONB `@>` / `?` / `->>`, already inside the 0.4.0 tarball, never consumed)
@@ -41,22 +41,22 @@ Adapters do not build SQL. The compiler does.
 
 - Canonical CRUD YAML (`select` / `insert` / `update` / `delete`) and Blackwater `type: SELECT` (normalized onto the same model). `read` and `get` resolve to the same method map.
 - Filtering and `orderBy`. Placeholders are `$1`, `$2`, … Mixed-case identifiers are quoted.
-- `COUNT(*)` (`{ fn: count }` / `count: true`) and `EXISTS` (`exists: true`). These are in npm **0.4.0**.
-- JSONB columns, `$N::jsonb` binds, and JSONB `@>` / `?` / `->>`. These are in npm **0.4.0**. JSONB is not being removed.
+- `COUNT(*)` (`{ fn: count }` / `count: true`) and `EXISTS` (`exists: true`). These are in npm since **0.4.0**.
+- JSONB columns, `$N::jsonb` binds, and JSONB `@>` / `?` / `->>`. These are in npm since **0.4.0**. JSONB is not being removed.
 - DDL from schema YAML: `CREATE TABLE`, column `PRIMARY KEY` / `UNIQUE` / `NOT NULL` / `DEFAULT` / `REFERENCES`, and `CREATE INDEX` **only for indexes declared in the schema**. Postgres `ADD COLUMN IF NOT EXISTS` for new fields. There is no automatic `CREATE INDEX` for foreign keys. A schema `relationships:` block is not DDL.
 - Field types the DDL compiler accepts include int/integer, smallint, bigint, string/text/varchar/char, boolean, date/time/timestamp, json/jsonb, serial, sized decimal/numeric, and `enum(...)` (Postgres `CHECK`, MySQL `ENUM`).
 
 **Not compiled:** `LIMIT` / offset, joins, `GROUP BY`, JSONB `||` / `jsonb_set`, blog `queries:` maps (`models/blog/**/sql.yml`), arbitrary SQL casts. A `limit` key in YAML is not a paging clause.
 
-### INSERT `onConflict` (git and npm 0.5.0)
+### INSERT `onConflict` (since npm 0.5.0)
 
-`onConflict` compiles to Postgres `ON CONFLICT … DO NOTHING` or `DO UPDATE SET col = EXCLUDED.col`. The MySQL adapter throws at `query()` instead of emitting `ON DUPLICATE KEY UPDATE`. It is in git and in the npm 0.5.0 tarball (published 2026-10-04).
+`onConflict` compiles to Postgres `ON CONFLICT … DO NOTHING` or `DO UPDATE SET col = EXCLUDED.col`. The MySQL adapter throws at `query()` instead of emitting `ON DUPLICATE KEY UPDATE`. It is in git and in npm since 0.5.0 (published 2026-10-04).
 
-### UPDATE / DELETE `returning` and JSON binds (git, not in the 0.5.0 tarball)
+### UPDATE / DELETE `returning` and JSON binds (since 0.9.0)
 
 UPDATE and DELETE accept `returning` the same way INSERT does. Postgres SQL includes `RETURNING`. The MySQL adapter throws at `query()` instead of issuing a second SELECT.
 
-Schema `json` / `jsonb` columns can drive bind casts: `schemaJsonColumns(schema)` passed as `compileQuery` `jsonColumns` adds `::json` / `::jsonb` to bare `$N` on those columns. `{ cast: jsonb }` still works. The Postgres adapter JSON-encodes objects and arrays on `$N::json` and `$N::jsonb` so `pg` does not send a JavaScript array as a Postgres array. Strings are not encoded twice. This is in git and is not in the published 0.5.0 tarball. The pending changeset is `nectarine-update-returning-json.md`. Do not publish from this note.
+Schema `json` / `jsonb` columns can drive bind casts: `schemaJsonColumns(schema)` passed as `compileQuery` `jsonColumns` adds `::json` / `::jsonb` to bare `$N` on those columns. `{ cast: jsonb }` still works. The Postgres adapter JSON-encodes objects and arrays on `$N::json` and `$N::jsonb` so `pg` does not send a JavaScript array as a Postgres array. Strings are not encoded twice. This shipped in 0.9.0. See `libraries/nectarine/CHANGELOG.md`.
 
 ### Migrator
 
@@ -131,8 +131,8 @@ MySQL and MongoDB stay peer adapters. “Full MySQL parity” (including `ON DUP
 4. **No cross-adapter transactions.**
 5. **No caching, auth, or authorization inside Nectarine.** Hosts guard Seltzer handlers themselves.
 6. **Blog `queries:` YAML is not the compiler grammar.**
-7. **`ON CONFLICT` is Postgres-only.** It is in git and in the npm 0.5.0 tarball.
-8. **`RETURNING` is Postgres-only.** INSERT, UPDATE, and DELETE can emit it. MySQL throws at `query()`. It is in git and not in the 0.5.0 tarball.
+7. **`ON CONFLICT` is Postgres-only.** It is in git and in npm since 0.5.0.
+8. **`RETURNING` is Postgres-only.** INSERT, UPDATE, and DELETE can emit it. MySQL throws at `query()`. It shipped in 0.9.0.
 9. **MongoDB does not run the SQL compiler.**
 
 ---
@@ -157,7 +157,11 @@ MySQL and MongoDB stay peer adapters. “Full MySQL parity” (including `ON DUP
 
 The 0.4.0 tarball’s compiler comments include `COUNT`, `EXISTS`, and JSONB `@>` / `?` / `->>`. They do **not** include `ON CONFLICT`. Git never received the version or changelog commit for this publish.
 
-### 0.8.0 (npm, 2026-12-03) - current published version
+### 0.9.0 (npm, 2026-12-25) - current published version
+
+0.9.0 adds driver-free error, transaction-outcome, and diagnostic contracts; managed Postgres transactions with savepoints and `onUnknown`; structured diagnostics and `inspect()`; unified `create*Connection` factories; a driver-free resource runtime; `runMigrations` callbacks and `applySeeds` atomicity; and strict declarative-key validation. See `libraries/nectarine/CHANGELOG.md`.
+
+### 0.8.0 (npm, 2026-12-03)
 
 0.8.0 adds MySQL named upserts, repeatable schema bootstrap, and MongoDB collection/index setup with named CRUD. See `libraries/nectarine/CHANGELOG.md`.
 
@@ -173,11 +177,12 @@ The 0.4.0 tarball’s compiler comments include `COUNT`, `EXISTS`, and JSONB `@>
 0.2.0   listApiOperations, DDL, JSONB binds, MySQL placeholder rewrite, adapter subpaths
 0.3.0   applyMigrations
 0.4.0   COUNT / EXISTS / JSONB operators
-0.5.0   ON CONFLICT   ← npm latest (2026-10-04); workspace manifest matches; in the 0.5.0 tarball
+0.5.0   ON CONFLICT
+0.9.0   managed transactions, diagnostics, resource runtime, strict validation   ← npm latest (2026-12-25); workspace manifest matches
 later   joins, GROUP BY, LIMIT, Zod-backed validate — not scheduled
 ```
 
-1.0 is not the next tag. The release-gate label for kernel work is **0.4+ hostable alpha**. 1.0 waits on migrations plus a non-Blackwater consumer staying dull, and on the gaps above staying documented instead of implied.
+1.0 is not the next tag. The release-gate label for kernel work is **0.9+ hostable alpha**. 1.0 waits on migrations plus a non-Blackwater consumer staying dull, and on the gaps above staying documented instead of implied.
 
 ---
 

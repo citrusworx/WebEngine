@@ -1,8 +1,8 @@
-# Nectarine 0.9.0 — release candidate setup
+# Nectarine 0.9.0 — release record
 
-**Status:** candidate prepared; **not published, not tagged, not pushed**.
-**Published baseline:** npm 0.8.0 (2026-12-03).
-**Candidate:** workspace `libraries/nectarine/package.json` = 0.9.0.
+**Status:** **published to npm 2026-12-25** (`gitHead` `35b23e3a`). No git tag was created.
+**Published version:** 0.9.0.
+**Workspace:** `libraries/nectarine/package.json` = 0.9.0.
 
 ---
 
@@ -12,9 +12,9 @@
 |---|---|
 | `libraries/nectarine/package.json` | version 0.6.0 → **0.9.0** |
 | `libraries/nectarine/CHANGELOG.md` | added 0.9.0; imported 0.8.0 from the release branch; reconstructed 0.5.0 and 0.4.0 from `nectarine-status.md` and the release checklist |
-| `docs/nectarine/nectarine-status.md` | published 0.8.0, candidate 0.9.0, corrected the stale 0.5.0 narrative |
+| `docs/nectarine/nectarine-status.md` | 0.9.0 published, corrected the stale 0.5.0 narrative |
 | `libraries/nectarine/README.md` | version claim updated |
-| `docs/webengine/library-release-gates.md` | Nectarine baseline 0.4.0 → 0.8.0 (candidate 0.9.0) |
+| `docs/webengine/library-release-gates.md` | Nectarine baseline 0.4.0 → 0.9.0 |
 | `libraries/nectarine/scripts/verify-release-provenance.mjs` | pre-publish mode (D-N33) |
 
 ## 2. Gate semantics (D-N33)
@@ -55,7 +55,9 @@ containment, and DDL ordering with JSONB, enum CHECK and indexes.
 
 The suite is now **293/293 across 24 files**.
 
-## 6. Not done
+## 6. Publication and remaining checks
 
-No tag (Q14), no `npm publish`, no push, no version-bump commit beyond the candidate. PR-1, PR-6 and PR-7
-are post-publish checks and cannot be run yet.
+Published to npm 2026-12-25. No git tag was created. Post-publish provenance checks PR-1, PR-6, and PR-7
+remain to be run. The registry `gitHead` points at the reconciliation merge `35b23e3a`, not the 0.9.0
+version-cut commit; content matches, but the provenance pointer has the same caveat recorded for the
+earlier releases.
