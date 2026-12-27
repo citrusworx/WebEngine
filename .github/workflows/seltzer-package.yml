@@ -95,6 +95,18 @@ jobs:
             echo "$CONSUMED"
             exit 0
           fi
+          # A single-commit cut can contain no deleted .changeset file in the
+          # final diff. Treat a changed Seltzer manifest version plus a changed
+          # CHANGELOG as a version-cut signal too.
+          CHANGELOG_CHANGED="$(echo "$CHANGED" | grep -x 'libraries/seltzer/CHANGELOG.md' || true)"
+          if [ -n "$CHANGELOG_CHANGED" ]; then
+            BASE_VERSION="$(git show "$BASE:libraries/seltzer/package.json" | node -e 'const fs=require("fs");let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).version))' )"
+            HEAD_VERSION="$(node -e 'const fs=require("fs");process.stdout.write(JSON.parse(fs.readFileSync("libraries/seltzer/package.json","utf8")).version)')"
+            if [ "$BASE_VERSION" != "$HEAD_VERSION" ]; then
+              echo "Version-cut PR (manifest and changelog changed); skipping changeset status: $BASE_VERSION -> $HEAD_VERSION"
+              exit 0
+            fi
+          fi
           RELEASE_CHANGED="$(
             echo "$CHANGED" | grep -E '^libraries/seltzer/(package\.json|dist/|src/)' \
               | grep -Ev '/(__fixtures__|__tests__)/|\.(test|spec)\.[^/]+$' \
