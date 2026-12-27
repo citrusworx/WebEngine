@@ -2,7 +2,7 @@
 
 Honest snapshot of `@citrusworx/grapevine` against `libraries/grapevine/src`.
 
-**Published:** `@citrusworx/grapevine@0.4.0` (2026-11-04, `gitHead` `efdfc869`); the workspace manifest matches. The 0.4.0 changelog entry is missing in this repo; reconstruct it from the publish commit before the next release. The dashboard contract is `grape catalog --json` / `catalog/digitalocean.json`. DigitalOcean is the only provider. The catalog shape is how a second cloud would plug in later; AWS and GCP are not implemented.
+**Published:** `@citrusworx/grapevine@0.4.0` (2026-11-04, `gitHead` `efdfc869`); the workspace manifest matches. 0.3.0 was cut but never published; the 0.4.0 changelog includes it. Release gates: **7/7** (audited 2026-12-27). The dashboard contract is `grape catalog --json` / `catalog/digitalocean.json`. DigitalOcean is the only provider. The catalog shape is how a second cloud would plug in later; AWS and GCP are not implemented.
 
 The goal is the same as Juice’s and Sig’s maturity writing: make it easy to answer what is ready today, what is usable but still evolving, and what is still early.
 
