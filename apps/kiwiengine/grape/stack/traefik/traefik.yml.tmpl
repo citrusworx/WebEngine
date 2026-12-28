@@ -1,0 +1,61 @@
+# Traefik static configuration for the KiwiEngine edge proxy.
+#
+# TEMPLATE. `scripts/render-templates.sh` substitutes `$`-brace placeholders from
+# `/opt/kiwiengine/.env` and writes `traefik.yml` next to this file, before
+# Compose starts. It has to work this way:
+#
+#   * Traefik's Go templating covers *dynamic* configuration files only, never
+#     the static configuration.
+#   * With `--configFile` set, Traefik ignores both CLI flags and TRAEFIK_*
+#     environment variables: its loader stops at the first source that succeeds
+#     (`ConfigFile ... If specified all other flags are ignored`). Setting
+#     TRAEFIK_CERTIFICATESRESOLVERS_LETSENCRYPT_ACME_EMAIL would be accepted by
+#     the shell and silently dropped by Traefik, so the ACME contact address is
+#     rendered here instead.
+#
+# The dashboard and API are NOT enabled: there is no `api.insecure` anywhere in
+# this stack. `README.md` documents the opt-in that serves them on `websecure`
+# behind basic auth.
+#
+# HSTS is a *dynamic* middleware (`hsts@file`, defined in
+# `dynamic/routes.yml.tmpl`): Traefik has no static-configuration field for
+# response headers. It belongs in the proxy because the proxy is what terminates
+# TLS; the app never sends it.
+
+entryPoints:
+  web:
+    address: ":80"
+    # ACME HTTP-01 stays reachable: Traefik's internal challenge router outranks
+    # this redirect, so port 80 both answers challenges and upgrades visitors.
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+  websecure:
+    address: ":443"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    # Must match the fixed network name in stack/docker-compose.yml.
+    network: kiwiengine_net
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: "${ACME_EMAIL}"
+      # Named volume `traefik_acme`; Traefik creates the file with mode 0600.
+      storage: /etc/traefik/acme/acme.json
+      # HTTP-01 only. No DNS provider credentials, and no wildcard certificate:
+      # a wildcard needs DNS-01.
+      httpChallenge:
+        entryPoint: web
+
+log:
+  level: INFO

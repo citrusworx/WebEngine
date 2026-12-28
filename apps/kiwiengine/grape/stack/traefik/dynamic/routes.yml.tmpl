@@ -1,0 +1,73 @@
+# Dynamic configuration, rendered from this template by
+# `scripts/render-templates.sh` into `routes.yml` beside it, before Compose
+# starts. Values come from `/opt/kiwiengine/.env`; a placeholder with no matching
+# key fails the render instead of reaching Traefik.
+#
+# Routers live in `stack/docker-compose.yml` labels, next to the service they
+# point at, and are discovered through the docker provider. This file holds only
+# what labels cannot express as clearly: the shared middlewares.
+#
+#   hsts             response headers, which only the TLS terminator may set
+#   compress         brotli/zstd/gzip negotiation at the edge
+#   legacy-redirect  permanent host rewrite for the five retired library
+#                    subdomains (juice, sigjs, seltzer, nectarine, grapevine)
+#
+# `legacy-redirect` is the only host-to-host redirect in the stack, and it is
+# terminal: it answers with a 301 before any service is proxied. It sends every
+# legacy URL to the library entry page and deliberately drops the path.
+#
+# Everything here is attached by name (`@file`) in the `site` service labels.
+
+http:
+  middlewares:
+    hsts:
+      headers:
+        # One year, subdomains included, preload-eligible. No `forceSTSHeader`
+        # and no other security headers: the app already sends
+        # X-Content-Type-Options, X-Frame-Options, Referrer-Policy,
+        # Permissions-Policy and COOP, and a second copy invites drift.
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+
+    compress:
+      compress: {}
+
+    legacy-redirect:
+      redirectRegex:
+        # Exactly the five retired library hosts, and no other name. Anchored,
+        # with escaped dots, so `web.kiwiengine.org`,
+        # `eviljuice.kiwiengine.org` and `juice.kiwiengine.org.evil.com` do not
+        # match. The `*.kiwiengine.org` wildcard now points every name at this
+        # droplet, so without a router these five fail the TLS handshake instead
+        # of returning NXDOMAIN; this middleware is what sends them on.
+        #
+        # Traefik's redirectRegex is matched against `scheme://host` + the raw
+        # request URI. Group 2 is the whole `/path?query` (absent for a bare
+        # host) and group 3 is that same text without the leading slash. The
+        # optional group is what keeps `juice.kiwiengine.org.evil.com` out: the
+        # host must be followed by `/` or the end of the string, never by a
+        # suffix. The regex still captures both, but the replacement emits
+        # neither.
+        #
+        # **The path and query are discarded on purpose.** The legacy library
+        # sites were multi-page (`/reference`, `/themes`, `/demos`,
+        # `/playground`, `/getting-started`); the WebEngine site has exactly one
+        # page per library, at `/juice/`, `/sigjs/`, `/seltzer/`, `/nectarine/`
+        # and `/grapevine/`. Preserving the path turned every deep link into
+        # something like `https://web.kiwiengine.org/juice/getting-started`,
+        # which returns 404 — a redirect that only looked faithful. Every legacy
+        # URL now lands on the library entry page instead.
+        #
+        # A fragment (`#anchor`) is lost either way and cannot be carried by this
+        # rule: Traefik's redirectRegex matches the request URL, and a fragment is
+        # never sent to the server in the first place. The browser drops it when
+        # it follows the 301. Preserving it would also be dishonest, since the
+        # entry page does not contain the legacy anchors.
+        #
+        # `${1}` is a Go regexp replacement reference, not an `.env`
+        # placeholder: `scripts/render-templates.sh` only substitutes
+        # `\$\{[A-Za-z_][A-Za-z0-9_]*\}`, so digit-only references pass through.
+        regex: "^https?://(juice|sigjs|seltzer|nectarine|grapevine)\\.kiwiengine\\.org(/(.*))?$"
+        replacement: "https://web.kiwiengine.org/${1}/"
+        permanent: true
