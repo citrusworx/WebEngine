@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture — WebEngine</title>
+    <meta
+      name="description"
+      content="How WebEngine splits sequence from capability, which way dependencies point, and the four lifecycle stages the engine is meant to own."
+    />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="/src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-web.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy" padding-bottom="cozy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Architecture / the boundary</span>
+              <h1>The engine owns sequence. The libraries own capability.</h1>
+              <p lede>
+                This is the architectural bet, not decoration: the engine is the order the
+                capabilities run in, and the libraries stay useful without it. At {{version:webengine}} a local
+                kernel loads the project config, resolves the module graph and runs scaffold,
+                bootstrap and health; the infrastructure stages remain stubs.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <section id="boundary" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Boundary / two jobs</span>
+              <h2>Order is not the same capability as the work being ordered.</h2>
+              <p lede>
+                A library answers a question on its own. The engine would hold the blueprint,
+                environment and deployment manifest, then run the stages in order.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Engine / sequence</h3>
+                  <span badge>Scaffold</span>
+                </div>
+                <p>
+                  WebEngine is meant to hold the blueprint, environment and deployment manifest,
+                  then run describe, compose, deploy and operate in order. At {{version:webengine}} it stores the
+                  three Type contracts, and a local kernel runs the config load, module graph and
+                  scaffold/bootstrap/health sequence; build, deploy and operate remain stubs.
+                </p>
+                <ul stack gap="snug" id="sequence-list">
+                  <li>Describe the architecture</li>
+                  <li>Compose modules and services</li>
+                  <li>Deploy the result</li>
+                  <li>Operate, scale and clean up</li>
+                </ul>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Libraries / capability</h3>
+                  <span badge>Eight packages</span>
+                </div>
+                <p>
+                  Each library is useful on its own and none needs to know the sequence. The engine
+                  would compose them; it does not replace them. A library with no CitrusWorx
+                  dependencies is still usable on its own.
+                </p>
+                <ul stack gap="snug" id="capability-list">
+                  <li>Juice — style</li>
+                  <li>Sig.js — signals</li>
+                  <li>Seltzer — HTTP</li>
+                  <li>Nectarine — data</li>
+                  <li>GrapeVine — infrastructure</li>
+                  <li>Types — contracts</li>
+                  <li>DNS — registrars</li>
+                  <li>Stenzil — templates</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="dependencies" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Dependencies / direction</span>
+              <h2>The engine points at the libraries. The libraries do not point back.</h2>
+              <p lede>
+                Only declared dependencies are listed. Each line is readable from the workspace
+                manifest; nothing here is inferred. Optional peers are noted in place.
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table id="dependency-table">
+                <caption>Declared CitrusWorx dependencies, 25 December 2026</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Package</th>
+                    <th scope="col">Depends on</th>
+                    <th scope="col">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/webengine</code></th>
+                    <td><code>nectarine</code>, <code>seltzer</code>, <code>types</code></td>
+                    <td>Also js-yaml, json5, smol-toml and zod; optional mongodb, mysql2 and pg peers.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/juiceui</code></th>
+                    <td><code>sigjs</code></td>
+                    <td>The only CitrusWorx dependency.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/kiwipress</code></th>
+                    <td><code>nectarine</code>, <code>seltzer</code></td>
+                    <td>Content transfer and the HTTP host.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/grapevine</code></th>
+                    <td><code>types</code></td>
+                    <td>Declared; the docs say it is unused in <code>src/</code> today.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/sigjs</code></th>
+                    <td>Nothing required</td>
+                    <td>Optional peer on <code>juiceui</code> (&gt;=0.9.1 &lt;3).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/nectarine</code></th>
+                    <td>Nothing CitrusWorx</td>
+                    <td>Depends on js-yaml; optional mongodb, mysql2 and pg peer adapters.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/seltzer</code></th>
+                    <td>Nothing</td>
+                    <td>No runtime dependencies.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/types</code></th>
+                    <td>Nothing</td>
+                    <td>The contract layer; WebEngine depends on it, not the reverse.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/dns</code></th>
+                    <td>Nothing</td>
+                    <td>One registrar adapter; no WebEngine or GrapeVine import.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>@citrusworx/stenzil</code></th>
+                    <td>Nothing</td>
+                    <td>A compiler front end; WebEngine does not import it.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p><small>
+              A dependency is not a mandate. Nectarine does not depend on Seltzer; Seltzer is the
+              host its documentation recommends. GrapeVine declares Types but does not use it in
+              <code>src/</code>. The engine depends on Nectarine and Seltzer for kernel route and
+              HTTP wiring, and on Types for the contracts it stores.
+            </small></p>
+          </div>
+        </section>
+
+        <section id="stages" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Lifecycle / four stages</span>
+              <h2>The engine is meant to own four stages, in this order.</h2>
+              <p lede>
+                At {{version:webengine}} a local kernel loads the config, resolves the module graph and runs
+                scaffold, bootstrap and health. The build, secure, deploy, monitor, scale, kill and
+                cleanup bodies are stubs that resolve immediately; nothing is provisioned or
+                deployed.
+              </p>
+            </header>
+
+            <div grid="4x1" gap="comfortable" id="stage-grid">
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>01 / Describe</span>
+                  <span badge>Scaffold</span>
+                </div>
+                <h3>Describe</h3>
+                <p><strong>Intended:</strong> hold the blueprint, environment and deployment manifest as data.</p>
+                <p>
+                  <strong>At {{version:webengine}}:</strong> the constructor stores the three Type contracts;
+                  <code>init()</code> searches upward for <code>kiwi.config.toml</code>, loads and
+                  validates it, and falls back to a blueprint-only path when none exists.
+                  <code>parse</code> handles JSON, YAML and TOML; JSON5 is not a parse target.
+                </p>
+              </article>
+
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>02 / Compose</span>
+                  <span badge>Scaffold</span>
+                </div>
+                <h3>Compose</h3>
+                <p><strong>Intended:</strong> resolve modules and services into a runnable application.</p>
+                <p>
+                  <strong>At {{version:webengine}}:</strong> the registry holds core, web, native, embedded and
+                  nectarine; <code>init()</code> computes the dependency closure and topologically
+                  sorts it before running the modules. <code>buildApplication()</code> is still a
+                  resolved promise, and no module provisions, secures or deploys anything.
+                </p>
+              </article>
+
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>03 / Deploy</span>
+                  <span badge>Scaffold</span>
+                </div>
+                <h3>Deploy</h3>
+                <p><strong>Intended:</strong> build the environment, secure it and release the application.</p>
+                <p>
+                  <strong>At {{version:webengine}}:</strong> <code>buildEnvironment()</code>,
+                  <code>secureEnvironment()</code> and <code>deployApplication()</code> are stubs. No
+                  GrapeVine or DNS calls are made.
+                </p>
+              </article>
+
+              <article stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>04 / Operate</span>
+                  <span badge>Scaffold</span>
+                </div>
+                <h3>Operate</h3>
+                <p><strong>Intended:</strong> monitor, scale, kill and clean up a running application.</p>
+                <p>
+                  <strong>At {{version:webengine}}:</strong> <code>monitorApplication()</code>,
+                  <code>scaleApplication()</code>, <code>killApplication()</code> and
+                  <code>cleanupEnvironment()</code> are stubs. <code>teardown()</code> is not: it
+                  shuts down the kernel modules <code>init()</code> loaded, then clears the private
+                  static metadata object.
+                </p>
+              </article>
+            </div>
+
+            <div row wrap space="between" gap="comfortable">
+              <p><small>
+                Status: <strong>Early scaffold</strong> · {{version:webengine}}. Early scaffold: the local kernel
+                runs and is tested; no infrastructure is provisioned, deployed or secured. Do not
+                read a stage name as shipped behavior.
+              </small></p>
+              <a href="https://github.com/citrusworx/WebEngine/blob/master/docs/webengine/README.md">Read the engine reality check</a>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Architecture / what follows</span>
+              <h2>Read the boundary, then the actual state.</h2>
+            </header>
+            <div row wrap gap="cozy">
+              <a href="/stack/">The full stack catalog</a>
+              <a href="/status/">Status and the drift note</a>
+              <a href="https://docs.kiwiengine.org/">All documentation</a>
+              <a href="/getting-started/">Start with one library</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-web.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

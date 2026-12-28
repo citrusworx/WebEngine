@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — KiwiEngine</title>
+    <meta name="description" content="The requested KiwiEngine page does not exist." />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="../src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-docs.html -->
+
+      <main id="content" tabindex="-1">
+        <section paddingY="roomy">
+          <div container stack gap="comfortable" centered id="not-found">
+            <span eyebrow>404 / Not found</span>
+            <h1>That document is not here.</h1>
+            <p lede>
+              This documentation site is an index over the repository. If a page is not
+              in the index, it may not be written yet. Start from the front door.
+            </p>
+            <div row wrap gap="cozy">
+              <a href="/" btn>The documentation index</a>
+              <a href="https://web.kiwiengine.org/" btn="outline">WebEngine</a>
+              <a href="https://github.com/citrusworx/WebEngine/tree/master/docs" btn="outline">Repository docs</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-docs.html -->
+    </div>
+
+    <script type="module" src="../src/main.ts"></script>
+  </body>
+</html>

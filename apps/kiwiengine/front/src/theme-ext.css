@@ -1,0 +1,745 @@
+/*
+  KiwiEngine theme extension.
+
+  The generated themes own tokens, semantic element defaults and every chrome
+  role family. This file adds only what the generator cannot express and the
+  brand requires:
+
+    1. extension tokens (measure, mono, tier washes, green, on-deep ink)
+    2. button geometry, and the outline/secondary repair that generated themes
+       omit (Juice [btn=outline] is 0,1,0 and loses to the theme's button fill)
+    3. editorial display sizes (Juice fontSize tops out at 3rem)
+    4. section-label metadata ([eyebrow] is only styled inside [quickstart-body])
+    5. paint for tier / arch-layer / workflow / philosophy / step primitives,
+       which only the KiwiPress library theme paints
+    6. on-deep surfaces the generator cannot know about: architecture shell,
+       CTA band, footer, and code blocks
+    7. buttons and labels that sit on a graphite or carbon hero
+    8. dark-theme hero ink (the generator paints [hero] descendants inverse)
+    9. the skip link (Juice ships no styling for it)
+   10. prose links, inline code, and a predictable focus ring
+
+  Not here: layout primitives, spacing, responsive contracts, structural
+  overrides, class names, !important. Load this file AFTER both generated
+  themes; several repairs rely on source order at equal specificity.
+*/
+
+[theme="kiwiengine"],
+[theme="kiwiengine-dark"] {
+    --kw-measure: 42rem;
+    --kw-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --kw-rule: var(--jx-accent);
+}
+
+[theme="kiwiengine"] {
+    /* Fill, mark and rule only. On the light page the green fill does not clear
+       the 4.5:1 text threshold or the 3:1 non-text threshold, so it is
+       forbidden as text, icon glyph, or focus ring on light. The green text
+       token is --kw-marker. Ratios are printed by `theme:verify`; do not copy
+       them into this file. */
+    --kw-green: #3DDC84;
+    --kw-orange-soft: #FDF0D8;
+    --kw-deep-surface: #20241F;
+    --kw-inverse-ink: #F5F6F0;
+    --kw-inverse-muted: #B9C2B4;
+    /* Surface-aware brand identity. Deep surfaces reassign these below. */
+    --kw-brand-ink: #171B16;
+    --kw-brand-plate: #20241F;
+    --kw-brand-wedge: #3DDC84;
+    --kw-marker: #146B3A;
+    --kw-tier-application-soft: #E9EDDF;
+    --kw-tier-engines-soft: #E3F4E9;
+    --kw-tier-infrastructure-soft: #E4E8DF;
+    --kw-tier-application-ink: #171B16;
+    --kw-tier-engines-ink: #146B3A;
+    --kw-tier-infrastructure-ink: #526044;
+}
+
+/* Error ink: the generator binds error to page-deep, which is invisible on a
+   dark page. These are replacement inks chosen to clear the 4.5:1 text
+   threshold on their own page: #8F2F1E on the light Chalk page and #FF9B8A on
+   the dark Carbon page. */
+[theme="kiwiengine"] {
+    --jx-banner-error: #8F2F1E;
+    --jx-banner-error-soft: #FBEAE6;
+    --juice-banner-error: var(--jx-banner-error);
+    --juice-banner-error-soft: var(--jx-banner-error-soft);
+    --juice-toast-error: var(--jx-banner-error);
+    --juice-toast-error-soft: var(--jx-banner-error-soft);
+    --juice-field-error-ink: var(--jx-banner-error);
+}
+
+[theme="kiwiengine-dark"] {
+    --jx-banner-error: #FF9B8A;
+    --jx-banner-error-soft: #3A1E18;
+    --juice-banner-error: var(--jx-banner-error);
+    --juice-banner-error-soft: var(--jx-banner-error-soft);
+    --juice-toast-error: var(--jx-banner-error);
+    --juice-toast-error-soft: var(--jx-banner-error-soft);
+    --juice-field-error-ink: var(--jx-banner-error);
+}
+
+[theme="kiwiengine-dark"] {
+    --kw-green: #3DDC84;
+    --kw-orange-soft: #2A1E08;
+    --kw-deep-surface: #0A0C09;
+    --kw-inverse-ink: #F7F8F2;
+    --kw-inverse-muted: #B9C2B4;
+    --kw-brand-ink: #F7F8F2;
+    --kw-brand-plate: #3DDC84;
+    --kw-brand-wedge: #121510;
+    --kw-marker: #3DDC84;
+    --kw-tier-application-soft: #193022;
+    --kw-tier-engines-soft: #203A25;
+    --kw-tier-infrastructure-soft: #30362E;
+    --kw-tier-application-ink: #3DDC84;
+    --kw-tier-engines-ink: #E3E7DC;
+    --kw-tier-infrastructure-ink: #B9C2B4;
+}
+
+/* 2. Button geometry and the outline / secondary repair ------------------ */
+
+[theme="kiwiengine"] :where(button),
+[theme="kiwiengine-dark"] :where(button) {
+    border-radius: 0.25rem;
+    backdrop-filter: none;
+}
+
+/* Restrained geometry across the surfaces the base library rounds most. */
+[theme="kiwiengine"] :where([card], [panel], [arch-stack], [workflow-step], [stat]),
+[theme="kiwiengine-dark"] :where([card], [panel], [arch-stack], [workflow-step], [stat]) {
+    border-radius: 0.375rem;
+}
+
+/* Stats read as figures, not as cards. */
+[theme="kiwiengine"] :where([stats]),
+[theme="kiwiengine-dark"] :where([stats]) {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 2rem;
+    justify-content: flex-start;
+}
+
+[theme="kiwiengine"] :where([stat]),
+[theme="kiwiengine-dark"] :where([stat]) {
+    background: transparent;
+    border-color: transparent;
+    align-items: flex-start;
+    text-align: left;
+}
+
+[theme="kiwiengine"] :where(button[btn="outline"], button[btn="secondary"]),
+[theme="kiwiengine-dark"] :where(button[btn="outline"], button[btn="secondary"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--jx-accent);
+    border: 1px solid var(--jx-border-strong);
+    box-shadow: none;
+}
+
+[theme="kiwiengine"] :where(button[btn="text"]),
+[theme="kiwiengine-dark"] :where(button[btn="text"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--jx-text-muted);
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+
+[theme="kiwiengine"] :where(button[btn="text"]:hover, button[btn="text"]:focus-visible),
+[theme="kiwiengine-dark"] :where(button[btn="text"]:hover, button[btn="text"]:focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-accent);
+}
+
+[theme="kiwiengine"] :where(button[btn="outline"]:hover, button[btn="outline"]:focus-visible, button[btn="secondary"]:hover, button[btn="secondary"]:focus-visible),
+[theme="kiwiengine-dark"] :where(button[btn="outline"]:hover, button[btn="outline"]:focus-visible, button[btn="secondary"]:hover, button[btn="secondary"]:focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-accent-strong);
+}
+
+[theme="kiwiengine-dark"] :where(button[btn="outline"], button[btn="secondary"]):hover {
+    color: var(--jx-accent);
+}
+
+/* Links that act as buttons. Juice paints the [btn] variants but the button
+   box lives on the button element, so an anchor needs the box explicitly.
+   Static navigation must not depend on JavaScript, so action links stay <a>. */
+[theme="kiwiengine"] :where(a[btn]),
+[theme="kiwiengine-dark"] :where(a[btn]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+}
+
+[theme="kiwiengine"] :where(a[btn][scale="sm"]),
+[theme="kiwiengine-dark"] :where(a[btn][scale="sm"]) {
+    padding: 0.4rem 0.875rem;
+    font-size: 0.875rem;
+}
+
+[theme="kiwiengine"] :where(a[btn][scale="lg"]),
+[theme="kiwiengine-dark"] :where(a[btn][scale="lg"]) {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+}
+
+[theme="kiwiengine"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])),
+[theme="kiwiengine-dark"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])) {
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="kiwiengine"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])):hover,
+[theme="kiwiengine-dark"] :where(a[btn]:not([btn="outline"]):not([btn="secondary"]):not([btn="text"])):hover {
+    background: var(--jx-accent-strong);
+}
+
+[theme="kiwiengine"] :where(a[btn="outline"], a[btn="secondary"]),
+[theme="kiwiengine-dark"] :where(a[btn="outline"], a[btn="secondary"]) {
+    background: transparent;
+    color: var(--jx-accent);
+    border-color: var(--jx-border-strong);
+}
+
+[theme="kiwiengine"] :where(a[btn="outline"]:hover, a[btn="secondary"]:hover),
+[theme="kiwiengine-dark"] :where(a[btn="outline"]:hover, a[btn="secondary"]:hover) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-accent-strong);
+}
+
+[theme="kiwiengine-dark"] :where(a[btn="outline"]:hover, a[btn="secondary"]:hover) {
+    color: var(--jx-accent);
+}
+
+/* 3. Editorial display sizes -------------------------------------------- */
+
+[theme="kiwiengine"] :where([hero-title]),
+[theme="kiwiengine-dark"] :where([hero-title]) {
+    font-size: clamp(2.5rem, 4.8vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+[theme="kiwiengine"] :where([page-header] > h1),
+[theme="kiwiengine-dark"] :where([page-header] > h1) {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1.06;
+    text-wrap: balance;
+}
+
+[theme="kiwiengine"] :where([section-header] > h2),
+[theme="kiwiengine-dark"] :where([section-header] > h2) {
+    font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+/* 4. Editorial metadata label ------------------------------------------- */
+
+[theme="kiwiengine"] :where([eyebrow]),
+[theme="kiwiengine-dark"] :where([eyebrow]) {
+    display: inline-block;
+    font-family: var(--kw-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--jx-text-muted);
+}
+
+/* The green signature in light mode lives in the label ink, which is the
+   only green-hued text token and clears the 4.5:1 text threshold on Chalk,
+   unlike the green fill. */
+[theme="kiwiengine"] :where([eyebrow]) {
+    color: var(--jx-warm);
+}
+
+/* 5. Architecture and research primitives -------------------------------- */
+
+[theme="kiwiengine"] :where([tier-label], [arch-layer-label]),
+[theme="kiwiengine-dark"] :where([tier-label], [arch-layer-label]) {
+    font-family: var(--kw-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--jx-text-muted);
+}
+
+[theme="kiwiengine"] :where([tier-arrow]),
+[theme="kiwiengine-dark"] :where([tier-arrow]) {
+    color: var(--jx-text-muted);
+}
+
+[theme="kiwiengine"] :where([tier="application"], [arch-layer="application"]) {
+    background: var(--kw-tier-application-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--kw-tier-application-ink);
+}
+
+[theme="kiwiengine"] :where([tier="engines"], [arch-layer="engines"]) {
+    background: var(--kw-tier-engines-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--kw-tier-engines-ink);
+}
+
+[theme="kiwiengine"] :where([tier="infrastructure"], [arch-layer="infrastructure"]) {
+    background: var(--kw-tier-infrastructure-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--kw-tier-infrastructure-ink);
+}
+
+[theme="kiwiengine-dark"] :where([tier="application"], [arch-layer="application"]) {
+    background: var(--kw-tier-application-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--kw-tier-application-ink);
+}
+
+[theme="kiwiengine-dark"] :where([tier="engines"], [arch-layer="engines"]) {
+    background: var(--kw-tier-engines-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--kw-tier-engines-ink);
+}
+
+[theme="kiwiengine-dark"] :where([tier="infrastructure"], [arch-layer="infrastructure"]) {
+    background: var(--kw-tier-infrastructure-soft);
+    border-color: var(--jx-border-strong);
+    color: var(--kw-tier-infrastructure-ink);
+}
+
+[theme="kiwiengine"] :where([tier] > strong, [arch-layer] > h3),
+[theme="kiwiengine-dark"] :where([tier] > strong, [arch-layer] > h3) {
+    color: inherit;
+}
+
+[theme="kiwiengine"] :where([arch-feature], [arch-summary], [philosophy-card], [step-row]),
+[theme="kiwiengine-dark"] :where([arch-feature], [arch-summary], [philosophy-card], [step-row]) {
+    background: var(--jx-surface-strong);
+    border: 1px solid var(--jx-border);
+}
+
+[theme="kiwiengine"] :where([arch-divider] > span, [arch-summary-item] > p, [philosophy-card] > p, [step-body] > p),
+[theme="kiwiengine-dark"] :where([arch-divider] > span, [arch-summary-item] > p, [philosophy-card] > p, [step-body] > p) {
+    color: var(--jx-text-soft);
+}
+
+[theme="kiwiengine"] :where([step-marker], [workflow-step-marker]),
+[theme="kiwiengine-dark"] :where([step-marker], [workflow-step-marker]) {
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+    font-family: var(--kw-mono);
+}
+
+[theme="kiwiengine"] :where([step-arrow]),
+[theme="kiwiengine-dark"] :where([step-arrow]) {
+    color: var(--jx-text-muted);
+}
+
+[theme="kiwiengine"] :where([workflow-step]),
+[theme="kiwiengine-dark"] :where([workflow-step]) {
+    background: var(--jx-surface-strong);
+    border: 1px solid var(--jx-border);
+}
+
+[theme="kiwiengine"] :where([workflow-connector]),
+[theme="kiwiengine-dark"] :where([workflow-connector]) {
+    background: var(--jx-border-strong);
+}
+
+[theme="kiwiengine"] :where([workflow-connector]::after),
+[theme="kiwiengine-dark"] :where([workflow-connector]::after) {
+    color: var(--jx-text-muted);
+}
+
+/* 6. On-deep surfaces: architecture shell, CTA band, footer, code ------- */
+
+/* The generator paints every `header` element as a surface. Heading groups
+   are not surfaces, so the paper block behind an aligned section header is
+   removed here. */
+[theme="kiwiengine"] :where([section-header], [page-header], [arch-hero-header]),
+[theme="kiwiengine-dark"] :where([section-header], [page-header], [arch-hero-header]) {
+    background: transparent;
+}
+
+[theme="kiwiengine"] :where([arch-stack]),
+[theme="kiwiengine-dark"] :where([arch-stack]) {
+    border-color: var(--jx-border);
+}
+
+[theme="kiwiengine"] :where([cta] button:not([btn])),
+[theme="kiwiengine-dark"] :where([cta] button:not([btn])) {
+    background: var(--jx-text-inverse);
+    color: var(--jx-cta-background);
+    border-color: transparent;
+}
+
+[theme="kiwiengine"] :where([cta] button:not([btn]):hover, [cta] button:not([btn]):focus-visible),
+[theme="kiwiengine-dark"] :where([cta] button:not([btn]):hover, [cta] button:not([btn]):focus-visible) {
+    background: var(--jx-surface-muted);
+    color: var(--jx-cta-background);
+}
+
+[theme="kiwiengine"] :where([cta] button[btn="outline"], [cta] button[btn="secondary"]),
+[theme="kiwiengine-dark"] :where([cta] button[btn="outline"], [cta] button[btn="secondary"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--jx-text-inverse);
+    border: 1px solid color-mix(in srgb, var(--jx-text-inverse) 55%, transparent);
+    box-shadow: none;
+}
+
+[theme="kiwiengine"] :where([cta] button[btn="outline"]:hover, [cta] button[btn="secondary"]:hover),
+[theme="kiwiengine-dark"] :where([cta] button[btn="outline"]:hover, [cta] button[btn="secondary"]:hover) {
+    background: color-mix(in srgb, var(--jx-text-inverse) 12%, transparent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="kiwiengine"] :where([code-block]),
+[theme="kiwiengine-dark"] :where([code-block]) {
+    background: var(--kw-deep-surface);
+    color: var(--kw-inverse-ink);
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+}
+
+[theme="kiwiengine"] :where(footer),
+[theme="kiwiengine-dark"] :where(footer) {
+    background: var(--kw-deep-surface);
+    color: var(--kw-inverse-ink);
+}
+
+/* Surface-aware brand identity.
+
+   The wordmark and mark are readable on any surface because the tokens are
+   remapped by the surface they sit on, not by the active theme. This covers a
+   dark footer inside the light theme, a green CTA inside the dark theme, and
+   the research band in either mode. */
+[theme="kiwiengine"] :where(footer, [hero], [cta], [surface="kw-research"], [surface="kw-stage"]),
+[theme="kiwiengine-dark"] :where(footer, [hero], [cta], [surface="kw-research"], [surface="kw-stage"]) {
+    --kw-brand-ink: var(--kw-inverse-ink);
+    --kw-brand-plate: #3DDC84;
+    --kw-brand-wedge: #121510;
+    --kw-marker: #3DDC84;
+}
+
+/* Juice has no base treatment for a navigation wordmark: [logo="text"] is only
+   styled inside [login-brand]. Without this it inherits link ink. */
+[theme="kiwiengine"] :where([nav-brand]) :where([logo="text"]),
+[theme="kiwiengine-dark"] :where([nav-brand]) :where([logo="text"]) {
+    font-family: var(--jx-heading-font);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--kw-brand-ink);
+    text-decoration: none;
+}
+
+[theme="kiwiengine"] :where([nav-brand]):hover :where([logo="text"]),
+[theme="kiwiengine-dark"] :where([nav-brand]):hover :where([logo="text"]) {
+    color: var(--kw-brand-ink);
+}
+
+[theme="kiwiengine"] :where(footer) :where(h1, h2, h3, h4, h5, h6),
+[theme="kiwiengine-dark"] :where(footer) :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--kw-inverse-ink);
+}
+
+/* Footer group titles are landmark headings at h2; they stay small. */
+[theme="kiwiengine"] :where(footer) :where(h2),
+[theme="kiwiengine-dark"] :where(footer) :where(h2) {
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+}
+
+[theme="kiwiengine"] :where(footer) :where(p, li, small, figcaption),
+[theme="kiwiengine-dark"] :where(footer) :where(p, li, small, figcaption) {
+    color: var(--kw-inverse-muted);
+}
+
+[theme="kiwiengine"] :where(footer) :where(a),
+[theme="kiwiengine-dark"] :where(footer) :where(a) {
+    color: var(--kw-inverse-muted);
+    text-decoration: none;
+}
+
+[theme="kiwiengine"] :where(footer) :where(a:hover, a:focus-visible),
+[theme="kiwiengine-dark"] :where(footer) :where(a:hover, a:focus-visible) {
+    color: var(--kw-green);
+}
+
+/* Named research band: a dark surface inside either theme. Ink comes from the
+   on-deep tokens so it works whichever theme is active. */
+[theme="kiwiengine"] :where([surface="kw-research"]) :where(h1, h2, h3, h4, h5, h6),
+[theme="kiwiengine-dark"] :where([surface="kw-research"]) :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--kw-inverse-ink);
+}
+
+[theme="kiwiengine"] :where([surface="kw-research"]) :where(p, li, small, figcaption),
+[theme="kiwiengine-dark"] :where([surface="kw-research"]) :where(p, li, small, figcaption) {
+    color: var(--kw-inverse-muted);
+}
+
+[theme="kiwiengine"] :where([surface="kw-research"]) :where([eyebrow]),
+[theme="kiwiengine-dark"] :where([surface="kw-research"]) :where([eyebrow]) {
+    color: var(--kw-green);
+}
+
+[theme="kiwiengine"] :where([surface="kw-research"]) :where(a:not([btn])),
+[theme="kiwiengine-dark"] :where([surface="kw-research"]) :where(a:not([btn])) {
+    color: var(--kw-inverse-ink);
+}
+
+/* The stage surface is used for diagram bands. Same on-deep ink rules. */
+[theme="kiwiengine"] :where([surface="kw-stage"]) :where(h1, h2, h3, h4, h5, h6),
+[theme="kiwiengine-dark"] :where([surface="kw-stage"]) :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--kw-inverse-ink);
+}
+
+[theme="kiwiengine"] :where([surface="kw-stage"]) :where(p, li, small, figcaption),
+[theme="kiwiengine-dark"] :where([surface="kw-stage"]) :where(p, li, small, figcaption) {
+    color: var(--kw-inverse-muted);
+}
+
+[theme="kiwiengine"] :where([surface="kw-stage"]) :where([eyebrow]),
+[theme="kiwiengine-dark"] :where([surface="kw-stage"]) :where([eyebrow]) {
+    color: var(--kw-green);
+}
+
+[theme="kiwiengine"] :where([surface="kw-stage"]) :where(a:not([btn])),
+[theme="kiwiengine-dark"] :where([surface="kw-stage"]) :where(a:not([btn])) {
+    color: var(--kw-inverse-ink);
+}
+
+/* 7. Deep-surface buttons and labels ------------------------------------ */
+
+/* The hero's primary action is KiwiEngine green in both modes: a green fill
+   with carbon ink, because carbon on the green fill clears the 4.5:1 text
+   threshold on both pages. */
+[theme="kiwiengine"] :where([hero]) :where(button:not([btn])),
+[theme="kiwiengine-dark"] :where([hero]) :where(button:not([btn])) {
+    background: var(--kw-green);
+    color: #121510;
+    border-color: transparent;
+}
+
+[theme="kiwiengine"] :where([hero]) :where(button:not([btn]):hover, button:not([btn]):focus-visible),
+[theme="kiwiengine-dark"] :where([hero]) :where(button:not([btn]):hover, button:not([btn]):focus-visible) {
+    background: #63E79E;
+    color: #121510;
+}
+
+[theme="kiwiengine"] :where([hero]) :where(button[btn="outline"], button[btn="secondary"]) {
+    background: transparent;
+    background-image: none;
+    color: var(--kw-inverse-ink);
+    border: 1px solid color-mix(in srgb, var(--kw-inverse-ink) 55%, transparent);
+    box-shadow: none;
+}
+
+[theme="kiwiengine"] :where([hero]) :where(button[btn="outline"]:hover, button[btn="outline"]:focus-visible, button[btn="secondary"]:hover, button[btn="secondary"]:focus-visible) {
+    background: color-mix(in srgb, var(--kw-inverse-ink) 12%, transparent);
+    color: var(--kw-inverse-ink);
+}
+
+[theme="kiwiengine"] :where([hero]) :where([eyebrow]) {
+    color: var(--kw-inverse-muted);
+}
+
+[theme="kiwiengine"] :where([hero]) :where(figcaption) {
+    color: var(--kw-inverse-muted);
+}
+
+[theme="kiwiengine-dark"] :where([hero]) :where(figcaption) {
+    color: var(--jx-text-muted);
+}
+
+/* Link-buttons on deep surfaces ---------------------------------------- */
+
+[theme="kiwiengine"] :where([hero], [cta]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--kw-inverse-ink);
+    color: var(--kw-deep-surface);
+}
+
+/* Hero actions are KiwiEngine green in both modes, matching the button rule above. */
+[theme="kiwiengine"] :where([hero]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--kw-green);
+    color: #121510;
+}
+
+[theme="kiwiengine"] :where([hero]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])):hover {
+    background: #63E79E;
+    color: #121510;
+}
+
+[theme="kiwiengine-dark"] :where([cta]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--jx-text-inverse);
+    color: var(--jx-cta-background);
+}
+
+[theme="kiwiengine-dark"] :where([hero]) :where(a[btn]:not([btn="outline"]):not([btn="secondary"])) {
+    background: var(--kw-green);
+    color: #121510;
+}
+
+[theme="kiwiengine"] :where([hero], [cta]) :where(a[btn="outline"], a[btn="secondary"]),
+[theme="kiwiengine-dark"] :where([cta]) :where(a[btn="outline"], a[btn="secondary"]) {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--jx-text-inverse) 55%, transparent);
+    color: var(--jx-text-inverse);
+}
+
+[theme="kiwiengine-dark"] :where([hero]) :where(a[btn="outline"], a[btn="secondary"]) {
+    background: transparent;
+    border-color: var(--jx-border-strong);
+    color: var(--jx-accent);
+}
+
+/* 8. Dark hero keeps the page ink ladder -------------------------------- */
+
+[theme="kiwiengine-dark"] [hero] {
+    color: var(--jx-text);
+}
+
+[theme="kiwiengine-dark"] [hero] :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--jx-heading);
+}
+
+[theme="kiwiengine-dark"] [hero] :where(p, span, small, li, a) {
+    color: var(--jx-text);
+}
+
+[theme="kiwiengine-dark"] [hero] :where(a:hover, a:focus-visible) {
+    color: var(--jx-accent);
+}
+
+/* 9. Skip link --------------------------------------------------------- */
+
+/* Juice does not style a skip link. It is a fixed control that must be the
+   first thing a keyboard user can reach and invisible otherwise. */
+[theme="kiwiengine"] :where([skip-link]),
+[theme="kiwiengine-dark"] :where([skip-link]) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    padding: 0.5rem 1rem;
+    background: var(--jx-accent);
+    color: var(--jx-text-inverse);
+    font-family: var(--kw-mono);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    border-radius: 0 0 0.25rem 0;
+    transform: translateY(-120%);
+    transition: transform 120ms ease;
+}
+
+[theme="kiwiengine"] :where([skip-link]:focus, [skip-link]:focus-visible),
+[theme="kiwiengine-dark"] :where([skip-link]:focus, [skip-link]:focus-visible) {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [theme="kiwiengine"] :where([skip-link]),
+    [theme="kiwiengine-dark"] :where([skip-link]) {
+        transition: none;
+    }
+}
+
+/* 10. Prose links, inline code, focus ---------------------------------- */
+
+[theme="kiwiengine"] :where(p, li, dd, blockquote) a,
+[theme="kiwiengine-dark"] :where(p, li, dd, blockquote) a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+}
+
+[theme="kiwiengine"] :where(code),
+[theme="kiwiengine-dark"] :where(code) {
+    font-family: var(--kw-mono);
+    font-size: 0.9em;
+}
+
+[theme="kiwiengine"] :where(a, button, [tabindex]):focus-visible,
+[theme="kiwiengine-dark"] :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--jx-focus-ring);
+    outline-offset: 2px;
+}
+
+/* 11. Focus ring on deep surfaces --------------------------------------- */
+
+/*
+   The generator binds --jx-focus-ring to --jx-accent. In the light theme the
+   accent is #20241F, and the hero, CTA, footer, research band and stage band
+   are also #20241F (the research band is #121510), so the ring would match the
+   band and be invisible on the most prominent surfaces. This is a generator
+   limitation, repaired here by overriding the token on those surfaces.
+
+   Ring choice:
+     - light deep bands: --kw-green #3DDC84, because it is the brand signal and
+       clears the 3:1 non-text threshold on every deep band with margin. The
+       2px outline-offset keeps it off the text itself.
+     - dark hero/footer/research/stage: --kw-green #3DDC84 on #0A0C09. The dark
+       accent is already green, but the token still needs to be stated on the
+       surface because the CTA override below must win inside its own subtree.
+     - dark CTA: the CTA band is #3DDC84, so a green ring would match the band.
+       Carbon #121510 is the inverse ink and the band's own text colour, and it
+       clears the 3:1 non-text threshold against the green band.
+
+   The outline is not a single colour that can also clear 3:1 against the
+   inverse text inside the control: on a dark band, white text and a 3:1 ring
+   cannot both exist at the same luminance. The offset is what separates the
+   ring from the label, and the contrast that matters for the indicator is
+   against the surface it sits on.
+
+   Ratios are printed by `yarn workspace @citrusworx/kiwiengine-front
+   theme:verify`; do not copy them into this file.
+*/
+[theme="kiwiengine"] :where([hero], [cta], footer, [surface="kw-research"], [surface="kw-stage"]) {
+    --jx-focus-ring: var(--kw-green);
+}
+
+[theme="kiwiengine-dark"] :where([hero], footer, [surface="kw-research"], [surface="kw-stage"]) {
+    --jx-focus-ring: var(--kw-green);
+}
+
+[theme="kiwiengine-dark"] :where([cta]) {
+    --jx-focus-ring: #121510;
+}
+
+/* 12. Mode toggle shows one glyph --------------------------------------- */
+
+/*
+   Two SVGs ship so either mode has a glyph without an icon font. Only the
+   target-mode glyph is displayed: moon in light mode, sun in dark mode. The
+   button's aria-pressed is the actual mode, so the rule needs no extra hook.
+*/
+[theme="kiwiengine"] :where([data-mode-toggle]) :where(svg),
+[theme="kiwiengine-dark"] :where([data-mode-toggle]) :where(svg) {
+    display: none;
+}
+
+[theme="kiwiengine"] :where([data-mode-toggle]) :where(svg:first-of-type),
+[theme="kiwiengine-dark"] :where([data-mode-toggle]) :where(svg:first-of-type) {
+    display: inline-block;
+}
+
+[theme="kiwiengine"] :where([data-mode-toggle][aria-pressed="true"]) :where(svg:first-of-type),
+[theme="kiwiengine-dark"] :where([data-mode-toggle][aria-pressed="true"]) :where(svg:first-of-type) {
+    display: none;
+}
+
+[theme="kiwiengine"] :where([data-mode-toggle][aria-pressed="true"]) :where(svg:last-of-type),
+[theme="kiwiengine-dark"] :where([data-mode-toggle][aria-pressed="true"]) :where(svg:last-of-type) {
+    display: inline-block;
+}

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Status — WebEngine</title>
+    <meta
+      name="description"
+      content="What ships today, what is a scaffold, what is proposed and what is future, with the version drift note."
+    />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="/src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-web.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy" padding-bottom="cozy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Status / 25 December 2026</span>
+              <h1>What ships, what is scaffold, what is only a label.</h1>
+              <p lede>
+                Four states, stated as words. Shipped means a package you can use within its
+                documented limits. Early scaffold means the local kernel runs and is tested, with
+                no infrastructure provisioned, deployed or secured. Proposed and future are not
+                products.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <section id="state" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>State / shipped and scaffold</span>
+              <h2>The packages are real. The engine runs a local kernel, not the infrastructure.</h2>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Shipped packages</h3>
+                  <span badge>Shipped</span>
+                </div>
+                <p>
+                  Nine packages are published or usable from the workspace. Their maturity varies;
+                  the label on each line is the same editorial label used across this site.
+                </p>
+                <dl id="shipped-list">
+                  <div><dt><a href="/juice/">Juice</a></dt><dd><code>{{version:juice}}</code> · Stable core</dd></div>
+                  <div><dt><a href="/sigjs/">Sig.js</a></dt><dd><code>{{version:sigjs}}</code> · Stable</dd></div>
+                  <div><dt><a href="/seltzer/">Seltzer</a></dt><dd><code>{{version:seltzer}}</code> · Stable core</dd></div>
+                  <div><dt><a href="/nectarine/">Nectarine</a></dt><dd><code>{{version:nectarine}}</code> · Alpha</dd></div>
+                  <div><dt><a href="/grapevine/">GrapeVine</a></dt><dd><code>{{version:grapevine}}</code> · Active development</dd></div>
+                  <div><dt><a href="/types/">Types</a></dt><dd><code>{{version:types}}</code> · Stable core</dd></div>
+                  <div><dt><a href="/dns/">DNS</a></dt><dd><code>{{version:dns}}</code> · Early implementation</dd></div>
+                  <div><dt><a href="/stenzil/">Stenzil</a></dt><dd><code>{{version:stenzil}}</code> · Early implementation</dd></div>
+                  <div><dt><a href="https://github.com/citrusworx/WebEngine/tree/master/packages/kiwipress">KiwiPress</a></dt><dd><code>{{version:kiwipress}}</code> · Active development · site planned</dd></div>
+                </dl>
+                <p><small>
+                  KiwiPress has no site here and no resolving public site; its source is in
+                  <code>packages/kiwipress</code>. Shipped does not mean every edge is stable; read
+                  each package page for its boundary.
+                </small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Scaffold</h3>
+                  <span badge>Scaffold</span>
+                </div>
+                <p>
+                  <a href="/architecture/">WebEngine</a> is the engine at <code>{{version:webengine}}</code>. Its
+                  state splits cleanly: a local kernel runs today, and every infrastructure stage is
+                  still a stub.
+                </p>
+                <div stack gap="snug">
+                  <p><strong>Runs locally today</strong></p>
+                  <ul stack gap="snug">
+                    <li>Config: finds <code>kiwi.config.toml</code> upward from the working directory, loads and validates it, and falls back to a blueprint-only path when none exists.</li>
+                    <li>Module graph: a registry, dependency closure and topological sort over <code>core</code>, <code>web</code>, <code>native</code>, <code>embedded</code> and <code>nectarine</code>.</li>
+                    <li>Lifecycle: <code>scaffold</code>, <code>bootstrap</code> and <code>health</code> run in dependency order.</li>
+                    <li>Routes: Nectarine YAML operations map onto Seltzer routes, and <code>startSeltzerFromKernel</code> can host them.</li>
+                    <li>Teardown: shuts down the kernel modules and clears the static metadata object.</li>
+                  </ul>
+                </div>
+                <div stack gap="snug">
+                  <p><strong>Not implemented</strong></p>
+                  <ul stack gap="snug">
+                    <li>All eight infrastructure stages return resolved promises: <code>buildEnvironment</code>, <code>buildApplication</code>, <code>secureEnvironment</code>, <code>deployApplication</code>, <code>monitorApplication</code>, <code>scaleApplication</code>, <code>killApplication</code> and <code>cleanupEnvironment</code>.</li>
+                    <li>No CLI, no provisioning, no deployment, no firewall and no DNS record are created by the engine.</li>
+                  </ul>
+                </div>
+                <p><small>
+                  Early scaffold: the local kernel runs and is tested; no infrastructure is
+                  provisioned, deployed or secured. This is the only package on this page described
+                  as a scaffold.
+                </small></p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="planned"
+          data-publication="planned"
+          paddingY="roomy"
+          surfaceTone="muted"
+        >
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>State / not products</span>
+              <h2>Two domain families are labels, not builds.</h2>
+              <p lede>
+                Neither family has content, a host, or a DNS record. The words below are the
+                classification; colour is not carrying the meaning.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="cozy" id="native-row">
+                <div row space="between" gap="cozy">
+                  <h3>native.kiwiengine.org</h3>
+                  <span badge>Proposed</span>
+                </div>
+                <p>
+                  Proposed: a native surface. It is not built, not hosted, and not available. There
+                  is no content plan, host or DNS record behind this name.
+                </p>
+              </article>
+
+              <article panel="compact" stack gap="cozy" id="sys-row">
+                <div row space="between" gap="cozy">
+                  <h3>sys.kiwiengine.org</h3>
+                  <span badge>Future</span>
+                </div>
+                <p>
+                  Future: a systems surface. It is not built, not hosted, and not available. There
+                  is no content plan, host or DNS record behind this name.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="drift" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Versions / the drift note</span>
+              <h2>The generated status matrix is stale. The manifests are not.</h2>
+              <p lede>
+                <!-- drift-summary -->
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table id="drift-table">
+                <caption>Generated matrix versus workspace manifest</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Package</th>
+                    <th scope="col">docs/status.json</th>
+                    <th scope="col">package.json</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- drift-rows -->
+                </tbody>
+              </table>
+            </div>
+
+            <p><small>
+              The <code>docs/status.json</code> column is read from that file at build time, and
+              the manifest column is read from each workspace <code>package.json</code>. The
+              table is generated by the same module the build uses, so it cannot disagree with
+              either source; the content check asserts the generated rows. The file's own
+              <code>updatedAt</code> is <code>{{status:updated-at}}</code>; it is a value in the
+              file, not the build time.
+            </small></p>
+          </div>
+        </section>
+
+        <section paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Maturity / editorial labels</span>
+              <h2>Stable is a judgement, not a release gate.</h2>
+              <p lede>
+                Maturity strings are editorial. The version number is the manifest fact; the label
+                tells you how much of the edge is intended to move.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Stable</span>
+                <h3>Juice and Sig.js.</h3>
+                <p>
+                  Both are stable according to the editorial labels, but the labels are not
+                  semver claims and not a promise that every experimental export is frozen.
+                </p>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Alpha</span>
+                <h3>Nectarine.</h3>
+                <p>
+                  The YAML compiler and adapters are usable; the API is not frozen. The docs prose
+                  is older than the <code>{{version:nectarine}}</code> manifest.
+                </p>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Active development</span>
+                <h3>GrapeVine and KiwiPress.</h3>
+                <p>
+                  The create path and content client are real; the edges move. GrapeVine is
+                  DigitalOcean-only and has no state file or drift detection.
+                </p>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Early implementation</span>
+                <h3>DNS and Stenzil.</h3>
+                <p>
+                  DNS has one working adapter method. Stenzil tokenizes and parses; codegen is not
+                  written. Both are early, not finished.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Status / next</span>
+              <h2>Read the package page before the label.</h2>
+            </header>
+            <div row wrap gap="cozy">
+              <a href="/stack/">The full stack catalog</a>
+              <a href="/architecture/">What the engine owns</a>
+              <a href="/getting-started/">Start with one library</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-web.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

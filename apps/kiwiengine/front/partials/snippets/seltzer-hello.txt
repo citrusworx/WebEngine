@@ -1,0 +1,15 @@
+// Source: docs/seltzer/README.md, "Current setup shape" (0.13.0 source tree)
+import { Seltzer } from "@citrusworx/seltzer";
+import type { ResponseData } from "@citrusworx/seltzer";
+
+const app = Seltzer.init();
+
+app.route({
+  method: "GET",
+  path: "/",
+  handler: (): ResponseData => ({
+    body: [{ message: "Hello World!" }],
+  }),
+});
+
+app.listen(3000);

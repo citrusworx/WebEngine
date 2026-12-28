@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — WebEngine</title>
+    <meta
+      name="description"
+      content="The requested WebEngine page does not exist."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="/src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-web.html -->
+
+      <main id="content" tabindex="-1">
+        <section paddingY="roomy">
+          <div container stack gap="comfortable" centered id="not-found">
+            <span eyebrow>404 / Not found</span>
+            <h1>That page is not here.</h1>
+            <p lede>
+              The address may have moved, or it may never have existed. Start from the homepage
+              to see what works today and what the engine still has to build.
+            </p>
+            <div row wrap gap="cozy">
+              <a href="/" btn>Go to the homepage</a>
+              <a href="/#stack" btn="outline">See the stack</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-web.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

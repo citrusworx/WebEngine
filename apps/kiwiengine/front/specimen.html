@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>KiwiEngine — The WebEngine specification.</title>
+    <meta
+      name="description"
+      content="The preserved Phase 1 specification for KiwiEngine: the identity and the verified stack under web.kiwiengine.org."
+    />
+    <!-- include: head-common.html -->
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-web.html -->
+
+      <main id="content" tabindex="-1">
+        <!-- Hero ---------------------------------------------------------- -->
+        <section hero id="hero">
+          <div container stack gap="comfortable">
+            <div stack gap="comfortable">
+              <span hero-eyebrow><span eyebrow>KiwiEngine / Phase 1 specification</span></span>
+
+              <h1 hero-title>The WebEngine home.</h1>
+
+              <p hero-subtitle>
+                web.kiwiengine.org is the public face of WebEngine. The site root is the engine;
+                each library lives at its own path beneath it.
+              </p>
+
+              <p hero-subtitle>
+                Phase 1 recorded the identity and the verified stack. This specimen is preserved
+                for review and is not linked from the homepage.
+              </p>
+
+              <div hero-actions>
+                <a href="#identity" btn scale="lg">Read the identity</a>
+                <a href="#stack" btn="outline" scale="lg">See the stack</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Identity ------------------------------------------------------ -->
+        <section id="identity" paddingY="roomy">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>Identity / Colour</span>
+              <h2>One green, measured before use.</h2>
+              <p lede>
+                The fill is KiwiEngine green. On a light page it is a fill, mark or rule only;
+                the text token is the darker green. Every pair below is recomputed by
+                <code>theme:verify</code> from the generated CSS.
+              </p>
+            </header>
+
+            <div row wrap gap="cozy">
+              <div surface="kw-citrus" padding="cozy"><code>#3DDC84</code> fill</div>
+              <div surface="kw-citrus-soft" padding="cozy"><code>#146B3A</code> text wash</div>
+              <div surface="kw-research" padding="cozy"><code>#3DDC84</code> on carbon</div>
+              <div surface="kw-stage" padding="cozy"><code>#3DDC84</code> on graphite</div>
+            </div>
+
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Dark action</span>
+                  <span badge>Allowed</span>
+                </div>
+                <p><code>#3DDC84</code> on <code>#121510</code></p>
+                <p><strong>10.32:1</strong> — accent link, primary button and CTA band on the dark page.</p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Light green text</span>
+                  <span badge>Allowed</span>
+                </div>
+                <p><code>#146B3A</code> on <code>#F5F6F0</code></p>
+                <p><strong>6.05:1</strong> — the only green-hued text token on the light page.</p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Light green fill</span>
+                  <span badge>Forbidden as text</span>
+                </div>
+                <p><code>#3DDC84</code> on <code>#F5F6F0</code></p>
+                <p>
+                  <strong>1.64:1</strong> — forbidden for text, meaningful icon glyph and focus ring
+                  on light. Use it as a fill only.
+                </p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Light action</span>
+                  <span badge>Allowed</span>
+                </div>
+                <p><code>#F5F6F0</code> on <code>#20241F</code></p>
+                <p><strong>14.49:1</strong> — chalk ink on the graphite primary action and hero.</p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Ink on green</span>
+                  <span badge>Allowed</span>
+                </div>
+                <p><code>#121510</code> on <code>#3DDC84</code></p>
+                <p><strong>10.32:1</strong> — carbon ink on a green fill, used by the hero action.</p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <span eyebrow>Unchanged</span>
+                  <span badge>Secondary</span>
+                </div>
+                <p><code>#F6A623</code> orange</p>
+                <p>Kept as the secondary accent. At most one warm moment per viewport.</p>
+              </article>
+            </div>
+
+            <p><small>
+              The dark theme is a separate identity, not a media-query filter. Both themes are
+              generated from <code>design/kiwiengine.theme.yaml</code> and
+              <code>design/kiwiengine-dark.theme.yaml</code>.
+            </small></p>
+          </div>
+        </section>
+
+        <!-- Stack --------------------------------------------------------- -->
+        <section id="stack" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>Stack / verified packages</span>
+              <h2>Eight library paths, one linked out.</h2>
+              <p lede>
+                Versions below are the workspace package versions at the time this page was
+                authored. The paths are the intended library routes under web.kiwiengine.org;
+                Phase 1 built none of them.
+              </p>
+            </header>
+
+            <div grid="3x1" gap="comfortable">
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Juice</h3>
+                  <span badge>Presentation</span>
+                </div>
+                <p><code>@citrusworx/juiceui</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>2.0.0</span></div>
+                <p><small>Planned route <code>/juice/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Sig.js</h3>
+                  <span badge>Reactivity</span>
+                </div>
+                <p><code>@citrusworx/sigjs</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>2.0.0</span></div>
+                <p><small>Planned route <code>/sigjs/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Seltzer</h3>
+                  <span badge>Services</span>
+                </div>
+                <p><code>@citrusworx/seltzer</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>0.12.0</span></div>
+                <p><small>Planned route <code>/seltzer/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Nectarine</h3>
+                  <span badge>Data</span>
+                </div>
+                <p><code>@citrusworx/nectarine</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>0.9.0</span></div>
+                <p><small>Planned route <code>/nectarine/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>GrapeVine</h3>
+                  <span badge>Infrastructure</span>
+                </div>
+                <p><code>@citrusworx/grapevine</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>0.4.0</span></div>
+                <p><small>Planned route <code>/grapevine/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Types</h3>
+                  <span badge>Contracts</span>
+                </div>
+                <p><code>@citrusworx/types</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>0.2.0</span></div>
+                <p><small>Planned route <code>/types/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>DNS</h3>
+                  <span badge>Infrastructure</span>
+                </div>
+                <p><code>@citrusworx/dns</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>0.1.0</span></div>
+                <p><small>Planned route <code>/dns/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>Stenzil</h3>
+                  <span badge>Templates</span>
+                </div>
+                <p><code>@citrusworx/stenzil</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>0.1.0</span></div>
+                <p><small>Planned route <code>/stenzil/</code> · not built in Phase 1.</small></p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>KiwiPress</h3>
+                  <span badge>Linked out</span>
+                </div>
+                <p><code>@citrusworx/kiwipress</code></p>
+                <div row space="between"><span eyebrow>Version</span><span>1.0.2</span></div>
+                <p>
+                  <small>
+                    No <code>/kiwipress/</code> route. Read it at
+                    <a href="https://github.com/citrusworx/WebEngine/tree/master/packages/kiwipress">packages/kiwipress</a>.
+                    The declared site kiwipress.citrusworx.com is planned, not live.
+                  </small>
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Domain plan --------------------------------------------------- -->
+        <section id="domains" paddingY="roomy" data-publication="planned">
+          <div container stack gap="snug">
+            <header section-header align="left">
+              <span eyebrow>Domain plan / Labels, not launches</span>
+              <h2>What is built, proposed and future.</h2>
+              <p lede>
+                The labels below are the whole claim. No proposed or future surface has content,
+                a host or a DNS record.
+              </p>
+            </header>
+
+            <div grid="3x1" gap="comfortable">
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>web.kiwiengine.org</h3>
+                  <span badge>Built</span>
+                </div>
+                <p>The site root is WebEngine. Libraries will live at paths such as <code>/juice/</code>.</p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>native.kiwiengine.org</h3>
+                  <span badge>Proposed</span>
+                </div>
+                <p>A proposed native surface. Not built, not hosted, and not available.</p>
+              </article>
+
+              <article panel="compact" stack gap="cozy">
+                <div row space="between" gap="cozy">
+                  <h3>sys.kiwiengine.org</h3>
+                  <span badge>Future</span>
+                </div>
+                <p>A future systems surface. Not built, not hosted, and not available.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-web.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

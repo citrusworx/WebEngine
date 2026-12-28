@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — KiwiEngine</title>
+    <meta name="description" content="The requested KiwiEngine page does not exist." />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="../src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-umbrella.html -->
+
+      <main id="content" tabindex="-1">
+        <section paddingY="roomy">
+          <div container stack gap="comfortable" centered id="not-found">
+            <span eyebrow>404 / Not found</span>
+            <h1>That page is not here.</h1>
+            <p lede>
+              This is the KiwiEngine umbrella: one page about the families. The detail
+              lives on the WebEngine site, and the documents live on the documentation
+              site.
+            </p>
+            <div row wrap gap="cozy">
+              <a href="/" btn>Go to the umbrella</a>
+              <a href="https://web.kiwiengine.org/" btn="outline">WebEngine</a>
+              <a href="https://docs.kiwiengine.org/" btn="outline">Documentation</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-umbrella.html -->
+    </div>
+
+    <script type="module" src="../src/main.ts"></script>
+  </body>
+</html>

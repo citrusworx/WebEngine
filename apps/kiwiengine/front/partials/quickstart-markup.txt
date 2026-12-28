@@ -1,0 +1,10 @@
+<!-- Source: docs/juice/README.md (composition) -->
+<!-- Theme id kiwipress: apps/juice/getting-started.html -->
+<body theme="kiwipress">
+  <main stack gap="2rem">
+    <section hero padding="2rem">
+      <h1>Brand headline</h1>
+      <p>Juice owns structure. The theme owns identity.</p>
+    </section>
+  </main>
+</body>

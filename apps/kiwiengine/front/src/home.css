@@ -1,0 +1,341 @@
+/*
+  Homepage composition.
+
+  Page-level layout only. Juice owns every primitive this page uses; this file
+  exists for the asymmetric hero, the status definition list, the stack cards,
+  the ruled lifecycle and family rows, and the sequence figure.
+
+  Theme identity, colour relationships and compatibility repairs stay in
+  theme-ext.css. The only colour used here is the theme's own border and marker
+  token, for rules and the small list ticks.
+*/
+
+/* Hero ---------------------------------------------------------------- */
+
+#hero {
+    align-items: stretch;
+    text-align: left;
+    padding-block: 4.5rem 4rem;
+}
+
+#hero > [container] {
+    align-items: stretch;
+    text-align: left;
+    gap: 3rem;
+}
+
+#hero [hero-title] {
+    max-width: 20ch;
+}
+
+#hero [hero-subtitle] {
+    max-width: 46ch;
+}
+
+#hero [hero-eyebrow],
+#hero [hero-actions] {
+    justify-content: flex-start;
+}
+
+/* The illustration is taller than the copy; centre the copy against it. */
+#hero [grid] > div:first-child {
+    justify-content: center;
+}
+
+#hero-status-row {
+    align-items: center;
+}
+
+/* The status chip is a word plus a colour. It stays at least as large as the
+   small text role, and it is the first thing in the hero on a phone. The
+   explicit fill keeps it a chip rather than a ghost outline: Juice's base badge
+   background outranks the generated theme's badge rule. */
+#engine-status {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    padding: 0.45rem 0.8rem;
+    background: var(--jx-accent-tint);
+    color: var(--jx-accent);
+    border-color: transparent;
+}
+
+#hero-sequence,
+#hero-families {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+}
+
+#hero-sequence svg,
+#hero-families svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Diagram labels are metadata, so they use the mono role. */
+#hero-sequence svg text,
+#hero-families svg text {
+    font-family: var(--kw-mono);
+}
+
+#hero-sequence figcaption,
+#hero-families figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    max-width: 44ch;
+}
+
+/* Status panel -------------------------------------------------------- */
+
+#status-panel {
+    padding: 1.5rem;
+}
+
+#status dl {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+#status dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--jx-border);
+}
+
+#status dl > div:first-child {
+    padding-top: 0;
+}
+
+#status dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+#status dt {
+    color: var(--jx-text-muted);
+    font-size: 0.875rem;
+}
+
+#status dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+}
+
+/* Stack index --------------------------------------------------------- */
+
+#stack [grid="3x1"] > article {
+    height: 100%;
+}
+
+#stack [grid="3x1"] > article h3 {
+    font-size: 1.375rem;
+}
+
+#supporting {
+    border-top: 1px solid var(--jx-border);
+    padding-top: 1.5rem;
+}
+
+#supporting > div > div {
+    min-width: 0;
+}
+
+#supporting a {
+    font-weight: 600;
+}
+
+/* Boundary ------------------------------------------------------------ */
+
+#boundary [panel] {
+    height: 100%;
+}
+
+#boundary [panel] h3 {
+    font-size: 1.375rem;
+}
+
+#boundary ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+
+#boundary li {
+    position: relative;
+    padding-left: 1.15rem;
+}
+
+#boundary li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.6rem;
+    height: 1px;
+    background: var(--kw-marker);
+}
+
+/* Lifecycle ----------------------------------------------------------- */
+
+/* The stages are ruled index items, not surfaces. The generated theme paints
+   every article, so the surface is removed deliberately: a scaffold is not a
+   finished card. The top rule is the boundary; the badge is the word that says
+   the stage is not implemented. */
+#lifecycle [grid="4x1"] > article {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--jx-border);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1.25rem 0 0;
+}
+
+#lifecycle [grid="4x1"] > article h3 {
+    font-size: 1.25rem;
+}
+
+#lifecycle [grid="4x1"] > article p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+/* Quick start --------------------------------------------------------- */
+
+#quickstart [grid] > div {
+    min-width: 0;
+}
+
+/* The snippets are short enough to wrap. Wrapping keeps the code inside its
+   own block at phone and tablet widths instead of forcing a sideways scroll. */
+#quickstart [code-block] {
+    flex: 1 1 auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#quickstart [code-block] code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Families ------------------------------------------------------------ */
+
+#family-rows > div {
+    align-items: flex-start;
+    border-top: 1px solid var(--jx-border);
+    padding-block: 1.25rem;
+}
+
+#family-rows > div:last-child {
+    border-bottom: 1px solid var(--jx-border);
+}
+
+#family-rows h3 {
+    font-size: 1.125rem;
+}
+
+#family-rows p {
+    margin: 0;
+    max-width: 56ch;
+}
+
+/* Closing band -------------------------------------------------------- */
+
+/* [cta] ships 5rem of vertical padding; the closing band needs a boundary,
+   not half a viewport. */
+#closing {
+    padding-block: 3.5rem;
+}
+
+/* Section markers ----------------------------------------------------- */
+
+/* A short marker before each section label, and only there: the tick is a
+   section-level annotation, not a decoration on every eyebrow. */
+#content [section-header] > [eyebrow] {
+    position: relative;
+    padding-left: 1.6rem;
+}
+
+#content [section-header] > [eyebrow]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 1.05rem;
+    height: 2px;
+    background: var(--kw-marker);
+}
+
+@media (max-width: 1023px) {
+    /* Keep the 2x1 attribute, but give the diagram the full width before the
+       two-column layout makes its labels unreadable. */
+    #hero [grid="2x1"] {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+    }
+}
+
+@media (max-width: 767px) {
+    #hero {
+        padding-block: 3rem 2.5rem;
+    }
+
+    #hero [hero-title] {
+        max-width: none;
+    }
+
+    /* At phone widths the diagram is ~330px wide, so 12–15px labels would
+       render at 5–9px. The geometry stays; the caption carries the text. */
+    #hero-sequence svg text {
+        display: none;
+    }
+
+    /* The umbrella diagram is three labelled rows, not geometry that survives
+       without its words: at this width the labels would render at 5-7px, so the
+       figure is dropped and the caption carries the statement. */
+    #hero-families svg {
+        display: none;
+    }
+}
+
+@media (max-width: 479px) {
+    #status-panel {
+        padding: 1.25rem;
+    }
+
+    #status dl > div {
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    #status dd {
+        text-align: left;
+    }
+}
+
+/*
+    The hero is a 50/50 grid. At 1440 its copy column measured 592px, so the
+    title's 20ch cap never applied and the headline wrapped to five lines,
+    orphaning "the order." Give the copy column a 3:2 share, cap the title at
+    18ch of the new size, and drop one display step. The headline lands at
+    three lines at 1440 without changing its text.
+*/
+@media (min-width: 1280px) {
+    #hero [grid="2x1"] {
+        grid-template-columns: 1.5fr 1fr;
+    }
+
+    #hero [hero-title] {
+        max-width: 18ch;
+        font-size: 3.5rem;
+    }
+}
