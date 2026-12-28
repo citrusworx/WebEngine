@@ -1,0 +1,216 @@
+/*
+  Shared page composition for the supporting routes and the generated library
+  pages.
+
+  Juice owns every primitive. This file only supplies composition that repeats
+  across pages: a readable page-header measure, definition-list metadata, ruled
+  index rows, table cell alignment, and snippets that stay inside their column.
+
+  Theme identity, colour and compatibility repairs stay in theme-ext.css. The
+  only colour used here is the theme's own border token, for rules.
+*/
+
+/* Page headers -------------------------------------------------------- */
+
+/* A page header can be wider than a section header, but not the full
+   1280px container measure: the lede needs a readable line length. */
+#content [page-header] {
+    max-width: 54rem;
+}
+
+/* Definition-list metadata ------------------------------------------- */
+
+/* The catalog and status pages use the same two-column definition row as the
+   homepage status panel. The spacing values match that panel. */
+#library-meta dl,
+#shipped-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+#library-meta dl > div,
+#shipped-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--jx-border);
+}
+
+#library-meta dl > div:first-child,
+#shipped-list > div:first-child {
+    padding-top: 0;
+}
+
+#library-meta dl > div:last-child,
+#shipped-list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+#library-meta dt,
+#shipped-list dt {
+    color: var(--jx-text-muted);
+    font-size: 0.875rem;
+}
+
+#library-meta dd,
+#shipped-list dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+}
+
+/* Tables -------------------------------------------------------------- */
+
+#catalog td,
+#catalog th,
+#drift-table td,
+#drift-table th,
+#dependency-table td,
+#dependency-table th {
+    vertical-align: top;
+}
+
+#catalog th[scope="row"],
+#drift-table th[scope="row"],
+#dependency-table th[scope="row"] {
+    text-align: left;
+}
+
+/* The catalog has seven dense columns. A fixed layout gives the long path
+   columns a predictable measure; the 60rem floor keeps the cells readable on
+   a phone, where the table-scroll container supplies the horizontal scroll. */
+#catalog {
+    table-layout: fixed;
+    min-width: 60rem;
+}
+
+#catalog th:nth-child(1) {
+    width: 18%;
+}
+
+#catalog th:nth-child(2) {
+    width: 11%;
+}
+
+#catalog th:nth-child(3) {
+    width: 8%;
+}
+
+#catalog th:nth-child(4) {
+    width: 13%;
+}
+
+#catalog th:nth-child(5) {
+    width: 18%;
+}
+
+#catalog th:nth-child(6) {
+    width: 20%;
+}
+
+#catalog th:nth-child(7) {
+    width: 12%;
+}
+
+#catalog th[scope="row"] small code {
+    white-space: nowrap;
+}
+
+/* The documentation paths are the longest single tokens in the table. A
+   slightly smaller code size keeps each path on one line at the fixed
+   measure; the repository column stays at the base code size. */
+#catalog td:nth-child(6) code {
+    font-size: 0.8em;
+}
+
+#catalog td:last-child {
+    overflow-wrap: anywhere;
+}
+
+/* Long repository and documentation paths wrap inside the cell instead of
+   forcing the scroll container wider than it needs to be. */
+#catalog code,
+#drift-table code,
+#dependency-table code {
+    overflow-wrap: anywhere;
+}
+
+/* Ruled index rows ---------------------------------------------------- */
+
+/* Families and lifecycle stages are ruled index items, not surfaces. The
+   generated theme paints every article, so remove that surface deliberately:
+   the rule is the boundary. */
+#planned-rows > article,
+#stage-grid > article {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--jx-border);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1.25rem 0 0;
+}
+
+#planned-rows > article:last-child {
+    border-bottom: 1px solid var(--jx-border);
+}
+
+/* Keep the family row's classification word on the same line as the copy.
+   The measure and the top alignment match the homepage family rows; without
+   the second rule the default flex stretch turns the badge into a tall pill. */
+#web-row,
+#planned-rows > article {
+    align-items: flex-start;
+}
+
+#web-row > div,
+#planned-rows > article > div {
+    max-width: 56ch;
+}
+
+#stage-grid > article h3 {
+    font-size: 1.25rem;
+}
+
+#stage-grid > article p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+/* Snippets ----------------------------------------------------------- */
+
+/* Snippets are short enough to wrap. Wrapping keeps the code inside its own
+   block at phone and tablet widths instead of forcing a sideways scroll. */
+#library-snippets [code-block],
+#install-codes [code-block] {
+    flex: 1 1 auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#library-snippets [code-block] code,
+#install-codes [code-block] code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Outbound link rows ------------------------------------------------- */
+
+#library-links a {
+    font-weight: 600;
+}
+
+@media (max-width: 479px) {
+    #library-meta dl > div,
+    #shipped-list > div {
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    #library-meta dd,
+    #shipped-list dd {
+        text-align: left;
+    }
+}

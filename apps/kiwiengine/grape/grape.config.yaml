@@ -1,0 +1,104 @@
+# KiwiEngine — droplet + cloud-init Docker Compose stack (Traefik + the site image).
+#
+# Phase 5A authored this document; nothing here has been planned, applied,
+# destroyed, or validated against DigitalOcean. The deploy-time values live in
+# `stack/.env`, created from the tracked `stack/.env.example`.
+#
+# This tracked file keeps the literal REPLACE_WITH_YOUR_IP: a real address must
+# never be committed. `scripts/localize.sh <your-ipv4>` writes the same document
+# to `grape.config.local.yaml` with that one token substituted, and `plan`/`apply`
+# run against the generated file.
+#
+#   export DO_TOKEN=dop_v1_...
+#   ./scripts/localize.sh 203.0.113.10
+#   grape validate -c ./grape.config.yaml         # placeholders are fine here
+#   grape plan     -c ./grape.config.local.yaml   # reads files only; no DO call
+#   grape apply    -c ./grape.config.local.yaml   # tags → key → VPC → droplet → firewall
+#
+# DNS is deliberately manual: the kiwiengine.org zone already exists in the
+# account, and a declared `resources.domains` entry could collide with it. Point
+# web./docs.kiwiengine.org at the droplet address afterwards.
+version: "0.1"
+provider: digitalocean
+credentials:
+  source: env
+  env: DO_TOKEN
+region: nyc3 # region and droplet size below are the two billing choices
+
+resources:
+  tags:
+    - kiwiengine
+  ssh_keys:
+    - name: kiwiengine
+      generate: true
+  vpcs:
+    - name: kiwiengine
+      description: KiwiEngine compose VPC
+      ip_range: 10.81.0.0/16
+  droplets:
+    - name: kiwiengine-01
+      # 1 GB is deliberate, not a compromise: the droplet runs no build step.
+      # The image arrives prebuilt from the registry, and the host only pulls and
+      # starts two containers (Traefik + the static site), so the 4 GB the first
+      # draft assumed was never used.
+      size: s-1vcpu-1gb
+      image: ubuntu-24-04-x64
+      vpc: kiwiengine
+      monitoring: true
+      tags: [kiwiengine]
+  firewalls:
+    - name: kiwiengine-web
+      droplets: [kiwiengine-01]
+      inbound:
+        - protocol: tcp
+          ports: "22"
+          sources: ["REPLACE_WITH_YOUR_IP/32"]
+        - protocol: tcp
+          ports: "80"
+          sources: ["0.0.0.0/0"]
+        - protocol: tcp
+          ports: "443"
+          sources: ["0.0.0.0/0"]
+        - protocol: icmp
+          sources: ["0.0.0.0/0"]
+      outbound:
+        - protocol: tcp
+          ports: "1-65535"
+          destinations: ["0.0.0.0/0"]
+        - protocol: udp
+          ports: "1-65535"
+          destinations: ["0.0.0.0/0"]
+        - protocol: icmp
+          destinations: ["0.0.0.0/0"]
+
+stack:
+  name: kiwiengine-compose
+  droplet: kiwiengine-01
+  workdir: /opt/kiwiengine
+  compose:
+    file: ./stack/docker-compose.yml
+  env:
+    # The real values, not the tracked template: `bootstrap.sh` refuses any
+    # value that still matches REPLACE_, so the uploaded file must be concrete.
+    # `stack/.env` is git-ignored; `stack/.env.example` documents the keys.
+    file: ./stack/.env
+  files:
+    # Traefik's static config is a template: with `--configFile` set, Traefik
+    # ignores CLI flags and TRAEFIK_* env vars, so `scripts/render-templates.sh`
+    # writes the ACME address into `traefik/traefik.yml` before Compose starts.
+    - src: ./stack/traefik/traefik.yml.tmpl
+      dest: traefik/traefik.yml.tmpl
+    - src: ./stack/traefik/dynamic/routes.yml.tmpl
+      dest: traefik/dynamic/routes.yml.tmpl
+    - src: ./scripts/install-docker.sh
+      dest: scripts/install-docker.sh
+    - src: ./scripts/render-templates.sh
+      dest: scripts/render-templates.sh
+  bootstrap:
+    script: ./scripts/bootstrap.sh
+  health:
+    # Traefik answers this over the `web` entrypoint, which redirects to HTTPS,
+    # so the grape-level wait only proves the proxy is up. `scripts/bootstrap.sh`
+    # gates on the container's own /api/health before it reports success.
+    url: http://127.0.0.1/api/health
+    wait_seconds: 180

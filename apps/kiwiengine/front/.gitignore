@@ -1,0 +1,10 @@
+# Generated from src/content/stack.mjs by scripts/render-library-pages.mjs.
+# Canonical copy lives in the register; these files are build output.
+/juice/index.html
+/sigjs/index.html
+/seltzer/index.html
+/nectarine/index.html
+/grapevine/index.html
+/types/index.html
+/dns/index.html
+/stenzil/index.html

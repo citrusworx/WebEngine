@@ -1,0 +1,6 @@
+# Source: apps/juice/getting-started.html (install command)
+npm install @citrusworx/juiceui
+
+// Source: apps/juice/getting-started.html (core and shipped theme imports)
+import "@citrusworx/juiceui/styles";
+import "@citrusworx/juiceui/styles/themes/kiwipress";

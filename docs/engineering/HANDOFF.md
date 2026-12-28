@@ -1612,3 +1612,661 @@ step. All generated version/changelog/changeset deletions were restored with
 Readiness branch `release/seltzer-v0.13-readiness` was committed and pushed
 (`0d4374a8`); open the PR at https://github.com/citrusworx/WebEngine/pull/new/release/seltzer-v0.13-readiness
 to run the Node 24/26 workflow. Resolve the release-train baselines before any cut.
+
+## 2026-12-25 — KiwiEngine Phase 1: tracked app scaffold and recolored theme
+
+**Objective.** Phase 1 of the KiwiEngine site (`web.kiwiengine.org`): a tracked app scaffold and a
+copied, recolored Juice theme.
+
+**Completed.** Added the `!apps/kiwiengine` exception and the `apps/kiwiengine/design/review/`
+exclusion to the root `.gitignore`. Scaffolded `apps/kiwiengine` (`@citrusworx/kiwiengineapp`) and
+`apps/kiwiengine/front` (`@citrusworx/kiwiengine-front`): Vite MPA, partial expansion, per-page SEO,
+sitemap/robots, mode island, route table, and a single specification page. Copied both theme configs
+from CitrusWorx, recolored the accent, renamed the extension prefix `--cw-` to `--kw-`, and generated
+both themes from YAML. Copied the Seltzer static server and `precompress.mjs` from
+`apps/citrusworx` only far enough to compile.
+
+**Files.** `.gitignore`, `yarn.lock` (two workspace entries), `apps/kiwiengine/package.json`,
+`apps/kiwiengine/design/*` (YAML sources, the five copied scripts, README, generated `.theme.md`),
+`apps/kiwiengine/front/*` (HTML, partials, `site.config.mjs`, `site.css`, `theme-ext.css`, `main.ts`,
+`islands/mode.ts`, `content/stack.mjs`, `scripts/check-content.mjs`, `src/generated/*`),
+`apps/kiwiengine/server/*` (compile-only Seltzer server and `precompress.mjs`).
+
+**Decisions.** D1: public host `web.kiwiengine.org`; the site root is WebEngine, with no
+`/webengine/` prefix and no `webengine.` subdomain. D2: libraries are paths under `web.`
+(`/juice/`, `/sigjs/`, and so on). D3: `native.` is proposed and `sys.` is future; neither is built.
+D4: accent fill `#3DDC84`, green ink `#146B3A`, extension prefix `--kw-`. D5: `apps/kiwiengine` is
+tracked; `apps/kiwiengine/design/review/` is excluded. D6: the theme is a copied config recolored
+and verified per theme, with no merge script, shared base package, or Juice library change. D8: the
+static server is copied from `apps/citrusworx/server`; it is not deployed.
+
+**Validation.** Commands and exit statuses from the Phase 1 run:
+
+- `yarn install` — 0 (existing peer-dependency warning only)
+- `yarn install --immutable` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:verify` — 0
+- `yarn workspace @citrusworx/kiwiengine-front typecheck` — 0
+- `yarn workspace @citrusworx/kiwiengine-front build` — 1 on the first run (`/favicon.svg` was
+  missing), then 0 after adding a flat placeholder favicon
+- `yarn workspace @citrusworx/kiwiengine-front content:check` — 0
+- `yarn workspace @citrusworx/kiwiengineapp server:check` — 0
+- `yarn workspace @citrusworx/kiwiengineapp build` — 0
+- `node apps/kiwiengine/design/audit-declarative.mjs` — 0
+
+`theme:verify` passed both themes and the ink ladder. Measured pairs: `#3DDC84`/`#121510` = 10.32;
+`#146B3A`/`#F5F6F0` = 6.05; `#3DDC84`/`#F5F6F0` = 1.64, recorded as forbidden for text, meaningful
+icon glyph, and focus ring on light. No rendering, screenshot, keyboard, or accessibility audit was
+performed, so appearance is unverified.
+
+**Not done.** Phase 2 pages, the homepage composition, `og.png`, a designed mark, font links and
+entitlement, server tests, deployment/DNS/droplet, and legacy library-subdomain redirects.
+
+**Next action.** Human review of the generated themes and the specification page, then Phase 2
+authorization.
+
+## 2026-12-25 — KiwiEngine Phase 2: homepage
+
+**Objective.** Make the site root the WebEngine product page: what this is, what works today,
+what the engine does and does not do, and where to start.
+
+**Completed.** `front/index.html` is now the homepage. The Phase 1 specification moved to
+`front/specimen.html` (standalone, `noindex`, built but absent from the route table and sitemap).
+Added `front/src/home.css` for homepage composition only; the `site.css` import order contract is
+unchanged (`spec.css` then `home.css`). Added the original inline SVG sequence diagram in
+`partials/graphics/sequence.html` with a text `figcaption`, token-only colour, and text hidden
+below 768 px. Updated the nav and footer with real destinations. Added the version-drift guard to
+`front/scripts/check-content.mjs`; it reads every sibling workspace `package.json` with `node:fs`.
+Updated the stack register, 404 copy, Vite inputs, and added
+`apps/kiwiengine/docs/capability-findings.md`.
+
+**Decisions.** The status chip uses the theme's badge tint and ink explicitly because Juice's base
+badge background outranks the generated theme's badge rule. The hero keeps `grid="2x1"` but stacks
+below 1024 px so the diagram is full width and its labels stay readable. Lifecycle stages are ruled
+index items, not painted article surfaces; the "Scaffold" word and the "At 0.3.2" copy carry the
+status. Stack cards link to their repository paths; the site routes are printed as planned, not
+linked, because no library route is built.
+
+**Version guard output.** 10 manifests passed:
+
+| Register | Package | Version | Manifest |
+| --- | --- | --- | --- |
+| engine | `@citrusworx/webengine` | 0.3.2 | `engines/webengine/package.json` |
+| juice | `@citrusworx/juiceui` | 2.0.0 | `libraries/juice/package.json` |
+| sigjs | `@citrusworx/sigjs` | 2.0.0 | `libraries/sig/package.json` |
+| seltzer | `@citrusworx/seltzer` | 0.12.0 | `libraries/seltzer/package.json` |
+| nectarine | `@citrusworx/nectarine` | 0.9.0 | `libraries/nectarine/package.json` |
+| grapevine | `@citrusworx/grapevine` | 0.4.0 | `libraries/grapevine/package.json` |
+| types | `@citrusworx/types` | 0.2.0 | `libraries/types/package.json` |
+| dns | `@citrusworx/dns` | 0.1.0 | `libraries/dns/package.json` |
+| stenzil | `@citrusworx/stenzil` | 0.1.0 | `libraries/stenzil/package.json` |
+| kiwipress | `@citrusworx/kiwipress` | 1.0.2 | `packages/kiwipress/package.json` |
+
+The brief said the engine manifest was 0.3.0; it is 0.3.2, and `docs/status.json` agrees. The four
+real drifts are Juice, Sig.js, Nectarine and Seltzer; see
+`apps/kiwiengine/docs/capability-findings.md`. Reconciling `docs/status.json` is a separate task.
+
+**Validation.** All commands run from the repository root:
+
+- `yarn workspace @citrusworx/kiwiengine-front content:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front typecheck` — 0
+- `yarn workspace @citrusworx/kiwiengine-front build` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:verify` — 0
+- `node apps/kiwiengine/design/audit-declarative.mjs` — 0
+
+The audit reports 43 Juice attributes, no classes, no inline styles, and four app-level hooks it
+cannot classify: `app-shell`, `skip-link`, `data-mode-toggle`, `data-publication`.
+
+**Screenshots.** Full page at 360, 768 and 1440 in both themes, plus hero, stack and lifecycle
+closeups at 1440 in both themes, under `apps/kiwiengine/design/review/` (git-ignored). The capture
+script is `design/review/capture.mjs`. Document width equalled viewport width at every width and
+theme (zero horizontal overflow). The quick-start code wraps rather than scrolling sideways.
+JavaScript-disabled check: loaded the built page in a Chromium context with JavaScript disabled,
+stripped scripts and tags from `page.content()`, and found all 17 required phrases. The phone
+navigation menu itself is a Juice JavaScript enhancement, so it is absent without JavaScript.
+
+The Playwright browser binary was downloaded; this host lacks `libnspr4`, `libnss3` and
+`libasound2t64`, and `sudo` needs a password, so the three debs were extracted to
+`/tmp/opencode/pw-deps` and used through `LD_LIBRARY_PATH` for the capture run.
+
+**Defects found and fixed during capture.** The first hero render let the Nectarine and GrapeVine
+labels overflow their nodes; the status chip rendered as a near-transparent ghost; the lifecycle
+articles were painted as finished cards; and the quick-start code lines overflowed their blocks at
+360 and 768. All four were corrected before the final screenshots.
+
+**Not done.** Keyboard-only traversal, an accessibility audit, real-device testing, performance
+measurement, `og.png`, a designed mark, font links, Phase 3 library routes, deployment, DNS and
+provisioning. `docs.kiwiengine.org` and `kiwipress.citrusworx.com` did not resolve from this build
+environment; that is recorded in the capability findings.
+
+**Next action.** Review the homepage screenshots and copy, then authorize Phase 3 or the
+`docs/status.json` reconciliation as a separate task.
+
+## 2026-12-25 — KiwiEngine Phase 3.1: engine-state correction
+
+**Objective.** Correct the site and `docs/webengine/README.md` where they described WebEngine as
+a contracts-only scaffold, keep the **Early scaffold** label, amend the findings register, and
+guard the corrected claims against regression. No layout or version changes.
+
+**Completed.**
+
+- Homepage, architecture and status copy now state both halves: a local kernel loads
+  `kiwi.config.toml`, computes the module closure, topologically sorts it and runs
+  `scaffold → bootstrap → health`; the eight infrastructure methods are stubs that provision
+  nothing.
+- Stage 01 credits config loading and JSON/YAML/TOML parse; stage 02 credits the registry, closure
+  and toposort and says no module provisions anything; stages 03 and 04 stay stubs. `teardown()`
+  is described as real rather than a stub.
+- **Label decision: the engine stays "Early scaffold."** Its agreed meaning is defined on every
+  page that uses it: "Early scaffold: the local kernel runs and is tested; no infrastructure is
+  provisioned, deployed or secured." No new label was introduced, and `docs/status.json` was not
+  edited.
+- `docs/webengine/README.md` rewritten to describe the real `src/` tree, `init()`, the kernel,
+  multi-format `parse` and `teardown`, while keeping the eight stubs, no CLI and no provisioning
+  explicit.
+- `docs/webengine/v1-progress.md` only: removed the false README "docs drift" wording. No score,
+  weight, percentage or gate checkbox changed.
+- `apps/kiwiengine/docs/capability-findings.md`: appended section 6 (version drift, README
+  correction, `native` module slot, no `sys` module, site understatement).
+- Stack maturity explanation and getting-started limit card corrected to match; `sequence.html`
+  comment corrected without changing the four dashed bands.
+- `check-content.mjs` now fails on `no module registry`, `not a working kernel`, `JSON-only`,
+  `only file under src`, and on "Early scaffold" without its definition.
+
+**Files.**
+
+- `apps/kiwiengine/front/index.html`
+- `apps/kiwiengine/front/architecture/index.html`
+- `apps/kiwiengine/front/status/index.html`
+- `apps/kiwiengine/front/stack/index.html`
+- `apps/kiwiengine/front/getting-started/index.html`
+- `apps/kiwiengine/front/src/content/stack.mjs`
+- `apps/kiwiengine/front/partials/graphics/sequence.html`
+- `apps/kiwiengine/front/scripts/check-content.mjs`
+- `apps/kiwiengine/docs/capability-findings.md`
+- `docs/webengine/README.md`
+- `docs/webengine/v1-progress.md`
+- `docs/engineering/HANDOFF.md`
+- Review artifacts (git-ignored): `apps/kiwiengine/design/review/validate-phase3.1.mjs`,
+  `apps/kiwiengine/design/review/phase3.1-*.png`, `apps/kiwiengine/design/review/phase3.1-report.json`
+
+**Validation.** From the repository root:
+
+- `yarn workspace @citrusworx/kiwiengine-front content:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front typecheck` — 0
+- `yarn workspace @citrusworx/kiwiengine-front build` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:verify` — 0
+- `node apps/kiwiengine/design/audit-declarative.mjs` — 0 (46 Juice attributes, 0 classes, 0
+  inline styles, 3 unclassified hooks: `data-mode-toggle`, `data-publication`, `skip-link`)
+- `yarn workspace @citrusworx/webengine test` — 0 (58/58 tests across 6 files; no external
+  services)
+- Re-captured `/`, `/architecture/` and `/status/` at 1440 in both themes; `scrollWidth ===
+  innerWidth` at 360 and 1440 for all three routes (12 cells, 0 failures). Report:
+  `design/review/phase3.1-report.json`.
+
+**Not done.** No commit, stage, branch, deploy, provision or publish. `docs/status.json` was not
+edited, and no version number changed. The status page's drift table was not updated because
+version values were frozen for this pass; it still lists the earlier four-way drift even though
+`docs/status.json` now matches Nectarine and differs from WebEngine and KiwiPress too. The
+`docs/webengine/README.md` rewrite was not mirrored into
+`docs/webengine/webengine-getting-started.md`. No visual review of the re-captured screenshots
+beyond the overflow assertion.
+
+**Next action.** Human review of the corrected copy and screenshots, then reconcile
+`docs/status.json` and the status drift table in a separate version pass (engine `0.3.2` vs
+manifest `0.3.3`; Juice, Sig.js, Seltzer and KiwiPress).
+
+## 2026-12-25 — KiwiEngine Phase 3.1a: drift-table correction
+
+**Objective.** Correct the `/status/` drift table, remove its hand-counted prose and frozen
+observation note, and make the table fail the build when it disagrees with `docs/status.json` or a
+workspace manifest.
+
+**Completed.**
+
+- Replaced the four-row table with the five current drift rows: WebEngine `0.3.2` / `0.3.3`,
+  Juice `1.0.2` / `2.0.0`, Sig.js `1.1.2` / `2.0.0`, Seltzer `0.12.1` / `0.13.0`, KiwiPress
+  `1.0.2` / `1.0.3`. Removed the stale Nectarine row.
+- Replaced "Four manifests currently disagree" with "The packages below disagree with the
+  generated matrix; the table is recomputed from both sources at build time."
+- Replaced the "Phase 2 observations" note with the build-time provenance statement and an
+  `updatedAt` warning: `docs/status.json` still says `2026-12-06` even though it has been edited
+  since.
+- Extended `check-content.mjs` to derive the drift set from `docs/status.json` plus each
+  workspace `package.json`, and fail on a missing row, an extra row, or a stale version cell.
+- Amended the findings register with section 7.
+
+**Files.**
+
+- `apps/kiwiengine/front/status/index.html`
+- `apps/kiwiengine/front/scripts/check-content.mjs`
+- `apps/kiwiengine/docs/capability-findings.md`
+- `docs/engineering/HANDOFF.md`
+- Review artifacts (git-ignored): `apps/kiwiengine/design/review/validate-phase3.1a.mjs`,
+  `apps/kiwiengine/design/review/phase3.1a-status-{light,dark}-1440.png`,
+  `apps/kiwiengine/design/review/phase3.1a-report.json`
+
+**Validation.** From the repository root:
+
+- `yarn workspace @citrusworx/kiwiengine-front content:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front build` — 0
+- `yarn workspace @citrusworx/kiwiengine-front typecheck` — 0
+- Re-captured `/status/` at 1440 in both themes; `scrollWidth === innerWidth` at 360 and 1440
+  (4 cells, 0 failures). Report: `design/review/phase3.1a-report.json`.
+
+Guard failure messages, each produced by editing only `dist/status/index.html` and restoring it
+afterward:
+
+- Stale cell (`0.3.2` changed to `0.3.1`): `drift table: WebEngine shows 0.3.1 / 0.3.3, but the
+  sources are 0.3.2 / 0.3.3` — exit 1.
+- Missing row: `drift table: WebEngine is missing (docs/status.json 0.3.2 vs manifest 0.3.3)` —
+  exit 1.
+- Extra row: `drift table: Nectarine is extra (page shows 0.9.0 / 0.9.0)` — exit 1.
+- Restored file: `Content check passed` — exit 0.
+
+**Not done.** No commit, stage, branch, deploy, provision, or publish. `docs/status.json`,
+manifests and version numbers were not edited. No other status-page section, heading or layout
+changed.
+
+**Next action.** Human review of the corrected drift table and the two `/status/` screenshots.
+
+## 2026-12-25 — KiwiEngine Phase 4.1: review remediation
+
+**Objective.** Clear the CONDITIONAL PASS / red build from the independent
+review: remove hand-copied versions, repair the invisible focus ring, remove
+dead external links, generate `og.png` and the favicon, harden the renderer,
+fix the navigation/theme-toggle and copy defects, add host routing, and record
+the result. No package version, `docs/status.json`, library/engine source or
+brand mark was changed.
+
+**Completed.**
+
+- **Versions are resolved, not stored.** `front/src/content/stack.mjs` no longer
+  has a `version` field. `front/scripts/versions.mjs` reads each `entry.repo`
+  manifest once and is shared by `render-library-pages.mjs`, the Vite plugin,
+  `check-content.mjs` and the server's `/api/stack` projection. `/status/` rows
+  are generated from `docs/status.json` compared with the same manifests.
+  Hand-written version displays use `{{version:<id>}}` tokens resolved at build
+  time, so no page carries a copied version. The stack lede is neutral and
+  names no package.
+- **Focus ring.** `front/src/theme-ext.css` overrides `--jx-focus-ring` on
+  `[hero]`, `[cta]`, `footer`, `surface="kw-research"` and `surface="kw-stage"`.
+  Light deep bands use `--kw-green` (`#3DDC84`, 8.83:1 against `#20241F`);
+  the light research band is 10.32:1 against `#121510`; the dark CTA uses
+  carbon `#121510` (10.32:1 against its green band). `design/verify-theme.mjs`
+  resolves `--kw-*` and fails any deep-surface pair below 3:1.
+- **Dead links.** Primary nav and footer Docs now point at `/docs/`, a curated
+  repository index; it names `docs.kiwiengine.org` as planned in text only.
+  Every KiwiPress "canonical site" href is now the repository package plus npm;
+  `kiwipress.citrusworx.com` is text marked planned. `check-content.mjs` fails
+  if any built page links to a host in the explicit unresolvable blocklist.
+- **Images.** `design/og.mjs` writes `front/public/og.png` at 1200x630 from the
+  committed dark-theme tokens using the root Playwright dependency. The favicon
+  is a provisional green/carbon geometric mark; a designed mark remains open.
+- **Renderer.** Every interpolation in `render-library-pages.mjs` is escaped,
+  URLs are restricted to `http(s)`, `/` or `#`, and the partial name is reduced
+  to a filename token. `vite.config.ts` now generates library pages only for
+  `command === "build"` (atomic temp-plus-rename writes), so dev/preview no
+  longer write into the source tree. `specimen.html` is no longer an input.
+- **Navigation and copy.** One glyph is shown at a time by the theme toggle,
+  `aria-pressed` is the actual mode, and the label names the action.
+  `aria-current="page"` is added per route (library pages mark Stack). The
+  nested nav landmarks are collapsed to one Primary landmark. The `/seltzer/`
+  sentence now matches the manifest and changelog: Node 24+, `handler(config)`
+  removed in 0.12.0, runtime floor raised in 0.13.0. `/status/` no longer claims
+  it does not read `docs/status.json`; its `updatedAt` is interpolated. The
+  homepage says the engine *would* compose the libraries, because
+  `buildApplication()` is a resolved promise.
+- **Host routing.** `server/src/hosts.ts` serves `web.kiwiengine.org`, 301s
+  `docs.kiwiengine.org` to `/docs/`, allows loopback, and 301s an unknown Host
+  to the canonical host. `server/test/hosts.test.mjs` has 7 `node:test` cases.
+
+**Drift set at build time.** WebEngine `0.3.2` → `0.3.3`, Juice `1.0.2` →
+`2.0.0`, Sig.js `1.1.2` → `2.0.0`, KiwiPress `1.0.2` → `1.0.3`. Seltzer
+(`0.13.0`) and Nectarine (`0.9.0`) match. `docs/status.json` was not edited;
+its `updatedAt` is `2026-12-06`.
+
+**Focus-ring proof.** Temporarily setting the light/dark deep-surface ring to
+`#20241F` made `theme:verify` fail 9 pairs (`hero`, `cta`, `footer`,
+`kw-research`, `kw-stage` in light; `hero`, `footer`, `kw-research`, `kw-stage`
+in dark) at 1.00–1.25:1. Restoring the committed values returns
+`All theme contrast, ladder and focus-ring checks passed.`
+
+**Validation.** From the repository root:
+
+- `yarn workspace @citrusworx/kiwiengine-front content:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front typecheck` — 0
+- `yarn workspace @citrusworx/kiwiengine-front build` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:check` — 0
+- `yarn workspace @citrusworx/kiwiengine-front theme:verify` — 0
+- `node apps/kiwiengine/design/audit-declarative.mjs` — 0 (3 unclassified hooks:
+  `data-mode-toggle`, `data-publication`, `skip-link`; 0 classes, 0 inline styles)
+- `yarn workspace @citrusworx/kiwiengineapp server:check` — 0
+- `node --test apps/kiwiengine/server/test/hosts.test.mjs` — 7/7 pass
+- Live server smoke test: web host 200, docs host 301 to `/docs/`, unknown host
+  301 to the canonical path, loopback `/api/health` 200.
+
+**Overflow and screenshots.** 192 cells (16 routes × 6 widths × 2 themes) with
+`scrollWidth === innerWidth`; 0 failures. 42 dated full-page captures in
+`apps/kiwiengine/design/review/phase4.1-2026-12-25/` plus
+`phase4.1-2026-12-25-report.json`: every route at 1440 in both themes, and the
+homepage at 360, 390, 768, 1024, 1440 and 1920 in both themes. No-JS checks on
+`/`, `/docs/` and `/stack/` passed 6/6.
+
+**Files.** `apps/kiwiengine/front/scripts/versions.mjs` (new),
+`render-library-pages.mjs`, `check-content.mjs`, `vite.config.ts`,
+`vite-plugin-kiwiengine-site.mjs`, `src/content/stack.mjs`,
+`src/site.config.mjs`, `src/theme-ext.css`, `src/islands/mode.ts`,
+`partials/nav.html`, `partials/footer.html`, `partials/graphics/sequence.html`,
+`index.html`, `architecture/index.html`, `stack/index.html`, `status/index.html`,
+`getting-started/index.html`, `docs/index.html` (new),
+`public/favicon.svg`, `public/og.png` (new), `server/src/app.ts`,
+`server/src/content.ts`, `server/src/hosts.ts` (new),
+`server/test/hosts.test.mjs` (new), `design/verify-theme.mjs`,
+`design/og.mjs` (new), `design/review/validate-phase4.1.mjs` (new),
+`apps/kiwiengine/docs/capability-findings.md`, `docs/engineering/HANDOFF.md`.
+
+**Not done.** No commit, branch, deploy, provision, DNS change or dependency.
+No designed brand mark. The generator still binds the focus ring to the accent
+with no surface-aware variant; the app-level override is the repair. Seltzer's
+published npm version was not checked over the network. `docs/status.json`
+still lags four manifests. The `/docs/` page is a doorway, not a hosted docs
+site.
+
+**Next action.** Human review of the Phase 4.1 screenshots and the two
+`/docs/` + `/status/` pages, then reconcile `docs/status.json` in a
+separate version pass and decide the brand mark.
+
+## 2026-12-26 — KiwiEngine Phase 5A: deployment pack (authored only)
+
+**Objective.** Make the Phase 4.1 site deployable as one DigitalOcean droplet
+running Docker Compose and Traefik, declared through GrapeVine 0.4.0, without
+planning, applying, provisioning or spending anything. The deliverable is a pack
+that validates offline plus a runbook the operator can follow or reject. No
+DigitalOcean API call was made, no token was read, and no DNS record exists for
+the stack.
+
+**Completed.** `apps/kiwiengine/grape/`:
+
+- `grape.config.yaml` — tags, a generated SSH key, a VPC, one droplet
+  (`s-2vcpu-4gb`, `nyc1`, `ubuntu-24-04-x64`, metrics on), a firewall with 22
+  restricted to the operator's `/32` and 80/443 open, and the `stack` block
+  (compose file, env template, file list, bootstrap script, health URL).
+- `stack/docker-compose.yml` — Traefik v3.6 plus the site image. The site
+  publishes no host port, is `read_only`, drops all capabilities and is reached
+  only over `kiwiengine_net`; its healthcheck is `/api/health`.
+- `stack/traefik/traefik.yml.tmpl`, `stack/traefik/dynamic/routes.yml.tmpl` —
+  HTTP-01 ACME for `web.`/`docs.`, HSTS and compression as file middlewares, and
+  the docs redirect. The static file is a template because Traefik ignores CLI
+  flags and `TRAEFIK_*` variables once `--configFile` is set.
+- `scripts/install-docker.sh`, `render-templates.sh`, `bootstrap.sh` — the
+  bootstrap runs preflight → env → install → render → `docker compose config` →
+  pull/up → health, and brings the stack down after any failure past `up`.
+- `README.md` — prerequisites, the values to replace, the command sequence, DNS
+  after apply, rollback, and the pack's limits.
+
+**Decision — token boundary.** `DO_TOKEN` must be the project-scoped token. The
+operator holds a second, account-level token used only for the Billing API; that
+token is never exported alongside `grape`, never written to `.env`, and never
+referenced by this pack. `credentials.source: env` reads whatever `DO_TOKEN` it
+finds, so a shell holding both is one mistake from provisioning with a billing
+key. It is stated as a hard rule at the top of the README rather than only in the
+config, because a comment inside the document is too easy to scroll past.
+Creating a droplet never requires billing scope.
+
+**Other decisions.** DNS stays manual: the `kiwiengine.org` zone already exists
+in the account and a declared `resources.domains` entry could collide with it, so
+the pack declares none. TLS is HTTP-01 only, with no DNS credentials and no
+wildcard. The image is built and pushed before `apply`, because `grape` builds
+nothing and the droplet's first boot pulls. HSTS and compression belong to the
+proxy, which terminates TLS. The dashboard and API stay off; the README
+documents a `websecure` + basic-auth opt-in that this pack does not apply.
+
+**Validation performed.**
+
+- `node ./libraries/grapevine/dist/bin/cli.js validate -c
+  apps/kiwiengine/grape/grape.config.yaml` accepted the document. A
+  deliberately invalid document through the same real path fails with
+  `provider: Invalid input: expected "digitalocean"` and exits 1.
+- The same invalid document through `node
+  ./node_modules/@citrusworx/grapevine/dist/bin/cli.js` and through
+  `./node_modules/.bin/grape` printed nothing and exited **0**. See the caveat
+  below and section 10 of `apps/kiwiengine/docs/capability-findings.md`.
+- `docker build -f apps/kiwiengine/docker/Dockerfile` from the repository root
+  produced `kiwiengine-site:phase5a`, 264 MB. Run the way the compose file runs
+  it (`--read-only`, `--cap-drop ALL`, `no-new-privileges`, no site host port
+  beyond the test mapping): `/api/health` returned 200 with the site's security
+  headers, `Host: web.kiwiengine.org` returned 200, and
+  `Host: docs.kiwiengine.org` returned 301 to
+  `https://web.kiwiengine.org/docs/`.
+- The two services ran together locally under `traefik:v3.6` with the rendered
+  Traefik configuration: routers and file middlewares loaded, the `web` router
+  reached the site over `kiwiengine_net`, the docs router redirected, and the
+  site published no host port. No certificate was issued — the names do not
+  resolve to the build host, so ACME HTTP-01 cannot complete here, and TLS
+  termination was therefore not exercised.
+- `docker compose --env-file .env.example -f docker-compose.yml config` accepted
+  the stack. `render-templates.sh` run twice produced byte-identical
+  `traefik.yml` and `dynamic/routes.yml` (matching SHA-256), and removing
+  `DOCS_HOST` made it fail with `references unset env keys: DOCS_HOST`, exit 1.
+- `bash -n` clean on all three scripts, and `bootstrap.sh`'s env stage rejects a
+  surviving `REPLACE_` value while naming the file and key. `shellcheck` was not
+  available on this host, so it was not run.
+
+**Caveat recorded, not fixed.** The `grape` binary is a silent no-op when
+invoked through the npm bin shim or a `node_modules` path: the main-module guard
+(`libraries/grapevine/dist/bin/cli.js:35-36`) compares `import.meta.url` with
+`pathToFileURL(process.argv[1]).href`, which differ through a symlink, so the
+program never runs and the process exits 0. A CI gate in that shape passes
+vacuously. Pre-existing, and already noted in
+`docs/webengine/todo-course/glossary.md`. This pack's runbook uses the real path
+only and the README carries the warning and the three-way invocation table. The
+one-line fix (`realpathSync(argv[1])` against
+`fileURLToPath(import.meta.url)`) is recorded as a proposal and needs its own
+authorization; `libraries/` was not touched.
+
+**Files.** `apps/kiwiengine/grape/README.md`, `grape.config.yaml`,
+`stack/docker-compose.yml`, `stack/.env.example`,
+`stack/traefik/traefik.yml.tmpl`, `stack/traefik/dynamic/routes.yml.tmpl`,
+`scripts/install-docker.sh`, `scripts/render-templates.sh`,
+`scripts/bootstrap.sh`, `apps/kiwiengine/docs/capability-findings.md` (section
+10), this file. No ignore rule changed in this phase; `.grape/` and
+`apps/**/.env.example` were already handled by the root `.gitignore`.
+
+**Not done.** No `plan`, `apply`, `destroy` or `status`; no DigitalOcean API
+call; no token exported, read or stored; no DNS record; no registry push; no
+commit, branch or push. `bootstrap.sh` has not run on a fresh Ubuntu droplet, so
+`install-docker.sh`, a real registry pull and the cloud-init handoff are
+unverified against the provider. Certificate issuance, droplet size and region
+cost, and the `.grape/ssh/kiwiengine` key path are untested on a real account. No
+library, engine or manifest was modified, and no version was bumped.
+
+**Next action.** Human review of `apps/kiwiengine/grape/README.md` and
+`grape.config.yaml`. If approved: fill the three placeholders
+(`REPLACE_WITH_YOUR_IP`, `REPLACE_WITH_REGISTRY_IMAGE`, `REPLACE_WITH_YOUR_EMAIL`),
+push a tagged image, then run `validate` and `plan` with the project-scoped
+token. `apply` is a separate decision. The CLI guard fix waits for its own
+authorization.
+
+## 2026-12-26 — KiwiEngine Phase 5B: registry region correction
+
+**Objective.** Record the container-registry constraint found outside this pack
+and correct the configuration it invalidated. No `plan`, `apply`, `destroy` or
+`status` was run, no token was read or written, and nothing has been applied to
+DigitalOcean except the registry itself. The Phase 5A entry above is history and
+is left as written: it records `s-2vcpu-4gb` and `nyc1` as they stood at the
+time, while the size had already been revised to `s-1vcpu-1gb` and this phase
+changed the region to `nyc3`.
+
+**Region constraint and change.** DigitalOcean Container Registry is not offered
+in `nyc1` — the API rejects it with `422 invalid or unsupported region: nyc1`.
+The registry was created in `nyc3` instead: `registry.digitalocean.com/kiwiengine`,
+region `nyc3`. Cross-region pulls work but leave the private network and can
+incur egress, so the droplet stays in the registry's region.
+`apps/kiwiengine/grape/grape.config.yaml` now declares `region: nyc3`; nothing
+else in that file changed. `apps/kiwiengine/grape/README.md` had its one `nyc1`
+reference updated and gained a paragraph explaining why the region follows the
+registry instead of being chosen independently.
+
+**Image.** Built from `apps/kiwiengine/docker/Dockerfile` with the repository
+root as build context and pushed as
+`registry.digitalocean.com/kiwiengine/kiwiengine-site:phase5b-2026-12-26`. The
+tag is pinned; `stack/.env` must name exactly this reference before `apply`.
+
+**Droplet size.** `s-1vcpu-1gb`, unchanged by this phase and deliberately not
+the `4 GB` of the first draft. The droplet runs no build step: the image arrives
+prebuilt from the registry and the host only pulls and starts two containers
+(Traefik plus the static site), so the memory a build would need is never used.
+
+**Env file split.** `stack/.env` holds the deploy-time values and is git-ignored;
+`stack/.env.example` stays tracked with its `REPLACE_` placeholders and documents
+the keys. Creating `.env` from the template is a local step, and
+`scripts/bootstrap.sh` refuses any value still starting with `REPLACE_`, so a
+placeholder cannot reach a running stack.
+
+**Localize flow.** The tracked config keeps `REPLACE_WITH_YOUR_IP` so a real
+address is never committed. `scripts/localize.sh <your-ipv4>` substitutes that
+one token into `grape.config.local.yaml`, and `plan`/`apply` read the generated
+file. The script validates its argument as a dotted-quad IPv4 and writes nothing
+if it is malformed, so a typo cannot produce a firewall rule for the wrong host.
+
+**State of DigitalOcean.** Only the registry exists, in `nyc3`. No droplet, VPC,
+firewall, SSH key, tag, DNS record or project resource has been created by this
+pack — no droplet exists yet. `apply` remains the operator's decision, and the
+droplet size, region cost and cloud-init handoff are still unverified against the
+provider.
+
+**Validation performed.**
+
+- `node ./libraries/grapevine/dist/bin/cli.js validate -c
+  apps/kiwiengine/grape/grape.config.yaml` accepted the document and reported
+  region `nyc3`.
+- `grep -n nyc1` over `apps/kiwiengine/grape/README.md` and
+  `apps/kiwiengine/grape/grape.config.yaml` returned no matches; only the Phase
+  5A history above still carries `nyc1`.
+- `git status` confirms `apps/kiwiengine/grape/README.md` and
+  `grape.config.yaml` are the only pack files this phase edited and that the
+  whole `apps/kiwiengine/` tree is still untracked, so it does not appear in
+  `git diff`. The only tracked file this phase touched is this one, and its
+  diff is additions only (0 deletions).
+
+**Not done.** No `plan`, `apply`, `destroy` or `status`; no DigitalOcean API
+call from this pack in this phase; no token read, printed or stored; no DNS
+record; no commit or branch. The README's Phase 5A status prose ("no image has
+been pushed", "has not touched infrastructure") is now stale and was left for a
+separate pass rather than rewritten here.
+
+**Next action.** Human review of the region change, then set
+`REPLACE_WITH_REGISTRY_IMAGE` in `stack/.env` to the `phase5b-2026-12-26` tag,
+run `scripts/localize.sh` with the operator's address, and `plan` before any
+`apply`.
+
+## KiwiEngine registry authentication, 2026-12-26
+
+**Blocker.** `apps/kiwiengine/grape/scripts/bootstrap.sh` commented that "a
+private registry needs `docker login` on the host first" and performed no login.
+`REGISTRY_USERNAME` and `REGISTRY_PASSWORD` were absent from the env contract and
+from `stack/.env.example`. The site image
+(`registry.digitalocean.com/kiwiengine/kiwiengine-site:phase5b-2026-12-26`) is in
+a private registry, so the first real `apply` would have created the tags, SSH
+key, VPC, droplet and firewall, then failed at `docker compose pull` with
+`unauthorized` -- a billable droplet with a stopped stack, recoverable only with
+`grape destroy`.
+
+**Fix (config and docs only).** `bootstrap.sh` gained a registry stage between
+the env guard and the pull: it takes the registry host from the first path
+segment of `REGISTRY_IMAGE`, and for `registry.digitalocean.com` only requires
+both credentials and rejects `REPLACE_*` / `*REPLACE_WITH*` values. Missing or
+placeholder values fail before Docker is installed, with a message naming
+`apps/kiwiengine/grape/stack/.env`. The login runs after the Docker install as
+`printf '%s' "$REGISTRY_PASSWORD" | docker login "$host" --username
+"$REGISTRY_USERNAME" --password-stdin`, so the secret stays out of `argv` and the
+log; a non-zero login aborts, and the script now forces `set +x` before sourcing
+`.env` in case an exported `SHELLOPTS` carries `xtrace` down from cloud-init.
+Other hosts (Docker Hub, GHCR) still work with no credentials.
+`stack/.env.example` gained the two placeholders after `REGISTRY_IMAGE` with a
+comment saying they are the registry-scoped docker credentials from the
+`POST /v2/registry` response, not an account API token. `grape/README.md` gained
+a "Registry authentication" section, two placeholder-table rows, the updated
+bootstrap stage list, and a corrected limits bullet.
+
+**Credential-source constraint.** `GET /v2/registry/<name>/docker-credentials`
+and `GET /v2/registry/<name>/credentials` both return 404 on this API version, so
+the docker credentials exist only in the creation response and cannot be read
+back. Any future redeploy must be handed the pair through `stack/.env`; a lost
+pair is regenerated, not looked up. Recorded in
+`apps/kiwiengine/docs/capability-findings.md` section 11.
+
+**Validation performed.** `bash -n scripts/bootstrap.sh`; two stubbed bootstrap
+runs against a copy in `/tmp/opencode/bootstrap-test/` with a recording `docker`
+stub (missing `REGISTRY_USERNAME`, then placeholder values), both exiting
+non-zero with a message naming `stack/.env` and no `pull` invocation;
+`docker compose config` on the stack with the operator's `.env`; `grape validate`
+on the tracked config.
+
+**Not done.** No `plan`, `apply`, `destroy` or `status`; no DigitalOcean API
+call; no token or registry password read, printed or stored; `stack/.env` not
+modified (the operator owns it); no commit or branch. The login has not run
+against the real registry, so the success path is unverified.
+
+**Next action.** Human review, then the operator's first `plan`, and treat the
+first `apply` pull as the real proof of the login.
+
+## KiwiEngine three host-scoped roots, 2026-12-26
+
+**Change.** One site became three document roots plus a new umbrella:
+
+| Host | Root | Content |
+| --- | --- | --- |
+| `kiwiengine.org`, `www.kiwiengine.org` | `dist/umbrella/` | umbrella landing page, new |
+| `web.kiwiengine.org` | `dist/web/` | the WebEngine site, minus `/docs/` and `/families/` |
+| `docs.kiwiengine.org` | `dist/docs/` | documentation index, moved out of `web.` |
+
+Each root is built by its own `vite build` (`front/scripts/build-sites.mjs`,
+`KIWI_SITE=umbrella|docs|web`) against `front/src/site.config.mjs`, so each has
+its own asset directory, `index.html`, canonical origin, `sitemap.xml` and
+`robots.txt`. A single Vite build cannot produce three self-contained roots
+without sharing an asset directory, and the server mounts each root separately.
+
+**Routing.** `server/src/hosts.ts` now maps Host to root and returns
+`{ kind: "serve", root }` or `{ kind: "reject", status: 404 }`. The docs redirect
+is gone, and no host redirects to another host. `/api/*` bypasses host routing so
+the bootstrap health gate answers on every host. Loopback (`localhost`,
+`127.0.0.0/8`, `::1`) serves the web root; `SITE_LOCAL_HOSTS` can add the
+droplet's own IP. Each root has its own static stage, so traversal is refused
+against the selected root.
+
+**Traefik.** Three routers (`umbrella`, `web`, `docs`), all `websecure` with
+`hsts@file,compress@file`. The `docs-redirect` middleware and its usage are
+deleted. `grape/README.md` records that four names now need issuance and that a
+certificate order made before DNS resolves is not retried automatically:
+Traefik must be restarted after DNS changes. Nothing was deployed.
+
+**Guards.** `front/scripts/check-content.mjs` is root-aware: route ownership,
+per-root canonical/`og:url`, per-root sitemap and robots, no cross-root relative
+link, absolute cross-host links resolved to a real route, no `/docs` anywhere on
+`web.`, the umbrella's family words, and every docs register row present. The
+existing version, drift, claims, maturity and unresolvable-host guards are kept.
+
+**Validation performed.** `front` typecheck, build and `content:check`;
+`theme:check` and `theme:verify`; `node design/audit-declarative.mjs`;
+`server:check`; `yarn workspace @citrusworx/kiwiengineapp test` (19 tests,
+including the four-host matrix, unknown-host 404, `/api/health` on every host,
+traversal per root and no `/docs` under `web.`); and a served build checked by
+`Host` header for all four names plus an unknown one.
+
+**Not done / unverified.** No `apply`, no image pushed, no DNS record, no token
+read. Screenshots were not captured: the local Playwright Chromium is missing
+`libnspr4`/`libnss3` and no system browser is installed. TLS for the apex and
+`www` can only be proven on the droplet, because it needs a real certificate
+order. `design/review/validate-phase3.mjs` still assumes the old single-root
+server and the old homepage families section; it was left as a historical
+harness.
+
+**Next action.** Build and push a tag for this change (the image layout moved
+from `dist/` to `dist/{umbrella,web,docs}/`), point `REGISTRY_IMAGE` at it after
+human review, make sure all four names resolve, then restart Traefik so ACME runs
+for the new names.

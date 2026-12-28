@@ -14,8 +14,9 @@ repo and tracked:
 | `seltzer/` | `@citrusworx/seltzer-site` |
 | `nectarine/` | `@citrusworx/nectarine-site` |
 | `grapevine/` | `@citrusworx/grapevine-site` |
+| `kiwiengine/` | `@citrusworx/kiwiengineapp` |
 
-`kiwiengine/` (marketing) and `docs/` (docs hub) join this list when they are created.
+`docs/` (docs hub) joins this list when it is created.
 
 The exception list lives in the root `.gitignore`. Build output (`dist/`), local env
 files, and per-app Yarn state stay untracked even inside those directories.

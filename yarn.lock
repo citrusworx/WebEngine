@@ -819,6 +819,25 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@citrusworx/kiwiengine-front@workspace:apps/kiwiengine/front":
+  version: 0.0.0-use.local
+  resolution: "@citrusworx/kiwiengine-front@workspace:apps/kiwiengine/front"
+  dependencies:
+    "@citrusworx/juiceui": "workspace:*"
+    typescript: "npm:~5.9.3"
+    vite: "npm:^8.0.0"
+  languageName: unknown
+  linkType: soft
+
+"@citrusworx/kiwiengineapp@workspace:apps/kiwiengine":
+  version: 0.0.0-use.local
+  resolution: "@citrusworx/kiwiengineapp@workspace:apps/kiwiengine"
+  dependencies:
+    "@citrusworx/seltzer": "workspace:*"
+    typescript: "npm:^5.9.3"
+  languageName: unknown
+  linkType: soft
+
 "@citrusworx/kiwipress@workspace:packages/kiwipress":
   version: 0.0.0-use.local
   resolution: "@citrusworx/kiwipress@workspace:packages/kiwipress"

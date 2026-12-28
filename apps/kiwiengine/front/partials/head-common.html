@@ -1,0 +1,25 @@
+<script>
+  // Resolve the mode before the first paint. Stored choice wins, then the system
+  // preference. Keep the key and the theme ids in sync with src/islands/mode.ts.
+  (function () {
+    var stored = null;
+    try {
+      stored = localStorage.getItem("kiwiengine-theme");
+    } catch (error) {
+      stored = null;
+    }
+    var dark =
+      stored === null
+        ? matchMedia("(prefers-color-scheme: dark)").matches
+        : stored === "dark";
+    document.documentElement.setAttribute(
+      "theme",
+      dark ? "kiwiengine-dark" : "kiwiengine"
+    );
+  })();
+</script>
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#F5F6F0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121510" media="(prefers-color-scheme: dark)" />
+<!-- The stylesheet link is per page, not here: each root is its own Vite root,
+     so its relative path to the shared `src/site.css` differs. -->

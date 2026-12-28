@@ -1,0 +1,31 @@
+# Build context for apps/kiwiengine/docker/Dockerfile.
+#
+# BuildKit uses this file instead of the repository .dockerignore when it sits
+# next to the Dockerfile.
+#
+#  * `libraries/*/dist` is INCLUDED: the image consumes the tracked packages the
+#    site was validated against.
+#  * Application dist trees are EXCLUDED; the site and the server are built here.
+#  * `.grape/` is EXCLUDED: apply writes generated SSH private keys there, and a
+#    build context must never be able to carry one into an image layer.
+#  * The deployment pack (`apps/kiwiengine/grape`) is EXCLUDED: the image does not
+#    need compose files, scripts or the env template.
+#  * Juice's PNG textures are source art the emitted stylesheet never references.
+
+**/.git
+**/node_modules
+**/.turbo
+**/.mockup-audit
+**/.cursor
+**/terminals
+**/*.log
+**/test-results
+.mockups
+.grape
+apps/**/dist
+apps/kiwiengine/grape
+apps/citrusworx/design/review
+.opencode
+
+libraries/juice/src/styles/textures
+libraries/juice/.mockups

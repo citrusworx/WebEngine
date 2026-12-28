@@ -1,0 +1,23 @@
+/*
+  Phase 1 specification page composition.
+
+  Page-level layout only. Juice owns every primitive this page uses; this file
+  exists for the small amount of geometry the specification sections need.
+  Theme identity, colour and compatibility repairs stay in theme-ext.css.
+*/
+
+/* A grid column resolves `minmax(auto, 1fr)`, so wide content pushes the
+   document sideways. Let the column shrink; the content stays inside it. */
+#content [grid] > * {
+    min-width: 0;
+}
+
+/* The stack cards carry a heading and a role badge on one line. */
+#stack [panel] [row] {
+    align-items: baseline;
+}
+
+/* Keep the planned-route line from wrapping mid-path. */
+#stack [panel] [small] [code] {
+    white-space: nowrap;
+}

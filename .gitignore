@@ -52,9 +52,15 @@ apps/*
 !apps/nectarine
 !apps/grapevine
 !apps/citrusworx
+!apps/kiwiengine
 
 # Regenerable review artifacts stay out of the repo even for tracked apps.
 apps/citrusworx/design/review/
+apps/kiwiengine/design/review/
+
+# Localized deployment config from `grape/scripts/localize.sh`: it holds the
+# operator's real public IP, so it is generated and never committed.
+apps/kiwiengine/grape/grape.config.local.yaml
 
 # Tracked-site build output and local env never enter the repo.
 apps/**/dist/

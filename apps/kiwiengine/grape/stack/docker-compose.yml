@@ -1,0 +1,149 @@
+name: kiwiengine
+
+# Two services: an edge proxy that owns TLS, and the site image it forwards to.
+# The site publishes no host port; Traefik reaches it over `kiwiengine_net`.
+#
+#   docker compose --env-file .env -f docker-compose.yml config
+#   docker compose --env-file .env -f docker-compose.yml up -d
+#
+# `.env` is uploaded by grape from `grape/stack/.env` (created from the tracked
+# `.env.example`). There is no `api.insecure` anywhere: the Traefik dashboard and
+# API are disabled in `traefik/traefik.yml`. See `grape/README.md` for the opt-in
+# that serves them on `websecure` behind basic auth (never on `web`, never
+# unauthenticated).
+#
+# One image now serves three document roots. The Host header selects the root in
+# `apps/kiwiengine/server/src/hosts.ts`; the three site routers forward to the
+# same `site` service and the app decides which root answers. The one exception
+# is the `legacy` router: it permanently redirects the five retired library
+# subdomains and never reaches `site`.
+
+services:
+  traefik:
+    image: traefik:v3.6
+    container_name: ki-traefik
+    restart: unless-stopped
+    command:
+      - --configFile=/etc/traefik/traefik.yml
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Read-only socket: the docker provider only lists containers and reads
+      # labels. Nothing here starts, stops or inspects container state.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+      # ACME account + certificates. A named volume, so a re-create does not
+      # re-request certificates and burn the Let's Encrypt rate limit.
+      - traefik_acme:/etc/traefik/acme
+    networks:
+      - kiwiengine_net
+    security_opt:
+      - no-new-privileges:true
+
+  site:
+    image: ${REGISTRY_IMAGE}
+    container_name: ki-site
+    restart: unless-stopped
+    # The server writes nothing: precompressed sidecars ship in the image and
+    # the gzip fallback cache is in memory.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      PORT: "3011"
+      HOST: "0.0.0.0"
+    # Reachable from the Traefik network only. No `ports:` entry on purpose.
+    expose:
+      - "3011"
+    depends_on:
+      - traefik
+    networks:
+      - kiwiengine_net
+    # `start_period` covers the precompressed-asset cold start; the server binds
+    # immediately, so this is the same probe `scripts/bootstrap.sh` waits on.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3011/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    labels:
+      - traefik.enable=true
+      # The provider is bound to this network; the label makes the choice
+      # explicit so a later network addition cannot change it by accident.
+      - traefik.docker.network=kiwiengine_net
+
+      # The umbrella. Both apex names serve the same root; `www` is not
+      # redirected there, because it serves that root directly. The only
+      # host-to-host redirect in the stack is `legacy`, below.
+      - traefik.http.routers.umbrella.rule=Host(`kiwiengine.org`) || Host(`www.kiwiengine.org`)
+      - traefik.http.routers.umbrella.entrypoints=websecure
+      - traefik.http.routers.umbrella.tls.certresolver=letsencrypt
+      - traefik.http.routers.umbrella.middlewares=hsts@file,compress@file
+      - traefik.http.routers.umbrella.service=site
+
+      # The WebEngine site.
+      - traefik.http.routers.web.rule=Host(`web.kiwiengine.org`)
+      - traefik.http.routers.web.entrypoints=websecure
+      - traefik.http.routers.web.tls.certresolver=letsencrypt
+      - traefik.http.routers.web.middlewares=hsts@file,compress@file
+      - traefik.http.routers.web.service=site
+
+      # The documentation site. It is served, not redirected: the old
+      # `docs-redirect` middleware is gone.
+      - traefik.http.routers.docs.rule=Host(`docs.kiwiengine.org`)
+      - traefik.http.routers.docs.entrypoints=websecure
+      - traefik.http.routers.docs.tls.certresolver=letsencrypt
+      - traefik.http.routers.docs.middlewares=hsts@file,compress@file
+      - traefik.http.routers.docs.service=site
+
+      # The five retired library subdomains. The wildcard `*.kiwiengine.org`
+      # record points every name at this droplet, so these five now reach the
+      # TLS terminator; before this router existed they failed the handshake
+      # instead of returning NXDOMAIN. `legacy-redirect@file` answers with a 301
+      # to each library's entry page — the legacy path is dropped, because the
+      # old multi-page routes have no counterpart — so no request reaches
+      # `site`; the service is named only because a Traefik router requires one.
+      #
+      # `HostRegexp` keeps all five names on one router. Traefik derives ACME
+      # domains from `Host`/`HostSNI` matchers only, never from `HostRegexp`, so
+      # `tls.domains` names each host explicitly. That is also why these names
+      # cost five certificate orders rather than none.
+      #
+      # No `hsts@file` or `compress@file`, unlike the three site routers: the
+      # redirect is terminal, so a middleware listed after it never runs, and a
+      # 301 carries no body worth compressing. HSTS for these names is already
+      # implied by `stsIncludeSubdomains` on the apex response. See the comment
+      # on `legacy-redirect` in `traefik/dynamic/routes.yml.tmpl`.
+      - traefik.http.routers.legacy.rule=HostRegexp(`^(juice|sigjs|seltzer|nectarine|grapevine)\.kiwiengine\.org$`)
+      - traefik.http.routers.legacy.entrypoints=websecure
+      - traefik.http.routers.legacy.tls.certresolver=letsencrypt
+      - traefik.http.routers.legacy.tls.domains[0].main=juice.kiwiengine.org
+      - traefik.http.routers.legacy.tls.domains[1].main=sigjs.kiwiengine.org
+      - traefik.http.routers.legacy.tls.domains[2].main=seltzer.kiwiengine.org
+      - traefik.http.routers.legacy.tls.domains[3].main=nectarine.kiwiengine.org
+      - traefik.http.routers.legacy.tls.domains[4].main=grapevine.kiwiengine.org
+      - traefik.http.routers.legacy.middlewares=legacy-redirect@file
+      - traefik.http.routers.legacy.service=site
+
+      - traefik.http.services.site.loadbalancer.server.port=3011
+
+volumes:
+  traefik_acme:
+
+networks:
+  # A fixed name, because `providers.docker.network` in traefik.yml is a literal
+  # string and must not depend on the compose project name.
+  kiwiengine_net:
+    name: kiwiengine_net

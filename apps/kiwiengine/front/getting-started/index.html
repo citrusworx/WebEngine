@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Getting started — WebEngine</title>
+    <meta
+      name="description"
+      content="The install path that works today, starting with Juice and a shipped theme."
+    />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="/src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-web.html -->
+
+      <main id="content" tabindex="-1">
+        <section padding-top="roomy" padding-bottom="cozy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Getting started / the path that works today</span>
+              <h1>Start with one library that ships.</h1>
+              <p lede>
+                One install is enough to begin. This page uses Juice {{version:juice}}, the install command from
+                the Juice getting-started page, and a shipped theme so the example runs as written.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <section id="install" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Install / Juice {{version:juice}}</span>
+              <h2>Three steps: install, import core, import a theme.</h2>
+              <p lede>
+                Juice owns structure. The theme owns identity. Set the theme id on the root and
+                compose with attributes; a CSS-only page does not need the optional JavaScript
+                entrypoint.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable" id="install-codes">
+              <div stack gap="cozy">
+                <span eyebrow>01 / Install and import</span>
+                <pre code-block tabindex="0" aria-label="Juice install and import commands"><code><!-- include-code: quickstart-install.txt --></code></pre>
+              </div>
+
+              <div stack gap="cozy">
+                <span eyebrow>02 / Compose</span>
+                <pre code-block tabindex="0" aria-label="Juice HTML composition"><code><!-- include-code: quickstart-markup.txt --></code></pre>
+              </div>
+            </div>
+
+            <p><small>
+              Sources: <code>apps/juice/getting-started.html</code> for the install command, core
+              import and shipped theme import; <code>docs/juice/README.md</code> for the
+              composition. The theme id is the shipped id from the getting-started page. Nothing
+              here is invented for this site.
+            </small></p>
+          </div>
+        </section>
+
+        <section id="next" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Next / add only what the problem needs</span>
+              <h2>Start from the problem, not the stack.</h2>
+              <p lede>
+                If the problem is a page, Juice is enough. If it is state, add Sig.js. If it is a
+                service, Seltzer. Data and infrastructure come later, and only if the application
+                needs them.
+              </p>
+            </header>
+
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Behavior</span>
+                <h3>Sig.js {{version:sigjs}}</h3>
+                <p>
+                  Signals, a JSX-to-DOM runtime and a client router. It updates the nodes that read
+                  a value and leaves the rest of the page alone.
+                </p>
+                <a href="/sigjs/">Read the Sig.js page</a>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Services</span>
+                <h3>Seltzer {{version:seltzer}}</h3>
+                <p>
+                  Object routes, ResponseData handlers and a named request pipeline on Node. The
+                  page includes the hello-world snippet from the repository documentation.
+                </p>
+                <a href="/seltzer/">Read the Seltzer page</a>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Data</span>
+                <h3>Nectarine {{version:nectarine}}</h3>
+                <p>
+                  Models, schemas and named queries in YAML, compiled to SQL with PostgreSQL, MySQL
+                  and MongoDB adapters. Alpha, with documented limits.
+                </p>
+                <a href="/nectarine/">Read the Nectarine page</a>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Infrastructure</span>
+                <h3>GrapeVine {{version:grapevine}}</h3>
+                <p>
+                  DigitalOcean resources described in YAML or TypeScript and created in dependency
+                  order. Active development, DigitalOcean only.
+                </p>
+                <a href="/grapevine/">Read the GrapeVine page</a>
+              </article>
+            </div>
+
+            <p><small>
+              The full catalog, including Types, DNS and Stenzil, is on
+              <a href="/stack/">the stack page</a>.
+            </small></p>
+          </div>
+        </section>
+
+        <section id="limits" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Limits / what this path does not give you</span>
+              <h2>A library path, not a running engine.</h2>
+            </header>
+            <div grid="2x1" gap="comfortable">
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Engine</span>
+                <h3>The local kernel is not a deployment.</h3>
+                <p>
+                  WebEngine {{version:webengine}} loads a project config, resolves a module graph and runs
+                  scaffold, bootstrap and health. It does not build, secure, deploy or operate an
+                  application. Do not expect the install above to produce a running deployment.
+                </p>
+              </article>
+              <article panel="compact" stack gap="snug">
+                <span eyebrow>Hosting</span>
+                <h3>Nothing is provisioned for you.</h3>
+                <p>
+                  The libraries do not create a host, a database or a DNS record. GrapeVine can
+                  create DigitalOcean resources when you ask it to; that is a separate, deliberate
+                  action.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section cta>
+          <div container stack gap="comfortable" centered>
+            <h2 cta-title>Read the stack, then pick one.</h2>
+            <p cta-note>
+              The engine is scaffold. The libraries are real. Start with the smallest one that
+              answers your problem.
+            </p>
+            <div cta-actions row wrap gap="cozy" centered>
+              <a href="/stack/" btn scale="lg">Browse the stack</a>
+              <a href="/architecture/" btn="outline" scale="lg">Read the architecture</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-web.html -->
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

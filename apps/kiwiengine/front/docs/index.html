@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" theme="kiwiengine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentation — KiwiEngine</title>
+    <meta
+      name="description"
+      content="The public documentation site for KiwiEngine: libraries, the engine, and guides. Every entry links to the document in the repository."
+    />
+    <!-- include: head-common.html -->
+    <link rel="stylesheet" href="../src/site.css" />
+  </head>
+  <body>
+    <a href="#content" skip-link>Skip to content</a>
+
+    <div stack>
+      <!-- include: nav-docs.html -->
+
+      <main id="content" tabindex="-1">
+        <!-- Front door ---------------------------------------------------- -->
+        <section padding-top="roomy" padding-bottom="cozy">
+          <div container>
+            <header page-header>
+              <span eyebrow>Documentation / all of it</span>
+              <h1>Every KiwiEngine document, in one place.</h1>
+              <p lede>
+                This is the documentation site for KiwiEngine and every family beneath
+                it. It is public and it is expanding: sections are added as documents
+                land in the repository, and every entry below links to the document at
+                its canonical repository location. The repository is the source of
+                truth; this page is the index over it, not a copy.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <section paddingY="cozy">
+          <div container stack gap="cozy">
+            <div row wrap gap="cozy">
+              <a href="#libraries" btn="outline">Libraries</a>
+              <a href="#engine" btn="outline">Engine</a>
+              <a href="#guides" btn="outline">Guides and courses</a>
+            </div>
+            <p><small>
+              The index is organised so it can grow: sections stay, and adding a
+              document is adding a row to a register in the repository. Nothing on this
+              page has to be rewritten to include the next document, and no date is
+              promised for what is not written yet.
+            </small></p>
+          </div>
+        </section>
+
+        <!-- Libraries ----------------------------------------------------- -->
+        <section id="libraries" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Section / libraries</span>
+              <h2>The nine packages, and where their documentation lives.</h2>
+              <p lede>
+                Each library is useful without the engine. Its directory holds the
+                reference, the getting-started path and the maintenance notes.
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table id="docs-libraries">
+                <caption>Libraries — canonical repository documents</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Library</th>
+                    <th scope="col">Document</th>
+                    <th scope="col">What it covers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- docs-rows: libraries -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Engine -------------------------------------------------------- -->
+        <section id="engine" paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Section / engine</span>
+              <h2>What the engine owns, and what it does not.</h2>
+              <p lede>
+                The engine is the sequence; the libraries are the capability. These
+                documents state the boundary, the contracts and the state of each stage.
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table id="docs-engine">
+                <caption>Engine — canonical repository documents</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Document set</th>
+                    <th scope="col">Document</th>
+                    <th scope="col">What it covers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- docs-rows: engine -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Guides and courses -------------------------------------------- -->
+        <section id="guides" paddingY="roomy" surfaceTone="muted">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>Section / guides and courses</span>
+              <h2>Longer paths than a reference page.</h2>
+              <p lede>
+                Guided material: a full application build, a twelve-lesson course, and
+                the tutorials that ship with the libraries and the infrastructure tool.
+              </p>
+            </header>
+
+            <div table-scroll>
+              <table table id="docs-guides">
+                <caption>Guides and courses — canonical repository documents</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Guide</th>
+                    <th scope="col">Document</th>
+                    <th scope="col">What it covers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- docs-rows: guides -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Growth -------------------------------------------------------- -->
+        <section paddingY="roomy">
+          <div container stack gap="comfortable">
+            <header section-header align="left">
+              <span eyebrow>How this site grows</span>
+              <h2>A register, not a rewritten page.</h2>
+              <p lede>
+                The three tables above are generated at build time from a register in the
+                repository. A new document is a new row; the prose around it stays. That
+                is what keeps the index honest as the documentation expands.
+              </p>
+            </header>
+            <div row wrap gap="cozy">
+              <a href="https://github.com/citrusworx/WebEngine/tree/master/docs">All repository docs</a>
+              <a href="https://web.kiwiengine.org/stack/">The stack catalog</a>
+              <a href="https://web.kiwiengine.org/status/">Status</a>
+              <a href="https://github.com/citrusworx/WebEngine/issues">Issues</a>
+              <a href="https://kiwiengine.org/">KiwiEngine</a>
+            </div>
+            <p><small>
+              Public and expanding. Documents are added when they are written, so this
+              page describes what exists rather than what is intended.
+            </small></p>
+          </div>
+        </section>
+      </main>
+
+      <!-- include: footer-docs.html -->
+    </div>
+
+    <script type="module" src="../src/main.ts"></script>
+  </body>
+</html>
